@@ -107,6 +107,14 @@ sudo systemctl restart tqftpserv
 
 With the fix, the modem registers **by itself shortly after boot**, data reconnects automatically, and it keeps coming up after a reboot without intervention. SMS works both ways (`mmcli --messaging-create-sms` to send, text quoted as `text='…'`; Chatty ingests the reply), and calls connect with `mmcli --voice-create-call`, which starts the call by itself. Call audio probably also needs **`q6voiced`**, which routes call audio; it is in the v26.06 repository but not installed by default.
 
+**Reading SMS from your own program.** If an interface of your own reads messages through `mmcli` rather than Chatty:
+
+- `mmcli -J` prints lists under one **flat key**, not nested objects: `mmcli -m 0 --messaging-list-sms -J` gives `{"modem.messaging.sms": ["/org/freedesktop/ModemManager1/SMS/0"]}`, and `--voice-list-calls -J` gives `{"modem.voice.call": [...]}`. Code (and test fixtures) expecting `modem` → `messaging` → `sms` sees an empty list.
+- A message's `properties.timestamp` can carry an hours-only offset, `2026-11-28T15:45:36-03`, which JavaScript's `Date.parse` rejects (`NaN`); turn `-03` into `-03:00` first.
+- The `SMS/<n>` paths are numbered afresh when ModemManager restarts: don't use them as a message's identity in your own store (number, timestamp and text are stable).
+- A message in state `receiving` is a multipart one still arriving; read it again later.
+- **Chatty deletes what it takes.** Wherever its daemon runs (your Phosh session, or the login screen's own session), it moves each SMS into its database and off the modem, and your program then finds nothing: [your own session](your-own-session.md#the-login-screen-runs-chatty-too).
+
 The packaged 1.1.1 stays installed underneath. **If postmarketOS/Nura ever ships `tqftpserv` ≥ 1.3, remove the override** so the packaged one takes over.
 
 **To undo:** delete the drop-in, then `systemctl daemon-reload` and `systemctl restart tqftpserv`.
@@ -120,4 +128,4 @@ The packaged 1.1.1 stays installed underneath. **If postmarketOS/Nura ever ships
 
 ## Last verified
 
-Modem working (LTE, auto-registration after reboot), SMS both ways, calls connecting: 2026-11-21. Call audio not verified. Checked 2026-11-21.
+Modem working (LTE, auto-registration after reboot), SMS both ways, calls connecting: 2026-11-21. Call audio not verified. Checked 2026-11-21. Reading SMS through `mmcli -J`: 2026-11-28.

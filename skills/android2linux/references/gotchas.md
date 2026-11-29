@@ -42,6 +42,7 @@ Pitfalls, one line each, with the fix and, where there is one, a link to the gui
 - **The user's terminal truncates long lines.** Put long commands in scripts; have the user run the short name.
 - **Never store the phone password in a file.** Ask the user each session; the user runs `sudo` or shares the PIN for that session only.
 - **`pkill -f`/`pgrep -f` can match and kill your own shell.** Run it in a separate command, or use a bracketed pattern like `[c]hromium`.
+- **BusyBox `pkill -x`/`pgrep -x` compare the whole command path, not the process name.** `pkill -x myapp` matches nothing; use an anchored `-f` pattern like `'^[^ ]*/myapp( |$)'`.
 - **A GUI app started with `setsid` over SSH dies when the session ends.** Start it with `systemd-run --user --unit=… --collect` and pass `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. [`guides/working-from-your-pc.md`](guides/working-from-your-pc.md)
 - **Port forwarding is off by default on postmarketOS.** Add `AllowTcpForwarding local` in `sshd_config.d`.
 - **DevTools screenshots show only the page.** Use `grim` for the real screen. [`guides/chromium-kiosk.md`](guides/chromium-kiosk.md)
@@ -73,6 +74,9 @@ Pitfalls, one line each, with the fix and, where there is one, a link to the gui
 - **There is no mainline charger driver (SMB5).** It charges on the chip's defaults: no fast charging, no status; a PC port is near break-even. [`guides/charging-without-a-driver.md`](guides/charging-without-a-driver.md)
 - **A flat phone on its charger can boot-loop.** UPower powers it off at 3 % and the charger powers it back on; set `CriticalPowerAction=Suspend` with `AllowRiskyCriticalPowerAction=true` in the main `UPower.conf` (not a drop-in). [`guides/charging-without-a-driver.md`](guides/charging-without-a-driver.md#a-flat-battery-and-a-boot-loop)
 - **The battery gauge is unreliable.** Trust capacity and voltage over time; use `current_now` only for its sign (positive = drawn, negative = charging).
+- **Chatty takes SMS off the modem, even from the login screen.** Its daemon autostarts in the Phrog login screen's session too and moves messages into `/var/lib/greetd/.purple/…`; mask it for the `greetd` user. [`guides/your-own-session.md`](guides/your-own-session.md#the-login-screen-runs-chatty-too)
+- **`mmcli -J` lists use flat keys** (`"modem.messaging.sms"`, `"modem.voice.call"`), and SMS timestamps can end in `-03`, which `Date.parse` rejects. [`guides/qualcomm-modem-debugging.md`](guides/qualcomm-modem-debugging.md)
+- **greetd's autologin runs once per boot.** To restart your session, remove `/run/greetd.run` before restarting greetd, or you land on the login screen. [`guides/your-own-session.md`](guides/your-own-session.md#restarting-the-session)
 - **Call audio needs `q6voiced`, which isn't installed.** Calls connect but audio is unverified.
 
 ## Ubuntu Touch and ad blocking

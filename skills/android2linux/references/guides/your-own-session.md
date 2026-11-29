@@ -10,6 +10,8 @@ Reference setup: postmarketOS v26.06 with Phosh and its login screen (Phrog on g
 - [The three files](#the-three-files)
 - [What Phosh did that your session must do](#what-phosh-did-that-your-session-must-do)
 - [The power key](#the-power-key)
+- [The login screen runs Chatty too](#the-login-screen-runs-chatty-too)
+- [Restarting the session](#restarting-the-session)
 - [Logs and screenshots](#logs-and-screenshots)
 - [Going back](#going-back)
 - [Last verified](#last-verified)
@@ -99,7 +101,61 @@ With Phosh gone, nobody claims the power key, and logind's default for a short p
    fi
    ```
 
+4. Optionally, a **hold** for a power menu, as on Android: bind the release too, and let the script time the press. A release within half a second is a short press (the toggle above); a press still down after half a second is a hold, which wakes the screen and tells your interface. Holding for many seconds still powers the phone off in hardware (the PMIC's own reset), which stays the way out of a frozen screen.
+   ```
+   bindsym --locked XF86PowerOff exec ~/.local/opt/myshell/power-key press
+   bindsym --locked --release XF86PowerOff exec ~/.local/opt/myshell/power-key release
+   ```
+   ```sh
+   #!/bin/sh
+   down=$XDG_RUNTIME_DIR/myshell-power-down
+   screen_on() { for i in 1 2 3 4 5 6; do swaymsg output '*' power on >/dev/null; sleep 0.4
+     swaymsg -r -t get_outputs | grep -q '"power": true' && break; done; }
+   case "$1" in
+     press)
+       token="$$ $(date +%s)"; echo "$token" > "$down"
+       ( sleep 0.5
+         [ "$(cat "$down" 2>/dev/null)" = "$token" ] || exit 0
+         echo held > "$down"
+         swaymsg -r -t get_outputs | grep -q '"power": true' || screen_on
+         pkill -USR1 -f '^[^ ]*/myshell-backend( |$)'   # tell the interface: open the menu
+       ) </dev/null >/dev/null 2>&1 & ;;
+     release)
+       [ -f "$down" ] || exit 0
+       if [ "$(cat "$down")" = held ]; then rm -f "$down"; exit 0; fi
+       rm -f "$down"
+       if swaymsg -r -t get_outputs | grep -q '"power": true'; then swaymsg output '*' power off >/dev/null; else screen_on; fi ;;
+   esac
+   ```
+   The signal is one way to reach your interface; a socket or file works too. BusyBox's `pkill -x` compares the **whole command path**, not the process name, so `pkill -x myshell-backend` matches nothing: match the command line with `-f`, anchored so it can't match the script itself. Over the lock screen, offer only Restart and Power off: signing out from there leaves the lock.
+
 Don't rely on the key reaching your interface as a key press: with the screen off it may not, and the phone then can't be woken. If the interface needs to know (to lock, say), have it follow the output's state: `swaymsg -m -t subscribe '["output"]'` prints a line whenever it changes.
+
+## The login screen runs Chatty too
+
+The login screen (Phrog) runs a small session of its own as the `greetd` user, and that session starts the XDG autostart entries, **Chatty's and GNOME Calls' daemons** among them. Chatty takes every SMS off the modem into its database and deletes it from the modem: here into `/var/lib/greetd/.purple/chatty/db/chatty-history.db`, where nobody reads it. An interface that reads SMS from ModemManager then sees nothing. It only takes a moment at the login screen (a log out, a greetd restart).
+
+Turn both off for the login screen's user only; your Phosh session keeps them:
+
+```sh
+sudo mkdir -p /var/lib/greetd/.config/systemd/user /var/lib/greetd/.config/autostart
+sudo ln -sf /dev/null /var/lib/greetd/.config/systemd/user/sm.puri.Chatty-daemon.service
+sudo ln -sf /dev/null /var/lib/greetd/.config/systemd/user/calls-daemon.service
+printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=off on the login screen' 'Hidden=true' \
+  | sudo tee /var/lib/greetd/.config/autostart/sm.puri.Chatty-daemon.desktop \
+    /var/lib/greetd/.config/autostart/org.gnome.Calls-daemon.desktop >/dev/null
+sudo chown -R greetd:greetd /var/lib/greetd/.config
+```
+
+A message Chatty already took can be read back from its database with Python's `sqlite3` (tables `messages` and `users`; `messages.body`, `messages.time`, the sender in `users.username`). Phosh's own Chatty does the same in your session, into `~/.purple/chatty/db/`: if you switch between Phosh and your session, read that database too, or turn Chatty's daemon off there.
+
+## Restarting the session
+
+To run a new build of your interface, restart greetd. With an autologin (`initial_session` in greetd's config), greetd starts it only **once per boot**: it leaves `/run/greetd.run` behind, and a restart then shows the login screen instead (with Chatty, above). Remove the marker first, and run the restart from a transient unit so it survives the session it ends:
+
+```sh
+sudo systemd-run --on-active=1 --unit=restart-session sh -c 'rm -f /run/greetd.run; systemctl restart greetd'
+```
 
 ## Logs and screenshots
 
@@ -115,4 +171,4 @@ Log out (`swaymsg exit` over SSH, or a way out in your interface) and pick Phosh
 
 ## Last verified
 
-Not yet verified as written: the example session (sway and Chromium as an app window) is to be run on excalibur before this guide is published. The pieces it comes from (the entry and launcher, sway at scale 2 with touch mapped, PulseAudio, the inhibitor and the power key script, `systemd-cat`, logind brightness, `grim` on the newest socket) ran on excalibur with postmarketOS v26.06 from 2026-11-21 to 2026-11-22.
+Not yet verified as written: the example session (sway and Chromium as an app window) is to be run on excalibur before this guide is published. The pieces it comes from (the entry and launcher, sway at scale 2 with touch mapped, PulseAudio, the inhibitor and the power key script, `systemd-cat`, logind brightness, `grim` on the newest socket) ran on excalibur with postmarketOS v26.06 from 2026-11-21 to 2026-11-22. The power key's hold, Chatty on the login screen and the greetd restart: 2026-11-28, in the LightOS session.
