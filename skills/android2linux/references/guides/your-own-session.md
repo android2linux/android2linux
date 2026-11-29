@@ -103,7 +103,7 @@ With Phosh gone, nobody claims the power key, and logind's default for a short p
 
 4. Optionally, a **hold** for a power menu, as on Android: bind the release too, and let the script time the press. A release within half a second is a short press (the toggle above); a press still down after half a second is a hold, which wakes the screen and tells your interface. Holding for many seconds still powers the phone off in hardware (the PMIC's own reset), which stays the way out of a frozen screen.
    ```
-   bindsym --locked XF86PowerOff exec ~/.local/opt/myshell/power-key press
+   bindsym --locked --no-repeat XF86PowerOff exec ~/.local/opt/myshell/power-key press
    bindsym --locked --release XF86PowerOff exec ~/.local/opt/myshell/power-key release
    ```
    ```sh
@@ -113,6 +113,7 @@ With Phosh gone, nobody claims the power key, and logind's default for a short p
      swaymsg -r -t get_outputs | grep -q '"power": true' && break; done; }
    case "$1" in
      press)
+       [ -f "$down" ] && exit 0   # a press is already being timed
        token="$$ $(date +%s)"; echo "$token" > "$down"
        ( sleep 0.5
          [ "$(cat "$down" 2>/dev/null)" = "$token" ] || exit 0
@@ -127,7 +128,7 @@ With Phosh gone, nobody claims the power key, and logind's default for a short p
        if swaymsg -r -t get_outputs | grep -q '"power": true'; then swaymsg output '*' power off >/dev/null; else screen_on; fi ;;
    esac
    ```
-   The signal is one way to reach your interface; a socket or file works too. BusyBox's `pkill -x` compares the **whole command path**, not the process name, so `pkill -x myshell-backend` matches nothing: match the command line with `-f`, anchored so it can't match the script itself. Over the lock screen, offer only Restart and Power off: signing out from there leaves the lock.
+   `--no-repeat` matters: sway repeats a held key's binding, and a repeat would replace the "held" marker, so the release would count as a short press and turn the screen off under the menu (sway 1.12 has the flag; the script's guard covers versions without it). The signal is one way to reach your interface; a socket or file works too. BusyBox's `pkill -x` compares the **whole command path**, not the process name, so `pkill -x myshell-backend` matches nothing: match the command line with `-f`, anchored so it can't match the script itself. Over the lock screen, offer only Restart and Power off: signing out from there leaves the lock.
 
 Don't rely on the key reaching your interface as a key press: with the screen off it may not, and the phone then can't be woken. If the interface needs to know (to lock, say), have it follow the output's state: `swaymsg -m -t subscribe '["output"]'` prints a line whenever it changes.
 
