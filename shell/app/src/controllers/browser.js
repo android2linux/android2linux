@@ -452,6 +452,18 @@ class Browser extends Controller {
     this.showTabs.value = !this.showTabs.value;
   }
 
+  /**
+   * A tab whose site refuses to be framed in a plain browser tab, shown as the page that opens it in
+   * a new tab: it has finished loading, and the journal says so once.
+   * @param {string} id
+   */
+  shownOutside(id) {
+    const tab = this.get(id);
+    if (tab === null || !tab.loading) return;
+    this.log("info", "tab outside " + tab.url);
+    this._update(id, { loading: false, title: hostForTab(tab.url) });
+  }
+
   /** @param {string} id */
   started(id) {
     const tab = this.get(id);

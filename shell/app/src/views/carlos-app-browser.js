@@ -3,7 +3,9 @@ import { element, html, key, nothing } from "@lightstart/light/html";
 import browser from "../controllers/browser.js";
 import system from "../controllers/system.js";
 import { splitAddress } from "../lib/address.js";
-import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor } from "../lib/browser.js";
+import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
+import { APPS_AND_SITES } from "../lib/catalog.js";
+import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
 /** @import { DownloadItem } from "../lib/browser.js" */
@@ -255,11 +257,37 @@ class BrowserApp extends View {
     `;
   }
 
+  /** @param {BrowserTab} tab @returns {boolean} */
+  _outside(tab) {
+    return !hasControlledFrame() && tab.url.length > 0 && !opensInFrame(tab.url, FRAMEABLE_HOSTS);
+  }
+
+  /** @param {BrowserTab} tab @param {string} style */
+  outside(tab, style) {
+    const host = hostOf(tab.url).replace(/^www\./, "");
+    const site = siteForHost(hostOf(tab.url));
+    const entry = site === null ? undefined : APPS_AND_SITES.find((item) => item.url === site.url);
+    const name = site?.name ?? host;
+    return html`
+      <div class="view outside" data-outside=${tab.id} style=${style}>
+        <div class="outside-card">
+          <span class="outside-mark" style=${"background:" + (entry?.bg ?? colourFor(tab.url))}>
+            ${entry?.glyph !== undefined ? html`<lc-icon name=${"os-" + entry.glyph}></lc-icon>` : html`<b>${entry?.text ?? letterFor(tab.url)}</b>`}
+          </span>
+          <h2>${name} opens in a new tab</h2>
+          <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>
+          <button type="button" class="outside-open" @click=${() => window.open(tab.url, "_blank", "noopener")}>Open ${host}</button>
+        </div>
+      </div>
+    `;
+  }
+
   /** @param {BrowserTab} tab */
   frame(tab) {
     if (tab.url.length === 0 && !tab.attachable) return nothing;
     const active = tab.id === browser.activeId.value;
     const style = "display:" + (active ? "block" : "none") + ";";
+    if (this._outside(tab)) return this.outside(tab, style);
     const src = !tab.attached && tab.url.length > 0 ? { src: tab.url } : {};
     if (hasControlledFrame()) return element("controlledframe", {
         class: "view",
@@ -609,6 +637,7 @@ class BrowserApp extends View {
         else frame.setAttribute("src", tab.url);
     }
     for (const tab of browser.tabs.value) {
+      if (this._outside(tab)) browser.shownOutside(tab.id);
       const frame = this._frameFor(tab.id);
       if (frame === null) continue;
       this._installFrame(tab, frame);

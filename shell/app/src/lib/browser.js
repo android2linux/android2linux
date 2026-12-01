@@ -49,6 +49,27 @@ export const hostOf = (url) => {
 };
 
 /**
+ * Whether a page may show `url` inside an iframe: an empty tab or a page that is not a web site
+ * always, a site only when its host, or a host it belongs to, is one of `hosts` (lib/frameable.js).
+ * @param {string} url
+ * @param {readonly string[]} hosts
+ * @returns {boolean}
+ */
+export const opensInFrame = (url, hosts) => {
+  if (url.length === 0) return true;
+  /** @type {URL} */
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return true;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return true;
+  const host = parsed.hostname.toLowerCase();
+  return hosts.some((allowed) => host === allowed || host.endsWith("." + allowed));
+};
+
+/**
  * What a tab is called: its host, else the URL itself, else the empty tab's name.
  * @param {string} url
  * @returns {string}

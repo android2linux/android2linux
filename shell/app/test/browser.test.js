@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { colourFor, downloadIcon, downloadMeta, formatBytes, hostForTab, hostOf, isBlockedHost, letterFor, shortcutFor } from "../src/lib/browser.js";
+import { colourFor, downloadIcon, downloadMeta, formatBytes, hostForTab, hostOf, isBlockedHost, letterFor, opensInFrame, shortcutFor } from "../src/lib/browser.js";
 
 describe("hostOf", () => {
   it("reads the host name, lowercased", () => {
@@ -79,5 +79,27 @@ describe("isBlockedHost", () => {
     assert.equal(isBlockedHost("tracker.doubleclick.net", blocked), true);
     assert.equal(isBlockedHost("notexample.com", blocked), false);
     assert.equal(isBlockedHost("example.org", blocked), false);
+  });
+});
+
+describe("opensInFrame", () => {
+  const hosts = ["lobste.rs", "en.wikipedia.org"];
+
+  it("frames a site that allows it, and its subdomains", () => {
+    assert.equal(opensInFrame("https://lobste.rs/t/linux", hosts), true);
+    assert.equal(opensInFrame("https://en.wikipedia.org/wiki/Linux", hosts), true);
+    assert.equal(opensInFrame("https://m.lobste.rs/", hosts), true);
+  });
+
+  it("does not frame a site it does not know", () => {
+    assert.equal(opensInFrame("https://news.ycombinator.com/", hosts), false);
+    assert.equal(opensInFrame("https://wikipedia.org/", hosts), false);
+    assert.equal(opensInFrame("https://evil-lobste.rs/", hosts), false);
+  });
+
+  it("always frames an empty tab or a page that is not a web site", () => {
+    assert.equal(opensInFrame("", hosts), true);
+    assert.equal(opensInFrame("about:blank", hosts), true);
+    assert.equal(opensInFrame("not a url", hosts), true);
   });
 });

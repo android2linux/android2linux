@@ -17,6 +17,7 @@
 @import "./styles/onboarding.css";
 @import "./styles/start-compact.css";
 @import "./styles/browser-compact.css";
+@import "./styles/browser-outside.css";
 @import "./styles/messages.css";
 @import "./styles/phone.css";
 @import "./styles/tasks.css";

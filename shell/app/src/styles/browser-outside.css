@@ -1,0 +1,49 @@
+/* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
+   own error, the shell's page that opens it in a new tab. On carlOS controlled frames show every
+   site, so this is never drawn there. */
+.views .view.outside {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #111111;
+  color: #fff;
+  font-family: var(--font);
+}
+.outside-card {
+  max-width: 320px;
+  text-align: center;
+}
+.outside-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  color: #fff;
+}
+.outside-mark lc-icon {
+  width: 32px;
+  height: 32px;
+}
+.outside-mark b {
+  font: 600 30px/1 var(--font);
+}
+.outside-card h2 {
+  margin: 0 0 10px;
+  font: 300 24px/1.2 var(--font);
+}
+.outside-card p {
+  margin: 0 0 24px;
+  font: 400 14px/1.5 var(--font);
+  color: rgba(255, 255, 255, 0.72);
+}
+.outside-open {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--accent, #2d7dff);
+  color: var(--on-accent, #fff);
+  font: 600 14px/1 var(--font);
+  cursor: pointer;
+}
