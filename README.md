@@ -10,14 +10,6 @@ Your phone is a computer you paid for, and Google still decides what runs on it.
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/carlos-start.webp" width="200" alt="Start: the person, messages, today's tasks, music and sites as live tiles"> | <img src="docs/images/carlos-ask.webp" width="200" alt="Search, with every app under the field"> | <img src="docs/images/carlos-music.webp" width="200" alt="Music"> | <img src="docs/images/carlos-messages.webp" width="200" alt="Messages"> |
 
-| | |
-|---|---|
-| replaces | Android, on phones you already own |
-| theme | Something new, or something you already know |
-| apps | Whatever you want: built in, from the web, or your own |
-| next | Ask the phone for an app, and it makes one |
-| status | Prototype |
-
 carlOS runs on Linux: [postmarketOS](https://postmarketos.org) on the phone, NixOS in its own images. Getting Linux onto a phone in the first place is half the work, so this repository holds both: carlOS itself, and the guides, phone notes and agent skill for turning an Android phone into a Linux pocket computer you control.
 
 This repository was **android2linux** until the project was renamed carlOS: its guides, phone notes and apps carry on here, and its agent skill is now [`skills/carlos`](skills/carlos/SKILL.md).
