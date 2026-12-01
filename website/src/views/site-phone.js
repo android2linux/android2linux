@@ -1,7 +1,8 @@
 /**
  * @file The live phone: the carlOS app (its own build, at the `os` argument's address,
  * os.trycarlos.dev unless the query names another) in a flat frame, sized to the window's height,
- * opened on the demo backend, set up and in the look `phone` names.
+ * opened on the demo backend, set up and in the look `phone` names. The prerendered page carries the
+ * default address; once it runs, the frame follows the page's own arguments.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
@@ -22,6 +23,12 @@ class SitePhone extends View {
     fit();
     window.addEventListener("resize", fit);
     this.$own(() => window.removeEventListener("resize", fit));
+  }
+
+  updated() {
+    const frame = this.querySelector("iframe");
+    const wanted = this.source();
+    if (frame !== null && frame.getAttribute("src") !== wanted) frame.setAttribute("src", wanted);
   }
 
   source() {
