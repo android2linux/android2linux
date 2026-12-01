@@ -1,0 +1,19 @@
+# Contributor: carlOS <https://github.com/trycarlos/carlos>
+# Maintainer: carlOS <https://github.com/trycarlos/carlos>
+#
+# carlOS as a postmarketOS interface: what `pmbootstrap init` offers as the UI "carlos", and what
+# carlOS's ready-made images are built with. The phone starts in carlOS; Phrog stays as the
+# login screen behind it.
+pkgname=postmarketos-ui-carlos
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="carlOS: a phone interface with live tiles, its own apps and a browser (experimental)"
+url="https://trycarlos.dev"
+arch="aarch64"
+license="MIT"
+depends="carlos carlos-autologin postmarketos-base-ui"
+options="!check pmb:gpu-accel"
+
+package() {
+	mkdir -p "$pkgdir"
+}

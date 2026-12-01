@@ -1,0 +1,20 @@
+#!/bin/sh
+# scripts/make-package-key: the key that signs carlOS's apk packages and their index, made once on
+# the Mac. The private key goes to ~/.carlos-keys/apk/carlos-packages.rsa (0700; CARLOS_KEYS names
+# another place) and never leaves it except into the builder for a build; the public key goes to
+# keys/carlos-packages.rsa.pub, which a phone puts in /etc/apk/keys to trust the packages.
+set -eu
+cd "$(dirname "$0")/.."
+dest=${CARLOS_KEYS:-$HOME/.carlos-keys}/apk
+key=$dest/carlos-packages.rsa
+if [ -e "$key" ]; then
+  echo "the package key is already in $dest" >&2
+  exit 1
+fi
+mkdir -p "$dest"
+chmod 700 "$dest"
+openssl genrsa -out "$key" 4096 2>/dev/null
+chmod 600 "$key"
+openssl rsa -in "$key" -pubout -out "$key.pub" 2>/dev/null
+cp "$key.pub" keys/carlos-packages.rsa.pub
+echo "made $key; the public key is keys/carlos-packages.rsa.pub: commit it"

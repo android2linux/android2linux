@@ -1,0 +1,31 @@
+#!/bin/sh
+# Starts the phone in carlOS, or stops doing so: `autologin on` makes greetd log the phone's user
+# in once at boot, into carlOS (its initial_session, in a copy of Phrog's config at
+# /etc/greetd/carlos.toml that a drop-in points greetd at); when the session ends, Phrog comes
+# back. `autologin off` takes it out. carlos-autologin runs it on install and removal. The user is
+# postmarketOS's (uid 10000), else the first ordinary user.
+set -eu
+config=/etc/greetd/carlos.toml
+dropin=/etc/systemd/system/greetd.service.d/zz-carlos.conf
+case "${1:-}" in
+  on)
+    user=$(getent passwd 10000 | cut -d: -f1)
+    [ -n "$user" ] || user=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+    [ -n "$user" ] || { echo "carlos autologin: no user to log in" >&2; exit 1; }
+    [ -f /etc/phrog/greetd-config.toml ] || { echo "carlos autologin: no /etc/phrog/greetd-config.toml" >&2; exit 1; }
+    { cat /etc/phrog/greetd-config.toml
+      printf '\n# The user logged in once at boot, into carlOS (carlos-autologin).\n[initial_session]\ncommand = "/usr/bin/carlos-session"\nuser = "%s"\n' "$user"
+    } > "$config.new"
+    mv "$config.new" "$config"
+    mkdir -p "$(dirname "$dropin")"
+    printf '[Service]\nExecStart=\nExecStart=greetd -c %s\n' "$config" > "$dropin"
+    ;;
+  off)
+    rm -f "$config" "$dropin"
+    ;;
+  *)
+    echo "usage: $0 on|off" >&2
+    exit 2
+    ;;
+esac
+command -v systemctl >/dev/null && systemctl daemon-reload 2>/dev/null || true

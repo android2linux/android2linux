@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=carlOS
+Comment=The carlOS interface (its power menu leads back to the login screen)
+Exec=/usr/bin/carlos-session
+Type=Application

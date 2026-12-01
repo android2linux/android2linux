@@ -1,0 +1,4 @@
+#!/bin/sh
+# The carlOS session, as the login screen starts it: the packaged build in /usr/lib/carlos. State
+# (the browser's profile, the person, the tasks) is kept in ~/.local/share/carlos.
+exec /usr/lib/carlos/session.sh /usr/lib/carlos

@@ -1,0 +1,53 @@
+# Contributor: carlOS <https://github.com/trycarlos/carlos>
+# Maintainer: carlOS <https://github.com/trycarlos/carlos>
+#
+# carlOS as a session on postmarketOS's login screen. The binaries are built once, outside abuild
+# (phone/build.sh: the backend cross-compiled by scriptc, the page by light, chromium-launch by
+# zig, all static), and released as carlos-$pkgver-aarch64.tar.gz; this package lays them out
+# under /usr/lib/carlos with the session that starts them (phone/session.sh).
+pkgname=carlos
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="carlOS, a phone interface on Linux: live tiles, its own apps and a browser (experimental)"
+url="https://trycarlos.dev"
+arch="aarch64"
+license="MIT"
+depends="
+	chromium
+	dbus
+	greetd
+	greetd-phrog
+	gst-plugins-good
+	gstreamer-tools
+	libcamera-gstreamer
+	pulseaudio
+	sway
+	xdg-desktop-portal
+	xdg-desktop-portal-wlr
+	"
+subpackages="$pkgname-autologin:autologin:noarch"
+install="$pkgname-autologin.post-install $pkgname-autologin.pre-deinstall"
+source="carlos-$pkgver-aarch64.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-aarch64.tar.gz
+	session.sh
+	carlos-session
+	carlos.desktop
+	autologin
+	"
+# Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
+options="!check !strip !tracedeps"
+builddir="$srcdir/phone-exp"
+
+package() {
+	mkdir -p "$pkgdir"/usr/lib/carlos
+	cp -R "$builddir"/bin "$builddir"/share "$builddir"/commit "$pkgdir"/usr/lib/carlos/
+	install -Dm755 "$srcdir"/session.sh "$pkgdir"/usr/lib/carlos/session.sh
+	install -Dm755 "$srcdir"/autologin "$pkgdir"/usr/lib/carlos/autologin
+	install -Dm755 "$srcdir"/carlos-session "$pkgdir"/usr/bin/carlos-session
+	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
+}
+
+autologin() {
+	pkgdesc="Start the phone in carlOS: the login screen logs the user in once at boot"
+	depends="$pkgname=$pkgver-r$pkgrel greetd-phrog"
+	mkdir -p "$subpkgdir"
+}
