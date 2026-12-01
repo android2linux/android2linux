@@ -1,0 +1,519 @@
+/* Compact (phones; html[data-size="compact"], set by shell/size.js): the taskbar becomes a status
+   bar on top and the navigation bar floating at the bottom (Apps, Home, Back), an app fills the
+   screen under the status bar, one at a time, and Start is the home screen behind the apps. The same pieces as the desktop, arranged for touch
+   (design/GUIDELINES.md, the concepts at each size). */
+
+/* Nothing draws a scrollbar on a phone: a list moves under the finger. Scrolling still works,
+   by touch; only the mark is gone (websites keep Chromium's overlay marks, in their own frames). */
+html[data-size="compact"],
+html[data-size="compact"] * {
+  scrollbar-width: none;
+}
+html[data-size="compact"]::-webkit-scrollbar,
+html[data-size="compact"] *::-webkit-scrollbar {
+  display: none;
+}
+
+.statusbar,
+.navbar {
+  display: none;
+}
+
+/* The floating bar's height, inset and the room an app keeps clear under it come from the design's
+   tokens (--navbar, --navbar-inset, --navbar-clear). */
+:root[data-size="compact"] {
+  /* The status bar's height is the design's (44 px): room at the top for the camera and the edge. */
+  --status: var(--statusbar);
+}
+
+/* The system bar. */
+[data-size="compact"] #taskbar,
+[data-size="compact"] #desktop-icons {
+  display: none;
+}
+[data-size="compact"] .statusbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status);
+  padding: 0 var(--margin);
+  /* The app in front's top colour and a text colour that reads on it (shell/blend.js). */
+  background: var(--status-bg, var(--bar));
+  color: var(--status-fg, var(--text));
+  font: 600 14px/1 var(--font);
+  /* A drag down here opens quick settings; without this Chromium takes it as a scroll. */
+  touch-action: none;
+}
+[data-size="compact"] body.home .statusbar,
+[data-size="compact"] body:has(#quicksettings.open) .statusbar,
+[data-size="compact"] body:has(#switcher:not([hidden])) .statusbar {
+  background: transparent;
+  color: var(--text);
+}
+
+/* The navigation bar (design/GUIDELINES.md): transparent, as on Android: three icons sharing its
+   width, 12 px from the sides and the bottom, 52 px, over the app's own ground or the wallpaper. */
+[data-size="compact"] .navbar {
+  position: absolute;
+  left: var(--navbar-inset);
+  right: var(--navbar-inset);
+  bottom: var(--navbar-inset);
+  z-index: 46;
+  display: flex;
+  height: var(--navbar);
+  background: transparent;
+  touch-action: manipulation;
+}
+[data-size="compact"] .navbar button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  color: var(--nav-fg, var(--text));
+}
+[data-size="compact"] body.home .navbar button,
+[data-size="compact"] body.keyboard-open .navbar button,
+[data-size="compact"] body:has(#quicksettings.open) .navbar button,
+[data-size="compact"] body:has(#switcher:not([hidden])) .navbar button {
+  color: var(--text);
+}
+[data-size="compact"] .navbar button svg {
+  width: 22px;
+  height: 22px;
+}
+[data-size="compact"] .navbar button:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+[data-size="compact"] body.keyboard-open .navbar button:last-child {
+  color: var(--accent);
+}
+
+/* An app: the whole screen between the bars, one shown at a time; no caption buttons, no edges
+   to resize (the window manager's inline position is overruled). */
+[data-size="compact"] #windows {
+  top: var(--status);
+  bottom: 0;
+}
+/* The app runs to the bottom edge behind the floating bar and keeps the bar's room clear. */
+[data-size="compact"] .fwin .win-content {
+  padding-bottom: var(--navbar-clear);
+  /* The strip under the transparent bar has the colour of the app's last thing (shell/blend.js). */
+  background: var(--blend, var(--surface));
+}
+[data-size="compact"] .fwin {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  box-shadow: none;
+}
+[data-size="compact"] .fwin:not(.focused) {
+  visibility: hidden;
+}
+[data-size="compact"] .fwin .caption,
+[data-size="compact"] .fwin .rz {
+  display: none;
+}
+
+/* Start, the home screen: full screen behind the apps, one column, scrolling. */
+[data-size="compact"] .menu {
+  left: 0;
+  right: 0;
+  top: var(--status);
+  bottom: var(--navbar-clear);
+  z-index: 4;
+  grid-template-columns: 1fr;
+  width: auto;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  background: transparent;
+  box-shadow: none;
+}
+[data-size="compact"] .menu .rail {
+  display: none;
+}
+
+/* Start, Compact (the Start board in design/mobile): the tiles in four columns of a quarter of the
+   width, scrolling, the first group without its heading, no list of all apps; the dock row under
+   them. A unit is a quarter of what the margins and the three gaps leave. */
+.menu .dock {
+  display: none;
+}
+[data-size="compact"] .menu {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-size="compact"] .menu .list {
+  display: none;
+}
+[data-size="compact"] .menu .tilescol {
+  /* The unit comes from the column's own width (container units), which the page's zoom keeps
+     right where viewport units would not. Start fits the screen: the rows do not scroll. */
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px var(--margin) 0;
+}
+[data-size="compact"] .menu .groups {
+  --unit: calc((100cqw - 3 * var(--tile-gap)) / 4);
+  /* The top block and the apps and sites read as one grid: the same gap between the groups as
+     between their rows. */
+  gap: var(--tile-gap);
+}
+[data-size="compact"] .menu .groups > :first-child h2 {
+  display: none;
+}
+
+/* The phone's Start and the desktop's panel are different lists of tiles: the phone's top block
+   and sites come first in the DOM, the desktop's Everyday and pinned ones after it. */
+.menu .compact-group {
+  display: none;
+}
+[data-size="compact"] .menu .compact-group {
+  display: block;
+}
+[data-size="compact"] .menu .desktop-group {
+  display: none;
+}
+[data-size="compact"] .menu .compact-group h2 {
+  margin: 14px 0 8px;
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--text2);
+}
+[data-size="compact"] .menu .tiles {
+  grid-template-columns: repeat(4, var(--unit));
+  grid-auto-rows: var(--unit);
+}
+[data-size="compact"] .menu .tile.w .glyph {
+  width: var(--unit);
+}
+[data-size="compact"] .menu .tile.has-glyph .live,
+[data-size="compact"] .menu .tile .has-glyph .live {
+  left: var(--unit) !important;
+}
+[data-size="compact"] .menu .tile .live .big {
+  font-size: 24px;
+  white-space: nowrap;
+}
+/* A 1×1 tile is a quarter of 360 px on the phone: names like "Hacker News" only fit closer in. */
+[data-size="compact"] .menu .tile .name {
+  left: 6px;
+  right: 3px;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-size="compact"] .menu .tile:not(.w) .name {
+  letter-spacing: -0.02em;
+  font-size: 11.5px;
+}
+[data-size="compact"] .menu .tile:active {
+  transform: scale(0.97);
+}
+[data-size="compact"] .menu .tile .count {
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  box-shadow: inset 0 0 0 2px var(--text);
+  font: 700 12px/1 var(--font);
+}
+[data-size="compact"] .menu .dock {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  height: 60px;
+  padding: 8px var(--margin) 4px;
+  margin: 0;
+}
+[data-size="compact"] .menu .dock-app {
+  display: grid;
+  place-items: center;
+  width: 48px;
+}
+[data-size="compact"] .menu .dock-app .app-icon {
+  width: 48px;
+  height: 48px;
+}
+[data-size="compact"] .menu .dock-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  background: rgba(16, 18, 24, 0.86);
+  color: var(--text2);
+}
+[data-size="compact"] .menu .dock-search svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .menu .dock-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  /* A pixel under body, so "Search or type an address" fits at a phone's width. */
+  font: var(--type-body);
+  font-size: 14px;
+}
+
+/* Apps at Compact have no title bar: their places and commands are drawn inside them. */
+[data-size="compact"] .fwin {
+  grid-template-rows: 1fr;
+}
+[data-size="compact"] .fwin .titlebar {
+  display: none;
+}
+
+/* The browser, Compact (the Browser and Tabs boards): the page full height, the bar under it with
+   back, the address and its blocked count, the tab counter and More. Forward, reload, the zoom
+   and downloads leave the bar (More holds them). */
+.toolbar .tabs-count {
+  display: none;
+}
+[data-size="compact"] .browser-app .toolbar {
+  order: 3;
+  height: 56px;
+  gap: 4px;
+  padding: 0 4px;
+  background: var(--bar);
+}
+[data-size="compact"] .browser-app .progress {
+  order: 2;
+}
+[data-size="compact"] .browser-app .toolbar .nb {
+  width: 44px;
+  height: 44px;
+}
+[data-size="compact"] .browser-app .toolbar .nb[aria-label="Forward"],
+[data-size="compact"] .browser-app .toolbar .nb[aria-label="Reload"],
+[data-size="compact"] .browser-app .toolbar .nb[aria-label="Stop"],
+[data-size="compact"] .browser-app .toolbar #downloads,
+[data-size="compact"] .browser-app .toolbar .zoom-badge {
+  display: none;
+}
+[data-size="compact"] .browser-app .toolbar .address-field {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+[data-size="compact"] .browser-app .toolbar .tabs-count {
+  display: grid;
+  place-items: center;
+  font: var(--type-label);
+  font-weight: 600;
+  color: var(--text);
+}
+[data-size="compact"] .browser-app .toolbar .tabs-count::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+[data-size="compact"] .browser-app .toolbar .tabs-count {
+  position: relative;
+}
+
+/* The tabs page: big lowercase pivot words, the tabs as cards in two columns, New tab at the
+   bottom. */
+.tabs-page[hidden] {
+  display: none;
+}
+[data-size="compact"] .browser-app.tabs-open .views,
+[data-size="compact"] .browser-app.tabs-open .progress {
+  display: none;
+}
+[data-size="compact"] .tabs-page {
+  order: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+[data-size="compact"] .tabs-page .pivots {
+  display: flex;
+  gap: 24px;
+  padding: 8px var(--margin) 12px;
+}
+[data-size="compact"] .tabs-page .pivots h1 {
+  margin: 0;
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+  color: var(--text);
+}
+[data-size="compact"] .tab-cards {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 220px;
+  gap: 12px;
+  padding: 0 var(--margin) 12px;
+  align-content: start;
+}
+[data-size="compact"] .tab-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+}
+[data-size="compact"] .tab-card.on {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+[data-size="compact"] .tab-card:active {
+  transform: scale(0.97);
+}
+[data-size="compact"] .tab-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-left: 10px;
+  background: var(--raised);
+  font: var(--type-label);
+}
+[data-size="compact"] .tab-card-head .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-size="compact"] .tab-card-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text2);
+  font-size: 18px;
+  text-align: center;
+}
+[data-size="compact"] .tab-card-body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: var(--text3);
+  font: var(--type-caption);
+  overflow: hidden;
+  text-align: center;
+}
+[data-size="compact"] .tabs-new {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin: 8px 0 16px;
+  padding: 0 24px;
+  background: var(--accent);
+  color: #fff;
+  font: var(--type-label);
+  font-weight: 600;
+}
+[data-size="compact"] .tabs-new svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The status bar's state: Wi-Fi, then the battery's level and a small gauge. */
+[data-size="compact"] .statusbar-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-size="compact"] .statusbar-state [hidden] {
+  display: none;
+}
+/* The mobile network: four bars of rising height, filled by the signal, then its technology in
+   small text; the whole mark dims when mobile data is not up. */
+[data-size="compact"] .statusbar .signal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+[data-size="compact"] .statusbar .signal .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+[data-size="compact"] .statusbar .signal .bars i {
+  width: 3px;
+  background: currentColor;
+  opacity: 0.35;
+}
+[data-size="compact"] .statusbar .signal .bars i:nth-child(1) {
+  height: 3px;
+}
+[data-size="compact"] .statusbar .signal .bars i:nth-child(2) {
+  height: 5px;
+}
+[data-size="compact"] .statusbar .signal .bars i:nth-child(3) {
+  height: 7px;
+}
+[data-size="compact"] .statusbar .signal .bars i:nth-child(4) {
+  height: 9px;
+}
+[data-size="compact"] .statusbar .signal .bars i.on {
+  opacity: 1;
+}
+[data-size="compact"] .statusbar .signal .tech {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+[data-size="compact"] .statusbar .signal.data-off {
+  opacity: 0.4;
+}
+[data-size="compact"] .statusbar .wifi svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+[data-size="compact"] .statusbar .battery {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-size="compact"] .statusbar .battery .gauge {
+  position: relative;
+  width: 20px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+[data-size="compact"] .statusbar .battery .gauge i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  bottom: 3px;
+  max-width: 14px;
+  background: currentColor;
+}
+[data-size="compact"] .statusbar .battery.charging .gauge i {
+  background: var(--accent);
+}
+[data-size="compact"] .statusbar .battery.low .gauge i {
+  background: #e5484d;
+}

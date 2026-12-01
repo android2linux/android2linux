@@ -1,0 +1,33 @@
+{
+  "name": "carlOS",
+  "short_name": "carlOS",
+  "version": "0.1.0",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "permissions_policy": {
+    "controlled-frame": [
+      "self"
+    ],
+    "cross-origin-isolated": [
+      "self"
+    ],
+    "ch-ua-high-entropy-values": [
+      "self"
+    ],
+    "geolocation": [
+      "self"
+    ]
+  }
+}

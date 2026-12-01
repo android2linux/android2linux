@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>the pop-up</title>
+<style>body{font:40px/1.5 sans-serif;margin:60px}</style>
+<body>
+<div id="s">pop-up: opener is …</div>
+<script>
+const has = !!window.opener;
+document.getElementById("s").textContent = "pop-up: opener is " + (has ? "present" : "null");
+if (has) window.opener.postMessage("hello from the pop-up", "*");
+</script>
+</body></html>

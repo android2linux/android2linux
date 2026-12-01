@@ -1,0 +1,718 @@
+{
+  "url": "http://127.0.0.1:35919/?boot=fast&backend=demo&setup=skip",
+  "viewport": {
+    "width": 360,
+    "height": 780,
+    "deviceScaleFactor": 2,
+    "mobile": true
+  },
+  "runs": 3,
+  "load": {
+    "metrics": {
+      "jsHeapUsedSize": 4988548,
+      "jsHeapTotalSize": 7077888,
+      "nodes": 2791,
+      "documents": 51,
+      "layoutCount": 14,
+      "recalcStyleCount": 33,
+      "layoutDuration": 0.020277,
+      "recalcStyleDuration": 0.065316,
+      "scriptDuration": 0.051197,
+      "taskDuration": 0.244732
+    },
+    "timing": {
+      "domContentLoaded": 87,
+      "load": 87.19999980926514,
+      "firstContentfulPaint": 368
+    }
+  },
+  "steps": [
+    {
+      "name": "unlock",
+      "metrics": {
+        "jsHeapUsedSize": 155828,
+        "jsHeapTotalSize": 262144,
+        "nodes": 117,
+        "documents": 8,
+        "layoutCount": 5,
+        "recalcStyleCount": 34,
+        "layoutDuration": 0.0019559999999999994,
+        "recalcStyleDuration": 0.017547,
+        "scriptDuration": 0.006706000000000004,
+        "taskDuration": 0.07688599999999998
+      },
+      "frames": {
+        "frames": 108,
+        "mean": 16.66574074074074,
+        "p95": 16.700000000000273,
+        "max": 16.800000000000182,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "open messages",
+      "metrics": {
+        "jsHeapUsedSize": -949424,
+        "jsHeapTotalSize": 524288,
+        "nodes": 894,
+        "documents": 0,
+        "layoutCount": 2,
+        "recalcStyleCount": 3,
+        "layoutDuration": 0.0036929999999999984,
+        "recalcStyleDuration": 0.009036000000000002,
+        "scriptDuration": 0.008803000000000005,
+        "taskDuration": 0.04885100000000003
+      },
+      "frames": {
+        "frames": 90,
+        "mean": 16.665555555555557,
+        "p95": 16.754999999999974,
+        "max": 16.800000000000182,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "home",
+      "metrics": {
+        "jsHeapUsedSize": 28256,
+        "jsHeapTotalSize": 0,
+        "nodes": 0,
+        "documents": 0,
+        "layoutCount": 1,
+        "recalcStyleCount": 25,
+        "layoutDuration": 0.0001370000000000017,
+        "recalcStyleDuration": 0.007939000000000002,
+        "scriptDuration": 0.002578999999999998,
+        "taskDuration": 0.031925999999999954
+      },
+      "frames": {
+        "frames": 72,
+        "mean": 16.66666666666667,
+        "p95": 16.799999999999933,
+        "max": 16.800000000000182,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "open music",
+      "metrics": {
+        "jsHeapUsedSize": 178452,
+        "jsHeapTotalSize": 0,
+        "nodes": 359,
+        "documents": 4,
+        "layoutCount": 1,
+        "recalcStyleCount": 2,
+        "layoutDuration": 0.0007300000000000015,
+        "recalcStyleDuration": 0.011656,
+        "scriptDuration": 0.0062409999999999966,
+        "taskDuration": 0.041002999999999956
+      },
+      "frames": {
+        "frames": 90,
+        "mean": 16.665555555555553,
+        "p95": 16.75500000000043,
+        "max": 16.800000000000182,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "home again",
+      "metrics": {
+        "jsHeapUsedSize": 30060,
+        "jsHeapTotalSize": 0,
+        "nodes": 0,
+        "documents": 0,
+        "layoutCount": 1,
+        "recalcStyleCount": 23,
+        "layoutDuration": 0.0001549999999999989,
+        "recalcStyleDuration": 0.009901000000000007,
+        "scriptDuration": 0.002357999999999999,
+        "taskDuration": 0.03643000000000002
+      },
+      "frames": {
+        "frames": 72,
+        "mean": 16.666666666666668,
+        "p95": 16.700000000000728,
+        "max": 16.800000000000182,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "switcher",
+      "metrics": {
+        "jsHeapUsedSize": 42580,
+        "jsHeapTotalSize": 0,
+        "nodes": 23,
+        "documents": 0,
+        "layoutCount": 4,
+        "recalcStyleCount": 47,
+        "layoutDuration": 0.001780999999999991,
+        "recalcStyleDuration": 0.010988999999999999,
+        "scriptDuration": 0.0025650000000000117,
+        "taskDuration": 0.043489
+      },
+      "frames": {
+        "frames": 72,
+        "mean": 16.666666666666654,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000109,
+        "longFrames": 0
+      }
+    },
+    {
+      "name": "home from switcher",
+      "metrics": {
+        "jsHeapUsedSize": 25780,
+        "jsHeapTotalSize": 0,
+        "nodes": 0,
+        "documents": 0,
+        "layoutCount": 3,
+        "recalcStyleCount": 13,
+        "layoutDuration": 0.0002510000000000012,
+        "recalcStyleDuration": 0.0032139999999999946,
+        "scriptDuration": 0.0027689999999999937,
+        "taskDuration": 0.02647300000000008
+      },
+      "frames": {
+        "frames": 72,
+        "mean": 16.666666666666668,
+        "p95": 16.799999999999272,
+        "max": 16.799999999999272,
+        "longFrames": 0
+      }
+    }
+  ],
+  "raw": [
+    {
+      "load": {
+        "metrics": {
+          "jsHeapUsedSize": 5009912,
+          "jsHeapTotalSize": 7077888,
+          "nodes": 2791,
+          "documents": 51,
+          "layoutCount": 14,
+          "recalcStyleCount": 30,
+          "layoutDuration": 0.076858,
+          "recalcStyleDuration": 0.076012,
+          "scriptDuration": 0.057211,
+          "taskDuration": 0.35071
+        },
+        "timing": {
+          "domContentLoaded": 154.39999961853027,
+          "load": 154.59999990463257,
+          "firstContentfulPaint": 540
+        }
+      },
+      "steps": [
+        {
+          "name": "unlock",
+          "metrics": {
+            "jsHeapUsedSize": 155836,
+            "jsHeapTotalSize": 524288,
+            "nodes": 117,
+            "documents": 8,
+            "layoutCount": 5,
+            "recalcStyleCount": 36,
+            "layoutDuration": 0.0015960000000000002,
+            "recalcStyleDuration": 0.017075000000000007,
+            "scriptDuration": 0.006075999999999998,
+            "taskDuration": 0.07111799999999996
+          },
+          "frames": {
+            "frames": 108,
+            "mean": 16.666666666666668,
+            "p95": 16.700000000000273,
+            "max": 16.800000000000068,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open messages",
+          "metrics": {
+            "jsHeapUsedSize": -968072,
+            "jsHeapTotalSize": 786432,
+            "nodes": 894,
+            "documents": 0,
+            "layoutCount": 2,
+            "recalcStyleCount": 3,
+            "layoutDuration": 0.006943000000000005,
+            "recalcStyleDuration": 0.009036000000000002,
+            "scriptDuration": 0.008803000000000005,
+            "taskDuration": 0.04885100000000003
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.665555555555557,
+            "p95": 16.754999999999974,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home",
+          "metrics": {
+            "jsHeapUsedSize": 28256,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 25,
+            "layoutDuration": 0.00011600000000000499,
+            "recalcStyleDuration": 0.007822999999999997,
+            "scriptDuration": 0.002578999999999998,
+            "taskDuration": 0.031925999999999954
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.665277777777785,
+            "p95": 16.800000000000182,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open music",
+          "metrics": {
+            "jsHeapUsedSize": 178480,
+            "jsHeapTotalSize": 0,
+            "nodes": 359,
+            "documents": 4,
+            "layoutCount": 1,
+            "recalcStyleCount": 2,
+            "layoutDuration": 0.0006269999999999887,
+            "recalcStyleDuration": 0.011337,
+            "scriptDuration": 0.005865999999999996,
+            "taskDuration": 0.038218000000000085
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.665555555555553,
+            "p95": 16.800000000000182,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home again",
+          "metrics": {
+            "jsHeapUsedSize": 30060,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 23,
+            "layoutDuration": 0.00016200000000000936,
+            "recalcStyleDuration": 0.009233999999999992,
+            "scriptDuration": 0.002260999999999999,
+            "taskDuration": 0.03431699999999993
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.74500000000048,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "switcher",
+          "metrics": {
+            "jsHeapUsedSize": 42580,
+            "jsHeapTotalSize": 0,
+            "nodes": 23,
+            "documents": 0,
+            "layoutCount": 4,
+            "recalcStyleCount": 47,
+            "layoutDuration": 0.001780999999999991,
+            "recalcStyleDuration": 0.010988999999999999,
+            "scriptDuration": 0.0025650000000000117,
+            "taskDuration": 0.043489
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.665277777777774,
+            "p95": 16.80000000000009,
+            "max": 16.80000000000109,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home from switcher",
+          "metrics": {
+            "jsHeapUsedSize": 25780,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 3,
+            "recalcStyleCount": 12,
+            "layoutDuration": 0.00020600000000001173,
+            "recalcStyleDuration": 0.00248000000000001,
+            "scriptDuration": 0.0027689999999999937,
+            "taskDuration": 0.02600199999999997
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.665277777777774,
+            "p95": 16.799999999999272,
+            "max": 16.799999999999272,
+            "longFrames": 0
+          }
+        }
+      ]
+    },
+    {
+      "load": {
+        "metrics": {
+          "jsHeapUsedSize": 4988548,
+          "jsHeapTotalSize": 7340032,
+          "nodes": 2791,
+          "documents": 51,
+          "layoutCount": 14,
+          "recalcStyleCount": 33,
+          "layoutDuration": 0.020277,
+          "recalcStyleDuration": 0.065316,
+          "scriptDuration": 0.051197,
+          "taskDuration": 0.244732
+        },
+        "timing": {
+          "domContentLoaded": 84.7999997138977,
+          "load": 84.90000009536743,
+          "firstContentfulPaint": 368
+        }
+      },
+      "steps": [
+        {
+          "name": "unlock",
+          "metrics": {
+            "jsHeapUsedSize": 155828,
+            "jsHeapTotalSize": 262144,
+            "nodes": 117,
+            "documents": 8,
+            "layoutCount": 5,
+            "recalcStyleCount": 34,
+            "layoutDuration": 0.002180999999999999,
+            "recalcStyleDuration": 0.020428,
+            "scriptDuration": 0.007321000000000001,
+            "taskDuration": 0.07795599999999997
+          },
+          "frames": {
+            "frames": 108,
+            "mean": 16.66574074074074,
+            "p95": 16.799999999999955,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open messages",
+          "metrics": {
+            "jsHeapUsedSize": -949424,
+            "jsHeapTotalSize": 524288,
+            "nodes": 894,
+            "documents": 0,
+            "layoutCount": 2,
+            "recalcStyleCount": 3,
+            "layoutDuration": 0.0033229999999999996,
+            "recalcStyleDuration": 0.008777999999999994,
+            "scriptDuration": 0.008660000000000001,
+            "taskDuration": 0.04370200000000002
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.667777777777776,
+            "p95": 16.799999999999727,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home",
+          "metrics": {
+            "jsHeapUsedSize": 28256,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 25,
+            "layoutDuration": 0.0001370000000000017,
+            "recalcStyleDuration": 0.007939000000000002,
+            "scriptDuration": 0.0025010000000000032,
+            "taskDuration": 0.03128000000000003
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.66666666666667,
+            "p95": 16.700000000000728,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open music",
+          "metrics": {
+            "jsHeapUsedSize": 178412,
+            "jsHeapTotalSize": 262144,
+            "nodes": 359,
+            "documents": 4,
+            "layoutCount": 1,
+            "recalcStyleCount": 2,
+            "layoutDuration": 0.0008289999999999999,
+            "recalcStyleDuration": 0.011656,
+            "scriptDuration": 0.0062409999999999966,
+            "taskDuration": 0.041002999999999956
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.665555555555553,
+            "p95": 16.700000000000728,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home again",
+          "metrics": {
+            "jsHeapUsedSize": 30060,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 23,
+            "layoutDuration": 0.00012099999999999958,
+            "recalcStyleDuration": 0.01062500000000001,
+            "scriptDuration": 0.0026339999999999975,
+            "taskDuration": 0.04017100000000001
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.700000000000728,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "switcher",
+          "metrics": {
+            "jsHeapUsedSize": 42580,
+            "jsHeapTotalSize": 0,
+            "nodes": 23,
+            "documents": 0,
+            "layoutCount": 4,
+            "recalcStyleCount": 47,
+            "layoutDuration": 0.001920999999999999,
+            "recalcStyleDuration": 0.012090000000000004,
+            "scriptDuration": 0.0031059999999999977,
+            "taskDuration": 0.049537
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.799999999999272,
+            "max": 16.80000000000109,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home from switcher",
+          "metrics": {
+            "jsHeapUsedSize": 25792,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 3,
+            "recalcStyleCount": 13,
+            "layoutDuration": 0.0002510000000000012,
+            "recalcStyleDuration": 0.0032139999999999946,
+            "scriptDuration": 0.003158000000000008,
+            "taskDuration": 0.03007099999999996
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.745000000000072,
+            "max": 16.80000000000109,
+            "longFrames": 0
+          }
+        }
+      ]
+    },
+    {
+      "load": {
+        "metrics": {
+          "jsHeapUsedSize": 4985212,
+          "jsHeapTotalSize": 7077888,
+          "nodes": 2791,
+          "documents": 51,
+          "layoutCount": 14,
+          "recalcStyleCount": 37,
+          "layoutDuration": 0.019223,
+          "recalcStyleDuration": 0.055319,
+          "scriptDuration": 0.0394,
+          "taskDuration": 0.212425
+        },
+        "timing": {
+          "domContentLoaded": 87,
+          "load": 87.19999980926514,
+          "firstContentfulPaint": 336
+        }
+      },
+      "steps": [
+        {
+          "name": "unlock",
+          "metrics": {
+            "jsHeapUsedSize": 155552,
+            "jsHeapTotalSize": 262144,
+            "nodes": 117,
+            "documents": 8,
+            "layoutCount": 5,
+            "recalcStyleCount": 32,
+            "layoutDuration": 0.0019559999999999994,
+            "recalcStyleDuration": 0.017547,
+            "scriptDuration": 0.006706000000000004,
+            "taskDuration": 0.07688599999999998
+          },
+          "frames": {
+            "frames": 108,
+            "mean": 16.66574074074074,
+            "p95": 16.700000000000273,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open messages",
+          "metrics": {
+            "jsHeapUsedSize": -934648,
+            "jsHeapTotalSize": 524288,
+            "nodes": 894,
+            "documents": 0,
+            "layoutCount": 2,
+            "recalcStyleCount": 3,
+            "layoutDuration": 0.0036929999999999984,
+            "recalcStyleDuration": 0.011347999999999997,
+            "scriptDuration": 0.01083,
+            "taskDuration": 0.05460100000000001
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.665555555555557,
+            "p95": 16.700000000000273,
+            "max": 16.799999999999727,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home",
+          "metrics": {
+            "jsHeapUsedSize": 28496,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 24,
+            "layoutDuration": 0.00015000000000000083,
+            "recalcStyleDuration": 0.01186000000000001,
+            "scriptDuration": 0.003030999999999999,
+            "taskDuration": 0.04131000000000001
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.668055555555554,
+            "p95": 16.799999999999933,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "open music",
+          "metrics": {
+            "jsHeapUsedSize": 178452,
+            "jsHeapTotalSize": 0,
+            "nodes": 359,
+            "documents": 4,
+            "layoutCount": 1,
+            "recalcStyleCount": 2,
+            "layoutDuration": 0.0007300000000000015,
+            "recalcStyleDuration": 0.013896999999999993,
+            "scriptDuration": 0.007175999999999995,
+            "taskDuration": 0.04666999999999999
+          },
+          "frames": {
+            "frames": 90,
+            "mean": 16.665555555555553,
+            "p95": 16.75500000000043,
+            "max": 16.800000000000182,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home again",
+          "metrics": {
+            "jsHeapUsedSize": 29808,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 1,
+            "recalcStyleCount": 23,
+            "layoutDuration": 0.0001549999999999989,
+            "recalcStyleDuration": 0.009901000000000007,
+            "scriptDuration": 0.002357999999999999,
+            "taskDuration": 0.03643000000000002
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.700000000000728,
+            "max": 16.799999999999272,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "switcher",
+          "metrics": {
+            "jsHeapUsedSize": 42316,
+            "jsHeapTotalSize": 0,
+            "nodes": 23,
+            "documents": 0,
+            "layoutCount": 4,
+            "recalcStyleCount": 47,
+            "layoutDuration": 0.001582,
+            "recalcStyleDuration": 0.010190000000000005,
+            "scriptDuration": 0.0025100000000000122,
+            "taskDuration": 0.04044799999999993
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666654,
+            "p95": 16.745000000000072,
+            "max": 16.799999999999272,
+            "longFrames": 0
+          }
+        },
+        {
+          "name": "home from switcher",
+          "metrics": {
+            "jsHeapUsedSize": 25744,
+            "jsHeapTotalSize": 0,
+            "nodes": 0,
+            "documents": 0,
+            "layoutCount": 3,
+            "recalcStyleCount": 13,
+            "layoutDuration": 0.000281,
+            "recalcStyleDuration": 0.003342999999999985,
+            "scriptDuration": 0.002678,
+            "taskDuration": 0.02647300000000008
+          },
+          "frames": {
+            "frames": 72,
+            "mean": 16.666666666666668,
+            "p95": 16.799999999999272,
+            "max": 16.799999999999272,
+            "longFrames": 0
+          }
+        }
+      ]
+    }
+  ]
+}

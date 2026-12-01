@@ -1,0 +1,124 @@
+#!/bin/sh
+# scripts/builder: a NixOS builder VM run as the user, no sudo: nixpkgs' darwin.linux-builder
+# (prebuilt, the same one nix-darwin runs) started with our own size, port and key, its store
+# kept between runs under ~/.carlos-builder.
+#
+#   scripts/builder up                  start it (and wait for ssh)
+#   scripts/builder down                stop it
+#   scripts/builder ssh [command]       a shell or a command in it (~/build.log there: the last
+#                                       build's whole output)
+#   scripts/builder build <image> [note]
+#       copy this repository in, build the image, measure it (scripts/measure) and bring
+#       result-<image>/<disk>.qcow2 and measurements.md back
+set -eu
+
+dir="$HOME/.carlos-builder"
+port=31122
+cores=6
+memory=6144
+disk=81920M
+repo=$(cd "$(dirname "$0")/.." && pwd)
+
+ssh_builder() {
+  ssh -q -i "$dir/keys/builder_ed25519" -p "$port" -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 builder@127.0.0.1 "$@"
+}
+
+running() { [ -f "$dir/pid" ] && kill -0 "$(cat "$dir/pid")" 2>/dev/null; }
+
+down_vm() {
+  # Flush the guest's writes first: stopping QEMU is a power cut for it, and a store path written
+  # just before (a .drv from an evaluation) would be left empty.
+  running && ssh_builder sync 2>/dev/null || true
+  running && kill "$(cat "$dir/pid")"
+  rm -f "$dir/pid"
+  sleep 2
+}
+
+# The VM has no time source and its clock stops while the Mac sleeps; nothing can set it from
+# inside (no root there), so a clock more than five minutes off restarts the VM, which boots
+# with the Mac's time.
+clock_ok() {
+  theirs=$(ssh_builder 'date +%s' 2>/dev/null) || return 1
+  skew=$(( $(date +%s) - theirs ))
+  [ "$skew" -lt 0 ] && skew=$(( -skew ))
+  [ "$skew" -lt 300 ]
+}
+
+up() {
+  running && return 0
+  mkdir -p "$dir/keys"
+  [ -f "$dir/keys/builder_ed25519" ] ||
+    ssh-keygen -q -f "$dir/keys/builder_ed25519" -t ed25519 -N "" -C builder@localhost
+
+  # The VM script of the pinned linux-builder, with our port, cores, memory and disk size.
+  create=$(cd "$repo" && nix build --no-link --print-out-paths \
+    '.#darwinConfigurations.workshop.pkgs.darwin.linux-builder')
+  run_builder=$(grep -o '/nix/store/[^ ]*/bin/run-builder' "$create/bin/create-builder")
+  vm=$(grep -o '/nix/store/[^ "]*/bin/run-nixos-vm' "$run_builder")
+  sed -e "s/127.0.0.1:31022-:22/127.0.0.1:$port-:22/" -e "s/-smp 1 /-smp $cores /" \
+    -e "s/-m 3072 /-m $memory /" -e "s/\"20480M\"/\"$disk\"/" "$vm" > "$dir/run"
+  chmod +x "$dir/run"
+
+  mkdir -p "$dir/pub/keys"
+  cp "$dir/keys/builder_ed25519.pub" "$dir/pub/keys/"
+  keys=$(nix-store --add "$dir/pub/keys")
+
+  cd "$dir"
+  KEYS="$keys" NIX_DISK_IMAGE="$dir/nixos.qcow2" nohup ./run > "$dir/log" 2>&1 < /dev/null &
+  echo $! > "$dir/pid"
+  for _ in $(seq 60); do
+    ssh_builder true 2>/dev/null && { echo "builder up on 127.0.0.1:$port"; return 0; }
+    running || { tail -20 "$dir/log"; exit 1; }
+    sleep 3
+  done
+  echo "builder did not answer; see $dir/log"
+  exit 1
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down_vm ;;
+  ssh) shift; up >/dev/null; ssh_builder "$@" ;;
+  build)
+    image=${2:?usage: scripts/builder build <image> [note]}
+    note=${3:-}
+    up >/dev/null
+    clock_ok || { echo "builder clock off: restarting it"; down_vm; up >/dev/null; }
+    cd "$repo"
+    rev=$(git rev-parse --short HEAD 2>/dev/null || echo none)
+    dirty=$(git status --porcelain | grep -q . && echo "+" || true)
+    # The shell is cross-compiled here (scriptc and zig run on the Mac); its staged output is
+    # ignored by git, so it travels beside the repository's files.
+    shell/build-image.sh
+    { git ls-files -co --exclude-standard -z; find shell/dist/image -print0; } |
+      COPYFILE_DISABLE=1 tar -c --null -T - -f - |
+      ssh_builder 'rm -rf os && mkdir os && tar -x -C os -f -'
+    # Each build leaves its paths in the builder's store (a result link goes with its os/):
+    # make room when the disk runs low, before the image's partitions are written.
+    ssh_builder 'free=$(df -k / | awk "NR == 2 { print \$4 }"); [ "$free" -gt 20000000 ] || nix-collect-garbage -d > /dev/null 2>&1'
+    ssh_builder "set -o pipefail; cd os && nix --extra-experimental-features 'nix-command flakes' build \
+      'path:.#packages.aarch64-linux.$image' -o 'result-$image' -L 2>&1 | tee ../build.log | tail -25 &&
+      OS_REV='$rev' OS_DIRTY='$dirty' NIX_CONFIG='experimental-features = nix-command flakes' \
+      sh scripts/measure '$image' '$note'" || { rm -rf "result-$image"; exit 1; }
+    # A sealed image is signed on the builder (scripts/sign-image): the private keys go there for
+    # the run, from ~/.carlos-keys (scripts/make-keys), and leave with it. Without them its data
+    # partition could not be unlocked (the TPM releases the key only to a signed UKI).
+    from=result-$image
+    if ssh_builder "ls os/result-$image/carlos_*.efi" >/dev/null 2>&1; then
+      keys=${CARLOS_KEYS:-$HOME/.carlos-keys}
+      [ -f "$keys/db.key" ] || { echo "no signing keys in $keys: run scripts/make-keys"; exit 1; }
+      tar -c -C "$keys" db.key db.crt tpm2-pcr-private-key.pem tpm2-pcr-public-key.pem |
+        ssh_builder 'rm -rf /tmp/carlos-sign && mkdir -m 700 /tmp/carlos-sign && tar -x -C /tmp/carlos-sign'
+      ssh_builder "cd os && sh scripts/sign-image '$image' /tmp/carlos-sign 'signed-$image'; status=\$?; rm -rf /tmp/carlos-sign; exit \$status" ||
+        { rm -rf "result-$image"; exit 1; }
+      from=signed-$image
+    fi
+    # A failed build leaves no image here, so the boot check never runs an old one.
+    rm -rf "result-$image" && mkdir "result-$image"
+    ssh_builder "cd os/$from/ && tar -c -f - ." | tar -x -C "result-$image" -f -
+    [ -f "result-$image/carlos.qcow2" ] && mv "result-$image/carlos.qcow2" "result-$image/$image.qcow2"
+    ssh_builder 'cat os/measurements.md' > measurements.md
+    echo "result-$image/$image.qcow2" ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
+esac

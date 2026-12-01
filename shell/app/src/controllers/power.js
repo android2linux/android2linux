@@ -1,0 +1,187 @@
+import { Controller } from "@lightstart/light/controller/class";
+import { signal } from "@lightstart/light/signals";
+import lock from "./lock.js";
+import navigation, { LAYER } from "./navigation.js";
+import system from "./system.js";
+import { backend } from "../lib/backend/index.js";
+
+const ACTIVITY = ["pointerdown", "keydown", "wheel"];
+
+/**
+ * @typedef {{ screenOffSeconds: number, lockOn: "screen-off" | "power-key" }} ScreenSettings
+ */
+
+class Power extends Controller {
+  /** @type {import("@lightstart/light/signals").Signal<boolean>} */
+  sheet = signal(false);
+
+  _screenOn = true;
+  _screenOffSeconds = 60;
+  /** @type {"screen-off" | "power-key"} */
+  _lockOn = "power-key";
+  _askedOff = false;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _idle = null;
+  /** @type {(() => void) | null} */
+  _layer = null;
+
+  constructor() {
+    super("power");
+  }
+
+  connected() {
+    if (typeof document !== "undefined") {
+      const activity = () => this.rearm();
+      for (const name of ACTIVITY) document.addEventListener(name, activity, true);
+      this.$own(() => {
+        for (const name of ACTIVITY) document.removeEventListener(name, activity, true);
+      });
+      const key = (/** @type {KeyboardEvent} */ event) => {
+        if (event.key !== "Power") return;
+        event.preventDefault();
+        void backend().log("info", "power key");
+        this.press();
+      };
+      document.addEventListener("keydown", key, true);
+      this.$own(() => document.removeEventListener("keydown", key, true));
+    }
+    const listen = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
+    this.$own(listen("screen", (value) => this._screen(value === true)));
+    this.$own(listen("powerHold", () => {
+      if (this._compact()) this.openSheet();
+    }));
+    this.$own(() => {
+      if (this._idle !== null) clearTimeout(this._idle);
+      this._layer?.();
+    });
+    this.rearm();
+    return this.load();
+  }
+
+  /** @returns {boolean} */
+  _compact() {
+    return system.size.value === "compact";
+  }
+
+  /**
+   * @param {boolean} on
+   * @returns {Promise<boolean>}
+   */
+  async _setScreen(on) {
+    try {
+      return (await backend().call.setScreen(on)) === true;
+    } catch (error) {
+      void backend().log("warn", "screen: " + String(error));
+      return false;
+    }
+  }
+
+  /** @param {boolean} on */
+  _touchScreen(on) {
+    this._screenOn = on;
+    return this._setScreen(on);
+  }
+
+  _sleep() {
+    this._askedOff = true;
+    if (this._lockOn === "screen-off") lock.lock();
+    void this._touchScreen(false).then((went) => {
+      if (!went) this._askedOff = false;
+    });
+  }
+
+  press() {
+    if (!this._compact()) return;
+    if (this._screenOn) {
+      this._askedOff = false;
+      lock.lock();
+      void this._touchScreen(false);
+    } else void this._touchScreen(true);
+  }
+
+  rearm() {
+    if (this._idle !== null) clearTimeout(this._idle);
+    this._idle = null;
+    if (this._compact() && this._screenOn && this._screenOffSeconds > 0) this._idle = setTimeout(() => this._sleep(), this._screenOffSeconds * 1000);
+  }
+
+  /** @param {unknown} value */
+  _settings(value) {
+    if (typeof value !== "object" || value === null) return;
+    const settings = /** @type {Partial<ScreenSettings>} */ (value);
+    if (typeof settings.screenOffSeconds === "number" && settings.screenOffSeconds >= 0) this._screenOffSeconds = settings.screenOffSeconds;
+    if (settings.lockOn === "screen-off" || settings.lockOn === "power-key") this._lockOn = settings.lockOn;
+    this.rearm();
+  }
+
+  async load() {
+    try {
+      this._settings(await backend().call.screenSettings());
+    } catch {}
+  }
+
+  /** @param {boolean} on */
+  _screen(on) {
+    this._screenOn = on;
+    if (!on) {
+      const byIdle = this._askedOff;
+      this._askedOff = false;
+      if (!byIdle) lock.lock();
+    } else {
+      this._askedOff = false;
+      this.rearm();
+    }
+  }
+
+  openSheet() {
+    if (!this._compact()) return;
+    if (this.sheet.value) return;
+    this.sheet.value = true;
+    this._layer?.();
+    this._layer = navigation.layer({
+      priority: LAYER.sheet,
+      back: () => {
+        if (!this.sheet.value) return false;
+        this.closeSheet();
+        return true;
+      },
+      home: () => this.closeSheet(),
+    });
+  }
+
+  closeSheet() {
+    if (!this.sheet.value) return;
+    this.sheet.value = false;
+    this._layer?.();
+    this._layer = null;
+  }
+
+  async signOut() {
+    this.closeSheet();
+    try {
+      await backend().call.leaveSession();
+    } catch (error) {
+      void backend().log("warn", "sign out: " + String(error));
+    }
+  }
+
+  async restart() {
+    this.closeSheet();
+    try {
+      await backend().call.restart();
+    } catch (error) {
+      void backend().log("warn", "restart: " + String(error));
+    }
+  }
+
+  async powerOff() {
+    this.closeSheet();
+    try {
+      await backend().call.powerOff();
+    } catch (error) {
+      void backend().log("warn", "power off: " + String(error));
+    }
+  }
+}
+
+export default new Power();

@@ -1,0 +1,393 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { readBlocking, readScreenSettings, Settings, type Run, type RunAsync, type RunResult } from "../src/settings.ts";
+
+const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+
+const withRoot = async (run: (root: string) => void | Promise<void>): Promise<void> => {
+  const root = mkdtempSync(join(tmpdir(), "carlos-settings-"));
+  try {
+    await run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+const write = (path: string, body: string): void => {
+  mkdirSync(join(path, ".."), { recursive: true });
+  writeFileSync(path, body);
+};
+
+const fakeNet = (root: string): { net: string; resolv: string } => {
+  const net = join(root, "net");
+  mkdirSync(join(net, "lo"), { recursive: true });
+  writeFileSync(join(net, "lo", "type"), "772\n");
+  mkdirSync(join(net, "eth0"), { recursive: true });
+  writeFileSync(join(net, "eth0", "type"), "1\n");
+  writeFileSync(join(net, "eth0", "address"), "52:54:00:12:34:56\n");
+  writeFileSync(join(net, "eth0", "operstate"), "up\n");
+  mkdirSync(join(net, "wlan0", "wireless"), { recursive: true });
+  writeFileSync(join(net, "wlan0", "type"), "1\n");
+  writeFileSync(join(net, "wlan0", "address"), "00:11:22:33:44:55\n");
+  writeFileSync(join(net, "wlan0", "operstate"), "dormant\n");
+  const resolv = join(root, "resolv.conf");
+  writeFileSync(resolv, "nameserver 127.0.0.53\n");
+  return { net, resolv };
+};
+
+describe("settings", () => {
+  it("reports interfaces, addresses, gateways, DNS and whether it is online", async () => {
+    await withRoot(async (root) => {
+      const { net, resolv } = fakeNet(root);
+      const run: Run = (command, args) => {
+        if (command === "networkctl") {
+          if (args[args.length - 1] === "eth0") return result('{"State":"routable","DHCP":"yes"}\n');
+          return result("", 1, "networkd is not running");
+        }
+        if (command === "ip" && args.includes("addr")) {
+          return result(
+            JSON.stringify([
+              { ifname: "lo", addr_info: [{ family: "inet", local: "127.0.0.1", prefixlen: 8 }] },
+              { ifname: "eth0", addr_info: [{ family: "inet", local: "10.0.2.15", prefixlen: 24 }] },
+              {
+                ifname: "wlan0",
+                addr_info: [
+                  { family: "inet", local: "192.168.1.20", prefixlen: 24 },
+                  { family: "inet6", local: "fe80::1", prefixlen: 64 },
+                  { family: "link", local: "aa:bb", prefixlen: 0 },
+                ],
+              },
+            ]),
+          );
+        }
+        if (command === "ip" && args.includes("route")) {
+          return result(JSON.stringify([{ dst: "default", gateway: "10.0.2.2", dev: "eth0" }]));
+        }
+        if (command === "resolvectl") return result("Global: 1.1.1.1 8.8.8.8\nLink 3 (wlan0): 192.168.1.1\n");
+        return result("", 1);
+      };
+      const settings = new Settings({ run, netRoot: net, resolvConf: resolv });
+      const network = await settings.network();
+      assert.deepEqual(network.interfaces.map((entry) => entry.name), ["eth0", "wlan0"]);
+      const eth0 = network.interfaces[0];
+      assert.equal(eth0?.kind, "wired");
+      assert.equal(eth0?.state, "routable");
+      assert.equal(eth0?.mac, "52:54:00:12:34:56");
+      assert.deepEqual(eth0?.addresses, ["10.0.2.15/24"]);
+      assert.equal(eth0?.gateway, "10.0.2.2");
+      assert.equal(eth0?.method, "DHCP");
+      const wlan0 = network.interfaces[1];
+      assert.equal(wlan0?.kind, "wireless");
+      assert.equal(wlan0?.state, "dormant");
+      assert.deepEqual(wlan0?.addresses, ["192.168.1.20/24", "fe80::1/64"]);
+      assert.equal(wlan0?.method, "static", "an address with no DHCP lease is static");
+      assert.deepEqual(network.dns, ["1.1.1.1", "8.8.8.8", "192.168.1.1"]);
+      assert.equal(network.online, true);
+    });
+  });
+
+  it("falls back to operstate and resolv.conf when networkd and resolvectl are unavailable", async () => {
+    await withRoot(async (root) => {
+      const net = join(root, "net");
+      mkdirSync(join(net, "eth0"), { recursive: true });
+      writeFileSync(join(net, "eth0", "type"), "1\n");
+      writeFileSync(join(net, "eth0", "operstate"), "up\n");
+      const resolv = join(root, "resolv.conf");
+      writeFileSync(resolv, "nameserver 9.9.9.9\nnameserver 9.9.9.9\n");
+      const settings = new Settings({
+        run: (command) => result("", 1, command + " missing"),
+        netRoot: net,
+        resolvConf: resolv,
+      });
+      const network = await settings.network();
+      assert.equal(network.interfaces[0]?.state, "up");
+      assert.equal(network.interfaces[0]?.method, "");
+      assert.deepEqual(network.dns, ["9.9.9.9"]);
+      assert.equal(network.online, false);
+    });
+  });
+
+  it("reads BusyBox ip -o addr and plain ip route, keeps Wi-Fi routable and first", async () => {
+    await withRoot(async (root) => {
+      const net = join(root, "net");
+      mkdirSync(join(net, "lo"), { recursive: true });
+      writeFileSync(join(net, "lo", "type"), "772\n");
+      mkdirSync(join(net, "wlan0", "wireless"), { recursive: true });
+      writeFileSync(join(net, "wlan0", "type"), "1\n");
+      writeFileSync(join(net, "wlan0", "address"), "00:11:22:33:44:55\n");
+      writeFileSync(join(net, "wlan0", "operstate"), "up\n");
+      mkdirSync(join(net, "usb0"), { recursive: true });
+      writeFileSync(join(net, "usb0", "type"), "1\n");
+      writeFileSync(join(net, "usb0", "address"), "aa:bb:cc:dd:ee:ff\n");
+      writeFileSync(join(net, "usb0", "operstate"), "down\n");
+      const resolv = join(root, "resolv.conf");
+      writeFileSync(resolv, "nameserver 192.168.1.1\n");
+      const addresses =
+        "3: wlan0    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic noprefixroute wlan0\\       valid_lft 86000sec preferred_lft 86000sec\n" +
+        "3: wlan0    inet6 fe80::1234/64 scope link \\       valid_lft forever preferred_lft forever\n";
+      const routes =
+        "default via 192.168.1.1 dev wlan0  proto dhcp  metric 600\n" +
+        "192.168.1.0/24 dev wlan0 scope link  src 192.168.1.20\n";
+      const run: Run = (command, args) => {
+        if (command === "networkctl") return result("", 1, "networkd is not running");
+        if (command === "ip" && args.includes("-j")) return result("BusyBox ip: unrecognized option '-j'\n", 1);
+        if (command === "ip" && args[0] === "-o" && args[1] === "addr") return result(addresses);
+        if (command === "ip" && args[0] === "route") return result(routes);
+        if (command === "resolvectl") return result("", 1, "resolvectl missing");
+        return result("", 1);
+      };
+      const settings = new Settings({ run, netRoot: net, resolvConf: resolv });
+      const network = await settings.network();
+      assert.deepEqual(network.interfaces.map((entry) => entry.name), ["wlan0", "usb0"]);
+      const wlan0 = network.interfaces[0];
+      assert.equal(wlan0?.kind, "wireless");
+      assert.equal(wlan0?.state, "routable", "an up link with a BusyBox address and route is routable");
+      assert.deepEqual(wlan0?.addresses, ["192.168.1.20/24", "fe80::1234/64"]);
+      assert.equal(wlan0?.gateway, "192.168.1.1");
+      assert.equal(wlan0?.method, "DHCP", "BusyBox marks the lease dynamic");
+      const usb0 = network.interfaces[1];
+      assert.equal(usb0?.kind, "wired");
+      assert.equal(usb0?.state, "down");
+      assert.deepEqual(usb0?.addresses, []);
+      assert.equal(network.online, true);
+      assert.deepEqual(network.dns, ["192.168.1.1"]);
+    });
+  });
+
+  it("takes the method from NetworkManager when networkd has none", async () => {
+    await withRoot(async (root) => {
+      const net = join(root, "net");
+      mkdirSync(join(net, "wlan0", "wireless"), { recursive: true });
+      writeFileSync(join(net, "wlan0", "type"), "1\n");
+      writeFileSync(join(net, "wlan0", "operstate"), "up\n");
+      let method = "auto\n";
+      const nmcliCalls: string[][] = [];
+      const run: Run = (command, args) => {
+        if (command === "networkctl") return result("", 1, "networkd is not running");
+        if (command === "ip" && args.includes("-j")) return result("", 1, "no -j");
+        if (command === "ip" && args[0] === "-o" && args[1] === "addr") {
+          return result("3: wlan0    inet 192.168.1.20/24 scope global noprefixroute wlan0\\       valid_lft forever preferred_lft forever\n");
+        }
+        if (command === "ip" && args[0] === "route") {
+          return result("default via 192.168.1.1 dev wlan0  proto static  metric 600\n");
+        }
+        if (command === "nmcli") {
+          nmcliCalls.push(args);
+          return result(method);
+        }
+        return result("", 1);
+      };
+      const settings = new Settings({ run, netRoot: net, resolvConf: join(root, "resolv.conf") });
+      assert.equal((await settings.network()).interfaces[0]?.method, "DHCP");
+      method = "manual\n";
+      assert.equal((await settings.network()).interfaces[0]?.method, "static");
+      assert.deepEqual(nmcliCalls[0], ["-t", "-f", "IP4.METHOD", "dev", "show", "wlan0"], "only the method is asked for");
+    });
+  });
+
+  it("reads sway's outputs, dedupes modes and validates changes", async () => {
+    await withRoot(async () => {
+      const calls: string[][] = [];
+      const outputs = JSON.stringify([
+        {
+          name: "DP-1",
+          make: "Red Hat, Inc.",
+          model: "QEMU Monitor",
+          current_mode: { width: 1920, height: 1200, refresh: 59951 },
+          modes: [
+            { width: 1920, height: 1200, refresh: 59951 },
+            { width: 1920, height: 1200, refresh: 60000 },
+            { width: 1280, height: 800, refresh: 60000 },
+            { width: 1280, height: 800, refresh: 59940 },
+            { width: 1024, height: 768, refresh: 75000 },
+          ],
+          scale: 1,
+        },
+        {
+          name: "HDMI-A-1",
+          make: "",
+          model: "",
+          current_mode: { width: 1280, height: 800, refresh: 60000 },
+          modes: [{ width: 1280, height: 800, refresh: 60000 }],
+          scale: 1.25,
+        },
+      ]);
+      const run: Run = (command, args) => {
+        if (command !== "swaymsg") return result("", 1, "unexpected command");
+        if (args[0] === "output") calls.push(args);
+        return result(outputs);
+      };
+      const settings = new Settings({ run });
+      const display = settings.display();
+      assert.equal(display.outputs.length, 2);
+      const first = display.outputs[0];
+      assert.equal(first?.description, "Red Hat, Inc. QEMU Monitor");
+      assert.deepEqual(first?.current, { width: 1920, height: 1200, refresh: 60 });
+      assert.deepEqual(first?.modes, [
+        { width: 1920, height: 1200, refresh: 60 },
+        { width: 1280, height: 800, refresh: 60 },
+        { width: 1024, height: 768, refresh: 75 },
+      ]);
+      assert.equal(first?.scale, 1);
+      assert.equal(display.outputs[1]?.scale, 1.25);
+
+      settings.setScale("DP-1", 1.5);
+      assert.deepEqual(calls[0], ["output", "DP-1", "scale", "1.5"]);
+      settings.setMode("DP-1", 1280, 800);
+      assert.deepEqual(calls[1], ["output", "DP-1", "mode", "1280x800@60Hz"]);
+      assert.throws(() => settings.setScale("DP-1", 1.1), /scale must be/);
+      assert.throws(() => settings.setScale("DP-9", 1), /no such output/);
+      assert.throws(() => settings.setMode("DP-1", 640, 480), /no mode/);
+    });
+  });
+
+  it("reports privacy, counts hosts and saves blocking atomically", async () => {
+    await withRoot(async (root) => {
+      const settingsFile = join(root, "config", "settings.json");
+      const hostsFile = join(root, "hosts");
+      writeFileSync(hostsFile, "# comment\n0.0.0.0 ads.example\n0.0.0.0 tracker.example ads.example\n");
+      const settings = new Settings({ settingsFile, blocklist: hostsFile, now: () => 42 });
+      assert.equal(readBlocking(settingsFile), true);
+      const privacy = settings.privacy();
+      assert.equal(privacy.blocking, true);
+      assert.equal(privacy.hosts, 2);
+      assert.deepEqual(
+        privacy.permissions.map((entry) => [entry.name, entry.setting]),
+        [
+          ["Location", "block"],
+          ["Camera", "block"],
+          ["Microphone", "block"],
+          ["Notifications", "block"],
+          ["Downloads", "allow"],
+          ["Pop-ups", "allow"],
+        ],
+      );
+      const off = settings.setBlocking(false);
+      assert.equal(off.blocking, false);
+      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { blocking: false });
+      assert.equal(existsSync(settingsFile + ".tmp-42"), false);
+      assert.equal(readBlocking(settingsFile), false);
+      writeFileSync(settingsFile, "not json");
+      assert.equal(readBlocking(settingsFile), true);
+    });
+  });
+
+  it("reads the screen settings, saves valid choices and refuses others", async () => {
+    await withRoot(async (root) => {
+      const settingsFile = join(root, "config", "settings.json");
+      const settings = new Settings({ settingsFile, now: () => 42 });
+      assert.deepEqual(readScreenSettings(settingsFile), { screenOffSeconds: 60, lockOn: "power-key" });
+      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 60, lockOn: "power-key" });
+
+      assert.deepEqual(settings.setScreenOffSeconds(300), { screenOffSeconds: 300, lockOn: "power-key" });
+      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { screenOffSeconds: 300 });
+      assert.deepEqual(settings.setLockOn("screen-off"), { screenOffSeconds: 300, lockOn: "screen-off" });
+      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { screenOffSeconds: 300, lockOn: "screen-off" });
+
+      assert.throws(() => settings.setScreenOffSeconds(45), /screen off must be/);
+      assert.throws(() => settings.setLockOn("never"), /lock must be/);
+      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 300, lockOn: "screen-off" }, "a refused change leaves the file as it was");
+
+      writeFileSync(settingsFile, JSON.stringify({ screenOffSeconds: 45, lockOn: "never" }));
+      assert.deepEqual(readScreenSettings(settingsFile), { screenOffSeconds: 60, lockOn: "power-key" }, "values outside the list fall back to the defaults");
+    });
+  });
+
+  it("reads the update state, the server and leaves requests for root", async () => {
+    await withRoot(async (root) => {
+      const osRelease = join(root, "os-release");
+      writeFileSync(osRelease, 'NAME="carlOS"\nPRETTY_NAME="carlOS 20261120"\nIMAGE_VERSION="20261120"\n');
+      const transfers = join(root, "sysupdate.d");
+      mkdirSync(transfers, { recursive: true });
+      writeFileSync(join(transfers, "10-uki.transfer"), "[Source]\nType=url-file\nPath=http://second.example/\n");
+      writeFileSync(join(transfers, "05-store.transfer"), '[Source]\nPath="http://first.example/"\n');
+      const updateState = join(root, "run", "update.json");
+      write(updateState, '{"state":"installed","available":"20261121","checked":1234,"message":"ready"}\n');
+      const requestsDir = join(root, "requests");
+      const settings = new Settings({ osRelease, transfersDir: transfers, updateState, requestsDir, now: () => 999 });
+      const updates = settings.updates();
+      assert.equal(updates.current, "20261120");
+      assert.equal(updates.server, "http://first.example/");
+      assert.equal(updates.available, "20261121");
+      assert.equal(updates.state, "installed");
+      assert.equal(updates.message, "ready");
+      assert.equal(updates.checked, 1234);
+
+      const checking = settings.checkUpdates();
+      assert.equal(checking.state, "checking");
+      assert.equal(checking.message, "");
+      assert.equal(readFileSync(join(requestsDir, "check"), "utf8"), "999\n");
+      assert.equal(settings.updates().state, "installed", "the root's own state is untouched");
+
+      const installing = settings.installUpdate();
+      assert.equal(installing.state, "installing");
+      assert.equal(readFileSync(join(requestsDir, "install"), "utf8"), "999\n");
+      assert.equal(settings.restart(), true);
+      assert.equal(readFileSync(join(requestsDir, "restart"), "utf8"), "999\n");
+
+      rmSync(updateState);
+      assert.deepEqual(
+        [settings.updates().state, settings.updates().available, settings.updates().checked],
+        ["idle", "", 0],
+      );
+    });
+  });
+
+  it("runs two network calls at once without one waiting for the other", async () => {
+    await withRoot(async (root) => {
+      const { net, resolv } = fakeNet(root);
+      const slow: RunAsync = async (command, args) => {
+        await delay(50);
+        if (command === "networkctl") return result("", 1, "networkd is not running");
+        if (command === "ip" && args.includes("addr")) return result(JSON.stringify([{ ifname: "eth0", addr_info: [{ family: "inet", local: "10.0.2.15", prefixlen: 24 }] }]));
+        if (command === "ip" && args.includes("route")) return result(JSON.stringify([{ dst: "default", gateway: "10.0.2.2", dev: "eth0" }]));
+        if (command === "resolvectl") return result("Global: 1.1.1.1\n");
+        return result("", 1);
+      };
+      const settings = new Settings({ runAsync: slow, netRoot: net, resolvConf: resolv });
+      const started = Date.now();
+      const [first, second] = await Promise.all([settings.network(), settings.network()]);
+      const elapsed = Date.now() - started;
+      assert.deepEqual(first, second);
+      assert.ok(elapsed < 180, "two concurrent calls took " + String(elapsed) + " ms, about one delay");
+    });
+  });
+
+  it("describes the system in About, from os-release, meminfo, dm and the home", async () => {
+    await withRoot(async (root) => {
+      const osRelease = join(root, "os-release");
+      writeFileSync(osRelease, 'NAME="carlOS"\nPRETTY_NAME="carlOS"\nIMAGE_VERSION="20261120"\n');
+      const meminfo = join(root, "meminfo");
+      writeFileSync(meminfo, "MemTotal:       16384000 kB\nMemFree:         1000000 kB\nMemAvailable:    8192000 kB\n");
+      const sysBlock = join(root, "block");
+      mkdirSync(join(sysBlock, "dm-0", "dm"), { recursive: true });
+      writeFileSync(join(sysBlock, "dm-0", "dm", "name"), "usr\n");
+      const home = join(root, "home");
+      mkdirSync(home);
+      const settings = new Settings({
+        osRelease,
+        meminfo,
+        sysBlock,
+        home,
+        hostname: () => "carlos",
+        kernel: () => "6.12.0",
+        uptime: () => 123.5,
+        storage: () => ({ total: 1000, free: 400 }),
+      });
+      const about = settings.about();
+      assert.equal(about.name, "carlOS");
+      assert.equal(about.version, "20261120");
+      assert.equal(about.sealed, true);
+      assert.equal(about.hostname, "carlos");
+      assert.equal(about.kernel, "6.12.0");
+      assert.equal(about.uptime, 123.5);
+      assert.deepEqual(about.memory, { total: 16384000 * 1024, available: 8192000 * 1024 });
+      assert.deepEqual(about.storage, { total: 1000, free: 400 });
+    });
+  });
+});

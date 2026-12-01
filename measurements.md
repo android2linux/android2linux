@@ -1,0 +1,119 @@
+| date | commit | image | closure | paths | disk | note |
+|---|---|---|---|---|---|---|
+| 2026-11-19 | first | vm-webkit | 2756 MiB | 750 | 3554 MiB | baseline: WebKitGTK kiosk under cage, sandboxed, boots to the page |
+| 2026-11-19 | ca4a367+ | vm-webkit | 1963 MiB | 743 | 2761 MiB | no GPU drivers: pixman, cairo, WebKit in shared memory |
+| 2026-11-19 | 975e6dc+ | vm-webkit | 1930 MiB | 702 | 838 MiB | repart disk booting a UKI: no bootloader installer |
+| 2026-11-19 | 699a49f+ | vm-webkit | 1623 MiB | 703 | 653 MiB | VM kernel: tinyconfig + kernel/vm.config, all built in; nftables; ESP never mounted |
+| 2026-11-19 | 07789db+ | vm-webkit | 1611 MiB | 691 | 647 MiB | perlless: /etc read-only image, static users, no switch |
+| 2026-11-19 | 07789db+ | vm-webkit | 1611 MiB | 692 | 647 MiB | perlless: /etc read-only image, static users, no switch |
+| 2026-11-19 | c714480+ | vm-chromium | 2112 MiB | 728 | 818 MiB | Chromium 157 under cage, through chromium-launch |
+| 2026-11-19 | c714480+ | vm-chromium | 1591 MiB | 555 | 611 MiB | Chromium without nixpkgs wrapper: no GTK, PipeWire, Perl |
+| 2026-11-20 | dffff00+ | vm-chromium | 1594 MiB | 556 | 612 MiB | the shell backend (scriptc, 3 MiB static) drives Chromium over the DevTools pipe, in an app window |
+| 2026-11-20 | 2eb8327+ | vm-chromium | 1507 MiB | 528 | 583 MiB | sway (no XWayland) in place of cage: -87 MiB |
+| 2026-11-20 | a701c23+ | vm-chromium | 1507 MiB | 528 | 583 MiB | the shell as an Isolated Web App; tabs as controlled frames |
+| 2026-11-20 | d1f66f3+ | vm-chromium | 1507 MiB | 528 | 583 MiB | a real site at startup in development images |
+| 2026-11-20 | 9d0639e+ | vm-chromium | 1621 MiB | 530 | 659 MiB | Noto fonts (all scripts, CJK, emoji) in place of DejaVu: +114 MiB |
+| 2026-11-20 | 1aa294c+ | vm-chromium | 1518 MiB | 529 | 594 MiB | base fonts: Noto LGC and emoji; other scripts on demand |
+| 2026-11-20 | 63ed537+ | vm-chromium | 1518 MiB | 529 | 594 MiB | phase 4: client hints from the shell page, pop-ups attached, permissions denied |
+| 2026-11-20 | e21573b+ | vm-sealed | 1521 MiB | 534 | 604 MiB | sealed: EROFS store (4 KiB blocks) under dm-verity, tmpfs root, /var on a data partition, the browser profile under it |
+| 2026-11-20 | e21573b+ | vm-chromium | 1518 MiB | 529 | 594 MiB | the browser profile under /var/lib/carlos, so logins survive reboots |
+| 2026-11-20 | 7c1bf65+ | vm-sealed | 1521 MiB | 542 | 604 MiB | sealed: A/B updates; the shell on a fixed port, so a reboot finds its installed app |
+| 2026-11-21 | 0d0b1b2+ | vm-sealed-gpu | 2315 MiB | 550 | 836 MiB | USB keyboards and mice in the kernel (UTM attaches input over USB) |
+| 2026-11-21 | 2477bc2+ | vm-release | 1519 MiB | 541 | 604 MiB | release: no root login, no emergency shell, no development tools |
+| 2026-11-21 | 2477bc2+ | vm-sealed-gpu | 2315 MiB | 550 | 836 MiB | shortcuts, closable tabs, downloads into /var/lib/carlos/downloads |
+| 2026-11-21 | e5d3545+ | vm-sealed-gpu | 2317 MiB | 551 | 836 MiB | ads and trackers blocked by host (StevenBlack hosts, the one file of its package: +2 MiB) |
+| 2026-11-21 | 66c249b+ | vm-sealed-gpu | 2082 MiB | 550 | 777 MiB | Mesa with virgl and softpipe only (LLVM still in, kept by rusticl) |
+| 2026-11-21 | 45cad96+ | vm-sealed-gpu | 1549 MiB | 549 | 612 MiB | Mesa without rusticl, LLVM or the CLC compilers: LLVM (532 MiB) leaves the image; boots, virgl and softpipe only |
+| 2026-11-21 | b16a452+ | vm-sealed-gpu | 1549 MiB | 549 | 612 MiB | the Flat shell: taskbar, start menu, windows; Files over the home; Settings About |
+| 2026-11-21 | 0ebcc53+ | vm-sealed-gpu | 1549 MiB | 549 | 612 MiB | CARLOS_OPEN takes several addresses (for the comparison with Ubuntu) |
+| 2026-11-21 | 2acdb92+ | vm-sealed-gpu | 1549 MiB | 549 | 612 MiB | no component extensions; the wallpaper an image, not a canvas; an opened address fills the blank tab |
+| 2026-11-22 | 17e249f+ | vm-release | 1296 MiB | 514 | 502 MiB | no Python, gnupg, nano, file, ssh client, swaybg, gdk-pixbuf or librsvg (1377 MiB with the Python tools and gnupg out, before these); boots to its tab |
+| 2026-11-22 | 17e249f+ | vm-sealed-gpu | 1549 MiB | 542 | 581 MiB | the same, with the debug tools (strace, mesa-demos, vulkan-tools: 1770 MiB with Python, 1623 without) |
+| 2026-11-22 | 810de39+ | vm-sealed-gpu | 1414 MiB | 546 | 554 MiB | Chromium without 218 interface languages and the Vulkan debug layers (−143 MiB), with the Alpine development container (+4 MiB: minirootfs 3.24.4, the agent); the container idles at boot, 487 MiB used of 2 GiB |
+| 2026-11-22 | e2708ee+ | vm-sealed-gpu | 1421 MiB | 553 | 559 MiB | the data partition encrypted (LUKS2, TPM, PIN), the Terminal and the Security page; tpm2-tools in the development image. Boot with the TPM 12.9 s (first) and 11.9 s (with the PIN typed at once); the initrd 3.4 s |
+| 2026-11-23 | 827286f+ | vm-sealed-gpu | 1421 MiB | 556 | 559 MiB | verified boot (Secure Boot on our keys, the data key on signed PCR 11), the PIN on the screen, efivarfs and /dev/fb0 in the kernel. Boot 12.1 s (18.2 s the first, with the keys' enrollment and its restart); the initrd 3.4 s, 4.4 s with the PIN |
+| 2026-11-22 | 13cf613 | vm-sealed | 1385 MiB | 540 | 546 MiB | phone work: the Compact shell, the keyboard, the lock and its PIN, the IWA reuse; the desktop must still boot |
+| 2026-12-01 | baf6911+ | vm-sealed-gpu | 1437 MiB | 556 | 571 MiB | the page is the light app (shell/app built), the cut-over; the page is 15 MB against the old 14 MB, the rest of the 12 MiB since 2026-11-23 is other work with no row between |
+| 2026-12-01 | 0c62a7d+ | vm-sealed-gpu | 1437 MiB | 556 | 571 MiB | the page is the light app, with its journal lines and automation hooks (shown, tab loaded and web identity in the journal; example.com opened by screenshots.py) |
+
+## carlOS against Ubuntu 26.04 with Google Chrome (2026-11-21)
+
+`scripts/compare/compare.py`, the same VM for both (4 cores, 4 GiB, virtio-gpu without 3D at
+1920×1200, virtio-rng, HVF on the M2 Pro), the same session (boot; the browser on example.com; a
+minute; then the browser restarted with six sites and 90 seconds), measured inside each guest as
+root by `scripts/compare/measure.sh` (PSS, each browser process by its --type). Raw results:
+`measurements/compare-*.json`.
+
+| | carlOS, first run | carlOS, now | Ubuntu 26.04 + Chrome 158 |
+|---|---|---|---|
+| Kernel to desktop (systemd) | 11.4 s | 7.0 s | 7.6 s |
+| of which the initrd | 7.9 s | 3.5 s | 2.1 s |
+| Memory used, one tab | 549 MiB | 511 MiB | 1931 MiB |
+| Memory used, six sites | 942 MiB | 892 MiB | 2301 MiB |
+| The browser, one tab | 503 MiB | 466 MiB | 442 MiB |
+| The browser, six sites | 882 MiB | 846 MiB | 761 MiB |
+| Everything else | 194 MiB | 194 MiB | 1534 MiB |
+| Processes, six sites | 44 | 43 | 133 |
+| Disk used | 1697 MiB | 1698 MiB | 7897 MiB |
+| CPU busy at rest | 0.1 to 0.4% | 0.1 to 0.4% | 0.4 to 1.7% |
+
+The six sites, by process role (MiB): carlOS renderers 9 × 502, browser 203, network 40, GPU 35, audio
+25, zygotes 23; Chrome renderers 10 × 406, browser 177, GPU 67, network 38, audio 28, zygotes 22.
+
+What changed between the two carlOS runs: the test VM got a random-number device (the initrd waited
+~4 s for the kernel's random pool before dm-verity; UTM and real hardware have one); Chromium's
+component extensions with background workers are off (two processes, 36 MiB); the shell's
+wallpaper is an image instead of a canvas drawn at start; an opened address fills the blank start
+tab. What is left: the shell page's renderer (~50 MiB more than a plain tab) and our pages are
+larger per site, partly because a controlled frame's page is a top-level page of the app.
+Times measured from the host's side are not comparable (carlOS over its serial console, Ubuntu over
+ssh) and are only in the JSON.
+
+
+### After the shell's diet (later on 2026-11-21)
+
+The same session again (`measurements/compare-*-20261121c.json`); Ubuntu measured again the same day.
+
+| | carlOS, first run | carlOS, now | Ubuntu 26.04 + Chrome 158 |
+|---|---|---|---|
+| Memory used, one tab | 549 MiB | 491 MiB | 2003 MiB |
+| Memory used, six sites | 942 MiB | 869 MiB | 2330 MiB |
+| The browser, one tab | 503 MiB | 448 MiB | 437 MiB |
+| The browser, six sites | 882 MiB | 812 MiB | 756 MiB |
+| Renderers, one tab (MiB each) | | 78, 41, 17 | 47, 42, 17 |
+| Renderers, six sites (MiB each) | | 184, 72, 67, 44, 42, 21, 18, 16, 10 | 102, 72, 65, 48, 31, 21, 20, 15, 14, 10 |
+
+Since the first run: Chromium's component extensions are off (36 MiB), the wallpaper is an image
+and leaves the layout under a maximised window with the desktop icons, a maximised window has no
+resize handles, an opened address fills the blank start tab. The shell page's renderer (78 MiB with
+one tab, against ~47 for a plain page) is what is left; with six sites the largest renderer (184
+against Chrome's 102) is one heavy site, which ones is not yet mapped.
+
+
+## The shell rewritten on light (2026-12-01)
+
+The old page (`shell/web` as the web demo) against the new one (`shell/app`'s build, the demo
+backend), both served statically and measured on the laptop by light's `@lightstart/perf`: headless
+Chromium at a phone's size (360×780 at 2×, touch), three runs each, the median. The steps are in
+`measurements/shell-light-steps.js` (both pages set up and past their first-use steps), the runs in
+`measurements/shell-light-{before,after}-20261201.json`.
+
+| | Old page | On light |
+|---|---|---|
+| DOMContentLoaded | 611 ms | 87 ms |
+| First contentful paint | 380 ms | 368 ms |
+| Main-thread work while loading | 515 ms | 245 ms |
+| Script while loading | 109 ms | 51 ms |
+| JS heap after loading | 2.7 MB | 5.0 MB |
+| DOM nodes after loading (live and not yet collected) | 1354 | 2791 |
+| Opening Messages, main-thread work | 38 ms | 49 ms |
+| Back to Start, main-thread work | 52 ms | 32 ms |
+| The switcher, main-thread work | 66 ms | 43 ms |
+| Frames over 16.7 ms in any step | 0 | 0 |
+
+Loading does half the work: one hashed bundle instead of a module graph fetched file by file. The
+heap is larger by the framework, its components and the templates. Of the 2791 nodes only 375 are
+live elements; the rest are the icons, each a small SVG document behind lc-icon's CSS mask (51
+documents against 6), and template nodes not yet collected. Opening an app costs a little more
+(its views are built from templates on first open); going home and the switcher cost less. No step
+drops a frame on the laptop; the phone's numbers come after the cut-over.

@@ -1,0 +1,369 @@
+/* music: the Music app (see apps/music.js). Magenta is the app's colour: the play button, the
+   progress and the active place. On a phone the two places are pivots and the collection is two
+   columns; on the desktop the same places sit in a nav pane beside the page. */
+
+.music-app {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+
+.music-nav {
+  flex: none;
+  width: 220px;
+  padding: 20px 10px;
+  background: var(--pane);
+}
+.music-nav .music-eyebrow {
+  padding: 0 12px 14px;
+  color: var(--text2);
+}
+.music-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.music-nav-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+}
+.music-nav-list button svg {
+  width: 20px;
+  height: 20px;
+}
+.music-nav-list button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 4px 0 0 var(--app-music);
+}
+
+.music-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.music-head {
+  flex: none;
+  padding: 20px var(--margin) 0;
+}
+.music-eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.music-pivots {
+  display: none;
+}
+
+.music-page {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.music-page::-webkit-scrollbar {
+  display: none;
+}
+
+/* Now playing: the cover, the title in the display weight, the artist and year, the bar, the player. */
+.music-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px var(--margin) 32px;
+}
+.music-cover {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background-color: var(--surface);
+  background-position: center;
+  background-size: cover;
+  box-shadow: var(--shadow3);
+}
+.music-cover.empty {
+  color: var(--text3);
+}
+.music-cover.empty svg,
+.music-album-cover.empty svg {
+  width: 48px;
+  height: 48px;
+}
+.music-title {
+  width: 100%;
+  margin-top: 22px;
+  font: 300 40px/1.05 var(--font);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.music-now .music-eyebrow {
+  width: 100%;
+  margin-top: 8px;
+  color: var(--text2);
+}
+.music-scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 22px;
+}
+.music-time {
+  flex: none;
+  min-width: 34px;
+  color: var(--text2);
+  font: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+.music-time:last-child {
+  text-align: right;
+}
+.music-progress {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  cursor: pointer;
+}
+.music-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--app-music);
+}
+.music-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 24px;
+}
+.music-control {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+}
+.music-control svg {
+  width: 22px;
+  height: 22px;
+}
+.music-control.on {
+  color: var(--app-music);
+}
+.music-control.primary {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--app-music);
+  color: #fff;
+}
+.music-control.primary svg {
+  width: 28px;
+  height: 28px;
+}
+.music-empty {
+  padding: 30px 0;
+  color: var(--text2);
+  font: var(--type-body);
+  text-align: center;
+}
+
+/* The collection: covers in a grid, name and artist under each. */
+.music-collection {
+  padding: 6px var(--margin) 28px;
+}
+.music-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 18px;
+}
+.music-album {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.music-album-cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: var(--surface);
+  background-position: center;
+  background-size: cover;
+  color: var(--text3);
+}
+.music-album-name {
+  margin-top: 8px;
+  font: var(--type-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-album-artist {
+  margin-top: 2px;
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The player as a strip at the foot of the collection; a tap goes back to now playing. */
+.music-mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 8px 0;
+  border: 0;
+  background: var(--bar);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.music-mini-cover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background-color: var(--surface);
+  background-position: center;
+  background-size: cover;
+  color: var(--text3);
+}
+.music-mini-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.music-mini-title {
+  font: var(--type-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-mini-artist {
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-mini-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--app-music);
+}
+.music-mini-play svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Compact: the places are pivots; the collection is two columns; the nav pane leaves. */
+[data-size="compact"] .music-nav {
+  display: none;
+}
+[data-size="compact"] .music-head {
+  display: block;
+  padding: 4px var(--margin) 0;
+}
+[data-size="compact"] .music-pivots {
+  display: flex;
+  gap: 24px;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+}
+[data-size="compact"] .music-pivots::-webkit-scrollbar {
+  display: none;
+}
+[data-size="compact"] .music-pivots button {
+  padding: 0;
+  background: none;
+  color: var(--text3);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+[data-size="compact"] .music-pivots button.on {
+  color: var(--text);
+}
+[data-size="compact"] .music-page {
+  padding-bottom: var(--navbar-clear);
+}
+[data-size="compact"] .music-now {
+  padding: 14px var(--margin) 26px;
+}
+[data-size="compact"] .music-cover {
+  width: 100%;
+  max-width: none;
+}
+[data-size="compact"] .music-title {
+  margin-top: 22px;
+  font-size: 40px;
+}
+[data-size="compact"] .music-controls {
+  margin-top: 20px;
+}
+[data-size="compact"] .music-control {
+  width: 48px;
+  height: 48px;
+}
+[data-size="compact"] .music-control.primary {
+  width: 72px;
+  height: 72px;
+}
+[data-size="compact"] .music-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+[data-size="compact"] .music-collection {
+  padding: 10px var(--margin) 20px;
+}
+[data-size="compact"] .music-mini {
+  margin-top: 18px;
+}

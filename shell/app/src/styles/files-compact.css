@@ -1,0 +1,375 @@
+/* files-compact: Compact styles (see styles/compact.css). The desktop keeps the nav pane, the
+   address row, the columns and the flat command bar; at Compact the places become pivots, the
+   rows grow rich, and the commands move to circles at the bottom. */
+
+/* Compact-only pieces; the desktop never draws them. */
+.files-head,
+.files-crumb,
+.files-cmdbar,
+.files-search,
+.files-empty,
+.files-sort,
+.files-sort-scrim,
+.prompt-scrim,
+.prompt-grip,
+.prompt-note,
+.row-sub {
+  display: none;
+}
+
+[data-size="compact"] .files-app {
+  background: var(--ground);
+}
+
+/* The desktop's chrome: nav pane, address row, column headings and status leave the phone; the
+   storage block goes with the nav pane (left out rather than moved to the end of the list). */
+[data-size="compact"] .files-app .cmds,
+[data-size="compact"] .files-app .addr,
+[data-size="compact"] .files-app .nav,
+[data-size="compact"] .files-app .cols,
+[data-size="compact"] .files-app .status {
+  display: none;
+}
+
+/* A backend error still has to be visible, so the status line returns only for an error. */
+[data-size="compact"] .files-app .status:has(.status-right.error) {
+  display: flex;
+  height: auto;
+  padding: 4px var(--margin) 8px;
+  background: transparent;
+}
+
+/* The head: the eyebrow and the places as pivots, scrolling sideways. */
+[data-size="compact"] .files-head {
+  display: block;
+  flex: none;
+  padding: 4px var(--margin) 0;
+}
+[data-size="compact"] .files-eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--text2);
+}
+[data-size="compact"] .files-pivots {
+  display: flex;
+  gap: 24px;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+}
+[data-size="compact"] .files-pivots::-webkit-scrollbar {
+  display: none;
+}
+[data-size="compact"] .files-pivots button {
+  padding: 0;
+  background: none;
+  color: var(--text3);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: lowercase;
+}
+[data-size="compact"] .files-pivots button.on {
+  color: var(--text);
+}
+[data-size="compact"] .files-crumb {
+  display: block;
+  flex: none;
+  padding: 0 var(--margin) 8px;
+  overflow: hidden;
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Search: the pivots give way to a field in their place; its close returns the pivots. */
+[data-size="compact"] .files-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  margin: 2px 0 8px;
+  padding: 0 4px 0 14px;
+  background: var(--field);
+  color: var(--text3);
+}
+[data-size="compact"] .files-search > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .files-search input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font: var(--type-body);
+}
+[data-size="compact"] .files-search .files-search-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--text2);
+}
+[data-size="compact"] .files-search .files-search-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The list: the rows are rich (an icon tile, a name and a second line), no columns. */
+[data-size="compact"] .files-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+[data-size="compact"] .file-list {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}
+[data-size="compact"] .rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-size="compact"] .row {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 var(--margin);
+  font: var(--type-body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-size="compact"] .row:hover {
+  background: transparent;
+}
+[data-size="compact"] .row .n {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  width: 100%;
+  gap: 0 14px;
+}
+[data-size="compact"] .row .n .k {
+  grid-row: 1 / span 2;
+  width: 48px;
+  height: 48px;
+}
+[data-size="compact"] .row .n .k svg {
+  width: 22px;
+  height: 22px;
+}
+[data-size="compact"] .row .row-name {
+  grid-column: 2;
+  grid-row: 1;
+}
+[data-size="compact"] .row .row-sub {
+  display: block;
+  grid-column: 2;
+  grid-row: 2;
+  overflow: hidden;
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-size="compact"] .row .m {
+  display: none;
+}
+[data-size="compact"] .row:active {
+  background: var(--hover);
+}
+[data-size="compact"] .files-empty {
+  display: block;
+  padding: 12px var(--margin);
+  color: var(--text2);
+  font: var(--type-label);
+}
+
+/* The command bar: circles with labels at the bottom, what acts on the selection or the folder. */
+[data-size="compact"] .files-cmdbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  flex: none;
+  padding: 8px var(--margin);
+  background: var(--bar);
+  box-shadow: var(--shadow1);
+}
+[data-size="compact"] .files-cmd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: var(--type-caption);
+  text-transform: lowercase;
+}
+[data-size="compact"] .files-cmd .ring {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+[data-size="compact"] .files-cmd svg {
+  width: 19px;
+  height: 19px;
+  color: currentColor;
+  stroke-width: 1.8;
+}
+[data-size="compact"] .files-cmd:active .ring {
+  transform: scale(0.97);
+}
+[data-size="compact"] .files-cmdbar.has-count {
+  flex-wrap: wrap;
+}
+[data-size="compact"] .files-cmdbar .files-cmd-count {
+  flex-basis: 100%;
+  padding: 0 0 8px;
+  color: var(--text2);
+  font: var(--type-caption);
+  text-align: center;
+}
+
+/* Sort: a sheet from the bottom over a scrim; the navigation bar floats above it. */
+[data-size="compact"] .files-sort-scrim:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: block;
+  background: var(--scrim);
+}
+[data-size="compact"] .files-sort {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
+  display: block;
+  padding: 0 var(--margin) var(--navbar-clear);
+  background: var(--chrome);
+  box-shadow: var(--shadow4);
+}
+[data-size="compact"] .files-sort .sort-title {
+  font: var(--type-title);
+}
+[data-size="compact"] .files-sort .sort-options {
+  margin: 8px 0 16px;
+}
+[data-size="compact"] .files-sort .sort-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 52px;
+  padding: 0 12px;
+  background: none;
+  color: var(--text);
+  font: var(--type-body);
+  text-align: left;
+}
+[data-size="compact"] .files-sort .sort-option.on {
+  background: var(--accent-soft);
+}
+[data-size="compact"] .files-sort .sort-option.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+}
+[data-size="compact"] .files-sort .sort-check {
+  visibility: hidden;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+[data-size="compact"] .files-sort .sort-option.on .sort-check {
+  visibility: visible;
+}
+[data-size="compact"] .files-sort .sort-directions {
+  display: flex;
+  gap: 8px;
+}
+[data-size="compact"] .files-sort .sort-direction {
+  flex: 1;
+  height: 44px;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-label);
+}
+[data-size="compact"] .files-sort .sort-direction.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* Questions sit full width at the bottom (the FilesDelete board), over a scrim. */
+[data-size="compact"] .prompt-scrim:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: block;
+  background: var(--scrim);
+}
+[data-size="compact"] .prompt {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  z-index: 12;
+  width: auto;
+  padding: 0 var(--margin) 28px;
+  transform: none;
+  background: var(--chrome);
+  box-shadow: var(--shadow4);
+}
+[data-size="compact"] .prompt-grip {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 14px;
+  background: var(--text3);
+}
+[data-size="compact"] .prompt-title {
+  font: var(--type-title);
+}
+[data-size="compact"] .prompt-note {
+  display: block;
+  margin: 8px 0 22px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+[data-size="compact"] .prompt input {
+  height: 48px;
+  margin: 12px 0;
+  padding: 0 14px;
+  font: var(--type-body);
+}
+[data-size="compact"] .prompt-actions {
+  gap: 8px;
+}
+[data-size="compact"] .prompt-actions .fbtn {
+  flex: 1;
+  justify-content: center;
+  height: 44px;
+}
+[data-size="compact"] .prompt-actions .fbtn:not(.primary) {
+  background: var(--raised);
+}

@@ -1,0 +1,193 @@
+{
+  "kind": "ubuntu",
+  "image": "ubuntu.qcow2",
+  "vm": "4 cores, 4 GiB, virtio-gpu 1920x1200 without 3D",
+  "shell_ready_s": 14,
+  "browser_seen_s": 25,
+  "version": "Google Chrome 158.0.8127.36",
+  "boot_marks": "[    1.056860] ubuntu kernel: random: crng init done\n[    2.259317] ubuntu systemd[1]: Switching root.\n[    7.759370] ubuntu systemd[1]: Startup finished in 171ms (kernel) + 2.163s (initrd) + 5.424s (userspace) = 7.759s.\n[    7.789390] ubuntu systemd[6143]: Startup finished in 142ms.\n[    8.067123] ubuntu sudo[6392]: [...]  -n \\\"$start\\\" ] || continue\\n  if [ -z \\\"$first\\\" ] || [ \\\"$start\\\" -lt \\\"$firs\n[   19.326216] ubuntu sudo[7522]: user :  PWD=/home/user ; USER=root ; COMMAND=/usr/bin/sh -c journalctl -b -o short-mon",
+  "one_tab": {
+    "top": [
+      [
+        "gnome-shell",
+        330
+      ],
+      [
+        "chrome",
+        200
+      ],
+      [
+        "chrome",
+        67
+      ],
+      [
+        "gjs",
+        60
+      ],
+      [
+        "snapd",
+        56
+      ],
+      [
+        "chrome",
+        47
+      ],
+      [
+        "chrome",
+        42
+      ],
+      [
+        "chrome",
+        42
+      ],
+      [
+        "evolution-alarm",
+        39
+      ],
+      [
+        "fwupd",
+        38
+      ],
+      [
+        "xdg-desktop-por",
+        32
+      ],
+      [
+        "evolution-calen",
+        30
+      ]
+    ],
+    "mem_total_mib": 3380,
+    "mem_used_mib": 2003,
+    "browser_pss_mib": 437,
+    "rest_pss_mib": 1651,
+    "processes": 128,
+    "browser_processes": 12,
+    "browser_started_s": 18,
+    "cpu_busy_pct": 2.6,
+    "load1": 0.19,
+    "disk_used_mib": 7923,
+    "startup": "171ms (kernel) + 2.163s (initrd) + 5.424s (userspace) = 7.759s ",
+    "roles": {
+      "browser": [
+        3,
+        202
+      ],
+      "zygote": [
+        3,
+        37
+      ],
+      "gpu-process": [
+        1,
+        68
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        43
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        9
+      ],
+      "renderer": [
+        3,
+        108
+      ]
+    },
+    "renderers_mib": "47 42 17"
+  },
+  "six_sites": {
+    "top": [
+      [
+        "gnome-shell",
+        323
+      ],
+      [
+        "chrome",
+        179
+      ],
+      [
+        "chrome",
+        102
+      ],
+      [
+        "chrome",
+        72
+      ],
+      [
+        "chrome",
+        67
+      ],
+      [
+        "chrome",
+        65
+      ],
+      [
+        "gjs",
+        59
+      ],
+      [
+        "chrome",
+        48
+      ],
+      [
+        "evolution-alarm",
+        38
+      ],
+      [
+        "chrome",
+        38
+      ],
+      [
+        "snapd",
+        37
+      ],
+      [
+        "fwupd",
+        34
+      ]
+    ],
+    "mem_total_mib": 3380,
+    "mem_used_mib": 2330,
+    "browser_pss_mib": 756,
+    "rest_pss_mib": 1566,
+    "processes": 133,
+    "browser_processes": 20,
+    "browser_started_s": 115,
+    "cpu_busy_pct": 0.5,
+    "load1": 0.16,
+    "disk_used_mib": 7984,
+    "startup": "171ms (kernel) + 2.163s (initrd) + 5.424s (userspace) = 7.759s ",
+    "roles": {
+      "renderer": [
+        10,
+        400
+      ],
+      "utility:audio.mojom.AudioService": [
+        1,
+        23
+      ],
+      "browser": [
+        3,
+        180
+      ],
+      "zygote": [
+        3,
+        24
+      ],
+      "gpu-process": [
+        1,
+        68
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        39
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        8
+      ]
+    },
+    "renderers_mib": "102 72 65 48 31 21 20 15 14 10"
+  }
+}

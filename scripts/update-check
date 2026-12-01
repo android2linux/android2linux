@@ -1,0 +1,30 @@
+#!/bin/sh
+# scripts/update-check <image> <next-image> [<version>]: an update, end to end, on the Mac.
+# A copy of result-<image>'s disk boots; it fetches <next-image>'s published version from
+# this machine (scripts/publish, served on port 8000 meanwhile) with systemd-sysupdate; the
+# same disk boots again and must come up on the new version, its session up (the blessing
+# then marks the new UKI good). The disk and both boots' logs stay under --out.
+set -eu
+image=${1:?usage: scripts/update-check <image> <next-image> [<version>]}
+next=${2:?usage: scripts/update-check <image> <next-image> [<version>]}
+want=${3:-$(ls "result-$next"/os_*.efi | sed 's#.*/os_##; s#\.efi$##')}
+out=update-check
+rm -rf "$out" && mkdir -p "$out/updates"
+cp "result-$image/$image.qcow2" "$out/disk.qcow2" && chmod u+w "$out/disk.qcow2"
+scripts/publish "$next" "$out/updates" > /dev/null
+python3 -m http.server 8000 --bind 0.0.0.0 --directory "$out/updates" > "$out/serve.log" 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null' EXIT
+sleep 1
+echo "=== boot 1: update"
+python3 scripts/boot-check.py "result-$image/$image.qcow2" --disk "$out/disk.qcow2" --out "$out/boot1" --timeout 150 \
+  --expect "Installed update|Successfully installed|installed" \
+  --run "sleep 25; true" --run "true" \
+  --run "grep IMAGE_VERSION /etc/os-release; systemctl --failed --no-pager --plain --no-legend" \
+  --run "systemctl start systemd-sysupdate.service; journalctl -b -u systemd-sysupdate --no-pager -o cat | tail -12; sync" || true
+echo "=== boot 2: the new version"
+python3 scripts/boot-check.py "result-$image/$image.qcow2" --disk "$out/disk.qcow2" --out "$out/boot2" --timeout 150 \
+  --expect "IMAGE_VERSION=$want(.|\n)*tab loaded https://example.com" \
+  --run "sleep 30; true" --run "true" \
+  --run "grep IMAGE_VERSION /etc/os-release; ls /efi/EFI/Linux; systemctl is-active systemd-bless-boot; lsblk -o PARTLABEL,SIZE -n | head -8" \
+  --run "sleep 20; journalctl -b -o cat --no-pager | grep -E 'page info|carlos-shell' | tail -3"

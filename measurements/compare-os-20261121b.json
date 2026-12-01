@@ -1,0 +1,201 @@
+{
+  "kind": "os",
+  "image": "result-vm-sealed-gpu/vm-sealed-gpu.qcow2",
+  "vm": "4 cores, 4 GiB, virtio-gpu 1920x1200 without 3D",
+  "shell_ready_s": 55,
+  "browser_seen_s": 67,
+  "version": "[\u001b]0;root@os: ~\u0007root@os:~]#",
+  "boot_marks": "[    1.259182] os kernel: random: crng init done\n[    3.497041] os systemd[1]: Switching root.\n[    7.028169] os systemd[1]: Startup finished in 5.331s (firmware) + 180ms (loader) + 110ms (kernel) + 3.464s (initrd) \n[    7.347070] os systemd[485]: Startup finished in 264ms.\n[    9.418800] os systemd[676]: Startup finished in 266ms.\n\n[\u001b]0;root@os: ~\u0007root@os:~]#",
+  "one_tab": {
+    "top": [
+      [
+        "chromium",
+        199
+      ],
+      [
+        "sway",
+        105
+      ],
+      [
+        "chromium",
+        94
+      ],
+      [
+        "chromium",
+        41
+      ],
+      [
+        "chromium",
+        38
+      ],
+      [
+        "chromium",
+        27
+      ],
+      [
+        "os-shell",
+        21
+      ],
+      [
+        "chromium",
+        17
+      ],
+      [
+        "chromium",
+        14
+      ],
+      [
+        "chromium",
+        12
+      ],
+      [
+        "systemd-resolve",
+        8
+      ],
+      [
+        "chromium",
+        8
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 511,
+    "browser_pss_mib": 466,
+    "rest_pss_mib": 192,
+    "processes": 36,
+    "browser_processes": 13,
+    "browser_started_s": 7,
+    "cpu_busy_pct": 0.1,
+    "load1": 0.06,
+    "disk_used_mib": 1698,
+    "startup": "5.331s (firmware) + 180ms (loader) + 110ms (kernel) + 3.464s (initrd) + 3.453s (userspace) = 12.540s ",
+    "roles": {
+      "browser": [
+        3,
+        202
+      ],
+      "zygote": [
+        3,
+        30
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        39
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        8
+      ],
+      "renderer": [
+        3,
+        153
+      ],
+      "gpu-process": [
+        1,
+        28
+      ],
+      "broker": [
+        1,
+        6
+      ]
+    },
+    "[\u001b]0;root@os:": "~\u0007root@os:~]#"
+  },
+  "six_sites": {
+    "top": [
+      [
+        "chromium",
+        200
+      ],
+      [
+        "chromium",
+        193
+      ],
+      [
+        "sway",
+        104
+      ],
+      [
+        "chromium",
+        71
+      ],
+      [
+        "chromium",
+        67
+      ],
+      [
+        "chromium",
+        59
+      ],
+      [
+        "chromium",
+        45
+      ],
+      [
+        "chromium",
+        39
+      ],
+      [
+        "chromium",
+        34
+      ],
+      [
+        "chromium",
+        24
+      ],
+      [
+        "os-shell",
+        23
+      ],
+      [
+        "chromium",
+        21
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 892,
+    "browser_pss_mib": 846,
+    "rest_pss_mib": 194,
+    "processes": 43,
+    "browser_processes": 20,
+    "browser_started_s": 155,
+    "cpu_busy_pct": 0.4,
+    "load1": 0.02,
+    "disk_used_mib": 1758,
+    "startup": "5.331s (firmware) + 180ms (loader) + 110ms (kernel) + 3.464s (initrd) + 3.453s (userspace) = 12.540s ",
+    "roles": {
+      "browser": [
+        3,
+        203
+      ],
+      "zygote": [
+        3,
+        23
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        40
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        7
+      ],
+      "gpu-process": [
+        1,
+        35
+      ],
+      "broker": [
+        1,
+        6
+      ],
+      "renderer": [
+        9,
+        502
+      ],
+      "utility:audio.mojom.AudioService": [
+        1,
+        25
+      ]
+    },
+    "[\u001b]0;root@os:": "~\u0007root@os:~]#"
+  }
+}

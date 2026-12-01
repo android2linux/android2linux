@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>pop-up opener</title>
+<style>body{font:28px/1.5 sans-serif;margin:0}a{display:block;position:absolute;left:100px;top:300px;width:600px;height:120px;background:#2a6;color:#fff;text-decoration:none;line-height:120px;text-align:center;font-size:40px}#log{position:absolute;top:500px;left:100px}</style>
+<body>
+<a href="/popup-child.html" target="_blank" rel="opener">open the pop-up</a>
+<div id="log">messages from the pop-up: none yet</div>
+<script>
+addEventListener("message", (e) => { document.getElementById("log").textContent = "messages from the pop-up: " + JSON.stringify(e.data); });
+</script>
+</body></html>

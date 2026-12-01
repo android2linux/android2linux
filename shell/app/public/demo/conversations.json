@@ -1,0 +1,80 @@
+[
+  {
+    "number": "+55 11 5555-0101",
+    "messages": [
+      { "offset": 240, "mine": false, "read": true, "text": "Bom dia! Conseguiu dormir um pouco?" },
+      { "offset": 226, "mine": true, "read": true, "text": "Bom dia! Dormi bem, obrigado. E você?" },
+      { "offset": 210, "mine": false, "read": true, "text": "Também. O trânsito hoje tá um caos, viu?" },
+      { "offset": 190, "mine": true, "read": true, "text": "Nem me fala. Vou sair mais cedo pra evitar." },
+      { "offset": 60, "mine": false, "read": true, "text": "Consegue passar aqui no escritório depois do almoço?" },
+      { "offset": 48, "mine": true, "read": true, "text": "Consigo sim, umas 14h30 tá bom?" },
+      { "offset": 15, "mine": false, "read": false, "text": "Perfeito! Trouxe os documentos que você pediu." },
+      { "offset": 8, "mine": false, "read": false, "text": "Ah, e o café tá por minha conta ☕" }
+    ]
+  },
+  {
+    "number": "+55 11 5555-0198",
+    "messages": [
+      { "offset": 320, "mine": false, "read": true, "text": "Filho, você almoçou?" },
+      { "offset": 300, "mine": true, "read": true, "text": "Almocei sim, mãe. Fiz aquele arroz que a senhora me ensinou." },
+      { "offset": 280, "mine": false, "read": true, "text": "Que bom! Fica pra jantar no domingo?" },
+      { "offset": 260, "mine": true, "read": true, "text": "Com certeza. Levo a sobremesa." },
+      { "offset": 120, "mine": false, "read": false, "text": "Não esquece o casaco, tá frio." },
+      { "offset": 90, "mine": false, "read": false, "text": "Me liga quando chegar em casa." }
+    ]
+  },
+  {
+    "number": "+55 11 5555-0102",
+    "messages": [
+      { "offset": 1200, "mine": false, "read": true, "text": "E aí, tudo certo pra corrida de sábado?" },
+      { "offset": 1180, "mine": true, "read": true, "text": "Tudo! Já peguei a inscrição." },
+      { "offset": 1150, "mine": false, "read": true, "text": "Boa. Vai de que horas?" },
+      { "offset": 1120, "mine": true, "read": true, "text": "Saímos às 6h do parque, pode ser?" },
+      { "offset": 900, "mine": false, "read": true, "text": "Fechado. Levo água pra nós dois." },
+      { "offset": 880, "mine": true, "read": true, "text": "Valeu! Vou levar umas bananas também 🍌" },
+      { "offset": 600, "mine": false, "read": true, "text": "Você viu que mudaram o percurso?" },
+      { "offset": 580, "mine": true, "read": true, "text": "Vi. Agora são 8 km, né?" },
+      { "offset": 450, "mine": false, "read": true, "text": "Isso. Achei melhor, tem menos subida." },
+      { "offset": 420, "mine": true, "read": true, "text": "Concordo. A gente treina na quarta?" },
+      { "offset": 390, "mine": false, "read": true, "text": "Pode ser às 18h30." },
+      { "offset": 360, "mine": true, "read": true, "text": "Combinado, te encontro na portaria." }
+    ]
+  },
+  {
+    "number": "+55 11 5555-0103",
+    "messages": [
+      { "offset": 1600, "mine": false, "read": true, "text": "Camila, você vai à reunião amanhã?" },
+      { "offset": 1580, "mine": true, "read": true, "text": "Vou sim, mas chego uns 10 minutos atrasada." },
+      { "offset": 1550, "mine": false, "read": true, "text": "Sem problema, eu seguro o começo." },
+      { "offset": 1520, "mine": true, "read": true, "text": "Obrigada! Depois te passo o resumo por aqui." },
+      { "offset": 1500, "mine": false, "read": true, "text": "Perfeito, até amanhã." }
+    ]
+  },
+  {
+    "number": "+1 555-0101",
+    "messages": [
+      { "offset": 3000, "mine": false, "read": true, "text": "Hey! Are we still meeting at the library on Thursday?" },
+      { "offset": 2980, "mine": true, "read": true, "text": "Yes! I booked the small room for 3 pm." },
+      { "offset": 2960, "mine": false, "read": true, "text": "Perfect, I'll bring the notes from last week." },
+      { "offset": 2940, "mine": true, "read": true, "text": "Thanks. I can print the summary if you want." },
+      { "offset": 2920, "mine": false, "read": true, "text": "That would help a lot. See you Thursday!" },
+      { "offset": 2900, "mine": true, "read": true, "text": "Do you want to grab coffee before?" },
+      { "offset": 2880, "mine": false, "read": true, "text": "Sure, 2:30 at the usual place." }
+    ]
+  },
+  {
+    "number": "+1 555-0106",
+    "messages": [
+      { "offset": 6000, "mine": false, "read": true, "text": "Hi William, did the package arrive?" },
+      { "offset": 5980, "mine": true, "read": true, "text": "Not yet. The tracking says it's in the city." },
+      { "offset": 5950, "mine": false, "read": true, "text": "Fingers crossed for tomorrow then." },
+      { "offset": 5900, "mine": true, "read": true, "text": "I'll let you know as soon as it's here." },
+      { "offset": 5860, "mine": false, "read": true, "text": "Thanks. Let me know if you need help carrying it." },
+      { "offset": 5820, "mine": true, "read": true, "text": "Will do. It's not too heavy, I think." },
+      { "offset": 5800, "mine": false, "read": true, "text": "Famous last words 😄" },
+      { "offset": 5780, "mine": true, "read": true, "text": "Ha! I'll ask you if it is." },
+      { "offset": 5770, "mine": false, "read": true, "text": "Deal. Talk soon." },
+      { "offset": 5760, "mine": true, "read": true, "text": "Thanks, bye!" }
+    ]
+  }
+]

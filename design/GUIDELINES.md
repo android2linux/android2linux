@@ -1,0 +1,224 @@
+# carlOS: the design language
+
+One operating system on a phone, a tablet and a desktop. This file is the anchor: every screen in
+`design/` and every view in `shell/` follows it, and a change to the language starts here.
+`design/system/tokens.mjs` holds the values it names; the canvases draw it.
+
+## Principles
+
+1. **One OS, three sizes.** Every concept exists at every size. A size changes density and
+   placement, never names, order or behaviour: Files has the same places, in the same order,
+   with the same words, on a phone and on a desktop.
+2. **Content first, chrome last.** Words, pictures and the page carry the interface. Chrome is
+   solid, flat and quiet, and gets out of the way of the web.
+3. **Square and solid.** Square corners, solid colours, no gradients on anything the system
+   draws. No outlines and no hairline borders: areas part by a change of surface, and only what
+   floats above another surface has a shadow.
+4. **Type is the hierarchy.** A place is named in big, light words (Start, a pivot, a title); a
+   label is a small capital eyebrow. Weight and size do the work borders and boxes would do.
+5. **Live and honest.** A tile shows its app's real state. Nothing is drawn that the system cannot
+   back: no Wi-Fi icon without Wi-Fi data, no battery without a battery.
+6. **The web is the platform.** The browser is a first-class app, a site can be pinned beside the
+   apps, and every app is a page of the same engine.
+7. **Calm security.** The system is sealed and says so plainly. A site gets nothing until the
+   person allows it; what was blocked is counted, quietly.
+
+## Size classes
+
+| Class | Width | Devices | Baseline |
+|---|---|---|---|
+| Compact | under 600 px | phones | 390 × 844 |
+| Medium | 600 to 1199 px | tablets, small windows | 1024 × 768 |
+| Expanded | 1200 px and up | laptops, desktops | 1920 × 1200 |
+
+A window on the desktop takes the class of its own width, not the screen's: a narrow Files window
+lays itself out as Medium.
+
+## The concepts, at each size
+
+Each row is one concept. The words in its first column are the names used in code, in the shell
+and in these documents.
+
+| Concept | Compact | Medium | Expanded |
+|---|---|---|---|
+| **Start**: the tiles, the apps, pinned sites | The home screen: tiles in four columns; the dock row under them on the same grid: Phone, the field across two columns, Camera | Full screen, groups of tiles scrolling across | A panel over the desktop: all apps by letter on the left, the groups of tiles on the right |
+| **Tile**: an app, a site or a live thing on Start | 1×1, 2×1, 2×2 of a unit a quarter of the width | Same sizes, unit 120 px | Same sizes, unit 92 px in Start |
+| **System bar**: time, status, the way home | Status bar on top; the navigation bar floating over the app at the bottom: Apps, Home, Back | Status bar on top, taskbar at the bottom | The taskbar: Start, search, running apps, the tray, the clock |
+| **Search**: apps, files, the web, a question, a request, one field (Search or ask) | The field in Start's dock row | The field in the taskbar | The field in the taskbar |
+| **App**: one surface an app fills | Full screen | Full screen, or half beside another | A window: title bar, caption buttons, moved and resized |
+| **Places**: an app's top-level sections | Pivots: big words across the top, swiped | Pivots, or the nav pane in landscape | The nav pane on the left |
+| **Commands**: what acts on the selection | The command bar at the bottom: up to four circles with labels, then More | The command bar at the bottom | A row of flat labelled buttons under the title |
+| **Flyout**: a panel from a control | A sheet up from the bottom | Anchored to its control | Anchored to its control |
+| **Quick settings and notifications** | Pulled down from the top | Pulled down, or from the tray | A flyout from the tray |
+| **Notification**: a thing that happened in an app | A banner from the top | A banner from the top | A toast from the tray |
+| **Dialog**: a question that blocks | Full width at the bottom | Centred, 480 px | Centred, 480 px |
+| **Switching apps** | One app at a time; the switcher from the navigation bar's Apps | Two side by side, the switcher | Windows, the taskbar |
+| **The browser's address** | At the bottom, under the thumb | At the top | At the top, under the tabs |
+| **The browser's tabs** | A page of tab cards, behind the counter | A strip at the top | A strip in the title bar |
+| **Installed web app**: a site or PWA from the store, an app of its own | Full screen, its own card in the switcher, no address bar; its tile on Start | Same | A window of its own, no tabs or address |
+| **Store**: web apps from a catalogue reviewed in the open | Pivots discover, categories, installed; an app's page; Install as a sheet | Same, pivots or the nav pane | The same places in the nav pane; Install as a dialog |
+
+## The navigation bar (Compact)
+
+The way around a phone, three buttons in a bar that floats over the app at the bottom:
+
+- **Apps** (left) opens the switcher, the running apps as cards; again, it closes it.
+- **Home** (middle) puts every app away and shows Start.
+- **Back** (right) goes back one step: it closes the keyboard, a sheet, the switcher or the tabs page
+  first; then the app's own last step (the browser's page, Files' folder, a Settings page); at an
+  app's first screen it goes home.
+
+The bar is transparent, as on Android: only its three icons, in the text colour, over whatever is
+behind them (the app's own ground, Start's wallpaper); no surface and no shadow. It sits 12 px from
+the sides and the bottom, 52 px tall; the app runs to the bottom edge behind it and keeps its last
+76 px clear, so the icons sit on the app's own colour. While the keyboard is up, the bar sits
+under the keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard.
+Each button is a 44 px target at least, an icon only, with its name for screen readers. The icons
+are Android's, solid: Apps a square, Home a dot in a ring, Back a triangle pointing left.
+
+## The bars take the app's colour (Compact)
+
+The status bar and the strip behind the navigation bar belong to the app in front, so the screen
+reads as the app from edge to edge:
+
+- **The status bar** takes the colour at the top of the app: the browser's site (its `theme-color`,
+  else the colour at its top), the app's own ground in Files or Settings, the app's colour on a
+  store page.
+- **The strip behind the navigation bar** takes the colour at the bottom of the app: the browser's
+  address bar, Files' command bar, the keyboard while it is up.
+- **Their text and icons** turn dark (#14161c) on a light colour and white on a dark one, chosen by
+  the colour's luminance, so the time, the battery and the three buttons stay readable on any site.
+- On Start, the lock screen, quick settings and the switcher both stay transparent over the
+  wallpaper, in white.
+
+## Scrolling (Compact)
+
+Nothing draws a scrollbar on a phone: a list moves under the finger, and the shell's own pages
+hide theirs. Websites get Chromium's overlay scrollbars, a thin mark that shows only while the page
+moves. Start fits the screen and doesn't scroll: what doesn't fit is in all apps (a swipe to the
+left, or the field's list), or in its own app (Tasks holds the projects that aren't on Start). The desktop keeps thin
+scrollbars, since a pointer needs them.
+
+## The status bar (Compact)
+
+44 px tall, 16 px in from the sides, 600 14 px: the time on the left as HH:MM (08:56, not 8:56);
+on the right, in this order, only what the system can back: the mobile signal as four bars with the
+network type (4G) beside them, Wi-Fi, a moon while Do not disturb is on, the battery's percentage and
+its gauge. Pulled down (or tapped), it opens quick settings. On the lock screen it leaves the time
+out: the lock's own clock says it.
+
+## Layout
+
+- **Unit:** 4 px. Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64.
+- **Margins:** 16 px Compact, 24 px Medium, 32 px Expanded (inside a window, 24).
+- **Tiles:** a gap of 6 px; a 1×1 tile is square; text sits 8 px from its bottom-left corner,
+  a count at its bottom-right.
+- **Touch targets:** 44 px at least on Compact and Medium; 32 px with a pointer.
+- **Rows:** a list row is 44 px with a pointer, 56 px on touch; a rich row (a file with its
+  kind and date) is 64 px on touch.
+
+## Colour
+
+- **Ground:** dark by default (Night), a light theme (Day) with the same roles. Surfaces step up
+  in lightness as they rise: ground, surface, raised, overlay.
+- **Accent:** one system accent, the person's choice, blue by default. It marks the one thing
+  that matters on a screen: the selection, the primary button, the active place.
+- **App colours:** each app owns one solid colour, used for its tile, its icon and nothing else
+  in the system (Browser cobalt, Files amber, Music magenta, Settings steel, Terminal night,
+  Notes violet, Photos emerald, Messages teal). Inside its own window an app may use it as its
+  accent.
+- **Text:** primary, secondary and tertiary steps of the ground's opposite; text on a colour is
+  white unless the colour is light (then ink).
+- **Contrast:** body text 4.5:1 at least against what it sits on; large text and icons 3:1.
+
+## Type
+
+Selawik, Microsoft's open twin of Segoe UI (OFL, in `design/assets/fonts`), for Latin, Greek and
+Cyrillic, in the weights it has: Light 300, Semilight 350, Regular, Semibold, Bold. Segoe UI
+itself where a machine has it. Noto Sans for every other script (it ships with the system and
+covers every script the font packs add).
+
+| Role | Compact | Expanded | Weight |
+|---|---|---|---|
+| Display (Start, the lock clock) | 56 | 64 | 300 |
+| Headline (a pivot, a page title) | 34 | 42 | 300 |
+| Title (a section, a dialog) | 20 | 22 | 350 |
+| Body | 15 | 14 | 400 |
+| Label (a button, a tile's name) | 13 | 13 | 400, 600 for a primary button |
+| Caption (a row's second line) | 12 | 12 | 400 |
+| Eyebrow (an app's name over its pivots, a group) | 11, capitals, +0.14em | 11 | 600 |
+
+Pivots and page titles are lowercase words; names of things keep their own case.
+
+## Elevation
+
+Nothing is outlined. Height is shown by a shadow, and only floating things have one:
+
+| Level | What | Shadow |
+|---|---|---|
+| 0 | Anything inside a surface: rows, tiles, panes | none |
+| 1 | The taskbar, the command bar over content | a soft shadow upward |
+| 2 | Windows | wide and deep |
+| 3 | Flyouts, menus, the Start panel | tighter, darker |
+| 4 | Dialogs, over a scrim | the deepest |
+
+On Night a shadow barely shows against the dark ground, so a floating surface is also one step
+lighter than what it floats over: bar, then surface, then chrome, then raised.
+
+## States
+
+- **Hover** (a pointer only): the surface steps up one level of lightness.
+- **Pressed:** the element sinks, scale 0.97, for 100 ms.
+- **Focus:** a 2 px ring in the accent, 2 px outside the element. It is the one outline the system
+  draws, and it shows for the keyboard only.
+- **Selected:** in a list, the accent at 20% behind the row and a 4 px accent bar at its start; on
+  an item or a tile, an accent frame inside its edge and a check in the corner.
+- **Disabled:** 40% opacity, no hover.
+
+## Motion
+
+Things move to say where they come from and where they go. The values are `motion` and `springs`
+in `tokens.mjs`; `MOTION.md` is the plan that builds them into the shell.
+
+- **Origin.** A thing grows out of what was touched and goes back into it: an app from its tile,
+  a sheet from its edge, a menu from its button, a photo from its thumbnail. A surface with no
+  one origin slides 24 px from its side and fades in.
+- **Continuity.** What is on both sides of a change moves instead of being replaced: a tile's
+  colour becomes the app's background, a thumbnail becomes the photo.
+- **The finger leads.** A gesture moves its surface with the finger while it is down; on release,
+  the distance and the speed decide whether it completes or goes back, and a spring takes over
+  at the finger's speed.
+- **Interruptible.** Any movement can be grabbed or reversed half way. Nothing waits for an
+  animation to end before it takes input.
+- **Order in groups.** A list or a grid arrives in a cascade, 20 ms apart, the first eight in
+  turn and the rest with the eighth.
+- **Calm at rest.** Movement answers the person. Only live tiles move by themselves: they turn
+  over to show new content, one at a time, at most every few seconds, never while scrolling.
+
+Timings: a state change 150 ms; entering 250 ms ease-out, leaving 150 ms ease-in; a page 300 ms;
+an element crossing the screen 350 ms ease-in-out; a tile turning 600 ms. After a gesture,
+`snappy` for small things (a sheet, the keyboard), `smooth` for whole screens (an app, the
+switcher), `bouncy` only for play (a tile pressed and let go). Only transform, opacity and clip
+animate. With reduced motion set, everything cross-fades at the same timings.
+
+## Icons
+
+A stroked set on a 24 px grid, 1.8 px lines with round ends, one colour, drawn by the system (no
+icon font, no network). An app's icon is its glyph in white on its colour, a square tile; at 32 px
+and below the glyph takes half the tile.
+
+## Words
+
+- Short and plain. Sentence case for everything except names. No exclamation marks.
+- Say what happened and what to do: "Could not rename: a file named notes.md is already here."
+- Name things the same everywhere: a Download is a download in the browser, in Files and in a
+  notification.
+
+## Implementation
+
+- `design/system/tokens.mjs` is the one source of every value above. Its build writes
+  `design/system/tokens.css` for the canvases and `shell/app/src/styles/tokens.css` for the shell.
+  Neither file is edited by hand.
+- `design/system/kit.mjs` draws the components the canvases compose; each one names the shell
+  view (or `lc-*` component) that implements it, so a screen and its code use the same pieces.
+- A new screen belongs to a band in its canvas, with a note when it decides something.

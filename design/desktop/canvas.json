@@ -1,0 +1,344 @@
+{
+  "v": 3,
+  "title": "carlOS · desktop (Expanded)",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 239,
+      "w": 1920,
+      "h": 1200,
+      "title": "The desktop: icons, the taskbar, nothing open"
+    },
+    "Start.dc.html": {
+      "x": 2040,
+      "y": 239,
+      "w": 1920,
+      "h": 1200,
+      "title": "Start: every app by letter, the tiles"
+    },
+    "Search.dc.html": {
+      "x": 4080,
+      "y": 239,
+      "w": 1920,
+      "h": 1200,
+      "title": "Search: typed into the taskbar"
+    },
+    "Tray.dc.html": {
+      "x": 6120,
+      "y": 239,
+      "w": 1920,
+      "h": 1200,
+      "title": "Quick settings and notifications, from the tray"
+    },
+    "Browser.dc.html": {
+      "x": 0,
+      "y": 1998,
+      "w": 1920,
+      "h": 1200,
+      "title": "A page, maximised; tabs in the title bar"
+    },
+    "BrowserAsk.dc.html": {
+      "x": 2040,
+      "y": 1998,
+      "w": 1920,
+      "h": 1200,
+      "title": "A site asks: the prompt hangs from the address"
+    },
+    "BrowserDownloads.dc.html": {
+      "x": 4080,
+      "y": 1998,
+      "w": 1920,
+      "h": 1200,
+      "title": "Downloads: a flyout from its button"
+    },
+    "Files.dc.html": {
+      "x": 0,
+      "y": 3757,
+      "w": 1920,
+      "h": 1200,
+      "title": "Files: Downloads, one file selected"
+    },
+    "FilesRename.dc.html": {
+      "x": 2040,
+      "y": 3757,
+      "w": 1920,
+      "h": 1200,
+      "title": "Rename: in place, in the row"
+    },
+    "FilesDelete.dc.html": {
+      "x": 4080,
+      "y": 3757,
+      "w": 1920,
+      "h": 1200,
+      "title": "Delete asks first"
+    },
+    "Music.dc.html": {
+      "x": 0,
+      "y": 5497,
+      "w": 1920,
+      "h": 1200,
+      "title": "Music: the album playing, recently added, the player"
+    },
+    "SettingsAbout.dc.html": {
+      "x": 0,
+      "y": 7237,
+      "w": 1920,
+      "h": 1200,
+      "title": "About: the machine and the sealed system"
+    },
+    "SettingsPrivacy.dc.html": {
+      "x": 2040,
+      "y": 7237,
+      "w": 1920,
+      "h": 1200,
+      "title": "Privacy: blocking and what sites may ask for"
+    },
+    "Tasks.dc.html": {
+      "x": 0,
+      "y": 8996,
+      "w": 1920,
+      "h": 1200,
+      "title": "Tasks: today, with the projects beside it"
+    },
+    "Store.dc.html": {
+      "x": 0,
+      "y": 10774,
+      "w": 1920,
+      "h": 1200,
+      "title": "Store: discover"
+    },
+    "StoreApp.dc.html": {
+      "x": 2040,
+      "y": 10774,
+      "w": 1920,
+      "h": 1200,
+      "title": "An app's page"
+    },
+    "StoreInstall.dc.html": {
+      "x": 4080,
+      "y": 10774,
+      "w": 1920,
+      "h": 1200,
+      "title": "Install: a dialog"
+    }
+  },
+  "order": [
+    "Desktop.dc.html",
+    "Start.dc.html",
+    "Search.dc.html",
+    "Tray.dc.html",
+    "Browser.dc.html",
+    "BrowserAsk.dc.html",
+    "BrowserDownloads.dc.html",
+    "Files.dc.html",
+    "FilesRename.dc.html",
+    "FilesDelete.dc.html",
+    "Music.dc.html",
+    "SettingsAbout.dc.html",
+    "SettingsPrivacy.dc.html",
+    "Tasks.dc.html",
+    "Store.dc.html",
+    "StoreApp.dc.html",
+    "StoreInstall.dc.html"
+  ],
+  "notes": {
+    "band-0": {
+      "x": 0,
+      "y": 0,
+      "text": "The shell · Nov 21",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-0-note": {
+      "x": 0,
+      "y": 80,
+      "w": 900,
+      "text": "The desktop: the wallpaper, two desktop icons (Home and Downloads, both open Files), the taskbar. Start is a panel over the desktop (level 3) with every app by letter and the same tiles the phone's Start shows, in the same order. Typing turns it into search. The tray opens quick settings and the notifications in one flyout."
+    },
+    "Desktop": {
+      "x": 0,
+      "y": 1469,
+      "w": 620,
+      "text": "Nothing running: the taskbar's slots are pinned apps; a running app gets a bar under its slot, the focused one the accent."
+    },
+    "Start": {
+      "x": 2040,
+      "y": 1469,
+      "w": 620,
+      "text": "Start rises from its button over whatever is open. The tiles are the phone's, in the same order, at the desktop unit (92 px)."
+    },
+    "Search": {
+      "x": 4080,
+      "y": 1469,
+      "w": 620,
+      "text": "One field for apps, files and the web: Enter goes to the first row. The same results, in the same order, as the phone's search."
+    },
+    "Tray": {
+      "x": 6120,
+      "y": 1469,
+      "w": 620,
+      "text": "The tray is the phone's pull-down at the desktop's size: the same toggles, sliders and notifications. Toggles show only what the system can back."
+    },
+    "band-1": {
+      "x": 0,
+      "y": 1759,
+      "text": "Browser · Nov 21",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-1-note": {
+      "x": 0,
+      "y": 1839,
+      "w": 900,
+      "text": "The browser opens maximised: tabs in its title bar (the active one with an accent bar on top), the address under them with the lock, the blocked count and the downloads button. A site's request for a permission hangs from the address as a flyout; downloads open as a flyout from their button."
+    },
+    "Browser": {
+      "x": 0,
+      "y": 3228,
+      "w": 620,
+      "text": "Maximised windows lose their shadow: they no longer float. The page is the site's own; nothing of the system's style reaches into it."
+    },
+    "BrowserAsk": {
+      "x": 2040,
+      "y": 3228,
+      "w": 620,
+      "text": "The one decision a site can ask for, in words: who, what, and that nothing happens until the person says so. 'Don't allow' is as easy as 'Allow'."
+    },
+    "BrowserDownloads": {
+      "x": 4080,
+      "y": 3228,
+      "w": 620,
+      "text": "A download says where it went. A name the site sent that would leave the folder is cut to its file name, and the row says so."
+    },
+    "band-2": {
+      "x": 0,
+      "y": 3518,
+      "text": "Files · Nov 21",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-2-note": {
+      "x": 0,
+      "y": 3598,
+      "w": 900,
+      "text": "Files is a window: its commands under the title (New folder first, in the accent), the address with back, forward and refresh, the search, the places as a nav pane, the details in columns, a status bar. The phone shows the same places as pivots, the same rows rich, the same commands as circles."
+    },
+    "Files": {
+      "x": 0,
+      "y": 4987,
+      "w": 620,
+      "text": "Selected: the accent at 20% and a bar at the row's start. The status bar names the space left on the data partition, where everything the person keeps lives."
+    },
+    "FilesRename": {
+      "x": 2040,
+      "y": 4987,
+      "w": 620,
+      "text": "Rename edits the name where it is, the name selected without its extension. Enter keeps it, Escape leaves it; a clash says so in the status bar instead of a dialog."
+    },
+    "FilesDelete": {
+      "x": 4080,
+      "y": 4987,
+      "w": 620,
+      "text": "A dialog is the only thing that blocks, and only for what cannot be undone. Its buttons say what they do."
+    },
+    "band-3": {
+      "x": 0,
+      "y": 5277,
+      "text": "Music · Nov 21",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-3-note": {
+      "x": 0,
+      "y": 5357,
+      "w": 900,
+      "text": "Music keeps the album playing at the top of Home and the player at the window's foot, in the app's colour (magenta) as its accent. On the phone the player is the whole screen."
+    },
+    "Music": {
+      "x": 0,
+      "y": 6727,
+      "w": 620,
+      "text": "An app may use its own colour as its accent inside its window: here the play button and the progress. Everywhere else the system's accent stays."
+    },
+    "band-4": {
+      "x": 0,
+      "y": 7017,
+      "text": "Settings · Nov 21",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-4-note": {
+      "x": 0,
+      "y": 7097,
+      "w": 900,
+      "text": "Settings is one window with its pages in the nav pane; each page is a column of rows, a label and a line under it, the control or value at the end. The phone shows the same pages as a list of words."
+    },
+    "SettingsAbout": {
+      "x": 0,
+      "y": 8467,
+      "w": 620,
+      "text": "The system's seal is shown as a fact (verified), not a warning. Graphics names what the browser really uses."
+    },
+    "SettingsPrivacy": {
+      "x": 2040,
+      "y": 8467,
+      "w": 620,
+      "text": "Every permission a site can ask for is listed with what happens now; the browser's prompt changes these rows."
+    },
+    "band-5": {
+      "x": 0,
+      "y": 8757,
+      "text": "Today · Nov 22",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-5-note": {
+      "x": 0,
+      "y": 8837,
+      "w": 900,
+      "text": "Tasks on the desktop: the same today, projects and duties as the phone's pivots, here the nav pane with every project under them in its colour; today's list in the middle, the projects as tiles beside it. Start's panel shows the same Today tile the phone's Start leads with."
+    },
+    "Tasks": {
+      "x": 0,
+      "y": 10226,
+      "w": 620,
+      "text": "The day's list takes the middle; ticking here ticks on the phone's Start and lock screen too, once the two share their tasks."
+    },
+    "band-6": {
+      "x": 0,
+      "y": 10516,
+      "text": "Store · Nov 22",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-6-note": {
+      "x": 0,
+      "y": 10596,
+      "w": 900,
+      "text": "The phone's store at the desktop's size: the same three places (discover, categories, installed) in the nav pane, the same catalogue and shelves, the tiles at the desktop unit as Start shows them. An app's page splits in two: the app in its colour with Install, the facts beside it. Installing is a dialog with the same three switches. An installed app opens in a window of its own, without the browser's tabs or address."
+    },
+    "Store": {
+      "x": 0,
+      "y": 12004,
+      "w": 620,
+      "text": "The week's pick, then the shelves two by two."
+    },
+    "StoreApp": {
+      "x": 2040,
+      "y": 12004,
+      "w": 620,
+      "text": "The same facts as on the phone, worded for where it runs: the adapter only applies on a narrow window."
+    },
+    "StoreInstall": {
+      "x": 4080,
+      "y": 12004,
+      "w": 620,
+      "text": "The phone's sheet as a dialog: the tile it gets and the three switches."
+    }
+  },
+  "designSystems": []
+}

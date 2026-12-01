@@ -1,0 +1,1009 @@
+/* start-compact: Start on the phone, the Windows Phone way: the tiles and the list of all apps
+   side by side, moved by a horizontal swipe or the All apps button. On the desktop the wrappers
+   vanish, so its panel keeps its rail, list and tiles as before. */
+
+.menu .start-pages,
+.menu .start-page {
+  display: contents;
+}
+.menu .allapps-button {
+  display: none;
+}
+/* A site that left Start's tiles (Lichess) has its way in through Compact's All apps only. */
+.menu .list .app.site-app,
+.menu .list .letter.site-letter {
+  display: none;
+}
+
+[data-size="compact"] .menu .start-pages {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-y;
+  transition: transform 250ms ease-out;
+  will-change: transform;
+}
+[data-size="compact"] .menu.list-shown .start-pages {
+  transform: translateX(-100%);
+}
+[data-size="compact"] .menu .start-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+[data-size="compact"] .menu .start-page-tiles {
+  order: 1;
+  overflow: hidden;
+}
+/* Switching homes (start.js setHome): each tile turns about its left edge, so the tiles' own
+   containers carry the perspective; the dock turns with them. */
+[data-size="compact"] .menu .tiles,
+[data-size="compact"] .menu .dock,
+[data-size="compact"] .menu .dock4 {
+  perspective: 800px;
+}
+[data-size="compact"] .menu .start-page-list {
+  order: 2;
+  overflow-y: auto;
+  padding: 20px var(--margin) 16px;
+}
+[data-size="compact"] .menu .start-page-list .list {
+  display: block;
+  padding: 0;
+  overflow: visible;
+}
+[data-size="compact"] .menu .start-page-list .list .head {
+  margin: 0 0 8px;
+}
+[data-size="compact"] .menu .start-page-list .list .letter {
+  margin: 16px 0 4px;
+}
+[data-size="compact"] .menu .start-page-list .list .app {
+  height: 56px;
+  gap: 14px;
+  padding: 0 8px;
+  font: var(--type-body);
+}
+[data-size="compact"] .menu .start-page-list .list .app .app-icon {
+  width: 40px;
+  height: 40px;
+}
+[data-size="compact"] .menu .start-page-list .list .app:active {
+  background: var(--hover);
+}
+[data-size="compact"] .menu .start-page-list .list .app.site-app {
+  display: flex;
+}
+[data-size="compact"] .menu .start-page-list .list .letter.site-letter {
+  display: block;
+}
+
+/* The way to the list for people who do not know the swipe: the dock's fourth square, on the
+   search field's dark translucent ground, named for screen readers. */
+[data-size="compact"] .menu .dock .allapps-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: rgba(16, 18, 24, 0.86);
+  color: var(--text);
+}
+[data-size="compact"] .menu .dock .allapps-button svg {
+  width: 22px;
+  height: 22px;
+}
+[data-size="compact"] .menu .dock .allapps-button:active {
+  transform: scale(0.97);
+}
+/* Live tiles: Me, Messages and Photos turn over to their other side, one at a time. */
+[data-size="compact"] .menu .tile.flip {
+  perspective: 600px;
+}
+[data-size="compact"] .menu .tile .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tile);
+  backface-visibility: hidden;
+  transition: transform var(--motion-tile-turn) var(--motion-ease);
+}
+[data-size="compact"] .menu .tile .face.back {
+  transform: rotateY(180deg);
+}
+[data-size="compact"] .menu .tile.flipped .face.front {
+  transform: rotateY(-180deg);
+}
+[data-size="compact"] .menu .tile.flipped .face.back {
+  transform: rotateY(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-size="compact"] .menu .start-pages {
+    transition: none;
+  }
+  [data-size="compact"] .menu .tile .face {
+    transition: none;
+  }
+}
+
+/* A site tile turned over keeps its words clear of the icon's half, though its back has no icon. */
+[data-size="compact"] .menu .tile .live.right {
+  left: var(--unit);
+}
+/* A pinned site's message is one line in the half beside its icon: a little tighter and smaller
+   than the other live tiles, so "Chegou bem?" arrives whole on a phone's width. */
+[data-size="compact"] .menu .tile .live.site-live {
+  right: 4px;
+  bottom: 34px;
+}
+[data-size="compact"] .menu .tile .live.site-live .line {
+  font-size: 11.5px;
+}
+
+/* An empty count box belongs to no tile: only a real unread number draws it. */
+[data-size="compact"] .menu .tile .count:empty {
+  display: none;
+}
+
+/* The live lines and the glyph are laid out with display values of their own, so the hidden
+   attribute must be told what it means: hand-built stand-ins swap them by state. */
+[data-size="compact"] .menu .tile .glyph[hidden],
+[data-size="compact"] .menu .tile .live[hidden],
+[data-size="compact"] .menu .tile .photo[hidden],
+[data-size="compact"] .menu .tile .shade[hidden],
+[data-size="compact"] .menu .tile .cover[hidden] {
+  display: none;
+}
+
+/* A small tile with a count (Messages' unread): the name stops short of it. */
+[data-size="compact"] .menu .tile:has(.count:not(:empty)) .name {
+  right: 30px;
+}
+
+/* The messages hub, 2×2 beside Me (start.setHub): the latest message at the top, the start of it
+   under the sender, and one square per app with unread at the foot. Its back is the count and the
+   senders. */
+[data-size="compact"] .menu .tile.hub {
+  padding: 0;
+  background: var(--teal);
+}
+/* The count face (the new home) has no faces to pad, so the tile holds the padding itself. */
+[data-size="compact"] .menu .tile.hub:not(.flip) {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+[data-size="compact"] .menu .tile.hub .face {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  background: var(--teal);
+}
+[data-size="compact"] .menu .tile.hub .hub-eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: #fff;
+}
+[data-size="compact"] .menu .tile.hub .hub-from {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  font: 600 14px/1.2 var(--font);
+}
+[data-size="compact"] .menu .tile.hub .hub-from[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .tile.hub .hub-app {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+[data-size="compact"] .menu .tile.hub .hub-app svg {
+  width: 12px;
+  height: 12px;
+}
+[data-size="compact"] .menu .tile.hub .hub-ago {
+  font: var(--type-caption);
+  font-weight: 400;
+  opacity: 0.8;
+}
+[data-size="compact"] .menu .tile.hub .hubmsg {
+  align-self: stretch;
+  margin-top: 4px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font: 15px/1.3 var(--font);
+}
+[data-size="compact"] .menu .tile.hub .hubmsg:empty {
+  display: none;
+}
+/* No messages at all: the caption in place of a conversation. */
+[data-size="compact"] .menu .tile.hub .hubmsg.empty {
+  margin-top: 10px;
+  font: var(--type-caption);
+  opacity: 0.8;
+}
+[data-size="compact"] .menu .tile.hub .hub-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+[data-size="compact"] .menu .tile.hub .hub-apps:empty {
+  display: none;
+}
+[data-size="compact"] .menu .tile.hub .appct {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font: 600 13px/1 var(--font);
+}
+[data-size="compact"] .menu .tile.hub .appct .sq {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+[data-size="compact"] .menu .tile.hub .appct .sq svg {
+  width: 16px;
+  height: 16px;
+}
+[data-size="compact"] .menu .tile.hub .hub-big {
+  margin-top: auto;
+  font: 300 34px/1 var(--font);
+}
+[data-size="compact"] .menu .tile.hub .hub-senders {
+  margin: 4px 0 8px;
+  color: #fff;
+  font: var(--type-caption);
+}
+
+/* Today: a full-width strip in Tasks' crimson, the day's progress and the next two undone things.
+   A tap on a box ticks it; a tap anywhere else opens Tasks. */
+[data-size="compact"] .menu .today-strip {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 12px 5px;
+  overflow: hidden;
+  background: var(--crimson);
+  color: #fff;
+}
+[data-size="compact"] .menu .today-strip .th {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  font: var(--type-caption);
+}
+[data-size="compact"] .menu .today-strip .th .eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: #fff;
+}
+/* The date and the weather on Today's first line, then the bar and the count. */
+[data-size="compact"] .menu .today-strip .th .when {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+[data-size="compact"] .menu .today-strip .th .when .wx {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+[data-size="compact"] .menu .today-strip .th .when .wi {
+  display: flex;
+}
+[data-size="compact"] .menu .today-strip .th .when .wi svg {
+  width: 13px;
+  height: 13px;
+}
+[data-size="compact"] .menu .today-strip .bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+[data-size="compact"] .menu .today-strip .bar i {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+[data-size="compact"] .menu .today-strip .it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 22px;
+  flex: none;
+  font: 14px/1 var(--font);
+}
+[data-size="compact"] .menu .today-strip .box {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+[data-size="compact"] .menu .today-strip .it .t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-size="compact"] .menu .today-strip .it .m {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font: var(--type-caption);
+  opacity: 0.9;
+}
+[data-size="compact"] .menu .today-strip .pdot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* The date tile's weather (start.setWeather): the icon and temperature at the top right, the
+   place at the bottom right. */
+[data-size="compact"] .menu .tile .weather {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  text-align: right;
+}
+[data-size="compact"] .menu .tile .weather .now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-size="compact"] .menu .tile .weather .now svg {
+  width: 22px;
+  height: 22px;
+}
+[data-size="compact"] .menu .tile .weather .big {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.05;
+}
+[data-size="compact"] .menu .tile .weather .line {
+  font: var(--type-caption);
+}
+
+/* The search page: the field at the top, then every app four to a row, then, while typing, the
+   address and the web search. It sits above Start and below the bars; the keyboard shrinks it. */
+[data-size="compact"] .search-page {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--status);
+  bottom: var(--navbar-clear);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 4px 0 16px;
+  background: var(--ground);
+  color: var(--text);
+}
+[data-size="compact"] body.keyboard-open .search-page {
+  bottom: calc(var(--navbar-clear) + var(--keyboard));
+}
+[data-size="compact"] .search-page .search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 48px;
+  margin: 0 var(--margin);
+  padding: 0 16px;
+  background: var(--field);
+  color: var(--text3);
+}
+[data-size="compact"] .search-page .search-field svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .search-page .search-field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  font: var(--type-body);
+}
+[data-size="compact"] .search-page .search-field input::placeholder {
+  color: var(--text3);
+}
+[data-size="compact"] .search-page .search-eyebrow {
+  margin: 18px var(--margin) 12px;
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--text2);
+}
+[data-size="compact"] .search-page .search-apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 8px;
+  padding: 0 var(--margin);
+}
+[data-size="compact"] .search-page .search-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font: var(--type-caption);
+  text-align: center;
+}
+[data-size="compact"] .search-page .search-cell .app-icon {
+  width: 56px;
+  height: 56px;
+}
+[data-size="compact"] .search-page .search-cell span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-size="compact"] .search-page .search-cell:active {
+  transform: scale(0.97);
+}
+[data-size="compact"] .search-page .search-results {
+  display: flex;
+  flex-direction: column;
+}
+[data-size="compact"] .search-page .search-results .search-eyebrow {
+  margin: 16px var(--margin) 6px;
+}
+[data-size="compact"] .search-page .search-results .lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--margin);
+  color: var(--text);
+  background: none;
+  text-align: left;
+}
+[data-size="compact"] .search-page .search-results .lrow > div {
+  flex: 1;
+  min-width: 0;
+}
+[data-size="compact"] .search-page .search-results .lrow > div > div:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-body);
+}
+[data-size="compact"] .search-page .search-results .lrow .kind {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--raised);
+  color: var(--text);
+}
+[data-size="compact"] .search-page .search-results .lrow .kind svg {
+  width: 20px;
+  height: 20px;
+}
+[data-size="compact"] .search-page .search-results .lrow .caption {
+  color: var(--text2);
+  font: var(--type-caption);
+}
+[data-size="compact"] .search-page .search-results .lrow:active {
+  background: var(--hover);
+}
+
+/* The Add row (design/mobile/AddTask.png): a crimson square with a plus, the title read from the
+   words, the day it heard; the projects it may go to as chips, Inbox first and chosen. */
+[data-size="compact"] .search-page .search-add {
+  display: flex;
+  flex-direction: column;
+}
+[data-size="compact"] .search-page .search-results .search-add-row .kind {
+  background: var(--crimson);
+  color: #fff;
+}
+[data-size="compact"] .search-page .search-add-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px var(--margin) 4px;
+}
+[data-size="compact"] .search-page .search-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-caption);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-size="compact"] .search-page .search-chip.on {
+  box-shadow: inset 0 0 0 2px var(--crimson);
+}
+[data-size="compact"] .search-page .search-chip:active {
+  transform: scale(var(--motion-press));
+}
+[data-size="compact"] .search-page .search-chip .pdot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+
+/* The new home's tiles: hidden tiles leave the grid, so a home with no runs, suggestion or
+   Workshop closes over the gap instead of showing an empty square. */
+[data-size="compact"] .menu .tile[hidden],
+[data-size="compact"] .menu .dock[hidden],
+[data-size="compact"] .menu .dock4[hidden] {
+  display: none !important;
+}
+/* The grid dock belongs to Compact; on the desktop Start keeps its own dock and groups. */
+.menu .dock4 {
+  display: none;
+}
+
+/* Today, 4×2: the header's plus, three open items, the day's projects on one line of chips, then
+   the progress and its count. Classic's strip keeps its own one-row rules above. */
+[data-size="compact"] .menu .today-strip.tall {
+  grid-row: span 2;
+  gap: 0;
+  padding: 10px 12px 9px;
+}
+[data-size="compact"] .menu .today-strip.tall .hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+[data-size="compact"] .menu .today-strip.tall .eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: #fff;
+}
+[data-size="compact"] .menu .today-strip.tall .add {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px -4px auto;
+  border: 0;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+}
+[data-size="compact"] .menu .today-strip.tall .add svg {
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .menu .today-strip.tall .items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  /* The lines must overflow rather than shrink, or the fit never sees that they do not fit. */
+  flex: none;
+}
+[data-size="compact"] .menu .today-strip.tall .it {
+  height: 25px;
+  font-size: 15px;
+}
+[data-size="compact"] .menu .today-strip.tall .it[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .today-strip.tall .projs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: auto;
+  overflow: hidden;
+  /* A chip is 24 px high or hidden whole; the row must not shrink and cut it in half. */
+  flex: none;
+}
+[data-size="compact"] .menu .today-strip.tall .proj {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  flex: none;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.2);
+  font: var(--type-caption);
+}
+[data-size="compact"] .menu .today-strip.tall .proj[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .today-strip.tall .proj b {
+  font-weight: 600;
+}
+[data-size="compact"] .menu .today-strip.tall .ft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex: none;
+  font: var(--type-caption);
+}
+
+/* Suggested, 2×2 in the accent: where the offer came from, what it would make, and why. Its name
+   sits at the foot rather than the tile's usual corner. */
+[data-size="compact"] .menu .tile.ai {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 6px;
+  color: #fff;
+}
+[data-size="compact"] .menu .tile.ai .eyebrow {
+  flex: none;
+  color: #fff;
+  opacity: 0.85;
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+[data-size="compact"] .menu .tile.ai .q {
+  flex: none;
+  margin-top: 6px;
+  font: 300 20px/1.15 var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-size="compact"] .menu .tile.ai .why {
+  flex: none;
+  margin-top: 6px;
+  font: var(--type-caption);
+  opacity: 0.85;
+}
+[data-size="compact"] .menu .tile.ai .why[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .tile.ai .name {
+  position: static;
+  flex: none;
+  margin-top: auto;
+  left: auto;
+  right: auto;
+}
+
+/* The person, 2×2: the greeting, the name as large as the tile allows, then the day and weather
+   on one line. The name is a share of the tile's own width, so a narrower phone scales it down. */
+[data-size="compact"] .menu .tile.person {
+  container-type: inline-size;
+}
+/* The whole photo is dimmed, darker toward the foot, so the large name reads on any picture. */
+[data-size="compact"] .menu .tile.person .shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+}
+[data-size="compact"] .menu .tile.person .live .greet {
+  font-size: 13px;
+  opacity: 0.92;
+}
+[data-size="compact"] .menu .tile.person .live .huge {
+  font-size: 56px;
+  font-size: 31.8cqi;
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  margin: 2px 0 6px -2px;
+}
+[data-size="compact"] .menu .tile.person .live .when {
+  /* At 176 px the line is the design's 12 px; a narrower tile scales it just enough to keep the
+     date and the temperature on one line instead of cutting the degree away. */
+  font-size: 12px;
+  font-size: clamp(10px, 6.9cqi, 12px);
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Now playing, 2×1: the album's cover on the left half, its title and artist beside it. */
+[data-size="compact"] .menu .tile.np .cover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 1;
+  background-position: center;
+  background-size: cover;
+}
+[data-size="compact"] .menu .tile.np .live {
+  left: calc(50% + 10px) !important;
+}
+[data-size="compact"] .menu .tile.np .name {
+  left: calc(50% + 10px);
+}
+
+/* The new home's dock on the tile grid: Phone, the field across two columns, Camera. */
+[data-size="compact"] .menu .dock4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--tile-gap);
+  height: 56px;
+  margin: 0 var(--margin) -8px;
+  flex: none;
+}
+[data-size="compact"] .menu .dock4 .sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--raised);
+  color: var(--text);
+}
+[data-size="compact"] .menu .dock4 .sq svg {
+  width: 28px;
+  height: 28px;
+  color: var(--mark, #fff);
+}
+[data-size="compact"] .menu .dock4 .sq .n {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  color: #fff;
+  font: 300 16px/1 var(--font);
+}
+[data-size="compact"] .menu .dock4 .field {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 56px;
+  padding: 0 12px;
+  background: var(--field);
+  color: var(--text3);
+}
+[data-size="compact"] .menu .dock4 .field svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .menu .dock4 .field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: var(--type-body);
+}
+
+/* The grid (design/grid/GRID.md): lc-tile-grid measures Start's own box for the unit u, the step s
+   and the capacity N, packs the home's tiles densely, takes the lowest priorities out when the
+   screen is short, and pins the dock to the last step; the tiles' looks are below as before. */
+[data-size="compact"] .menu .start-page-tiles {
+  display: flex;
+  flex-direction: column;
+  padding: 6px var(--margin) 0;
+}
+[data-size="compact"] .menu .start-page-tiles > lc-tile-grid {
+  flex: 1;
+  min-height: 0;
+}
+[data-size="compact"] .menu .start-page-tiles > lc-tile-grid > [part~=lc-tile-grid-container] {
+  --step: var(--lc-tile-grid-step);
+  --unit: var(--lc-tile-grid-unit);
+}
+[data-size="compact"] .menu .start-page-tiles .dock4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: stretch;
+  gap: var(--tile-gap);
+  margin: 0;
+  padding: 0;
+  position: relative;
+  perspective: 800px;
+}
+[data-size="compact"] .menu .start-page-tiles .dock-app,
+[data-size="compact"] .menu .start-page-tiles .dock4 .sq,
+[data-size="compact"] .menu .start-page-tiles .dock4 .field,
+[data-size="compact"] .menu .start-page-tiles .dock-field,
+[data-size="compact"] .menu .start-page-tiles .dock-search {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+[data-size="compact"] .menu .start-page-tiles .dock-app {
+  width: auto;
+}
+[data-size="compact"] .menu .start-page-tiles .dock-app .app-icon {
+  width: calc(var(--step, 45px) - var(--tile-gap));
+  height: calc(var(--step, 45px) - var(--tile-gap));
+}
+[data-size="compact"] .menu .start-page-tiles .dock-field {
+  grid-column: span 2;
+  display: flex;
+}
+[data-size="compact"] .menu .start-page-tiles .dock-field .dock-search {
+  flex: 1;
+  padding-right: calc(var(--step, 45px) - var(--tile-gap) + 6px);
+}
+[data-size="compact"] .menu .start-page-tiles .dock-field .allapps-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--step, 45px) - var(--tile-gap));
+  height: auto;
+  background: transparent;
+}
+[data-size="compact"] .menu .start-page-tiles .dock4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+[data-size="compact"] .menu .start-page-tiles .dock4 .field {
+  grid-column: span 2;
+  height: 100%;
+  padding: 0 12px;
+}
+[data-size="compact"] .menu .start-page-tiles .dock4 .sq .n {
+  right: 6px;
+  bottom: 3px;
+}
+/* A strip is shorter than a finger's target; its buttons answer to the whole step, reaching 3 px
+   into the gaps around them. */
+[data-size="compact"] .menu .start-page-tiles .dock-app::before,
+[data-size="compact"] .menu .start-page-tiles .dock-field .allapps-button::before,
+[data-size="compact"] .menu .start-page-tiles .dock4 .sq::before,
+[data-size="compact"] .menu .start-page-tiles .dock4 .field::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+}
+
+/* The player strip, 4×1: the album's cover with play over it, the title and artist with the time,
+   a progress line along its foot, then previous, next and shuffle. A strip is shorter than a
+   finger's target, so each button reaches 3 px into the gaps above and below it. */
+[data-size="compact"] .menu .tile.player {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #fff;
+}
+[data-size="compact"] .menu .tile.player .cover {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+}
+[data-size="compact"] .menu .tile.player .cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+[data-size="compact"] .menu .tile.player .cover[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .tile.player .cover svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+[data-size="compact"] .menu .tile.player .ptext {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+[data-size="compact"] .menu .tile.player .ptitle,
+[data-size="compact"] .menu .tile.player .partist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-size="compact"] .menu .tile.player .ptitle {
+  font: 600 12px/1.2 var(--font);
+}
+[data-size="compact"] .menu .tile.player .partist {
+  font-size: 11px;
+  opacity: 0.82;
+}
+[data-size="compact"] .menu .tile.player .ctl {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+[data-size="compact"] .menu .tile.player .ctl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+}
+[data-size="compact"] .menu .tile.player .ctl svg {
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .menu .tile.player .ctl.off {
+  opacity: 0.6;
+}
+[data-size="compact"] .menu .tile.player .ctl.on {
+  opacity: 1;
+}
+[data-size="compact"] .menu .tile.player .pbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+[data-size="compact"] .menu .tile.player .pbar[hidden] {
+  display: none;
+}
+[data-size="compact"] .menu .tile.player .pbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}

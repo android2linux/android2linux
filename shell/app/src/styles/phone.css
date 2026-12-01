@@ -1,0 +1,655 @@
+/* phone: the Phone app (see apps/phone.js) and the call screen (shell/call.js). Recents, people and
+   the keypad as pivots; a person's own page; the call over everything, the caller large and light,
+   square buttons, lime to answer and crimson to end. */
+
+.phone-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+
+.phone-head {
+  flex: none;
+  padding: 4px var(--margin) 0;
+}
+.phone-eyebrow {
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.phone-pivots {
+  display: flex;
+  gap: clamp(14px, 4.6vw, 26px);
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.phone-pivot {
+  flex: none;
+  color: var(--text3);
+  font: 300 clamp(31px, 8.7vw, 34px)/1.1 var(--font);
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+.phone-pivot.on {
+  color: var(--text);
+}
+
+.phone-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.phone-app[data-view="keypad"] .phone-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.phone-spacer {
+  flex: 1;
+}
+
+.phone-callrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 var(--margin);
+}
+.phone-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  color: #fff;
+  font: 600 20px/1 var(--font);
+}
+.phone-avatar.unknown {
+  background: var(--surface);
+  color: var(--text2);
+}
+.phone-avatar.unknown svg {
+  width: 22px;
+  height: 22px;
+}
+.phone-grow {
+  flex: 1;
+  min-width: 0;
+}
+.phone-who {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font: 300 20px/1.2 var(--font);
+}
+.phone-who-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.phone-count {
+  flex: none;
+  white-space: nowrap;
+}
+.phone-who.missed {
+  color: var(--crimson);
+}
+.phone-how {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.phone-how svg {
+  width: 14px;
+  height: 14px;
+}
+.phone-time {
+  flex: none;
+  color: var(--text3);
+  font: var(--type-caption);
+}
+.phone-dial {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--lime);
+}
+.phone-dial svg {
+  width: 20px;
+  height: 20px;
+}
+
+.phone-letter {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 14px var(--margin) 6px;
+  background: var(--lime);
+  color: #fff;
+  font: 300 22px/1 var(--font);
+  text-transform: lowercase;
+}
+.phone-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 var(--margin);
+}
+.phone-person-name {
+  font: 300 20px/1.2 var(--font);
+}
+.phone-person-kind {
+  color: var(--text2);
+  font: var(--type-caption);
+}
+
+.phone-empty {
+  padding: 18px var(--margin);
+  color: var(--text2);
+  font: var(--type-body);
+}
+.phone-import-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 var(--margin);
+  color: var(--text);
+  font: var(--type-body);
+}
+.phone-import-row svg {
+  width: 20px;
+  height: 20px;
+}
+.phone-import-row svg:last-child {
+  margin-left: auto;
+  color: var(--text3);
+}
+
+/* A person: the name large, the picture as a square, then what can be done. */
+.phone-contact-name {
+  padding: 6px var(--margin) 0;
+  font: 300 36px/1.1 var(--font);
+}
+.phone-photo {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin: 18px var(--margin) 8px;
+  color: #fff;
+  font: 200 56px/1 var(--font);
+}
+.phone-lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 var(--margin);
+}
+.phone-kind {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  color: #fff;
+}
+.phone-kind svg {
+  width: 22px;
+  height: 22px;
+}
+.phone-lrow-title {
+  color: var(--text);
+  font: var(--type-body);
+  font-size: 16px;
+}
+.phone-lrow-caption {
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.phone-recent-eyebrow {
+  margin: 18px var(--margin) 4px;
+}
+
+/* The keypad: the number large and light, the people it matches, square keys, lime Call. */
+.phone-dialnum {
+  padding: 18px var(--margin) 4px;
+  min-height: 64px;
+  font: 200 40px/1.1 var(--font);
+  letter-spacing: 1px;
+  text-align: center;
+}
+.phone-dialmatch {
+  min-height: 24px;
+  padding: 0 var(--margin);
+  color: var(--text2);
+  font: var(--type-body);
+  text-align: center;
+}
+.phone-dialpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 12px var(--margin) 0;
+}
+.phone-key {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 62px;
+  background: var(--raised);
+  font: 300 28px/1 var(--font);
+}
+.phone-key small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text3);
+  font: 600 10px/1 var(--font);
+  letter-spacing: 1.5px;
+}
+.phone-dialgo {
+  display: flex;
+  gap: 4px;
+  padding: 4px var(--margin) 12px;
+}
+.phone-callbtn {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: 58px;
+  background: var(--lime);
+  color: #fff;
+}
+.phone-back {
+  display: grid;
+  place-items: center;
+  width: 33%;
+  height: 58px;
+  background: var(--surface);
+  color: var(--text2);
+}
+
+/* The commands, as the other apps draw them: a bar on the desktop, circles on a phone. */
+.phone-cmdbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  order: 2;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--chrome);
+}
+.phone-cmdbar[hidden] {
+  display: none !important;
+}
+.phone-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  color: var(--text);
+  font: var(--type-body);
+}
+.phone-cmd:hover {
+  background: var(--hover);
+}
+.phone-cmd .ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.phone-cmd .ring svg {
+  width: 18px;
+  height: 18px;
+}
+.phone-cmd-short {
+  display: none;
+}
+.phone-cmd-long {
+  display: inline;
+}
+
+/* Sheets: from the bottom on a phone, a small dialog on the desktop. */
+.phone-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.phone-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.phone-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 460px;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--chrome);
+  box-shadow: var(--shadow4);
+}
+.phone-grip {
+  display: none;
+}
+.phone-sheet-title {
+  color: var(--text);
+  font: var(--type-title);
+}
+.phone-sheet-caption {
+  margin-top: -6px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.phone-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--field);
+  color: var(--text);
+  font: var(--type-body);
+}
+.phone-sheet-status {
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.phone-numberrows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.phone-numberrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone-numberrow .phone-field {
+  flex: 1;
+  min-width: 0;
+}
+.phone-kindfield {
+  flex: none !important;
+  width: 92px;
+}
+.phone-numremove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  flex: none;
+  color: var(--text2);
+}
+.phone-addnumber {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  color: var(--text2);
+  font: var(--type-label);
+}
+.phone-addnumber svg {
+  width: 18px;
+  height: 18px;
+}
+.phone-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.phone-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-label);
+}
+.phone-btn.primary {
+  background: var(--lime);
+  color: #fff;
+}
+.phone-btn.danger {
+  background: var(--crimson);
+  color: #fff;
+}
+.phone-error {
+  color: var(--danger);
+  font: var(--type-caption);
+}
+.phone-letters-sheet {
+  width: auto;
+  padding: 14px;
+}
+.phone-letters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.phone-letterbtn {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--lime);
+  color: #fff;
+  font: 300 24px/1 var(--font);
+  text-transform: lowercase;
+}
+
+/* Compact (a phone): the commands as circles at the bottom, the sheets from the bottom. */
+[data-size="compact"] .phone-app {
+  background: var(--ground);
+}
+[data-size="compact"] .phone-cmdbar {
+  order: 2;
+  justify-content: space-around;
+  align-items: flex-start;
+  height: auto;
+  padding: 8px var(--margin);
+  background: var(--bar);
+  box-shadow: var(--shadow1);
+}
+[data-size="compact"] .phone-cmd {
+  flex-direction: column;
+  gap: 5px;
+  min-width: 84px;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: var(--type-caption);
+  font-size: 11px;
+  text-align: center;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+[data-size="compact"] .phone-cmd .ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+[data-size="compact"] .phone-cmd .ring svg {
+  width: 19px;
+  height: 19px;
+}
+[data-size="compact"] .phone-cmd-short {
+  display: inline;
+}
+[data-size="compact"] .phone-cmd-long {
+  display: none;
+}
+[data-size="compact"] .phone-overlay {
+  align-items: flex-end;
+}
+[data-size="compact"] .phone-sheet {
+  width: 100%;
+  padding: 0 20px calc(var(--navbar-clear) + 16px);
+}
+[data-size="compact"] .phone-grip {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 4px;
+  background: var(--text3);
+}
+[data-size="compact"] .phone-letters-sheet {
+  width: auto;
+  margin: auto;
+  padding: 14px;
+}
+
+/* The call screen: over everything, the lock screen included; the status and navigation bars stay
+   on top and take its ground. */
+.callscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--status, var(--statusbar)) + 22px) var(--margin) calc(var(--navbar-clear) + 20px);
+  background: var(--ground);
+  color: var(--text);
+}
+body.in-call .statusbar,
+body.in-call .navbar {
+  z-index: 95;
+  background: transparent;
+  color: var(--text);
+}
+.callscreen .state {
+  color: var(--text2);
+  font: var(--type-label);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.callscreen .caller {
+  margin-top: 8px;
+  font: 200 44px/1.05 var(--font);
+}
+.callscreen .line {
+  margin-top: 6px;
+  color: var(--text2);
+  font: var(--type-body);
+}
+.callscreen .photo {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin-top: 28px;
+  color: #fff;
+  font: 200 72px/1 var(--font);
+}
+.callscreen .photo svg {
+  width: 72px;
+  height: 72px;
+}
+.callscreen .space {
+  flex: 1;
+}
+.callscreen.keypad-open .photo {
+  display: none;
+}
+.callscreen .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.callbtns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.callbtns button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  height: 76px;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-caption);
+}
+.callbtns button svg {
+  width: 22px;
+  height: 22px;
+}
+.callbtns button.on {
+  background: var(--accent);
+  color: #fff;
+}
+.callbtns button.off {
+  color: var(--text3);
+}
+.callend {
+  display: flex;
+  gap: 4px;
+}
+.callend button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  height: 64px;
+  color: #fff;
+  font: var(--type-label);
+}
+.callend button svg {
+  width: 22px;
+  height: 22px;
+}
+.callend .answer {
+  background: var(--lime);
+}
+.callend .decline,
+.callend .end {
+  background: var(--crimson);
+}
+.call-dialpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.call-dialpad button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 52px;
+  background: var(--raised);
+  font: 300 24px/1 var(--font);
+}
+.call-dialpad small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text3);
+  font: 600 10px/1 var(--font);
+  letter-spacing: 1.5px;
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "night-lines",
+    "name": "Night Lines",
+    "artist": "The Static Field",
+    "year": 2021,
+    "cover": "music/night-lines/cover.jpg",
+    "tracks": [
+      {
+        "file": "music/night-lines/01-far-signal.ogg",
+        "title": "Far Signal",
+        "track": 1,
+        "duration": 12
+      },
+      {
+        "file": "music/night-lines/02-low-beam.ogg",
+        "title": "Low Beam",
+        "track": 2,
+        "duration": 12
+      },
+      {
+        "file": "music/night-lines/03-after-the-last-train.ogg",
+        "title": "After the Last Train",
+        "track": 3,
+        "duration": 12
+      }
+    ]
+  },
+  {
+    "id": "paper-satellites",
+    "name": "Paper Satellites",
+    "artist": "Mira Vale",
+    "year": 2023,
+    "cover": "music/paper-satellites/cover.jpg",
+    "tracks": [
+      {
+        "file": "music/paper-satellites/01-half-a-sky.ogg",
+        "title": "Half a Sky",
+        "track": 1,
+        "duration": 12
+      },
+      {
+        "file": "music/paper-satellites/02-folded-light.ogg",
+        "title": "Folded Light",
+        "track": 2,
+        "duration": 12
+      },
+      {
+        "file": "music/paper-satellites/03-paper-satellites.ogg",
+        "title": "Paper Satellites",
+        "track": 3,
+        "duration": 12
+      }
+    ]
+  },
+  {
+    "id": "slow-tide",
+    "name": "Slow Tide",
+    "artist": "Harbour Lantern",
+    "year": 2019,
+    "cover": "music/slow-tide/cover.jpg",
+    "tracks": [
+      {
+        "file": "music/slow-tide/01-green-water.ogg",
+        "title": "Green Water",
+        "track": 1,
+        "duration": 12
+      },
+      {
+        "file": "music/slow-tide/02-the-long-pier.ogg",
+        "title": "The Long Pier",
+        "track": 2,
+        "duration": 12
+      },
+      {
+        "file": "music/slow-tide/03-salt-on-the-window.ogg",
+        "title": "Salt on the Window",
+        "track": 3,
+        "duration": 12
+      }
+    ]
+  },
+  {
+    "id": "glass-garden",
+    "name": "Glass Garden",
+    "artist": "Iona Reed",
+    "year": 2024,
+    "cover": "music/glass-garden/cover.jpg",
+    "tracks": [
+      {
+        "file": "music/glass-garden/01-fern-room.ogg",
+        "title": "Fern Room",
+        "track": 1,
+        "duration": 12
+      },
+      {
+        "file": "music/glass-garden/02-small-machines.ogg",
+        "title": "Small Machines",
+        "track": 2,
+        "duration": 12
+      },
+      {
+        "file": "music/glass-garden/03-glass-garden.ogg",
+        "title": "Glass Garden",
+        "track": 3,
+        "duration": 12
+      }
+    ]
+  }
+]

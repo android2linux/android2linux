@@ -1,0 +1,134 @@
+{
+  "kind": "ubuntu",
+  "image": "ubuntu.qcow2",
+  "vm": "4 cores, 4 GiB, virtio-gpu 1920x1200 without 3D",
+  "shell_ready_s": 14,
+  "browser_seen_s": 25,
+  "version": "Google Chrome 158.0.8127.36",
+  "one_tab": {
+    "top": [
+      [
+        "gnome-shell",
+        335
+      ],
+      [
+        "chrome",
+        205
+      ],
+      [
+        "chrome",
+        71
+      ],
+      [
+        "gjs",
+        59
+      ],
+      [
+        "snapd",
+        58
+      ],
+      [
+        "chrome",
+        47
+      ],
+      [
+        "chrome",
+        42
+      ],
+      [
+        "evolution-alarm",
+        41
+      ],
+      [
+        "chrome",
+        39
+      ],
+      [
+        "xdg-desktop-por",
+        29
+      ],
+      [
+        "evolution-addre",
+        28
+      ],
+      [
+        "evolution-calen",
+        28
+      ]
+    ],
+    "mem_total_mib": 3380,
+    "mem_used_mib": 1970,
+    "browser_pss_mib": 441,
+    "rest_pss_mib": 1622,
+    "processes": 126,
+    "browser_processes": 12,
+    "browser_started_s": 18,
+    "cpu_busy_pct": 2.8,
+    "load1": 0.28,
+    "disk_used_mib": 7916,
+    "startup": "189ms (kernel) + 2.318s (initrd) + 5.359s (userspace) = 7.868s "
+  },
+  "six_sites": {
+    "top": [
+      [
+        "gnome-shell",
+        332
+      ],
+      [
+        "chrome",
+        180
+      ],
+      [
+        "chrome",
+        102
+      ],
+      [
+        "chrome",
+        75
+      ],
+      [
+        "chrome",
+        67
+      ],
+      [
+        "chrome",
+        63
+      ],
+      [
+        "gjs",
+        56
+      ],
+      [
+        "chrome",
+        48
+      ],
+      [
+        "evolution-alarm",
+        41
+      ],
+      [
+        "snapd",
+        40
+      ],
+      [
+        "chrome",
+        38
+      ],
+      [
+        "xdg-desktop-por",
+        31
+      ]
+    ],
+    "mem_total_mib": 3380,
+    "mem_used_mib": 2297,
+    "browser_pss_mib": 759,
+    "rest_pss_mib": 1541,
+    "processes": 132,
+    "browser_processes": 20,
+    "browser_started_s": 115,
+    "cpu_busy_pct": 0.6,
+    "load1": 0.16,
+    "disk_used_mib": 7977,
+    "startup": "189ms (kernel) + 2.318s (initrd) + 5.359s (userspace) = 7.868s "
+  }
+}

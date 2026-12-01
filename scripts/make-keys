@@ -1,0 +1,46 @@
+#!/bin/sh
+# scripts/make-keys: carlOS's signing keys, made once on the builder (openssl, efitools):
+#   - Secure Boot: PK, KEK and db (RSA 2048, ten years), and the signed lists systemd-boot enrolls
+#     from the ESP (PK.auth, KEK.auth, db.auth) when the firmware is in Setup Mode;
+#   - the TPM's PCR 11 policy: tpm2-pcr-private-key.pem signs each UKI's expected PCR 11 values,
+#     and the data partition's key is released only against such a signature.
+# The private keys go to ~/.carlos-keys on the Mac (0700; CARLOS_KEYS names another place) and
+# leave the builder; the public pieces go to keys/ in the repository, which the image carries.
+set -eu
+cd "$(dirname "$0")/.."
+dest=${CARLOS_KEYS:-$HOME/.carlos-keys}
+if [ -e "$dest/db.key" ]; then
+  echo "keys already in $dest" >&2
+  exit 1
+fi
+mkdir -p "$dest"
+chmod 700 "$dest"
+
+# Up first: starting it reads what would otherwise be the script below.
+scripts/builder up >/dev/null
+scripts/builder ssh 'sh -s' <<'EOF'
+set -eu
+rm -rf /tmp/carlos-keys
+mkdir -m 700 /tmp/carlos-keys
+cd /tmp/carlos-keys
+nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#openssl nixpkgs#efitools -c sh -eu -c '
+  guid=$(cat /proc/sys/kernel/random/uuid)
+  for name in PK KEK db; do
+    openssl req -new -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 -subj "/CN=carlOS $name/" \
+      -keyout $name.key -out $name.crt 2>/dev/null
+    cert-to-efi-sig-list -g "$guid" $name.crt $name.esl
+  done
+  sign-efi-sig-list -k PK.key -c PK.crt PK PK.esl PK.auth
+  sign-efi-sig-list -k PK.key -c PK.crt KEK KEK.esl KEK.auth
+  sign-efi-sig-list -k KEK.key -c KEK.crt db db.esl db.auth
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out tpm2-pcr-private-key.pem 2>/dev/null
+  openssl pkey -in tpm2-pcr-private-key.pem -pubout -out tpm2-pcr-public-key.pem
+  rm -f ./*.esl
+'
+EOF
+scripts/builder ssh 'tar -c -C /tmp/carlos-keys . && rm -rf /tmp/carlos-keys' | tar -x -C "$dest"
+chmod 600 "$dest"/*
+
+mkdir -p keys
+cp "$dest/PK.auth" "$dest/KEK.auth" "$dest/db.auth" "$dest/db.crt" "$dest/tpm2-pcr-public-key.pem" keys/
+ls -l "$dest" keys

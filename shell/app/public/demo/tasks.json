@@ -1,0 +1,53 @@
+{
+  "projects": [
+    { "id": "carlos", "name": "carlOS", "color": "#4f46e5", "lock": "titles" },
+    { "id": "a2l", "name": "android2linux", "color": "#0f766e", "lock": "titles" },
+    { "id": "lisbon", "name": "Lisbon trip", "color": "#c2410c", "lock": "titles" },
+    { "id": "taxes", "name": "Taxes 2026", "color": "#475569", "lock": "counts" }
+  ],
+  "tasks": [
+    { "title": "Lock screen on the phone", "project": "carlos", "dueInDays": 0, "today": true, "done": true },
+    { "title": "Tasks: the app and Today on Start", "project": "carlos", "dueInDays": 1 },
+    { "title": "Store: install a web app", "project": "carlos", "dueInDays": 2 },
+    { "title": "Borderless window, no Esc notice", "project": "carlos", "dueInDays": 3 },
+    { "title": "Calls: the dialer", "project": "carlos", "dueInDays": 4 },
+    { "title": "The icons the Flat set has", "project": "carlos", "done": true },
+    { "title": "A phone's Back out of an app", "project": "carlos", "done": true },
+    { "title": "Messages as rows", "project": "carlos", "done": true },
+    { "title": "The lock's counts", "project": "carlos", "done": true },
+    { "title": "The battery, gone", "project": "carlos", "done": true },
+    { "title": "A sheet's grip", "project": "carlos", "done": true },
+    { "title": "Search the web", "project": "carlos", "done": true },
+    { "title": "Files' places", "project": "carlos", "done": true },
+    { "title": "A sealed image", "project": "carlos", "done": true },
+    { "title": "Duty reminders", "project": "carlos", "done": true },
+    { "title": "The weather on the date tile", "project": "carlos", "done": true },
+    { "title": "Guide: your own session", "project": "a2l", "dueInDays": 2 },
+    { "title": "The store's shelves", "project": "a2l", "dueInDays": 4 },
+    { "title": "An adapter for WhatsApp", "project": "a2l", "dueInDays": 6 },
+    { "title": "Book the flat", "project": "lisbon", "dueInDays": 0, "today": true },
+    { "title": "Flights to Lisbon", "project": "lisbon", "dueInDays": 1 },
+    { "title": "Pack the bags", "project": "lisbon", "dueInDays": 3 },
+    { "title": "Tell Ana the dates", "project": "lisbon", "dueInDays": 2 },
+    { "title": "Find a cafe for work", "project": "lisbon", "dueInDays": 5 },
+    { "title": "Send the receipts to Ana", "project": "taxes", "dueInDays": 0, "today": true },
+    { "title": "The accountant's form", "project": "taxes", "dueInDays": 7 },
+    { "title": "Dentist", "project": null, "dueInDays": 0, "time": "16:00", "today": true }
+  ],
+  "duties": [
+    { "title": "Run 5 km", "time": "07:00", "days": [0, 1, 2, 3, 4, 5, 6], "streak": 12, "doneToday": true },
+    { "title": "Standup", "time": "10:00", "days": [1, 2, 3, 4, 5], "streak": 31, "doneToday": true },
+    { "title": "Inbox to zero", "time": null, "days": [0, 1, 2, 3, 4, 5, 6], "streak": 4, "doneToday": false },
+    { "title": "Read 30 minutes", "time": "21:00", "days": [0, 1, 2, 3, 4, 5, 6], "streak": 9, "doneToday": false },
+    { "title": "Water the plants", "time": null, "days": [1, 4], "streak": 6, "doneToday": false }
+  ],
+  "todayOrder": [
+    { "kind": "duty", "title": "Run 5 km" },
+    { "kind": "duty", "title": "Standup" },
+    { "kind": "task", "title": "Lock screen on the phone", "project": "carlos" },
+    { "kind": "task", "title": "Book the flat", "project": "lisbon" },
+    { "kind": "task", "title": "Dentist" },
+    { "kind": "duty", "title": "Read 30 minutes" },
+    { "kind": "task", "title": "Send the receipts to Ana", "project": "taxes" }
+  ]
+}

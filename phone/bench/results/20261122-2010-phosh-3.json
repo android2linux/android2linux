@@ -1,0 +1,127 @@
+{
+ "session": "phosh",
+ "date": "2026-11-22 20:02",
+ "ready_s": 17.9,
+ "started_s": {
+  "compositor": 15.4,
+  "shell": 17.9
+ },
+ "memory_idle": {
+  "used_mb": 1220,
+  "session_pss_mb": 555,
+  "by_part_mb": {
+   "audio": 38,
+   "compositor": 83,
+   "other": 282,
+   "shell": 152
+  },
+  "top": [
+   "phosh 118",
+   "phoc 83",
+   "chatty 41",
+   "gnome-calls 41",
+   "phosh-osk-stevi 34",
+   "udiskie 30",
+   "udiskie 30",
+   "wireplumber 21",
+   "goa-daemon 19",
+   "pulseaudio 14"
+  ]
+ },
+ "idle": {
+  "cpu_busy_pct": 0.46,
+  "ctxt_per_s": 142,
+  "irq_per_s": 246,
+  "top_cpu_s": [
+   "systemd-oomd 0.34",
+   "phosh 0.31",
+   "sleep-inhibitor 0.16",
+   "phoc 0.16",
+   "sugov:6 0.11",
+   "napi/dummy#-0 0.08",
+   "upowerd 0.07",
+   "tuned 0.07"
+  ]
+ },
+ "loads": {
+  "wikipedia": {
+   "first": {
+    "dcl": 1751,
+    "load": 1759
+   },
+   "warm": {
+    "dcl": 698,
+    "load": 990
+   }
+  },
+  "hackernews": {
+   "first": {
+    "dcl": 1619,
+    "load": 1775
+   },
+   "warm": {
+    "dcl": 513,
+    "load": 574
+   }
+  },
+  "openstreetmap": {
+   "first": {
+    "dcl": 1305,
+    "load": 2698
+   },
+   "warm": {
+    "dcl": 1117,
+    "load": 1132
+   }
+  },
+  "lichess": {
+   "first": {
+    "dcl": 1502,
+    "load": 1814
+   },
+   "warm": {
+    "dcl": 989,
+    "load": 998
+   }
+  }
+ },
+ "memory_with_4_tabs": {
+  "used_mb": 1911,
+  "session_pss_mb": 1207,
+  "by_part_mb": {
+   "audio": 35,
+   "chromium": 708,
+   "compositor": 67,
+   "other": 266,
+   "shell": 132
+  },
+  "top": [
+   "chromium 147",
+   "chromium 106",
+   "chromium 103",
+   "phosh 99",
+   "chromium 79",
+   "chromium 69",
+   "phoc 67",
+   "chromium 42",
+   "chromium 39",
+   "gnome-calls 38"
+  ]
+ },
+ "idle_with_sites": {
+  "cpu_busy_pct": 1.17,
+  "ctxt_per_s": 255,
+  "irq_per_s": 415,
+  "top_cpu_s": [
+   "chromium 1.14",
+   "chromium 1.07",
+   "chromium 0.56",
+   "napi/dummy#-0 0.46",
+   "systemd-oomd 0.35",
+   "phosh 0.35",
+   "NetworkManager 0.25",
+   "sleep-inhibitor 0.14"
+  ]
+ },
+ "speedometer3": 3.52
+}

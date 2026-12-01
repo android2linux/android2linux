@@ -1,0 +1,26 @@
+#!/bin/sh
+# scripts/measure [image] [note]: the closure size, path count and disk size of an image's system,
+# added as a row to measurements.md, and its largest paths printed. Run from the repository's
+# root after `nix build .#<image> -o result-<image>`.
+set -eu
+name=${1:-vm-chromium}
+note=${2:-}
+
+image=$(nix eval --raw ".#packages.aarch64-linux.$name.drvPath")
+system=$(nix-store -q --requisites "$image" | grep -E -- '-nixos-system-.*\.drv$' | head -1)
+top=$(nix build --no-link --print-out-paths "$system^out")
+
+bytes=$(nix path-info -S "$top" | awk '{print $2}')
+paths=$(nix path-info -r "$top" | wc -l | tr -d ' ')
+disk=$(cat result-"$name"/*.qcow2 2>/dev/null | wc -c | tr -d ' ')
+# scripts/builder passes the commit in: its copy of the repository has no history.
+rev=${OS_REV:-$(git rev-parse --short HEAD 2>/dev/null || echo none)}
+dirty=${OS_DIRTY-$(git status --porcelain 2>/dev/null | grep -q . && echo "+" || true)}
+
+[ -f measurements.md ] || printf '| date | commit | image | closure | paths | disk | note |\n|---|---|---|---|---|---|---|\n' > measurements.md
+printf '| %s | %s%s | %s | %s MiB | %s | %s MiB | %s |\n' "$(date +%F)" "$rev" "$dirty" "$name" \
+  $((bytes / 1048576)) "$paths" $((disk / 1048576)) "$note" >> measurements.md
+
+echo "$name: $((bytes / 1048576)) MiB, $paths paths, disk $((disk / 1048576)) MiB"
+nix path-info -rs "$top" | sort -k2 -n | tail -15 \
+  | awk '{printf "%8.1f MiB  %s\n", $2 / 1048576, $1}' | sed 's#/nix/store/[a-z0-9]*-##'

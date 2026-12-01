@@ -1,0 +1,128 @@
+{
+ "session": "carlos",
+ "date": "2026-11-22 19:52",
+ "ready_s": 22.029822,
+ "started_s": {
+  "compositor": 16.57,
+  "shell": 17.97
+ },
+ "memory_idle": {
+  "used_mb": 1188,
+  "session_pss_mb": 596,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 471,
+   "compositor": 39,
+   "other": 46,
+   "shell": 13
+  },
+  "top": [
+   "chromium 197",
+   "chromium 78",
+   "chromium 60",
+   "chromium 41",
+   "sway 39",
+   "chromium 34",
+   "wireplumber 24",
+   "chromium 20",
+   "chromium 16",
+   "mmsdtng 14"
+  ]
+ },
+ "idle": {
+  "cpu_busy_pct": 0.8,
+  "ctxt_per_s": 218,
+  "irq_per_s": 336,
+  "top_cpu_s": [
+   "chromium 1.14",
+   "chromium 0.58",
+   "chromium 0.42",
+   "systemd-oomd 0.34",
+   "sleep-inhibitor 0.16",
+   "napi/dummy#-0 0.13",
+   "sugov:6 0.12",
+   "carlos-shell 0.1"
+  ]
+ },
+ "loads": {
+  "wikipedia": {
+   "first": {
+    "dcl": 1207,
+    "load": 1637
+   },
+   "warm": {
+    "dcl": 733,
+    "load": 1075
+   }
+  },
+  "hackernews": {
+   "first": {
+    "dcl": 1022,
+    "load": 1050
+   },
+   "warm": {
+    "dcl": 650,
+    "load": 656
+   }
+  },
+  "openstreetmap": {
+   "first": {
+    "dcl": 1230,
+    "load": 1250
+   },
+   "warm": {
+    "dcl": 1104,
+    "load": 1115
+   }
+  },
+  "lichess": {
+   "first": {
+    "dcl": 1486,
+    "load": 1842
+   },
+   "warm": {
+    "dcl": 776,
+    "load": 781
+   }
+  }
+ },
+ "memory_with_4_tabs": {
+  "used_mb": 1400,
+  "session_pss_mb": 843,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 716,
+   "compositor": 39,
+   "other": 48,
+   "shell": 14
+  },
+  "top": [
+   "chromium 194",
+   "chromium 81",
+   "chromium 81",
+   "chromium 78",
+   "chromium 72",
+   "chromium 58",
+   "chromium 41",
+   "sway 39",
+   "chromium 34",
+   "chromium 27"
+  ]
+ },
+ "idle_with_sites": {
+  "cpu_busy_pct": 1.3,
+  "ctxt_per_s": 310,
+  "irq_per_s": 462,
+  "top_cpu_s": [
+   "chromium 1.46",
+   "chromium 0.98",
+   "chromium 0.76",
+   "chromium 0.67",
+   "chromium 0.41",
+   "chromium 0.39",
+   "chromium 0.36",
+   "systemd-oomd 0.35"
+  ]
+ },
+ "speedometer3": 3.57
+}

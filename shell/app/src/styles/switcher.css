@@ -1,0 +1,86 @@
+/* The app switcher (Compact): the running apps' own windows, shrunk into cards in two columns
+   (shell/switcher.js sets their transforms). #switcher is the ground under them and scrolls; the
+   touch layer above them carries each card's head (icon, name, close) and takes the taps and
+   swipes, so nothing reaches the apps inside the cards. */
+[data-size="compact"] #switcher[hidden],
+.switcher-hits[hidden] {
+  display: none;
+}
+[data-size="compact"] #switcher {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--status);
+  bottom: 0;
+  z-index: 44;
+  overflow-y: auto;
+  background: var(--ground);
+}
+[data-size="compact"] body.switching #windows {
+  z-index: 45;
+}
+[data-size="compact"] body.switching .fwin.switcher-shown {
+  display: grid !important;
+  visibility: visible !important;
+  box-shadow: var(--shadow3);
+  will-change: transform;
+}
+[data-size="compact"] body.switching .fwin.switcher-shown .win-content {
+  pointer-events: none;
+}
+.switcher-hits {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--status);
+  bottom: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.switcher-hits .switcher-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+.switcher-hits .switcher-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-left: 2px;
+  font: var(--type-label);
+}
+.switcher-hits .switcher-card-head .app-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.switcher-hits .switcher-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.switcher-hits .switcher-card-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text2);
+  font-size: 20px;
+}
+[data-size="compact"] #switcher .switcher-empty {
+  margin: 0;
+  padding-top: 24px;
+  color: var(--text2);
+  font: var(--type-body);
+  text-align: center;
+}

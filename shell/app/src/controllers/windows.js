@@ -1,0 +1,191 @@
+/**
+ * @file The windows controller.
+ *
+ * - `area`: the desktop area's size, for centring a new window.
+ * - `departure`: how the windows view takes the front app away on Home (the shrink into its tile); without one they just go.
+ * - `front`: the app showing in front, or null when none does (Start, on a phone).
+ * - `covered`: whether a window covers the whole screen, so what is behind it need not be drawn.
+ */
+import { Controller } from "@lightstart/light/controller/class";
+import { computed, effect, signal } from "@lightstart/light/signals";
+import navigation, { LAYER } from "./navigation.js";
+import system from "./system.js";
+import { appById } from "../lib/apps.js";
+
+/**
+ * An open window. On a phone each is the whole screen and only the one in front shows; on a
+ * desktop it is placed, sized, maximised or minimised.
+ * @typedef {{ id: string, title: string, minimized: boolean, maximized: boolean, z: number, x: number, y: number, width: number, height: number }} Win
+ */
+
+class Windows extends Controller {
+  /** @type {import("@lightstart/light/signals").Signal<Win[]>} */
+  list = signal(/** @type {Win[]} */ ([]));
+  /** @type {import("@lightstart/light/signals").Signal<string | null>} */
+  focused = signal(/** @type {string | null} */ (null));
+  area = signal({ width: 1440, height: 900 });
+  /** @type {Map<string, () => boolean>} */
+  backs = new Map();
+  /** @type {((id: string, then: () => void) => void) | null} */
+  departure = null;
+
+  front = computed(() => {
+    const id = this.focused.value;
+    const win = this.list.value.find((entry) => entry.id === id);
+    return win === undefined || win.minimized ? null : id;
+  });
+
+  covered = computed(() => this.list.value.some((win) => !win.minimized && (win.maximized || system.size.value === "compact")));
+
+  _z = 10;
+
+  constructor() {
+    super("windows");
+  }
+
+  connected() {
+    this.$own(navigation.layer({
+      priority: LAYER.app,
+      back: () => {
+        const id = this.front.value;
+        if (id === null) return false;
+        const own = this.backs.get(id);
+        if (own !== undefined && own()) return true;
+        return false;
+      },
+    }));
+    this.$own(navigation.onHome(() => {
+      const id = this.front.value;
+      if (id !== null && this.departure !== null) this.departure(id, () => this.minimizeAll());
+      else this.minimizeAll();
+    }));
+    if (typeof document === "undefined") return null;
+    const applied = effect(() => {
+      document.body.classList.toggle("covered", this.covered.value);
+      document.body.classList.toggle("home", this.front.value === null);
+    });
+    this.$own(() => applied.dispose());
+    return null;
+  }
+
+  /**
+   * @param {string} id
+   * @param {Partial<Win>} changes
+   */
+  _edit(id, changes) {
+    this.list.value = this.list.value.map((win) => (win.id === id ? { ...win, ...changes } : win));
+  }
+
+  /**
+   * Opens an app's window, or brings it to the front when it is open.
+   * @param {string} id
+   * @returns {boolean} whether there is such an app
+   */
+  open(id) {
+    const app = appById(id);
+    if (app === null) return false;
+    if (this.list.value.some((win) => win.id === id)) {
+      this.focus(id);
+      return true;
+    }
+    const area = this.area.value;
+    const width = Math.min(app.width, area.width);
+    const height = Math.min(app.height, area.height);
+    this.list.value = [...this.list.value, {
+      id,
+      title: app.name,
+      minimized: false,
+      maximized: app.maximized === true,
+      z: ++this._z,
+      x: Math.max(0, Math.round((area.width - width) / 2)),
+      y: Math.max(0, Math.round((area.height - height) / 2) - 30),
+      width,
+      height,
+    }];
+    this.focused.value = id;
+    return true;
+  }
+
+  /** @param {string} id */
+  focus(id) {
+    if (!this.list.value.some((win) => win.id === id)) return;
+    this._edit(id, { minimized: false, z: ++this._z });
+    this.focused.value = id;
+  }
+
+  /** @param {string} id */
+  close(id) {
+    this.list.value = this.list.value.filter((win) => win.id !== id);
+    this.backs.delete(id);
+    if (this.focused.value === id) this.focused.value = this.topVisible();
+  }
+
+  /** @param {string} id */
+  minimize(id) {
+    this._edit(id, { minimized: true });
+    if (this.focused.value === id) this.focused.value = this.topVisible();
+  }
+
+  minimizeAll() {
+    this.list.value = this.list.value.map((win) => ({ ...win, minimized: true }));
+    this.focused.value = null;
+  }
+
+  /** @param {string} id */
+  toggleMaximize(id) {
+    const win = this.list.value.find((entry) => entry.id === id);
+    if (win !== undefined) this._edit(id, { maximized: !win.maximized });
+  }
+
+  /**
+   * @param {string} id
+   * @param {{ x?: number, y?: number, width?: number, height?: number }} rect
+   */
+  place(id, rect) {
+    this._edit(id, rect);
+  }
+
+  /**
+   * @param {string} id
+   * @param {string} title
+   */
+  setTitle(id, title) {
+    this._edit(id, { title });
+  }
+
+  /**
+   * What Back does inside an app (a pane to close, a page to go back to): answers true when it took
+   * the press. The app's view sets it when it connects and the returned function clears it.
+   * @param {string} id
+   * @param {() => boolean} fn
+   * @returns {() => void}
+   */
+  onBack(id, fn) {
+    this.backs.set(id, fn);
+    return () => {
+      if (this.backs.get(id) === fn) this.backs.delete(id);
+    };
+  }
+
+  /** @returns {string | null} */
+  topVisible() {
+    let best = /** @type {Win | null} */ (null);
+    for (const win of this.list.value) if (!win.minimized && (best === null || win.z > best.z)) best = win;
+    return best === null ? null : best.id;
+  }
+
+  home() {
+    navigation.home();
+  }
+
+  back() {
+    navigation.back();
+  }
+
+  async switcher() {
+    const { default: switcher } = await import("./switcher.js");
+    switcher.open();
+  }
+}
+
+export default new Windows();

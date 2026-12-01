@@ -1,0 +1,46 @@
+/* Looks: presets the app argument `look` puts on <html data-look>, on top of the theme. "palette" is
+   COLOURlovers no. 50 (the website's colours): the tiles in teal, deep teal, frosted red, espresso
+   and pale yellow on a flat espresso ground, with dark text on the light tiles. */
+:root[data-look="palette"] {
+  --accent: #0abfbc;
+  --on-accent: #29221f;
+  --accent-soft: rgba(10, 191, 188, 0.22);
+  --accent-text: #5fe3e0;
+  --teal: #13747d;
+  --crimson: #f26b78;
+  --cobalt: #0abfbc;
+  --cyan: #0abfbc;
+  --magenta: #13747d;
+  --steel: #13747d;
+  --app-browser: #0abfbc;
+  --app-files: #f26b78;
+  --app-tasks: #f26b78;
+  --app-music: #13747d;
+  --app-photos: #0abfbc;
+  --app-settings: #13747d;
+  --wallpaper: linear-gradient(#29221f, #29221f) !important;
+}
+:root[data-look="palette"] #wallpaper {
+  background: #29221f !important;
+}
+:root[data-look="palette"] .tile[aria-label="Hacker News"] {
+  --tile: #fcf7c5 !important;
+  --mark: #f26b78 !important;
+}
+:root[data-look="palette"] .tile[aria-label="GitHub"],
+:root[data-look="palette"] .tile.workshop {
+  --tile: #13747d !important;
+}
+:root[data-look="palette"] .today-strip,
+:root[data-look="palette"] .today-strip *,
+:root[data-look="palette"] .tile[aria-label="Browser"],
+:root[data-look="palette"] .tile[aria-label="Browser"] *,
+:root[data-look="palette"] .tile.runs,
+:root[data-look="palette"] .tile.runs *,
+:root[data-look="palette"] .tile[aria-label="Files"],
+:root[data-look="palette"] .tile[aria-label="Files"] *,
+:root[data-look="palette"] .tile.suggested,
+:root[data-look="palette"] .tile.suggested * {
+  color: #2b2624 !important;
+  text-shadow: none !important;
+}

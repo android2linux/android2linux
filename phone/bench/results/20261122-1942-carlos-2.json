@@ -1,0 +1,128 @@
+{
+ "session": "carlos",
+ "date": "2026-11-22 19:33",
+ "ready_s": 22.478069,
+ "started_s": {
+  "compositor": 17.09,
+  "shell": 18.5
+ },
+ "memory_idle": {
+  "used_mb": 1218,
+  "session_pss_mb": 608,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 482,
+   "compositor": 40,
+   "other": 47,
+   "shell": 13
+  },
+  "top": [
+   "chromium 198",
+   "chromium 81",
+   "chromium 62",
+   "chromium 41",
+   "sway 40",
+   "chromium 36",
+   "wireplumber 24",
+   "chromium 22",
+   "chromium 16",
+   "mmsdtng 14"
+  ]
+ },
+ "idle": {
+  "cpu_busy_pct": 0.87,
+  "ctxt_per_s": 231,
+  "irq_per_s": 351,
+  "top_cpu_s": [
+   "chromium 1.06",
+   "chromium 0.62",
+   "chromium 0.51",
+   "systemd-oomd 0.35",
+   "sleep-inhibitor 0.16",
+   "carlos-shell 0.12",
+   "sugov:6 0.11",
+   "napi/dummy#-0 0.11"
+  ]
+ },
+ "loads": {
+  "wikipedia": {
+   "first": {
+    "dcl": 1100,
+    "load": 1490
+   },
+   "warm": {
+    "dcl": 699,
+    "load": 1010
+   }
+  },
+  "hackernews": {
+   "first": {
+    "dcl": 1195,
+    "load": 1229
+   },
+   "warm": {
+    "dcl": 622,
+    "load": 624
+   }
+  },
+  "openstreetmap": {
+   "first": {
+    "dcl": 1254,
+    "load": 1273
+   },
+   "warm": {
+    "dcl": 1091,
+    "load": 1105
+   }
+  },
+  "lichess": {
+   "first": {
+    "dcl": 1451,
+    "load": 1913
+   },
+   "warm": {
+    "dcl": 849,
+    "load": 855
+   }
+  }
+ },
+ "memory_with_4_tabs": {
+  "used_mb": 1389,
+  "session_pss_mb": 852,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 726,
+   "compositor": 39,
+   "other": 48,
+   "shell": 14
+  },
+  "top": [
+   "chromium 195",
+   "chromium 83",
+   "chromium 81",
+   "chromium 79",
+   "chromium 72",
+   "chromium 60",
+   "chromium 41",
+   "sway 39",
+   "chromium 36",
+   "chromium 25"
+  ]
+ },
+ "idle_with_sites": {
+  "cpu_busy_pct": 1.22,
+  "ctxt_per_s": 304,
+  "irq_per_s": 449,
+  "top_cpu_s": [
+   "chromium 1.2",
+   "chromium 0.96",
+   "chromium 0.75",
+   "chromium 0.7",
+   "chromium 0.36",
+   "systemd-oomd 0.33",
+   "chromium 0.33",
+   "chromium 0.31"
+  ]
+ },
+ "speedometer3": 3.61
+}

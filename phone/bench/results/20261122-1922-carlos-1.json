@@ -1,0 +1,128 @@
+{
+ "session": "carlos",
+ "date": "2026-11-22 19:13",
+ "ready_s": 22.226324,
+ "started_s": {
+  "compositor": 16.61,
+  "shell": 18.02
+ },
+ "memory_idle": {
+  "used_mb": 1164,
+  "session_pss_mb": 599,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 474,
+   "compositor": 40,
+   "other": 47,
+   "shell": 13
+  },
+  "top": [
+   "chromium 200",
+   "chromium 77",
+   "chromium 62",
+   "sway 40",
+   "chromium 39",
+   "chromium 34",
+   "wireplumber 24",
+   "chromium 20",
+   "chromium 16",
+   "mmsdtng 14"
+  ]
+ },
+ "idle": {
+  "cpu_busy_pct": 0.91,
+  "ctxt_per_s": 231,
+  "irq_per_s": 361,
+  "top_cpu_s": [
+   "chromium 1.11",
+   "chromium 0.56",
+   "chromium 0.42",
+   "systemd-oomd 0.33",
+   "sleep-inhibitor 0.15",
+   "carlos-shell 0.1",
+   "tuned 0.09",
+   "napi/dummy#-0 0.09"
+  ]
+ },
+ "loads": {
+  "wikipedia": {
+   "first": {
+    "dcl": 1210,
+    "load": 1608
+   },
+   "warm": {
+    "dcl": 725,
+    "load": 1046
+   }
+  },
+  "hackernews": {
+   "first": {
+    "dcl": 1101,
+    "load": 1105
+   },
+   "warm": {
+    "dcl": 531,
+    "load": 585
+   }
+  },
+  "openstreetmap": {
+   "first": {
+    "dcl": 1160,
+    "load": 1180
+   },
+   "warm": {
+    "dcl": 1169,
+    "load": 1178
+   }
+  },
+  "lichess": {
+   "first": {
+    "dcl": 1328,
+    "load": 1715
+   },
+   "warm": {
+    "dcl": 773,
+    "load": 778
+   }
+  }
+ },
+ "memory_with_4_tabs": {
+  "used_mb": 1402,
+  "session_pss_mb": 842,
+  "by_part_mb": {
+   "audio": 26,
+   "chromium": 714,
+   "compositor": 39,
+   "other": 48,
+   "shell": 14
+  },
+  "top": [
+   "chromium 197",
+   "chromium 81",
+   "chromium 79",
+   "chromium 79",
+   "chromium 72",
+   "chromium 57",
+   "sway 39",
+   "chromium 38",
+   "chromium 34",
+   "chromium 27"
+  ]
+ },
+ "idle_with_sites": {
+  "cpu_busy_pct": 1.35,
+  "ctxt_per_s": 319,
+  "irq_per_s": 480,
+  "top_cpu_s": [
+   "chromium 1.54",
+   "chromium 1.04",
+   "chromium 0.77",
+   "chromium 0.68",
+   "chromium 0.42",
+   "chromium 0.4",
+   "systemd-oomd 0.35",
+   "napi/dummy#-0 0.32"
+  ]
+ },
+ "speedometer3": 3.58
+}

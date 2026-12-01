@@ -1,0 +1,440 @@
+/* settings-compact: Settings at Compact (design/mobile/Settings.dc.html and SettingsPrivacy.dc.html).
+   The pages are a list of words; a page opens full screen with the desktop's rows at touch size. */
+
+.settings-list {
+  display: none;
+}
+
+/* The app fills the screen: the nav pane becomes the list, the page is the whole width. */
+[data-size="compact"] .settings-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+}
+[data-size="compact"] .settings-side {
+  display: none;
+}
+[data-size="compact"] .settings-main {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--margin) 24px;
+  overflow-y: auto;
+}
+[data-size="compact"] .settings-app.settings-list-view .settings-main {
+  display: none;
+}
+
+/* The pages as a list. */
+[data-size="compact"] .settings-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 8px var(--margin) 24px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+[data-size="compact"] .settings-app:not(.settings-list-view) .settings-list {
+  display: none;
+}
+.settings-list-head {
+  display: flex;
+  flex-direction: column;
+}
+.settings-list-eyebrow {
+  margin: 0 0 6px;
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.settings-list-title {
+  margin: 0 0 16px;
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+  color: var(--text);
+}
+.settings-list-rows {
+  display: flex;
+  flex-direction: column;
+}
+.settings-list-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 0;
+  color: var(--text);
+  text-align: left;
+}
+.settings-list-row:active {
+  transform: scale(0.97);
+}
+.settings-list-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+}
+.settings-list-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.settings-list-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.settings-list-name {
+  font: 300 20px/1.2 var(--font);
+}
+.settings-list-caption {
+  overflow: hidden;
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A page full screen: a back button, the eyebrow and the title, then the desktop's rows. */
+[data-size="compact"] .settings-compact-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding-top: 4px;
+}
+[data-size="compact"] .settings-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  color: var(--text);
+}
+[data-size="compact"] .settings-back svg {
+  width: 22px;
+  height: 22px;
+}
+[data-size="compact"] .settings-main h1 {
+  margin: 0 0 4px;
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+}
+[data-size="compact"] .settings-sub {
+  margin: 0 0 16px;
+}
+
+.settings-row-action {
+  cursor: pointer;
+}
+[data-size="compact"] .settings-row-action:active {
+  background: var(--hover);
+}
+[data-size="compact"] .settings-row-action[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Rows at touch height: the label and its caption, then the value or control; a control too wide
+   for the line drops under its label rather than squeezing it. */
+[data-size="compact"] .settings-row {
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+}
+[data-size="compact"] .settings-row-text {
+  flex: 1 1 140px;
+}
+[data-size="compact"] .settings-row-label {
+  font: var(--type-body);
+}
+[data-size="compact"] .settings-row-value {
+  flex: 0 1 auto;
+  max-width: 62%;
+  font: var(--type-body);
+  text-align: right;
+}
+[data-size="compact"] .settings-row-value.settings-row-value-long {
+  flex: 1 1 100%;
+  max-width: none;
+  text-align: left;
+}
+[data-size="compact"] .settings-row:has(.settings-select),
+[data-size="compact"] .settings-row:has(.settings-seg),
+[data-size="compact"] .settings-row:has(.settings-btn) {
+  align-items: flex-start;
+}
+[data-size="compact"] .settings-row:has(.settings-select) .settings-row-end,
+[data-size="compact"] .settings-row:has(.settings-seg) .settings-row-end,
+[data-size="compact"] .settings-row:has(.settings-btn) .settings-row-end {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-left: 0;
+}
+[data-size="compact"] .settings-row:has(.settings-slider) {
+  align-items: center;
+}
+[data-size="compact"] .settings-slider {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: none;
+}
+[data-size="compact"] .settings-track {
+  height: 44px;
+}
+[data-size="compact"] .settings-track-line {
+  top: 20px;
+}
+[data-size="compact"] .settings-select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  font: var(--type-body);
+}
+[data-size="compact"] .settings-seg {
+  width: 100%;
+}
+[data-size="compact"] .settings-seg button {
+  flex: 1;
+  height: 44px;
+  padding: 0 4px;
+}
+[data-size="compact"] .settings-btn {
+  min-height: 44px;
+  padding: 0 18px;
+}
+[data-size="compact"] .settings-toggle {
+  width: 48px;
+  height: 28px;
+}
+[data-size="compact"] .settings-toggle::after {
+  top: 5px;
+  width: 18px;
+  height: 18px;
+}
+[data-size="compact"] .settings-state {
+  flex: 1 1 100%;
+  text-align: left;
+}
+[data-size="compact"] .settings-error {
+  margin: 6px 0 0;
+}
+[data-size="compact"] .settings-group:not(:first-child) .settings-eyebrow {
+  margin-top: 20px;
+}
+
+/* Wi-Fi networks: 56 px rows with the signal's arcs, a lock when secured, a check when connected. */
+.settings-wifi {
+  cursor: pointer;
+}
+.settings-wifi:active {
+  transform: scale(0.99);
+}
+[data-size="compact"] .settings-wifi .settings-row {
+  min-height: 56px;
+}
+.settings-wifi .settings-row-end svg {
+  width: 18px;
+  height: 18px;
+}
+.settings-wifi-end {
+  gap: 10px;
+  color: var(--text2);
+}
+.settings-wifi-check {
+  color: var(--accent);
+}
+
+/* Joining a network: a sheet from the bottom with the password field and the keyboard up. */
+.settings-sheet-host {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+}
+.settings-sheet-host.open {
+  display: block;
+}
+.settings-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.settings-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 20px calc(var(--navbar-clear) + 16px);
+  background: var(--chrome);
+  box-shadow: var(--shadow4);
+}
+.settings-sheet-grip {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 2px;
+  background: var(--text3);
+}
+.settings-sheet-title {
+  font: var(--type-title);
+  color: var(--text);
+}
+.settings-sheet-caption {
+  margin-top: -6px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.settings-sheet-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-sheet-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--field);
+  color: var(--text);
+  font: var(--type-body);
+}
+.settings-sheet-field .settings-btn {
+  min-height: 44px;
+}
+.settings-sheet .settings-error {
+  margin: 0;
+}
+.settings-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.settings-sheet-actions .settings-btn {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+/* A choice: one row per value, the current one marked with a check. */
+.settings-sheet-options {
+  display: flex;
+  flex-direction: column;
+}
+.settings-sheet-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--field);
+  color: var(--text);
+  font: var(--type-body);
+  text-align: left;
+}
+.settings-sheet-option:last-child {
+  border-bottom: 0;
+}
+.settings-sheet-option.on {
+  color: var(--accent);
+  font-weight: 600;
+}
+.settings-sheet-option svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* The Look page: the miniature (styles/preview.css) at the top, then the background thumbnails,
+   the theme, the typeface and the home. It is the same page at every size; only its column narrows
+   on a phone. */
+.look-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.look-section .settings-eyebrow {
+  margin: 0;
+}
+
+/* Backgrounds: a row of small pictures that scrolls sideways; the chosen one is framed in the
+   accent, and the credit under the row names it. */
+.look-backgrounds {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 4px;
+  scrollbar-width: thin;
+}
+.look-bg {
+  flex: none;
+  width: 72px;
+  height: 156px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow: 0 0 0 2px transparent;
+  cursor: pointer;
+}
+.look-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.look-bg.on {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.look-credit {
+  margin: 0;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+
+/* Typefaces: one row each, written in that face, so the choice reads as it will look. */
+.look-fonts {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--field);
+}
+.look-font {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--chrome);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.look-font:last-child {
+  border-bottom: 0;
+}
+.look-font-aa {
+  width: 36px;
+  font-size: 24px;
+  line-height: 1;
+}
+.look-font-name {
+  font-size: 17px;
+}
+.look-font.on {
+  color: var(--accent);
+}

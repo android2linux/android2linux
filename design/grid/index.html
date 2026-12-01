@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The Start grid</title>
+<!-- The reference for Start's grid (GRID.md): the formulas live in the script below, so every number
+     and every trace on this page is computed, never typed. Pick a phone and a home; the traces show
+     columns, steps, the margins and the capacity. -->
+<style>
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawkl.ttf"); font-weight: 300; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawk.ttf"); font-weight: 400; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawksb.ttf"); font-weight: 600; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 40px 48px 64px; background: #05070d; color: #eef0f4; font: 15px/1.5 Selawik, sans-serif; -webkit-font-smoothing: antialiased; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8fb6ff; }
+h1 { margin: 6px 0 6px; font-weight: 300; font-size: 48px; letter-spacing: -0.02em; }
+h2 { margin: 0 0 10px; font-weight: 300; font-size: 26px; }
+p { color: #9ca3af; max-width: 640px; margin: 0 0 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 20px; margin: 22px 0 28px; }
+.bar .lbl { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9ca3af; margin-right: 8px; }
+.bar button { font: inherit; color: #eef0f4; background: #1b1e26; border: 0; padding: 7px 13px; cursor: pointer; margin-right: 4px; }
+.bar button.on { background: #2d7dff; }
+.layout { display: flex; gap: 56px; align-items: flex-start; flex-wrap: wrap; }
+/* The phone, drawn at its CSS size. */
+.ph { position: relative; flex: none; overflow: hidden; background: url("../assets/wallpapers/aurora-hills.jpg") center / cover; color: #fff; }
+.ph .zone { position: absolute; left: 0; right: 0; }
+.tile { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 8px; font-size: 11px; overflow: hidden; }
+.tile b { font-weight: 300; font-size: 20px; line-height: 1.05; }
+.tile .k { position: absolute; top: 5px; right: 7px; font: 600 9px Selawik; letter-spacing: .06em; opacity: .85; }
+/* Traces: columns in blue, steps in amber, margins hatched, the capacity's end in red. */
+.trace { position: absolute; pointer-events: none; }
+.col { top: 0; bottom: 0; background: rgba(45, 125, 255, 0.10); border-left: 1px solid rgba(143, 182, 255, .55); border-right: 1px solid rgba(143, 182, 255, .55); }
+.step { left: 0; right: 0; border-top: 1px dashed rgba(240, 163, 10, .55); }
+.step span { position: absolute; left: 2px; top: 0; font: 600 9px Selawik; color: #f0a30a; }
+.margin { top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(229, 72, 77, .22) 0 4px, transparent 4px 9px); }
+.cap { left: 0; right: 0; border-top: 2px solid #e5484d; }
+.cap span { position: absolute; right: 4px; top: 2px; font: 600 10px Selawik; color: #ff8a8f; }
+.band { left: 0; right: 0; background: rgba(0, 0, 0, .35); font: 600 9px Selawik; color: #cfd5df; padding: 2px 6px; letter-spacing: .08em; text-transform: uppercase; }
+.side { flex: 1; min-width: 380px; }
+table { border-collapse: collapse; margin: 6px 0 26px; font-size: 14px; }
+th, td { text-align: left; padding: 6px 16px 6px 0; border-bottom: 1px solid #1b1e26; }
+th { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9ca3af; }
+td.n { font-variant-numeric: tabular-nums; }
+code, .f { font-family: "Noto Sans Mono", monospace; font-size: 13px; color: #cfd5df; }
+.f { display: block; margin: 4px 0; padding: 10px 14px; background: #0f1219; }
+tr.over td { color: #ff8a8f; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: #9ca3af; margin-top: 12px; }
+.legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+</style>
+<body>
+<div class="eyebrow">carlOS · design reference</div>
+<h1>The Start grid</h1>
+<p>Start is measured from the screen's width alone: a unit for the square tile, a step for half a row. Every tile is a number of columns and a number of steps, so the same home lays out on any phone, and the grid says how many rows it holds.</p>
+<div class="bar">
+  <div><span class="lbl">Phone</span><span id="phones"></span></div>
+  <div><span class="lbl">Home</span><span id="homes"></span></div>
+  <div><span class="lbl">Traces</span><span id="traces"></span></div>
+</div>
+<div class="layout">
+  <div id="phone"></div>
+  <div class="side">
+    <h2>The measures</h2>
+    <span class="f">u = (W − 2·16 − 3·6) / 4 &nbsp;&nbsp;= <span id="vu"></span></span>
+    <span class="f">s = (u + 6) / 2 &nbsp;&nbsp;= <span id="vs"></span></span>
+    <span class="f">N = floor((H − 126 + 6) / s) &nbsp;&nbsp;= <span id="vn"></span></span>
+    <div class="legend"><span><i style="background:rgba(45,125,255,.3)"></i>columns</span><span><i style="border-top:1px dashed #f0a30a"></i>steps</span><span><i style="background:repeating-linear-gradient(45deg,rgba(229,72,77,.5) 0 3px,transparent 3px 6px)"></i>margins</span><span><i style="background:#e5484d;height:2px"></i>capacity</span></div>
+    <h2 style="margin-top:26px">This home, in steps</h2>
+    <table id="rows"></table>
+    <h2>Sizes</h2>
+    <table id="sizes"></table>
+    <h2>Every phone</h2>
+    <table id="phonesTable"></table>
+  </div>
+</div>
+<script type="module">import { MARGIN as M, GAP as G, COLUMNS as C, STATUS, AIR, CLEAR, measure, fit, HOMES } from "./grid.js";
+const phones = [["iPhone SE", 375, 667], ["Redmi Note 9S", 360, 800], ["Baseline", 390, 844], ["Pixel 8", 412, 915], ["iPhone 15 Pro Max", 430, 932]];
+// How each tile is painted on the board; the grid itself comes from grid.js.
+const paint = { me: "photo", messages: "#00aba9", today: "#a20025", p1: "#4f46e5", p2: "#0f766e", p3: "#c2410c", p4: "#475569",
+  WhatsApp: "#128c4a", X: "#101114", Instagram: "#c13584", Claude: "#d97757", DeepSeek: "#4d6bfe", "Hacker News": "#ff6600", Lobsters: "#9a1b1b", GitHub: "#24292f",
+  player: "#d80073", browser: "glass", runs: "#1ba1e2", hn: "glass", github: "glass", suggested: "#2d7dff", files: "glass", workshop: "glass",
+  phone: "glass", field: "#101218", camera: "glass" };
+const classicDock = { browser: "#0050ef", files: "#f0a30a" };
+const state = { phone: 2, home: "new", traces: "on" };
+const draw = () => {
+  const [pname, W, H] = phones[state.phone]; const { u, s, N, free, dockY } = measure(W, H); const home = HOMES[state.home];
+  const top = STATUS + AIR; const X = (c) => M + c * (u + G); const Y = (r) => top + r * s; const wd = (w) => w * u + (w - 1) * G; const ht = (k) => k * s - G;
+  const { placed, left, used } = fit(home.tiles, N);
+  let html = `<div class="ph" style="width:${W}px;height:${H}px">`;
+  html += `<div class="zone band" style="top:0;height:${STATUS}px;line-height:${STATUS - 4}px">status bar · 44</div>`;
+  for (const t of placed) {
+    const color = paint[t.id]; const bg = color === "photo" ? "url(../assets/profile.jpg) center / cover" : color === "glass" ? "rgba(170,230,255,.13)" : color;
+    const big = t.steps >= 2 && t.cols >= 2;
+    html += `<div class="tile" style="left:${X(t.col)}px;top:${Y(t.row)}px;width:${wd(t.cols)}px;height:${ht(t.steps)}px;background:${bg}"><span class="k">${t.cols}×${t.steps}</span><b>${big ? t.label : ""}</b>${big ? "" : t.label}</div>`;
+  }
+  const dockRow = N - 1; let c = 0;
+  for (const d of home.dock) {
+    const color = state.home === "classic" && classicDock[d.id] ? classicDock[d.id] : paint[d.id];
+    const bg = color === "glass" ? "rgba(170,230,255,.13)" : color;
+    html += `<div class="tile" style="left:${X(c)}px;top:${dockY}px;width:${wd(d.cols)}px;height:${ht(1)}px;background:${bg};justify-content:center"><span class="k">${d.cols}×1</span>${d.label}</div>`; c += d.cols;
+  }
+  html += `<div class="zone band" style="top:${H - CLEAR}px;height:${CLEAR}px;padding-top:28px;text-align:center">navigation bar clear · 76</div>`;
+  if (state.traces === "on") {
+    html += `<div class="trace margin" style="left:0;width:${M}px"></div><div class="trace margin" style="right:0;width:${M}px"></div>`;
+    for (let i = 0; i < C; i++) html += `<div class="trace col" style="left:${X(i)}px;width:${u}px"></div>`;
+    for (let r = 0; r <= N; r++) html += `<div class="trace step" style="top:${Y(r)}px"><span>${r}</span></div>`;
+    html += `<div class="trace cap" style="top:${Y(N) - G}px"><span>N = ${N} steps</span></div>`;
+  }
+  html += `</div>`;
+  document.getElementById("phone").innerHTML = html;
+  document.getElementById("vu").textContent = u.toFixed(2) + " px";
+  document.getElementById("vs").textContent = s.toFixed(2) + " px";
+  document.getElementById("vn").textContent = N + " steps (" + (N / 2) + " rows), " + free.toFixed(1) + " px of air";
+  const rows = [["Tiles", used + " steps"], ["Dock", "1 step"], ["Air above the dock", (N - 1 - used) + " step(s) + " + free.toFixed(1) + " px (the dock sits on the navigation bar's edge)"], ["Left out to fit", left.length ? left.map((t) => t.label).join(", ") : "none"]];
+  document.getElementById("rows").innerHTML = rows.map(([a, b], i) => `<tr class="${i === 3 && left.length ? "over" : ""}"><td>${a}</td><td class="n">${b}</td></tr>`).join("");
+  const sizes = [["Small", 1, 2], ["Wide", 2, 2], ["Large", 2, 4], ["Full", 4, 4], ["Strip", 2, 1], ["Wide strip", 4, 1], ["Row and a half", 4, 3]];
+  document.getElementById("sizes").innerHTML = `<tr><th>Tile</th><th>Columns × steps</th><th>Size here</th></tr>` + sizes.map(([n, w, k]) => `<tr><td>${n}</td><td class="n">${w} × ${k}</td><td class="n">${wd(w).toFixed(1)} × ${ht(k).toFixed(1)}</td></tr>`).join("");
+  document.getElementById("phonesTable").innerHTML = `<tr><th>Phone</th><th>Screen</th><th>u</th><th>s</th><th>N</th></tr>` + phones.map(([n, w, h], i) => { const m = measure(w, h); return `<tr style="${i === state.phone ? "color:#8fb6ff" : ""}"><td>${n}</td><td class="n">${w} × ${h}</td><td class="n">${m.u.toFixed(2)}</td><td class="n">${m.s.toFixed(2)}</td><td class="n">${m.N}</td></tr>`; }).join("");
+};
+const buttons = (id, items, key) => { const el = document.getElementById(id); el.innerHTML = items.map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("");
+  const mark = () => el.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(state[key])));
+  el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state[key] = key === "phone" ? Number(b.dataset.v) : b.dataset.v; mark(); draw(); }); mark(); };
+buttons("phones", phones.map(([n, w, h], i) => [i, `${n} ${w}×${h}`]), "phone");
+buttons("homes", [["classic", "Classic"], ["new", "New"]], "home");
+buttons("traces", [["on", "On"], ["off", "Off"]], "traces");
+draw();
+</script>
+</body>
+</html>

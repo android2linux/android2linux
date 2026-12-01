@@ -1,0 +1,42 @@
+import View from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import settings from "../controllers/settings.js";
+import system from "../controllers/system.js";
+import { gigabytes } from "../lib/settings.js";
+import { actionItem, endBox, group, item, valueText } from "./carlos-settings-parts.js";
+
+class SettingsAbout extends View {
+  render() {
+    const about = settings.about.value;
+    const gpu = settings.gpu.value;
+    const compact = system.size.value === "compact";
+    const version = about !== null && about.version.length > 0 ? about.version : "…";
+    const sealed = about !== null && about.sealed === true;
+    const caption = about === null ? "" : sealed ? "Sealed: the system is read-only and checked as it loads" : "The system is writable and not sealed";
+    const hostname = about !== null && about.hostname.length > 0 ? about.hostname : "…";
+    const kernel = about !== null && about.kernel.length > 0 ? about.kernel : "…";
+    const gpuText = gpu !== null
+      ? (gpu.renderer.length > 0 ? gpu.renderer : "unknown") + " · " + (gpu.hardware === true ? "hardware" : "software")
+      : "…";
+    const memory = about !== null ? gigabytes(about.memory.available) + " of " + gigabytes(about.memory.total) : "…";
+    const storage = about !== null ? gigabytes(about.storage.free) + " of " + gigabytes(about.storage.total) : "…";
+    const badge = sealed ? html`<div class="settings-row-end settings-badge">verified</div>` : null;
+    return html`
+      ${settings.aboutError.value.length > 0 ? html`<p class="settings-error">${settings.aboutError.value}</p>` : nothing}
+      ${group(null, [
+        item("carlOS " + version, caption, badge),
+        item("Hostname", "This machine's name", valueText(hostname)),
+        item("Kernel", "The running Linux kernel", valueText(kernel)),
+        item("Uptime", "Since the system started", valueText(settings.uptimeText.value)),
+        item("GPU", "The renderer the browser uses", valueText(gpuText, compact)),
+        item("Memory", "Available of total", valueText(memory)),
+        item("Storage", "Free of total", valueText(storage)),
+      ])}
+      ${group(null, [
+        actionItem("Run setup again", "The first-use steps: name, look, home and projects", endBox(html`<lc-icon name="os-right"></lc-icon>`), () => void settings.runSetup()),
+      ])}
+    `;
+  }
+}
+
+View.register("carlos-settings-about", SettingsAbout);

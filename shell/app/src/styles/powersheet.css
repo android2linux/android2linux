@@ -1,0 +1,106 @@
+/* The power card (shell/powersheet.js): a scrim and a square card centred over it, Lock, Sign out,
+   Restart and Power off as four square tiles. Compact only; the desktop keeps its own ways to leave.
+   Centred rather than at the bottom like other Compact dialogs: the person asked for one place to
+   reach with the power key's hold, the same wherever the phone is. */
+.power-host[hidden] {
+  display: none;
+}
+.power-host {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+}
+.power-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--motion-leave) var(--motion-ease);
+}
+.power-host.open .power-scrim {
+  opacity: 1;
+  transition-duration: var(--motion-enter);
+}
+.power-card {
+  --power-tile: 128px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--power-tile));
+  grid-auto-rows: var(--power-tile);
+  gap: var(--tile-gap);
+  padding: var(--tile-gap);
+  background: var(--surface);
+  box-shadow: var(--shadow4);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity var(--motion-leave) var(--motion-ease),
+    transform var(--motion-leave) var(--motion-ease);
+}
+.power-host.open .power-card {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: var(--motion-enter);
+}
+/* A tile: one solid colour each, white glyph and name, both centred: Lock in the accent, Sign out in
+   steel, Restart in emerald, Power off in the danger red. */
+.power-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: var(--steel);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 100ms var(--motion-ease);
+}
+.power-tile.lock {
+  background: var(--accent);
+}
+.power-tile.restart {
+  background: var(--emerald);
+}
+.power-tile.danger {
+  background: var(--danger);
+}
+.power-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.power-tile:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.power-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.power-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.power-icon svg {
+  width: 48px;
+  height: 48px;
+  /* The 24-unit glyphs drawn at twice their size: a thinner line keeps them light. */
+  stroke-width: 1.25;
+}
+.power-label {
+  font: var(--type-body);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .power-scrim,
+  .power-card,
+  .power-tile {
+    transition: none;
+  }
+}

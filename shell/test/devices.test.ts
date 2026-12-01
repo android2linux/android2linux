@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { Devices, type Run, type RunResult } from "../src/devices.ts";
+
+const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+
+const withRoot = (run: (root: string) => Promise<void>): Promise<void> => {
+  const root = mkdtempSync(join(tmpdir(), "carlos-devices-"));
+  return run(root).finally(() => rmSync(root, { recursive: true, force: true }));
+};
+
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe("devices", () => {
+  it("reads the backlight's level and reports absent without a backlight", async () => {
+    await withRoot(async (root) => {
+      mkdirSync(join(root, "intel_backlight"));
+      writeFileSync(join(root, "intel_backlight", "max_brightness"), "100\n");
+      writeFileSync(join(root, "intel_backlight", "brightness"), "50\n");
+      const devices = new Devices({ run: async () => result(""), backlightRoot: root });
+      assert.deepEqual(await devices.brightness(), { present: true, level: 50 });
+
+      const none = new Devices({ run: async () => result(""), backlightRoot: join(root, "missing") });
+      assert.deepEqual(await none.brightness(), { present: false, level: 0 });
+      assert.deepEqual(await none.setBrightness(20), { present: false, level: 0 });
+    });
+  });
+
+  it("sets the backlight through logind, at least one step above black", async () => {
+    await withRoot(async (root) => {
+      mkdirSync(join(root, "intel_backlight"));
+      writeFileSync(join(root, "intel_backlight", "max_brightness"), "100\n");
+      writeFileSync(join(root, "intel_backlight", "brightness"), "50\n");
+      const calls: string[][] = [];
+      const run: Run = async (command, args) => {
+        calls.push([command, ...args]);
+        const raw = Number(args[args.length - 1]);
+        writeFileSync(join(root, "intel_backlight", "brightness"), String(raw) + "\n");
+        return result("");
+      };
+      const devices = new Devices({ run, backlightRoot: root });
+      assert.deepEqual(await devices.setBrightness(20), { present: true, level: 20 });
+      assert.deepEqual(calls[0], [
+        "busctl",
+        "call",
+        "org.freedesktop.login1",
+        "/org/freedesktop/login1/session/auto",
+        "org.freedesktop.login1.Session",
+        "SetBrightness",
+        "ssu",
+        "backlight",
+        "intel_backlight",
+        "20",
+      ]);
+      assert.deepEqual(await devices.setBrightness(0.1), { present: true, level: 1 }, "never below 1% of the range");
+    });
+  });
+
+  it("reads the volume and mute from wpctl", async () => {
+    const run: Run = async (command, args) => {
+      if (command === "wpctl" && args[0] === "get-volume") return result("Volume: 0.75 [MUTED]\n");
+      return result("", 1, "unexpected command");
+    };
+    const devices = new Devices({ run });
+    assert.deepEqual(await devices.volume(), { present: true, level: 75, muted: true });
+  });
+
+  it("falls back to pactl when wpctl exits 0 after a translate ID error", async () => {
+    const calls: string[][] = [];
+    const run: Run = async (command, args) => {
+      calls.push([command, ...args]);
+      if (command === "wpctl" && args[0] === "get-volume") return result("Translate ID error: '-1' is not a valid ID");
+      if (command === "pactl" && args[0] === "get-sink-volume") return result("Volume: front-left: 26214 / 40% / -23.88 dB\n");
+      if (command === "pactl" && args[0] === "get-sink-mute") return result("Mute: yes\n");
+      if (command === "pactl" && args[0] === "set-sink-volume") return result("");
+      if (command === "pactl" && args[0] === "set-sink-mute") return result("");
+      return result("", 1, "unexpected command");
+    };
+    const devices = new Devices({ run });
+    assert.deepEqual(await devices.volume(), { present: true, level: 40, muted: true });
+    assert.deepEqual(await devices.setVolume(30), { present: true, level: 40, muted: true });
+    assert.deepEqual(await devices.setMuted(true), { present: true, level: 40, muted: true });
+    assert.ok(calls.some((call) => call[0] === "pactl" && call[1] === "set-sink-volume" && call[3] === "30%"), "setVolume uses pactl");
+    assert.ok(calls.some((call) => call[0] === "pactl" && call[1] === "set-sink-mute" && call[3] === "1"), "setMuted uses pactl");
+    assert.equal(calls.some((call) => call[0] === "wpctl" && call[1] === "set-volume"), false);
+    assert.equal(calls.some((call) => call[0] === "wpctl" && call[1] === "set-mute"), false);
+  });
+
+  it("uses wpctl to set the volume when it answers", async () => {
+    const calls: string[][] = [];
+    const run: Run = async (command, args) => {
+      calls.push([command, ...args]);
+      if (command === "wpctl" && args[0] === "get-volume") return result("Volume: 0.50\n");
+      if (command === "pactl" && args[0] === "get-sink-volume") return result("", 1, "no pulseaudio");
+      if (command === "wpctl" && (args[0] === "set-volume" || args[0] === "set-mute")) return result("");
+      return result("", 1, "unexpected command");
+    };
+    const devices = new Devices({ run });
+    await devices.setVolume(60);
+    await devices.setMuted(false);
+    assert.ok(calls.some((call) => call[0] === "wpctl" && call[1] === "set-volume" && call[3] === "0.6"));
+    assert.ok(calls.some((call) => call[0] === "wpctl" && call[1] === "set-mute" && call[3] === "0"));
+    assert.equal(calls.some((call) => call[0] === "pactl" && call[1] === "set-sink-volume"), false);
+  });
+
+  it("reads Wi-Fi's radio and device state together", async () => {
+    const run: Run = async (command, args) => {
+      if (command !== "nmcli") return result("", 1, "unexpected command");
+      if (args[0] === "-t" && args[2] === "WIFI") return result("enabled\n");
+      if (args[0] === "-t" && args[2] === "TYPE,STATE") return result("wifi:connected\nethernet:connected\n");
+      return result("", 1, "unexpected arguments");
+    };
+    const devices = new Devices({ run });
+    assert.deepEqual(await devices.wifi(), { present: true, on: true, connected: true });
+  });
+
+  it("reports Wi-Fi absent when nmcli is missing", async () => {
+    const devices = new Devices({ run: async () => result("", 1, "spawn nmcli ENOENT") });
+    assert.deepEqual(await devices.wifi(), { present: false, on: false, connected: false });
+    assert.deepEqual(await devices.setWifi(false), { present: false, on: false, connected: false });
+  });
+
+  it("runs two Wi-Fi calls at once without one waiting for the other", async () => {
+    const slow: Run = async (command, args) => {
+      await delay(50);
+      if (command !== "nmcli") return result("", 1, "unexpected command");
+      if (args[0] === "-t" && args[2] === "WIFI") return result("enabled\n");
+      if (args[0] === "-t" && args[2] === "TYPE,STATE") return result("wifi:connected\n");
+      return result("", 1, "unexpected arguments");
+    };
+    const devices = new Devices({ run: slow });
+    const started = Date.now();
+    const [first, second] = await Promise.all([devices.wifi(), devices.wifi()]);
+    const elapsed = Date.now() - started;
+    assert.deepEqual(first, second);
+    assert.ok(elapsed < 95, "two concurrent calls took " + String(elapsed) + " ms, about one delay");
+  });
+});

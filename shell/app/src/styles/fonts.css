@@ -1,0 +1,68 @@
+/* Selawik, the typeface design/system/tokens.mjs names first, shipped with the shell so the page
+   never fetches a font. The five files are the family's light to bold weights. */
+@font-face {
+  font-family: "Selawik";
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url("../../public/assets/fonts/selawkl.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Selawik";
+  font-style: normal;
+  font-weight: 350;
+  font-display: block;
+  src: url("../../public/assets/fonts/selawksl.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Selawik";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../../public/assets/fonts/selawk.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Selawik";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("../../public/assets/fonts/selawksb.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Selawik";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../../public/assets/fonts/selawkb.ttf") format("truetype");
+}
+
+/* The Look page's other typefaces, shipped so choosing one never fetches from the network. Each is
+   a variable font: one file carries the whole weight range. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../../public/assets/fonts/geist.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../../public/assets/fonts/sora.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: block;
+  src: url("../../public/assets/fonts/bricolagegrotesque.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../../public/assets/fonts/outfit.ttf") format("truetype");
+}

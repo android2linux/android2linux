@@ -1,0 +1,793 @@
+/**
+ * @file The Settings app's backend: the network as the system has it, sway's outputs, what sites
+ * may ask for, the system's update state and what About shows. Every outside reach is a field
+ * (a command runner, a path or a clock), so tests run it against fakes.
+ */
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statfsSync, writeFileSync } from "node:fs";
+import { hostname as osHostname, release as osKernel, uptime as osUptime } from "node:os";
+import { dirname, join } from "node:path";
+import type {
+  About,
+  Display,
+  DisplayMode,
+  Network,
+  NetworkInterface,
+  Output,
+  Privacy,
+  ScreenSettings,
+  Storage,
+  Updates,
+} from "../contract.ts";
+
+export interface RunResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+export type Run = (command: string, args: string[]) => RunResult;
+
+/** The network path's runner: a Promise that never rejects. */
+export type RunAsync = (command: string, args: string[], input?: string) => Promise<RunResult>;
+
+export interface SettingsOptions {
+  run?: Run;
+  runAsync?: RunAsync;
+  /** /sys/class/net: one directory per interface. */
+  netRoot?: string;
+  /** /proc/meminfo. */
+  meminfo?: string;
+  /** /etc/os-release. */
+  osRelease?: string;
+  /** Where the setting that survives restarts lives. */
+  settingsFile?: string;
+  /** Where root-run requests are left for the update runner. */
+  requestsDir?: string;
+  /** What the update runner last reported. */
+  updateState?: string;
+  /** /etc/sysupdate.d: the transfers that name the update server. */
+  transfersDir?: string;
+  /** /etc/resolv.conf, when resolvectl has no servers. */
+  resolvConf?: string;
+  /** /sys/block: the device-mapper devices. */
+  sysBlock?: string;
+  /** The hosts-format list whose size Privacy shows. */
+  blocklist?: string;
+  /** The home whose filesystem About's storage describes. */
+  home?: string;
+  now?: () => number;
+  hostname?: () => string;
+  kernel?: () => string;
+  uptime?: () => number;
+  storage?: () => Storage;
+}
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
+
+const recordOf = (value: unknown): Record<string, unknown> | null =>
+  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+
+const readText = (path: string): string => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+};
+
+const defaultRun: Run = (command, args) => {
+  const result = spawnSync(command, args, { encoding: "utf8" });
+  return {
+    status: typeof result.status === "number" ? result.status : null,
+    stdout: typeof result.stdout === "string" ? result.stdout : "",
+    stderr: typeof result.stderr === "string" ? result.stderr : "",
+  };
+};
+
+/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
+const defaultRunAsync: RunAsync = (command, args, input) =>
+  new Promise((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    let done = false;
+    let child: ChildProcess;
+    try {
+      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
+    } catch {
+      resolve({ status: null, stdout: "", stderr: "" });
+      return;
+    }
+    const finish = (status: number | null, out: string, err: string): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve({ status, stdout: out, stderr: err });
+    };
+    const timer = setTimeout(() => {
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        // Already gone.
+      }
+      finish(null, "", "");
+    }, 5000);
+    child.stdout?.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+    child.on("error", () => finish(null, "", ""));
+    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
+    if (input !== undefined) child.stdin?.write(input);
+    child.stdin?.end();
+  });
+
+/** `/etc/os-release` as a map; a missing file is an empty map. */
+export const parseOsRelease = (raw: string): Record<string, string> => {
+  const values: Record<string, string> = {};
+  for (const rawLine of raw.split("\n")) {
+    const line = rawLine.trim();
+    if (line.length === 0 || line.startsWith("#")) continue;
+    const at = line.indexOf("=");
+    if (at <= 0) continue;
+    const key = line.slice(0, at).trim();
+    let value = line.slice(at + 1).trim();
+    if (value.length >= 2) {
+      const first = value[0];
+      const last = value[value.length - 1];
+      if ((first === '"' && last === '"') || (first === "'" && last === "'")) value = value.slice(1, -1);
+    }
+    values[key] = value;
+  }
+  return values;
+};
+
+/** The blocklist's host names, as app.ts reads them: the fields after the address, deduped. */
+const countHosts = (raw: string): number => {
+  const seen = new Set<string>();
+  for (const rawLine of raw.split("\n")) {
+    const comment = rawLine.indexOf("#");
+    const line = (comment >= 0 ? rawLine.slice(0, comment) : rawLine).trim();
+    if (line.length === 0) continue;
+    const fields = line.split(/\s+/);
+    for (let i = 1; i < fields.length; i += 1) {
+      const host = (fields[i] ?? "").toLowerCase().replace(/\.$/, "");
+      if (host.length > 0) seen.add(host);
+    }
+  }
+  return seen.size;
+};
+
+/** The settings file as a record; a missing or broken file is empty. */
+const readSettings = (path: string): Record<string, unknown> => {
+  const raw = readText(path);
+  if (raw.trim().length === 0) return {};
+  try {
+    return recordOf(JSON.parse(raw) as unknown) ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/** Blocking is on unless the settings file says otherwise; a missing or broken file leaves it on. */
+export const readBlocking = (path: string): boolean => {
+  const record = readSettings(path);
+  return typeof record["blocking"] === "boolean" ? record["blocking"] : true;
+};
+
+/** The seconds "Screen off after" offers; 0 is never. */
+export const SCREEN_OFF_SECONDS: readonly number[] = [0, 30, 60, 120, 300, 600];
+
+/** The screen turns off after a minute unless the settings file says otherwise. */
+const DEFAULT_SCREEN_OFF_SECONDS = 60;
+
+/** Locking is the power key's unless the settings file says otherwise. */
+const DEFAULT_LOCK_ON: ScreenSettings["lockOn"] = "power-key";
+
+/** Screen off after and Lock; a missing or broken file leaves the defaults. */
+export const readScreenSettings = (path: string): ScreenSettings => {
+  const record = readSettings(path);
+  const seconds = record["screenOffSeconds"];
+  const lockOn = record["lockOn"];
+  return {
+    screenOffSeconds:
+      typeof seconds === "number" && SCREEN_OFF_SECONDS.includes(seconds) ? seconds : DEFAULT_SCREEN_OFF_SECONDS,
+    lockOn: lockOn === "screen-off" || lockOn === "power-key" ? lockOn : DEFAULT_LOCK_ON,
+  };
+};
+
+const updateStateOf = (value: unknown): Updates["state"] => {
+  if (value === "checking" || value === "installing" || value === "installed" || value === "error") return value;
+  return "idle";
+};
+
+interface UpdateFile {
+  available: string;
+  state: Updates["state"];
+  message: string;
+  checked: number;
+}
+
+export class Settings {
+  run: Run;
+  runAsync: RunAsync;
+  netRoot: string;
+  meminfo: string;
+  osRelease: string;
+  settingsFile: string;
+  requestsDir: string;
+  updateState: string;
+  transfersDir: string;
+  resolvConf: string;
+  sysBlock: string;
+  blocklistPath: string;
+  home: string;
+  now: () => number;
+  hostnameFn: () => string;
+  kernelFn: () => string;
+  uptimeFn: () => number;
+  storageFn: () => Storage;
+
+  constructor(options: SettingsOptions = {}) {
+    this.run = options.run ?? defaultRun;
+    const syncRun = options.run;
+    this.runAsync = options.runAsync ?? (syncRun === undefined ? defaultRunAsync : (command, args) => Promise.resolve(syncRun(command, args)));
+    this.netRoot = options.netRoot ?? "/sys/class/net";
+    this.meminfo = options.meminfo ?? "/proc/meminfo";
+    this.osRelease = options.osRelease ?? "/etc/os-release";
+    this.settingsFile = options.settingsFile ?? "/var/lib/carlos/settings.json";
+    this.requestsDir = options.requestsDir ?? "/var/lib/carlos/requests";
+    this.updateState = options.updateState ?? "/run/carlos/update.json";
+    this.transfersDir = options.transfersDir ?? "/etc/sysupdate.d";
+    this.resolvConf = options.resolvConf ?? "/etc/resolv.conf";
+    this.sysBlock = options.sysBlock ?? "/sys/block";
+    this.blocklistPath = options.blocklist ?? "";
+    this.home = options.home ?? "/var/lib/carlos/home";
+    this.now = options.now ?? ((): number => Date.now());
+    this.hostnameFn = options.hostname ?? ((): string => osHostname());
+    this.kernelFn = options.kernel ?? ((): string => osKernel());
+    this.uptimeFn = options.uptime ?? ((): number => osUptime());
+    this.storageFn = options.storage ?? ((): Storage => this.diskStorage());
+  }
+
+  async network(): Promise<Network> {
+    const names: string[] = [];
+    try {
+      for (const name of readdirSync(this.netRoot)) names.push(name);
+    } catch {
+      names.length = 0;
+    }
+    names.sort();
+    const candidates: { name: string; kind: NetworkInterface["kind"] }[] = [];
+    for (const name of names) {
+      if (name === "lo") continue;
+      const base = join(this.netRoot, name);
+      let kind: NetworkInterface["kind"] = "other";
+      if (existsSync(join(base, "wireless"))) kind = "wireless";
+      else if (readText(join(base, "type")).trim() === "1") kind = "wired";
+      // Tunnels and other virtual links (sit0, ...) are not a network the person has.
+      if (kind === "other") continue;
+      candidates.push({ name, kind });
+    }
+    const [found, gateways, dns] = await Promise.all([this.ipAddresses(), this.ipGateways(), this.dnsServers()]);
+    const addresses = found.addresses;
+    const statuses = await Promise.all(candidates.map((candidate) => this.networkdStatus(candidate.name)));
+    const ordered = await Promise.all(
+      candidates.map(async (candidate, index): Promise<{ entry: NetworkInterface; rank: number; index: number }> => {
+        const name = candidate.name;
+        const base = join(this.netRoot, name);
+        const mac = readText(join(base, "address")).trim();
+        const operstate = readText(join(base, "operstate")).trim();
+        const status = statuses[index] ?? { state: "", dhcp: false };
+        const own = addresses.get(name) ?? [];
+        const gateway = gateways.get(name) ?? "";
+        // Without networkd (the image uses dhcpcd) the kernel's word stands: a link that is up with an
+        // address or a route out is online, networkd's "routable".
+        let state = status.state.length > 0 ? status.state : operstate;
+        if (status.state.length === 0 && operstate === "up" && (gateway.length > 0 || own.some((a) => !a.startsWith("fe80:")))) state = "routable";
+        const method = status.dhcp || found.dynamic.has(name)
+          ? "DHCP"
+          : own.length > 0
+            ? (await this.nmMethod(name)) || "static"
+            : "";
+        const entry: NetworkInterface = {
+          name,
+          kind: candidate.kind,
+          state,
+          mac,
+          addresses: own,
+          gateway,
+          method,
+        };
+        // The interface with the route out speaks for the machine; a down USB gadget (or a link that
+        // is down with no address) is not the network the person has, so it goes last.
+        const usb = name.startsWith("usb") || name.startsWith("rndis");
+        const rank = gateways.has(name) ? 0 : usb || (operstate === "down" && own.length === 0) ? 2 : 1;
+        return { entry, rank, index };
+      }),
+    );
+    ordered.sort((a, b) => a.rank - b.rank || a.index - b.index);
+    const interfaces: NetworkInterface[] = ordered.map((item) => item.entry);
+    let online = gateways.size > 0;
+    for (const entry of interfaces) if (entry.state === "routable") online = true;
+    return { interfaces, dns, online };
+  }
+
+  display(): Display {
+    const raw = this.sway(["-t", "get_outputs", "-r"]);
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(raw) as unknown;
+    } catch {
+      throw new Error("sway did not report its outputs");
+    }
+    const list = Array.isArray(parsed) ? (parsed as unknown[]) : [];
+    const outputs: Output[] = [];
+    for (const entry of list) {
+      const record = recordOf(entry);
+      if (record === null) continue;
+      const name = textOf(record["name"]);
+      if (name.length === 0) continue;
+      const make = textOf(record["make"]);
+      const model = textOf(record["model"]);
+      const modesRaw = Array.isArray(record["modes"]) ? record["modes"] : [];
+      const scaleValue = record["scale"];
+      outputs.push({
+        name,
+        description: (make + " " + model).trim().replace(/\s+/g, " "),
+        current: this.modeOf(record["current_mode"]) ?? { width: 0, height: 0, refresh: 0 },
+        modes: this.uniqueModes(modesRaw),
+        scale: typeof scaleValue === "number" && Number.isFinite(scaleValue) ? scaleValue : 1,
+      });
+    }
+    return { outputs };
+  }
+
+  setScale(output: string, scale: number): Display {
+    if (scale !== 1 && scale !== 1.25 && scale !== 1.5 && scale !== 1.75 && scale !== 2) {
+      throw new Error("scale must be 1, 1.25, 1.5, 1.75 or 2");
+    }
+    this.outputNamed(output);
+    this.sway(["output", output, "scale", String(scale)]);
+    return this.display();
+  }
+
+  setMode(output: string, width: number, height: number): Display {
+    const found = this.outputNamed(output);
+    let mode: DisplayMode | null = null;
+    for (const candidate of found.modes) {
+      if (candidate.width !== width || candidate.height !== height) continue;
+      if (mode === null || candidate.refresh > mode.refresh) mode = candidate;
+    }
+    if (mode === null) throw new Error("no mode " + String(width) + "x" + String(height) + " on " + output);
+    this.sway(["output", output, "mode", String(mode.width) + "x" + String(mode.height) + "@" + String(mode.refresh) + "Hz"]);
+    return this.display();
+  }
+
+  privacy(): Privacy {
+    const hosts = this.blocklistPath.length > 0 ? countHosts(readText(this.blocklistPath)) : 0;
+    return {
+      blocking: readBlocking(this.settingsFile),
+      hosts,
+      permissions: [
+        { name: "Location", setting: "block", note: "Sites cannot ask where you are." },
+        { name: "Camera", setting: "block", note: "Sites cannot use the camera." },
+        { name: "Microphone", setting: "block", note: "Sites cannot use the microphone." },
+        { name: "Notifications", setting: "block", note: "Sites cannot send notifications." },
+        { name: "Downloads", setting: "allow", note: "Files download into Home › Downloads." },
+        { name: "Pop-ups", setting: "allow", note: "Links open as tabs." },
+      ],
+    };
+  }
+
+  setBlocking(on: boolean): Privacy {
+    this.writeSetting("blocking", on);
+    return this.privacy();
+  }
+
+  screenSettings(): ScreenSettings {
+    return readScreenSettings(this.settingsFile);
+  }
+
+  setScreenOffSeconds(seconds: number): ScreenSettings {
+    if (!SCREEN_OFF_SECONDS.includes(seconds)) {
+      throw new Error("screen off must be 0, 30, 60, 120, 300 or 600 seconds");
+    }
+    this.writeSetting("screenOffSeconds", seconds);
+    return this.screenSettings();
+  }
+
+  setLockOn(lockOn: string): ScreenSettings {
+    if (lockOn !== "screen-off" && lockOn !== "power-key") {
+      throw new Error('lock must be "screen-off" or "power-key"');
+    }
+    this.writeSetting("lockOn", lockOn);
+    return this.screenSettings();
+  }
+
+  updates(): Updates {
+    const release = parseOsRelease(readText(this.osRelease));
+    const reported = this.reportedUpdate();
+    return {
+      current: release["IMAGE_VERSION"] ?? "",
+      available: reported.available,
+      state: reported.state,
+      message: reported.message,
+      checked: reported.checked,
+      server: this.updateServer(),
+    };
+  }
+
+  checkUpdates(): Updates {
+    this.request("check");
+    const state = this.updates();
+    state.state = "checking";
+    state.message = "";
+    return state;
+  }
+
+  installUpdate(): Updates {
+    this.request("install");
+    const state = this.updates();
+    state.state = "installing";
+    state.message = "";
+    return state;
+  }
+
+  restart(): boolean {
+    this.request("restart");
+    return true;
+  }
+
+  about(): About {
+    const release = parseOsRelease(readText(this.osRelease));
+    const pretty = release["PRETTY_NAME"] ?? "";
+    const shortName = release["NAME"] ?? "";
+    let name = "carlOS";
+    if (pretty.includes("carlOS")) name = pretty;
+    else if (shortName.includes("carlOS")) name = shortName;
+    return {
+      name,
+      version: release["IMAGE_VERSION"] ?? "",
+      sealed: this.sealed(),
+      hostname: this.hostnameFn(),
+      kernel: this.kernelFn(),
+      uptime: this.uptimeFn(),
+      memory: this.memory(),
+      storage: this.storageFn(),
+    };
+  }
+
+  private writeSetting(key: string, value: unknown): void {
+    try {
+      mkdirSync(dirname(this.settingsFile), { recursive: true });
+      const record = readSettings(this.settingsFile);
+      record[key] = value;
+      const temporary = this.settingsFile + ".tmp-" + String(this.now());
+      writeFileSync(temporary, JSON.stringify(record) + "\n", { mode: 0o644 });
+      renameSync(temporary, this.settingsFile);
+    } catch (error) {
+      throw new Error("could not save the setting: " + messageOf(error));
+    }
+  }
+
+  private sway(args: string[]): string {
+    const result = this.run("swaymsg", args);
+    if (result.status !== 0) {
+      const reason = result.stderr.trim().length > 0 ? result.stderr.trim() : result.stdout.trim();
+      throw new Error("sway: " + (reason.length > 0 ? reason : "command failed"));
+    }
+    return result.stdout;
+  }
+
+  private modeOf(value: unknown): DisplayMode | null {
+    const record = recordOf(value);
+    if (record === null) return null;
+    const width = record["width"];
+    const height = record["height"];
+    const refresh = record["refresh"];
+    if (typeof width !== "number" || typeof height !== "number" || typeof refresh !== "number") return null;
+    return { width, height, refresh: Math.round(refresh / 1000) };
+  }
+
+  private uniqueModes(values: unknown[]): DisplayMode[] {
+    const chosen = new Map<string, DisplayMode>();
+    for (const value of values) {
+      const mode = this.modeOf(value);
+      if (mode === null) continue;
+      const key = String(mode.width) + "x" + String(mode.height);
+      const kept = chosen.get(key);
+      if (kept === undefined || mode.refresh > kept.refresh) chosen.set(key, mode);
+    }
+    const modes: DisplayMode[] = [];
+    for (const mode of chosen.values()) modes.push(mode);
+    return modes;
+  }
+
+  private outputNamed(name: string): Output {
+    for (const output of this.display().outputs) if (output.name === name) return output;
+    throw new Error("no such output: " + name);
+  }
+
+  private async ipAddresses(): Promise<{ addresses: Map<string, string[]>; dynamic: Set<string> }> {
+    const addresses = new Map<string, string[]>();
+    const dynamic = new Set<string>();
+    const result = await this.runAsync("ip", ["-j", "addr"]);
+    if (result.status !== 0) {
+      // BusyBox's ip has no -j; its -o text still names every address.
+      this.addAddressLines(await this.runAsync("ip", ["-o", "addr"]), addresses, dynamic);
+      return { addresses, dynamic };
+    }
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(result.stdout) as unknown;
+    } catch {
+      return { addresses, dynamic };
+    }
+    const entries = Array.isArray(parsed) ? (parsed as unknown[]) : [];
+    for (const entry of entries) {
+      const record = recordOf(entry);
+      if (record === null) continue;
+      const name = textOf(record["ifname"]);
+      if (name.length === 0) continue;
+      const found: string[] = addresses.get(name) ?? [];
+      const info = Array.isArray(record["addr_info"]) ? (record["addr_info"] as unknown[]) : [];
+      for (const raw of info) {
+        const address = recordOf(raw);
+        if (address === null) continue;
+        const family = textOf(address["family"]);
+        if (family !== "inet" && family !== "inet6") continue;
+        const local = textOf(address["local"]);
+        if (local.length === 0) continue;
+        if (family === "inet" && address["dynamic"] === true) dynamic.add(name);
+        const prefix = address["prefixlen"];
+        const value = typeof prefix === "number" ? local + "/" + String(prefix) : local;
+        if (!found.includes(value)) found.push(value);
+      }
+      addresses.set(name, found);
+    }
+    return { addresses, dynamic };
+  }
+
+  /** `ip -o addr` lines, as BusyBox prints them: `3: wlan0    inet 192.168.1.20/24 ... dynamic ...`. */
+  private addAddressLines(result: RunResult, addresses: Map<string, string[]>, dynamic: Set<string>): void {
+    if (result.status !== 0) return;
+    for (const rawLine of result.stdout.split("\n")) {
+      const line = rawLine.replace(/\\\s*/g, " ").trim();
+      const match = /^\d+:\s+(\S+)\s+(inet6?)\s+(\S+)(.*)$/.exec(line);
+      if (match === null) continue;
+      const name = (match[1] ?? "").replace(/@.*$/, "");
+      if (name.length === 0) continue;
+      const family = match[2] ?? "";
+      const value = match[3] ?? "";
+      if (value.length === 0 || !value.includes("/")) continue;
+      const found: string[] = addresses.get(name) ?? [];
+      if (!found.includes(value)) found.push(value);
+      if (family === "inet" && (match[4] ?? "").split(/\s+/).includes("dynamic")) dynamic.add(name);
+      addresses.set(name, found);
+    }
+  }
+
+  private async ipGateways(): Promise<Map<string, string>> {
+    const gateways = new Map<string, string>();
+    const result = await this.runAsync("ip", ["-j", "route"]);
+    if (result.status !== 0) {
+      // BusyBox's ip route prints `default via 192.168.1.1 dev wlan0 ...`.
+      this.addRouteLines(await this.runAsync("ip", ["route"]), gateways);
+      return gateways;
+    }
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(result.stdout) as unknown;
+    } catch {
+      return gateways;
+    }
+    const entries = Array.isArray(parsed) ? (parsed as unknown[]) : [];
+    for (const entry of entries) {
+      const record = recordOf(entry);
+      if (record === null || textOf(record["dst"]) !== "default") continue;
+      const dev = textOf(record["dev"]);
+      if (dev.length === 0) continue;
+      if (!gateways.has(dev)) gateways.set(dev, textOf(record["gateway"]));
+    }
+    return gateways;
+  }
+
+  private addRouteLines(result: RunResult, gateways: Map<string, string>): void {
+    if (result.status !== 0) return;
+    for (const rawLine of result.stdout.split("\n")) {
+      const fields = rawLine.trim().split(/\s+/);
+      if ((fields[0] ?? "") !== "default") continue;
+      let dev = "";
+      let gateway = "";
+      for (let i = 1; i < fields.length; i += 1) {
+        if (fields[i] === "dev") dev = fields[i + 1] ?? "";
+        else if (fields[i] === "via") gateway = fields[i + 1] ?? "";
+      }
+      if (dev.length === 0 || gateways.has(dev)) continue;
+      gateways.set(dev, gateway);
+    }
+  }
+
+  /** NetworkManager's IP4.METHOD for an interface; never its SSID or connection name. */
+  private async nmMethod(name: string): Promise<string> {
+    const result = await this.runAsync("nmcli", ["-t", "-f", "IP4.METHOD", "dev", "show", name]);
+    if (result.status !== 0) return "";
+    const first = (result.stdout.split("\n")[0] ?? "").trim().toLowerCase();
+    const colon = first.lastIndexOf(":");
+    const value = colon >= 0 ? first.slice(colon + 1) : first;
+    if (value === "auto") return "DHCP";
+    if (value === "manual") return "static";
+    return "";
+  }
+
+  private async networkdStatus(name: string): Promise<{ state: string; dhcp: boolean }> {
+    const result = await this.runAsync("networkctl", ["--json=short", "status", name]);
+    if (result.status !== 0) return { state: "", dhcp: false };
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(result.stdout) as unknown;
+    } catch {
+      return { state: "", dhcp: false };
+    }
+    const first = Array.isArray(parsed) ? parsed[0] : parsed;
+    const record = recordOf(first);
+    if (record === null) return { state: "", dhcp: false };
+    return {
+      state: textOf(record["State"]) || textOf(record["state"]),
+      dhcp: this.hasDhcp(record),
+    };
+  }
+
+  private hasDhcp(record: Record<string, unknown>): boolean {
+    for (const [key, value] of Object.entries(record)) {
+      if (!key.toLowerCase().includes("dhcp")) continue;
+      if (value === true || value === 1) return true;
+      if (typeof value === "string") {
+        const lower = value.toLowerCase();
+        if (lower.length > 0 && lower !== "no" && lower !== "false" && lower !== "disabled") return true;
+      }
+      if (typeof value === "object" && value !== null) return true;
+    }
+    return false;
+  }
+
+  private async dnsServers(): Promise<string[]> {
+    const result = await this.runAsync("resolvectl", ["dns"]);
+    if (result.status === 0) {
+      const found: string[] = [];
+      for (const rawLine of result.stdout.split("\n")) {
+        const colon = rawLine.indexOf(":");
+        if (colon < 0) continue;
+        for (const token of rawLine.slice(colon + 1).trim().split(/\s+/)) {
+          if (!this.looksLikeAddress(token)) continue;
+          if (!found.includes(token)) found.push(token);
+        }
+      }
+      const real: string[] = [];
+      for (const server of found) if (server !== "127.0.0.53") real.push(server);
+      if (real.length > 0) return real;
+    }
+    const servers: string[] = [];
+    for (const rawLine of readText(this.resolvConf).split("\n")) {
+      const line = rawLine.trim();
+      if (!line.startsWith("nameserver")) continue;
+      const fields = line.split(/\s+/);
+      const server = fields[1] ?? "";
+      if (this.looksLikeAddress(server) && !servers.includes(server)) servers.push(server);
+    }
+    return servers;
+  }
+
+  private looksLikeAddress(value: string): boolean {
+    if (value.length === 0) return false;
+    if (value.includes("(") || value.includes(")") || value === "(none)") return false;
+    return value.includes(".") || value.includes(":");
+  }
+
+  private reportedUpdate(): UpdateFile {
+    const idle: UpdateFile = { available: "", state: "idle", message: "", checked: 0 };
+    const raw = readText(this.updateState);
+    if (raw.trim().length === 0) return idle;
+    try {
+      const record = recordOf(JSON.parse(raw) as unknown);
+      if (record === null) return idle;
+      const checked = record["checked"];
+      return {
+        available: textOf(record["available"]),
+        state: updateStateOf(record["state"]),
+        message: textOf(record["message"]),
+        checked: typeof checked === "number" && Number.isFinite(checked) ? checked : 0,
+      };
+    } catch {
+      return idle;
+    }
+  }
+
+  private updateServer(): string {
+    let names: string[] = [];
+    try {
+      names = readdirSync(this.transfersDir);
+    } catch {
+      return "";
+    }
+    names.sort();
+    for (const name of names) {
+      if (!name.endsWith(".transfer")) continue;
+      const raw = readText(join(this.transfersDir, name));
+      let section = "";
+      for (const rawLine of raw.split("\n")) {
+        const line = rawLine.trim();
+        if (line.startsWith("[") && line.endsWith("]")) {
+          section = line.slice(1, -1).trim();
+          continue;
+        }
+        if (section !== "Source") continue;
+        const at = line.indexOf("=");
+        if (at <= 0) continue;
+        const key = line.slice(0, at).trim();
+        if (key !== "Path" && key !== "URL") continue;
+        let value = line.slice(at + 1).trim();
+        if (value.length >= 2) {
+          const first = value[0];
+          const last = value[value.length - 1];
+          if ((first === '"' && last === '"') || (first === "'" && last === "'")) value = value.slice(1, -1);
+        }
+        return value;
+      }
+    }
+    return "";
+  }
+
+  private request(action: string): void {
+    try {
+      mkdirSync(this.requestsDir, { recursive: true });
+      writeFileSync(join(this.requestsDir, action), String(this.now()) + "\n", { mode: 0o644 });
+    } catch (error) {
+      throw new Error("could not ask the system to " + action + ": " + messageOf(error));
+    }
+  }
+
+  private memory(): { total: number; available: number } {
+    let total = 0;
+    let available = 0;
+    let free = 0;
+    for (const rawLine of readText(this.meminfo).split("\n")) {
+      const match = /^([A-Za-z_]+):\s+(\d+)\s*kB$/.exec(rawLine.trim());
+      if (match === null) continue;
+      const key = match[1] ?? "";
+      const value = Number(match[2] ?? "0") * 1024;
+      if (key === "MemTotal") total = value;
+      else if (key === "MemAvailable") available = value;
+      else if (key === "MemFree") free = value;
+    }
+    return { total, available: available > 0 ? available : free };
+  }
+
+  private sealed(): boolean {
+    let names: string[] = [];
+    try {
+      names = readdirSync(this.sysBlock);
+    } catch {
+      return false;
+    }
+    for (const name of names) {
+      if (!name.startsWith("dm-")) continue;
+      if (readText(join(this.sysBlock, name, "dm", "name")).trim() === "usr") return true;
+    }
+    return false;
+  }
+
+  private diskStorage(): Storage {
+    try {
+      const info = statfsSync(this.home);
+      return { total: info.bsize * info.blocks, free: info.bsize * info.bavail };
+    } catch {
+      return { total: 0, free: 0 };
+    }
+  }
+}

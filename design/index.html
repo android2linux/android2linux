@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>carlOS · design</title>
+<style>
+  body { margin: 0; padding: 48px 56px 72px; background: #0c0e15; color: #eef0f4; font: 15px/1.5 "Noto Sans", sans-serif; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #8fb6ff; }
+  h1 { font: 200 56px/1.05 "Noto Sans", sans-serif; letter-spacing: -0.03em; margin: 10px 0 12px; }
+  p { color: #9ca3af; max-width: 880px; margin: 0 0 10px; }
+  h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9ca3af; margin: 44px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  a.card { display: block; color: inherit; text-decoration: none; background: #1b1e26; }
+  a.card:hover { background: #23272f; }
+  a.card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; background: #000; }
+  a.card .name { padding: 14px 16px 16px; }
+  a.card .name b { display: block; font-weight: 400; font-size: 18px; }
+  a.card .name small { color: #9ca3af; font-size: 13px; }
+  ul { margin: 0; padding: 0 0 0 18px; color: #9ca3af; columns: 3; }
+  ul a { color: #8fb6ff; text-decoration: none; }
+</style>
+<body>
+  <div class="eyebrow">carlOS · design</div>
+  <h1>One OS, three sizes</h1>
+  <p><a href="GUIDELINES.md" style="color:#8fb6ff">GUIDELINES.md</a> is the written language: the principles, the size classes and the concepts every size shares. <code>system/tokens.mjs</code> holds its values (and writes the shell's <code>tokens.css</code>); <code>system/kit.mjs</code> draws the components every screen is built from.</p>
+  <p>Each canvas opens as a zoomable board of its screens, in bands with notes. <code>light design:build</code> rebuilds them all; <code>light design:render &lt;canvas&gt;</code> renders each board to <code>renders/</code>.</p>
+
+  <h2>Canvases</h2>
+  <div class="grid">
+    <a class="card" href="system/preview.html"><img src="renders/system/SizeClasses.png" alt=""><div class="name"><b>The design system</b><small>Principles, size classes, the concepts at each size, colour, type, layout, depth, motion, components, icons · 11 boards</small></div></a>
+    <a class="card" href="desktop/preview.html"><img src="renders/desktop/Start.png" alt=""><div class="name"><b>Desktop · Expanded</b><small>The shell, Browser, Files, Music, Settings · 13 boards at 1920 × 1200</small></div></a>
+    <a class="card" href="mobile/preview.html"><img src="renders/mobile/Start.png" alt="" style="object-fit:contain;background:#14161d"><div class="name"><b>Phone · Compact</b><small>The shell, Browser, Files, Music, Settings · 15 boards at 390 × 844</small></div></a>
+  </div>
+
+  <h2>Explorations (a record)</h2>
+  <ul>
+    <li><a href="explore/flat-start.html">Flat · start</a></li><li><a href="explore/flat-files.html">Flat · files</a></li><li><a href="explore/flat-browser.html">Flat · browser</a></li><li><a href="explore/flat-music.html">Flat · music</a></li>
+    <li><a href="explore/metro-start.html">Metro · start</a></li><li><a href="explore/metro-files.html">Metro · files</a></li><li><a href="explore/metro-music.html">Metro · music</a></li>
+    <li><a href="explore/mac-desktop.html">Mac-like · desktop</a></li><li><a href="explore/mac-browser.html">Mac-like · browser</a></li><li><a href="explore/mac-music.html">Mac-like · music</a></li>
+    <li><a href="explore/mobile-home.html">Mobile v1 · home</a></li><li><a href="explore/mobile-browser.html">Mobile v1 · browser</a></li><li><a href="explore/mobile-apps.html">Mobile v1 · apps</a></li>
+    <li><a href="wallpaper.html">Wallpaper · night</a></li><li><a href="wallpaper-dawn.html">Wallpaper · dawn</a></li>
+  </ul>
+</body>
+</html>

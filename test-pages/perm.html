@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>permissions</title>
+<style>body{font:28px/1.5 sans-serif;margin:40px}div{margin:12px 0}</style>
+<body>
+<h1>Permission and identity check</h1>
+<div id="geo">geolocation: asking…</div>
+<div id="mic">microphone: asking…</div>
+<div id="notif">notifications: asking…</div>
+<div id="wd"></div><div id="ua"></div><div id="brands"></div><div id="plugins"></div>
+<script>
+const set = (id, t) => document.getElementById(id).textContent = t;
+set("wd", "navigator.webdriver: " + navigator.webdriver);
+set("ua", "userAgent: " + navigator.userAgent);
+set("brands", "brands: " + JSON.stringify(navigator.userAgentData && navigator.userAgentData.brands));
+set("plugins", "plugins: " + navigator.plugins.length + ", languages: " + navigator.languages.join(",") + ", hardwareConcurrency: " + navigator.hardwareConcurrency + ", screen: " + screen.width + "x" + screen.height);
+navigator.geolocation.getCurrentPosition(() => set("geo", "geolocation: GRANTED"), (e) => set("geo", "geolocation: error code " + e.code + " (" + e.message + ")"), { timeout: 15000 });
+navigator.mediaDevices.getUserMedia({ audio: true }).then(() => set("mic", "microphone: GRANTED"), (e) => set("mic", "microphone: " + e.name + " " + e.message));
+Notification.requestPermission().then((r) => set("notif", "notifications: " + r), (e) => set("notif", "notifications: " + e));
+</script>
+</body></html>

@@ -1,0 +1,203 @@
+{
+  "kind": "carlos",
+  "image": "result-vm-sealed-gpu/vm-sealed-gpu.qcow2",
+  "vm": "4 cores, 4 GiB, virtio-gpu 1920x1200 without 3D",
+  "shell_ready_s": 55,
+  "browser_seen_s": 68,
+  "version": "[\u001b]0;root@carlos: ~\u0007root@carlos:~]#",
+  "boot_marks": "[    1.270714] carlos kernel: random: crng init done\n[    3.493408] carlos systemd[1]: Switching root.\n[    6.961886] carlos systemd[1]: Startup finished in 5.320s (firmware) + 180ms (loader) + 109ms (kernel) + 3.437s (ini\n[    7.264364] carlos systemd[485]: Startup finished in 260ms.\n[    9.362654] carlos systemd[673]: Startup finished in 269ms.\n\n[\u001b]0;root@carlos: ~\u0007root@carlos:~]#",
+  "one_tab": {
+    "top": [
+      [
+        "chromium",
+        198
+      ],
+      [
+        "sway",
+        105
+      ],
+      [
+        "chromium",
+        78
+      ],
+      [
+        "chromium",
+        41
+      ],
+      [
+        "chromium",
+        38
+      ],
+      [
+        "chromium",
+        26
+      ],
+      [
+        "carlos-shell",
+        21
+      ],
+      [
+        "chromium",
+        17
+      ],
+      [
+        "chromium",
+        14
+      ],
+      [
+        "chromium",
+        12
+      ],
+      [
+        "systemd-resolve",
+        8
+      ],
+      [
+        "chromium",
+        7
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 491,
+    "browser_pss_mib": 448,
+    "rest_pss_mib": 192,
+    "processes": 36,
+    "browser_processes": 13,
+    "browser_started_s": 7,
+    "cpu_busy_pct": 0.1,
+    "load1": 0.01,
+    "disk_used_mib": 1698,
+    "startup": "5.320s (firmware) + 180ms (loader) + 109ms (kernel) + 3.437s (initrd) + 3.415s (userspace) = 12.462s ",
+    "roles": {
+      "browser": [
+        3,
+        201
+      ],
+      "zygote": [
+        3,
+        31
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        39
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        8
+      ],
+      "renderer": [
+        3,
+        138
+      ],
+      "gpu-process": [
+        1,
+        27
+      ],
+      "broker": [
+        1,
+        6
+      ]
+    },
+    "renderers_mib": "78 41 17",
+    "[\u001b]0;root@carlos:": "~\u0007root@carlos:~]#"
+  },
+  "six_sites": {
+    "top": [
+      [
+        "chromium",
+        200
+      ],
+      [
+        "chromium",
+        184
+      ],
+      [
+        "sway",
+        104
+      ],
+      [
+        "chromium",
+        72
+      ],
+      [
+        "chromium",
+        67
+      ],
+      [
+        "chromium",
+        44
+      ],
+      [
+        "chromium",
+        42
+      ],
+      [
+        "chromium",
+        40
+      ],
+      [
+        "chromium",
+        26
+      ],
+      [
+        "carlos-shell",
+        24
+      ],
+      [
+        "chromium",
+        23
+      ],
+      [
+        "chromium",
+        21
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 869,
+    "browser_pss_mib": 812,
+    "rest_pss_mib": 194,
+    "processes": 43,
+    "browser_processes": 20,
+    "browser_started_s": 156,
+    "cpu_busy_pct": 0.7,
+    "load1": 0.18,
+    "disk_used_mib": 1757,
+    "startup": "5.320s (firmware) + 180ms (loader) + 109ms (kernel) + 3.437s (initrd) + 3.415s (userspace) = 12.462s ",
+    "roles": {
+      "browser": [
+        3,
+        202
+      ],
+      "zygote": [
+        3,
+        23
+      ],
+      "utility:network.mojom.NetworkService": [
+        1,
+        40
+      ],
+      "utility:storage.mojom.StorageService": [
+        1,
+        7
+      ],
+      "renderer": [
+        9,
+        476
+      ],
+      "gpu-process": [
+        1,
+        27
+      ],
+      "broker": [
+        1,
+        6
+      ],
+      "utility:audio.mojom.AudioService": [
+        1,
+        24
+      ]
+    },
+    "renderers_mib": "184 72 67 44 42 21 18 16 10",
+    "[\u001b]0;root@carlos:": "~\u0007root@carlos:~]#"
+  }
+}

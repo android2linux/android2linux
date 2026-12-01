@@ -1,0 +1,14 @@
+/* What the light shell's own structure needs beside the old stylesheets: an app's view fills its
+   window's content as the old app roots did, a flex child of .win-content. */
+.win-content > * {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The phone's Start shows only at a phone's size; the desktop has its own panel and taskbar. */
+:root:not([data-size="compact"]) carlos-start {
+  display: none;
+}

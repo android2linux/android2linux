@@ -1,0 +1,235 @@
+/**
+ * @file The files the shell page may browse: a user's home directory as a small file-system
+ * API. Paths are relative to the home, and nothing outside it, after symlinks, is ever reached.
+ */
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  statfsSync,
+} from "node:fs";
+import type { Stats } from "node:fs";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import type { Entry, Listing, Place, Storage } from "../contract.ts";
+
+const invalid = (): Error => new Error("invalid path");
+
+const parentOf = (path: string): string => {
+  const at = path.lastIndexOf("/");
+  return at < 0 ? "" : path.slice(0, at);
+};
+
+export class Files {
+  home: string;
+
+  constructor(home: string) {
+    const absolute = resolve(home);
+    this.home = existsSync(absolute) ? realpathSync(absolute) : absolute;
+  }
+
+  places(): Place[] {
+    const places: Place[] = [{ id: "home", name: "Home", path: "" }];
+    const named: { id: "downloads" | "documents" | "music" | "pictures"; name: string }[] = [
+      { id: "downloads", name: "Downloads" },
+      { id: "documents", name: "Documents" },
+      { id: "music", name: "Music" },
+      { id: "pictures", name: "Pictures" },
+    ];
+    for (const place of named) {
+      const path = join(this.home, place.name);
+      try {
+        if (existsSync(path) && statSync(path).isDirectory()) places.push({ id: place.id, name: place.name, path: place.name });
+      } catch {
+        continue;
+      }
+    }
+    return places;
+  }
+
+  listDir(path: string): Listing {
+    const absolute = this.locate(path);
+    let info: Stats;
+    try {
+      info = statSync(absolute);
+    } catch {
+      throw new Error("no such folder");
+    }
+    if (!info.isDirectory()) throw new Error("no such folder");
+    const entries: Entry[] = [];
+    for (const name of readdirSync(absolute)) {
+      if (name.startsWith(".")) continue;
+      let entry: Stats;
+      try {
+        entry = statSync(join(absolute, name));
+      } catch {
+        continue;
+      }
+      const folder = entry.isDirectory();
+      entries.push({
+        name,
+        kind: folder ? "folder" : "file",
+        size: folder ? 0 : entry.size,
+        modified: entry.mtimeMs,
+        type: folder ? "Folder" : this.typeOf(name),
+      });
+    }
+    entries.sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
+      const left = a.name.toLowerCase();
+      const right = b.name.toLowerCase();
+      if (left < right) return -1;
+      if (left > right) return 1;
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+    return { path, entries };
+  }
+
+  makeDir(path: string): Listing {
+    if (path.length === 0) throw new Error("already exists");
+    const absolute = this.locate(path);
+    try {
+      mkdirSync(absolute);
+    } catch {
+      if (existsSync(absolute)) throw new Error("already exists");
+      throw new Error("no such folder");
+    }
+    return this.listDir(parentOf(path));
+  }
+
+  rename(path: string, name: string): Listing {
+    if (path.length === 0) throw invalid();
+    const target = this.checkName(name);
+    const source = this.locate(path);
+    if (!existsSync(source)) throw new Error("no such file or folder");
+    const parent = parentOf(path);
+    const destinationPath = parent.length === 0 ? target : parent + "/" + target;
+    const destination = this.locate(destinationPath);
+    if (existsSync(destination)) throw new Error("already exists");
+    try {
+      renameSync(source, destination);
+    } catch {
+      throw new Error("could not rename");
+    }
+    return this.listDir(parent);
+  }
+
+  remove(path: string): Listing {
+    if (path.length === 0) throw new Error("cannot remove the home folder");
+    const target = this.locate(path);
+    if (!existsSync(target)) throw new Error("no such file or folder");
+    try {
+      rmSync(target, { recursive: true, force: true });
+    } catch {
+      throw new Error("could not remove");
+    }
+    return this.listDir(parentOf(path));
+  }
+
+  storage(): Storage {
+    const info = statfsSync(this.home);
+    return { total: info.bsize * info.blocks, free: info.bsize * info.bavail };
+  }
+
+  private checkName(name: string): string {
+    if (name.length === 0 || name === "." || name === ".." || name.includes("/") || name.includes("\u0000")) throw new Error("invalid name");
+    return name;
+  }
+
+  private segments(path: string): string[] {
+    if (path.includes("\u0000")) throw invalid();
+    if (path.startsWith("/")) throw new Error("absolute paths are not allowed");
+    if (path.length === 0) return [];
+    const parts = path.split("/");
+    for (const part of parts) {
+      if (part.length === 0 || part === "." || part === "..") throw invalid();
+    }
+    return parts;
+  }
+
+  private locate(path: string): string {
+    const parts = this.segments(path);
+    const absolute = parts.length === 0 ? this.home : join(this.home, parts.join("/"));
+    let real;
+    if (existsSync(absolute)) {
+      real = realpathSync(absolute);
+    } else {
+      const parent = dirname(absolute);
+      if (!existsSync(parent)) throw new Error("no such folder");
+      real = join(realpathSync(parent), basename(absolute));
+    }
+    if (!this.contains(real)) throw new Error("outside the home");
+    return absolute;
+  }
+
+  private contains(real: string): boolean {
+    const inside = relative(this.home, real);
+    if (inside.length === 0) return true;
+    if (inside === ".." || inside.startsWith(".." + sep)) return false;
+    return !isAbsolute(inside);
+  }
+
+  private typeOf(name: string): string {
+    switch (extname(name).toLowerCase().slice(1)) {
+      case "png":
+        return "PNG image";
+      case "jpg":
+      case "jpeg":
+        return "JPEG image";
+      case "gif":
+        return "GIF image";
+      case "webp":
+        return "WebP image";
+      case "svg":
+        return "SVG image";
+      case "pdf":
+        return "PDF document";
+      case "zip":
+        return "ZIP archive";
+      case "tar":
+      case "tgz":
+        return "Tar archive";
+      case "gz":
+      case "xz":
+      case "zst":
+        return "Archive";
+      case "iso":
+      case "img":
+      case "qcow2":
+      case "raw":
+        return "Disk image";
+      case "mp3":
+        return "MP3 audio";
+      case "flac":
+        return "FLAC audio";
+      case "ogg":
+        return "Ogg audio";
+      case "opus":
+        return "Opus audio";
+      case "wav":
+        return "WAV audio";
+      case "m4a":
+        return "M4A audio";
+      case "mp4":
+        return "MP4 video";
+      case "webm":
+        return "WebM video";
+      case "mkv":
+        return "MKV video";
+      case "txt":
+        return "Text";
+      case "md":
+        return "Markdown";
+      case "json":
+        return "JSON";
+      case "html":
+      case "htm":
+        return "HTML document";
+      default:
+        return "File";
+    }
+  }
+}

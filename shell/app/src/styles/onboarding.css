@@ -1,0 +1,418 @@
+/* The first-use steps: a full-screen layer over the lock screen, on the person's own picture under
+   a dark veil. The words carry each step; controls are at least 44 px and the one primary button
+   holds the foot. */
+#onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  color: #fff;
+  background: #0c0e15 var(--wallpaper, none) center / cover no-repeat;
+  touch-action: none;
+}
+#onboarding::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.62);
+  pointer-events: none;
+}
+.onboarding-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--margin) calc(env(safe-area-inset-bottom, 0px) + 16px);
+  box-sizing: border-box;
+}
+.onboarding-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-height: 8px;
+  padding-top: 4px;
+}
+.onboarding-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background var(--motion-state) var(--motion-ease);
+}
+.onboarding-dot.on {
+  background: var(--accent);
+}
+.onboarding-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding-top: 40px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.onboarding-body::-webkit-scrollbar {
+  display: none;
+}
+.onboarding-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-height: 100%;
+}
+.onboarding-title {
+  margin: 0;
+  font: 300 56px/1 var(--font);
+  letter-spacing: -0.02em;
+}
+.onboarding-heading {
+  margin: 0;
+  font: 300 34px/1.1 var(--font);
+  letter-spacing: -0.01em;
+}
+.onboarding-lead {
+  margin: 0;
+  font: 400 17px/1.45 var(--font);
+  color: rgba(255, 255, 255, 0.8);
+}
+.onboarding-line {
+  margin-top: auto;
+  padding-top: 24px;
+}
+.onboarding-quiet,
+.onboarding-skip {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.68);
+  font: 400 14px/1.3 var(--font);
+  text-align: left;
+}
+.onboarding-note {
+  margin: 0;
+  font: 400 13px/1.4 var(--font);
+  color: rgba(255, 255, 255, 0.64);
+}
+.onboarding-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+}
+.onboarding-primary {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 15px/1 var(--font);
+}
+.onboarding-primary:active {
+  transform: scale(var(--motion-press));
+}
+
+/* The name field, and the same field in the projects step. */
+.onboarding-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+  font: 400 20px/1.2 var(--font);
+  box-sizing: border-box;
+}
+.onboarding-field::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+.onboarding-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The person's face: a square of the chosen background, or the photo, with the initial over it. */
+/* The person's tile as Start shows it: the picture dimmed, the greeting, the name large, the day. */
+.onboarding-person {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8)),
+    var(--person-picture, #243553) center / cover no-repeat;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+}
+.onboarding-person-greet { font: 400 14px/1.2 var(--font); opacity: 0.92; }
+.onboarding-person-name {
+  margin: 2px 0 6px -2px;
+  font: 300 60px/0.95 var(--font);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.onboarding-person-day { font: 400 13px/1.2 var(--font); opacity: 0.9; }
+/* Two plain choices under the tile: the background, or a photo from Photos. */
+.onboarding-pictures {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.onboarding-picture {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: 400 15px/1.2 var(--font);
+}
+.onboarding-picture.on {
+  background: var(--accent);
+}
+/* The Ready step shows the phone that was made, larger. */
+.onboarding-ready-preview { margin-top: 28px; }
+
+/* The live preview and its choosers. */
+.onboarding-preview {
+  display: flex;
+  justify-content: center;
+}
+.onboarding-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.onboarding-eyebrow {
+  font: 600 11px/1.3 var(--font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+.onboarding-backgrounds {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.onboarding-backgrounds::-webkit-scrollbar {
+  display: none;
+}
+.onboarding-background {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: #1b1e26;
+  overflow: hidden;
+}
+.onboarding-background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.onboarding-background.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.onboarding-themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.onboarding-theme {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+  font: 400 14px/1 var(--font);
+}
+.onboarding-theme.on,
+.onboarding-font.on {
+  background: var(--accent);
+}
+.onboarding-fonts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onboarding-font {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+  font: 400 13px/1 var(--font);
+}
+.onboarding-font-aa {
+  font-size: 20px;
+}
+
+/* Two homes, side by side, each its own picture of the choices. */
+.onboarding-homes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.onboarding-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 400 13px/1.3 var(--font);
+}
+.onboarding-home .preview {
+  margin: 0;
+}
+.onboarding-home.on .preview {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Suggestion chips and the field for a project of the person's own. */
+.onboarding-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onboarding-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: 400 14px/1 var(--font);
+}
+.onboarding-chip.on {
+  background: var(--accent);
+}
+.onboarding-chip:disabled {
+  opacity: 0.4;
+}
+.onboarding-custom {
+  display: flex;
+  gap: 8px;
+}
+.onboarding-add {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font: 600 14px/1 var(--font);
+}
+
+/* The photos sheet: the system's square thumbnails from the photos backend. */
+.onboarding-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.5);
+}
+.onboarding-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 72%;
+  padding: 16px;
+  border-radius: 12px 12px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+.onboarding-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.onboarding-sheet-title {
+  margin: 0;
+  font: var(--type-title);
+}
+.onboarding-sheet-cancel {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: 400 14px/1 var(--font);
+}
+.onboarding-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  overflow-y: auto;
+}
+.onboarding-sheet-grid .onboarding-note {
+  grid-column: 1 / -1;
+  color: var(--text2);
+}
+.onboarding-sheet-photo {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: #000;
+}
+.onboarding-sheet-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* One hint at a time over Start, near the foot, dismissed by a tap. */
+.onboarding-hints {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  z-index: 120;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.onboarding-hint {
+  pointer-events: auto;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(16, 18, 24, 0.92);
+  color: #fff;
+  font: 400 14px/1.35 var(--font);
+  box-shadow: var(--shadow3);
+}

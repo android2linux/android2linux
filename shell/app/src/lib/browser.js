@@ -1,0 +1,241 @@
+/**
+ * @file The browser's pure helpers: a URL's host for a tab, the address field's favicon letter and
+ * colour, a download's size words and file mark, the keyboard shortcut a frame reports, the hub's
+ * site for a host and the unread count a site's title carries. The controller and the views import
+ * them; test/browser.test.js checks them without a DOM.
+ */
+
+import { APPS_AND_SITES } from "./catalog.js";
+
+/**
+ * @typedef {{
+ *   id: string,
+ *   url: string,
+ *   file: string,
+ *   state: string,
+ *   received: number,
+ *   total: number,
+ * }} DownloadItem
+ */
+
+/**
+ * A pinned site resolved from a host: the hub's id for it, its name and its URL.
+ * @typedef {{ id: string, name: string, url: string }} Site
+ */
+
+/**
+ * @typedef {{
+ *   key?: string,
+ *   ctrlKey?: boolean,
+ *   shiftKey?: boolean,
+ *   altKey?: boolean,
+ *   metaKey?: boolean,
+ * }} ShortcutData
+ */
+
+const COLOURS = ["#3d7bf2", "#f5a524", "#22b88a", "#d80073", "#6a00ff", "#008a00", "#0050ef", "#a20025"];
+
+/**
+ * A URL's host name, lowercased; "" when it does not parse.
+ * @param {string} url
+ * @returns {string}
+ */
+export const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * What a tab is called: its host, else the URL itself, else the empty tab's name.
+ * @param {string} url
+ * @returns {string}
+ */
+export const hostForTab = (url) => {
+  const host = hostOf(url);
+  if (host.length > 0) return host;
+  return url.length > 0 ? url : "New tab";
+};
+
+/**
+ * The first letter of the host (www. left out), for a tab's letter favicon; "" when there is none.
+ * @param {string} url
+ * @returns {string}
+ */
+export const letterFor = (url) => {
+  const host = hostOf(url).replace(/^www\./, "");
+  return host.length > 0 ? host.charAt(0).toUpperCase() : "";
+};
+
+/**
+ * A stable colour for a host's letter favicon.
+ * @param {string} url
+ * @returns {string}
+ */
+export const colourFor = (url) => {
+  const host = hostOf(url).replace(/^www\./, "");
+  let hash = 0;
+  for (let i = 0; i < host.length; i++) hash = (hash * 31 + host.charCodeAt(i)) >>> 0;
+  return COLOURS[hash % COLOURS.length];
+};
+
+/**
+ * The pinned site a host belongs to, or null: its hub id (an app id or its name in lower case).
+ * @param {string} host
+ * @returns {Site | null}
+ */
+export const siteForHost = (host) => {
+  if (typeof host !== "string" || host.length === 0) return null;
+  const bare = host.replace(/^www\./, "");
+  for (const entry of APPS_AND_SITES) {
+    if (entry.url === undefined) continue;
+    const entryHost = hostOf(entry.url);
+    if (entryHost === host || entryHost.replace(/^www\./, "") === bare)
+      return { id: entry.app !== undefined ? entry.app : entry.name.toLowerCase(), name: entry.name, url: entry.url };
+  }
+  return null;
+};
+
+/**
+ * The unread count a site's tab title carries, from a leading "(3)" or "(3+)".
+ * @param {string} title
+ * @returns {number}
+ */
+export const parseUnread = (title) => {
+  const match = /^\s*\((\d+)\+?\)/.exec(title);
+  return match === null ? 0 : Number(match[1]);
+};
+
+/**
+ * A page icon's absolute address, with /favicon.ico when the page names none.
+ * @param {string} icon
+ * @param {string} url
+ * @returns {string}
+ */
+export const resolveIcon = (icon, url) => {
+  const value = typeof icon === "string" ? icon.trim() : "";
+  if (value.length > 0)
+    try {
+      return new URL(value, url).href;
+    } catch {}
+  try {
+    return new URL("/favicon.ico", url).href;
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * A tab's zoom, kept between a quarter and five times, at whole percentages.
+ * @param {number} value
+ * @returns {number}
+ */
+export const clampZoom = (value) => {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(5, Math.max(0.25, Math.round(value * 100) / 100));
+};
+
+/**
+ * @param {number} value
+ * @returns {string}
+ */
+export const formatBytes = (value) => {
+  const bytes = Math.max(0, Math.floor(value));
+  if (bytes < 1024) return String(bytes) + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KiB";
+  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MiB";
+  return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GiB";
+};
+
+/**
+ * The second line of a download's row.
+ * @param {DownloadItem} item
+ * @returns {string}
+ */
+export const downloadMeta = (item) => {
+  if (item.state === "done") return formatBytes(item.total > 0 ? item.total : item.received) + " · Saved";
+  if (item.state === "failed") return "Failed";
+  if (item.total > 0) return formatBytes(item.received) + " of " + formatBytes(item.total);
+  if (item.state === "progress") return formatBytes(item.received) + " · Downloading";
+  return "Starting…";
+};
+
+/**
+ * A download's longer state line.
+ * @param {DownloadItem} item
+ * @returns {string}
+ */
+export const downloadState = (item) => {
+  if (item.state === "done") return "done";
+  if (item.state === "failed") return "failed";
+  if (item.total > 0) return "progress " + formatBytes(item.received) + " / " + formatBytes(item.total);
+  if (item.state === "progress") return "progress " + formatBytes(item.received);
+  return "started";
+};
+
+/**
+ * A file's mark: the icon name and its colour.
+ * @param {string} file
+ * @returns {[string, string]}
+ */
+export const downloadIcon = (file) => {
+  const lower = file.toLowerCase();
+  if (/\.(zip|tgz|tar|gz|xz|bz2|7z|rar)$/.test(lower)) return ["archive", "#6a00ff"];
+  if (/\.(iso|qcow2|img|raw|vdi|vmdk)$/.test(lower)) return ["disk", "#0050ef"];
+  if (/\.(png|jpe?g|gif|webp|svg|bmp)$/.test(lower)) return ["image", "#008a00"];
+  if (/\.(mp3|flac|wav|ogg|m4a)$/.test(lower)) return ["music", "#d80073"];
+  if (/\.(mp4|mkv|webm|mov)$/.test(lower)) return ["image", "#a20025"];
+  if (/\.(pdf|docx?|txt|md|json)$/.test(lower)) return ["notes", "#4d5b70"];
+  return ["doc", "#4d5b70"];
+};
+
+/**
+ * The action a key event in a tab means; "" when it means nothing.
+ * @param {ShortcutData} data
+ * @returns {string}
+ */
+export const shortcutFor = (data) => {
+  const key = typeof data.key === "string" ? data.key : "";
+  const ctrl = data.ctrlKey === true;
+  const shift = data.shiftKey === true;
+  const alt = data.altKey === true;
+  const meta = data.metaKey === true;
+  if (ctrl && !alt && !meta) {
+    const lower = key.toLowerCase();
+    if (lower === "l") return "address";
+    if (lower === "t") return "new-tab";
+    if (lower === "w") return "close-tab";
+    if (lower === "r") return "reload";
+    if (key === "+" || key === "=") return "zoom-in";
+    if (key === "-") return "zoom-out";
+    if (key === "0") return "zoom-reset";
+    if (key === "Tab") return shift ? "previous-tab" : "next-tab";
+    if (/^[1-9]$/.test(key)) return key === "9" ? "last-tab" : "tab-" + key;
+  }
+  if (alt && !ctrl && !meta) {
+    if (key === "ArrowLeft") return "back";
+    if (key === "ArrowRight") return "forward";
+  }
+  if (key === "F5") return "reload";
+  return "";
+};
+
+/**
+ * Whether a host, or a parent domain of it, is in the blocklist.
+ * @param {string} host
+ * @param {ReadonlySet<string>} blocked
+ * @returns {boolean}
+ */
+export const isBlockedHost = (host, blocked) => {
+  let name = host;
+  for (;;) {
+    if (blocked.has(name)) return true;
+    const dot = name.indexOf(".");
+    if (dot < 0) return false;
+    const parent = name.slice(dot + 1);
+    if (parent.indexOf(".") < 0) return false;
+    name = parent;
+  }
+};

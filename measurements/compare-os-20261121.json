@@ -1,0 +1,136 @@
+{
+  "kind": "os",
+  "image": "result-vm-sealed-gpu/vm-sealed-gpu.qcow2",
+  "vm": "4 cores, 4 GiB, virtio-gpu 1920x1200 without 3D",
+  "shell_ready_s": 59,
+  "browser_seen_s": 70,
+  "version": "[\u001b]0;root@os: ~\u0007root@os:~]#",
+  "one_tab": {
+    "top": [
+      [
+        "chromium",
+        200
+      ],
+      [
+        "sway",
+        105
+      ],
+      [
+        "chromium",
+        91
+      ],
+      [
+        "chromium",
+        37
+      ],
+      [
+        "chromium",
+        31
+      ],
+      [
+        "chromium",
+        26
+      ],
+      [
+        "chromium",
+        24
+      ],
+      [
+        "os-shell",
+        21
+      ],
+      [
+        "chromium",
+        18
+      ],
+      [
+        "chromium",
+        18
+      ],
+      [
+        "chromium",
+        14
+      ],
+      [
+        "chromium",
+        12
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 549,
+    "browser_pss_mib": 503,
+    "rest_pss_mib": 191,
+    "processes": 39,
+    "browser_processes": 16,
+    "browser_started_s": 11,
+    "cpu_busy_pct": 0.1,
+    "load1": 0.02,
+    "disk_used_mib": 1697,
+    "startup": "5.193s (firmware) + 178ms (loader) + 109ms (kernel) + 7.877s (initrd) + 3.432s (userspace) = 16.791s ",
+    "[\u001b]0;root@os:": "~\u0007root@os:~]#"
+  },
+  "six_sites": {
+    "top": [
+      [
+        "chromium",
+        200
+      ],
+      [
+        "chromium",
+        186
+      ],
+      [
+        "sway",
+        104
+      ],
+      [
+        "chromium",
+        79
+      ],
+      [
+        "chromium",
+        70
+      ],
+      [
+        "chromium",
+        69
+      ],
+      [
+        "chromium",
+        42
+      ],
+      [
+        "chromium",
+        39
+      ],
+      [
+        "chromium",
+        39
+      ],
+      [
+        "os-shell",
+        24
+      ],
+      [
+        "chromium",
+        23
+      ],
+      [
+        "chromium",
+        21
+      ]
+    ],
+    "mem_total_mib": 3999,
+    "mem_used_mib": 942,
+    "browser_pss_mib": 882,
+    "rest_pss_mib": 194,
+    "processes": 44,
+    "browser_processes": 21,
+    "browser_started_s": 157,
+    "cpu_busy_pct": 0.4,
+    "load1": 0.25,
+    "disk_used_mib": 1757,
+    "startup": "5.193s (firmware) + 178ms (loader) + 109ms (kernel) + 7.877s (initrd) + 3.432s (userspace) = 16.791s ",
+    "[\u001b]0;root@os:": "~\u0007root@os:~]#"
+  }
+}

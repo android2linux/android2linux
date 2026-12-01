@@ -1,0 +1,8 @@
+{
+  "name": "carlos",
+  "private": true,
+  "description": "The os workspace root: only the design canvases' tooling (light design). The shell is its own package in shell/.",
+  "devDependencies": {
+    "@lightstart/design": "link:../light/packages/design"
+  }
+}

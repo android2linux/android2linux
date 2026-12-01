@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Run one command on the UTM VM's serial console, as root, and print its output (on the Mac).
+
+    scripts/utm-console "journalctl -b | grep 'carlos-shell: gpu'" [seconds]
+
+UTM gives the VM's serial port a pseudo-terminal when the VM starts; the newest /dev/ttys* the
+user owns is it (or name it with UTM_TTY=/dev/ttysNNN). Development images let root in with no
+password; a release image refuses, and this prints the login prompt instead.
+"""
+import glob, os, re, select, sys, time, tty
+
+def newest_tty():
+    mine = [p for p in glob.glob("/dev/ttys[0-9]*") if os.stat(p).st_uid == os.getuid()]
+    return max(mine, key=lambda p: os.stat(p).st_mtime)
+
+fd = os.open(os.environ.get("UTM_TTY") or newest_tty(), os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+tty.setraw(fd)
+
+def read(seconds, until=None):
+    out = b""
+    end = time.time() + seconds
+    while time.time() < end:
+        ready, _, _ = select.select([fd], [], [], 0.3)
+        if ready:
+            try:
+                out += os.read(fd, 65536)
+            except BlockingIOError:
+                pass
+        if until and until.encode() in out:
+            break
+    return out.decode(errors="replace")
+
+def send(text):
+    # A console echoing back while output still flows garbles a line sent at once.
+    for i in range(0, len(text), 8):
+        os.write(fd, text[i:i + 8].encode())
+        time.sleep(0.015)
+
+send("\n")
+if "login:" in read(3, "# "):
+    send("root\n")
+    read(5, "# ")
+send("export TERM=dumb SYSTEMD_COLORS=0; stty -echo cols 250 2>/dev/null; bind 'set enable-bracketed-paste off' 2>/dev/null\n")
+read(2)
+send(sys.argv[1] + "; echo __DO''NE__\n")
+out = read(int(sys.argv[2]) if len(sys.argv) > 2 else 30, "__DONE__")
+out = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07?", "", out).replace("\r", "")
+print(out.split("__DONE__")[0].replace("__DO''NE__", "").strip())

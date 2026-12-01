@@ -1,0 +1,115 @@
+/* notifications: Compact only (see design/mobile/Notification.dc.html). A banner from the top,
+   under the status bar, on the raised surface with the level 3 shadow; it slides 24 px and fades
+   in 250 ms and leaves in 150 ms. On the desktop it stays hidden, so nothing changes there. */
+
+#notification-banner {
+  display: none;
+}
+
+[data-size="compact"] #notification-banner {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  top: var(--status, 24px);
+  z-index: 25;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: var(--raised);
+  box-shadow: var(--shadow3);
+  color: var(--text);
+  font: var(--type-body);
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--motion-slide, 24px)));
+  transition:
+    transform var(--motion-enter) var(--motion-ease),
+    opacity var(--motion-enter) var(--motion-ease);
+  touch-action: none;
+  cursor: pointer;
+}
+[data-size="compact"] #notification-banner.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+[data-size="compact"] #notification-banner.closing {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--motion-slide, 24px)));
+  transition-duration: var(--motion-leave);
+}
+
+#notification-banner .app-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.notification-body {
+  flex: 1;
+  min-width: 0;
+}
+.notification-app {
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.notification-title {
+  margin-top: 2px;
+  font: var(--type-title);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.notification-text {
+  color: var(--text2);
+  font: var(--type-caption);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The choice a notification offers (design/mobile/Reminder.png): up to two buttons under the
+   text, the primary one in the accent, both tall enough for a thumb. The same buttons sit in the
+   row quick settings keeps. */
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.notification-action {
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--hover);
+  color: var(--text);
+  font: var(--type-label);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.notification-action.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.notification-action:active {
+  transform: scale(var(--motion-press));
+}
+.qs-message .notification-actions {
+  margin-top: 8px;
+}
+.qs-message .notification-action {
+  height: 36px;
+  padding: 0 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-size="compact"] #notification-banner {
+    transform: none;
+    transition: opacity var(--motion-enter) var(--motion-ease);
+  }
+  [data-size="compact"] #notification-banner.closing {
+    transform: none;
+    transition-duration: var(--motion-leave);
+  }
+}

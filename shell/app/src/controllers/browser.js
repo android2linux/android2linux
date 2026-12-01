@@ -1,0 +1,692 @@
+import { Controller } from "@lightstart/light/controller/class";
+import { computed, signal } from "@lightstart/light/signals";
+import windows from "./windows.js";
+import hub from "./hub.js";
+import notifications from "./notifications.js";
+import { backend } from "../lib/backend/index.js";
+import { resolveAddress } from "../lib/address.js";
+import { clampZoom, hostForTab, hostOf, isBlockedHost, parseUnread, resolveIcon, shortcutFor, siteForHost } from "../lib/browser.js";
+
+/** @import { Signal } from "@lightstart/light/signals" */
+/** @import { SiteNotificationEvent } from "../../../contract.ts" */
+/** @import { SiteState } from "../lib/hub.js" */
+
+/**
+ * One tab: what it shows, where it has been and whether it is loading.
+ * @typedef {{
+ *   id: string,
+ *   url: string,
+ *   title: string,
+ *   pageTitle: string,
+ *   loading: boolean,
+ *   blocked: number,
+ *   history: string[],
+ *   historyAt: number,
+ *   iconUrl: string,
+ *   zoom: number,
+ *   token: string,
+ *   attachable: boolean,
+ *   attached: boolean,
+ * }} BrowserTab
+ */
+
+/**
+ * A site title a tab reports, for the shell's pinned sites.
+ * @typedef {{ url: string, title: string }} SiteTitle
+ */
+
+class Browser extends Controller {
+  /** @type {Signal<BrowserTab[]>} */
+  tabs = signal(/** @type {BrowserTab[]} */ ([]));
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _editTimer = null;
+  _lastKeyAt = 0;
+  activeId = signal("");
+  addressFocused = signal(false);
+  addressText = signal("");
+  showTabs = signal(false);
+  /** @type {Signal<"tabs" | "downloads">} */
+  tabsView = signal(/** @type {"tabs" | "downloads"} */ ("tabs"));
+  moreOpen = signal(false);
+  downloadsOpen = signal(false);
+  reloadTick = signal(0);
+  /** @type {Signal<import("../lib/browser.js").DownloadItem[]>} */
+  downloads = signal(/** @type {import("../lib/browser.js").DownloadItem[]} */ ([]));
+  /** @type {import("@lightstart/light/signals").Computed<number>} */
+  tabCount = computed(() => this.tabs.value.length);
+  /** @type {import("@lightstart/light/signals").Computed<number>} */
+  blockedCount = computed(() => this.activeTab()?.blocked ?? 0);
+  /** @type {import("@lightstart/light/signals").Computed<string>} */
+  activeTitle = computed(() => {
+    const tab = this.activeTab();
+    if (tab === null) return "No tabs";
+    if (tab.pageTitle.length > 0) return tab.pageTitle;
+    return tab.url.length > 0 ? tab.url : "New tab";
+  });
+
+  /** @type {Set<(event: SiteNotificationEvent) => void>} */
+  _notificationListeners = new Set();
+  /** @type {Set<(value: SiteTitle) => void>} */
+  _titleListeners = new Set();
+  /** @type {ReadonlySet<string>} */
+  _blockedHosts = new Set();
+  /** @type {Map<string, SiteState>} */
+  _siteStates = new Map();
+  _next = 0;
+
+  _identityReported = false;
+
+  constructor() {
+    super("browser");
+  }
+
+  connected() {
+    this.$own(windows.onBack("browser", () => this.back()));
+    this.$own(this._listen());
+    this.$own(this._listenKeys());
+    void this._loadBlocklist();
+    return null;
+  }
+
+  /** @returns {() => void} */
+  _listenKeys() {
+    /** @param {KeyboardEvent} event */
+    const handler = (event) => {
+      const action = shortcutFor({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey });
+      if (action.length === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.perform(action);
+    };
+    document.addEventListener("keydown", handler, true);
+    return () => document.removeEventListener("keydown", handler, true);
+  }
+
+  /** @returns {() => void} */
+  _listen() {
+    const on = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
+    const stops = [
+      on("siteNotification", (value) => {
+        const event = /** @type {SiteNotificationEvent} */ (value);
+        this._noteSiteNotification(event);
+        for (const fn of [...this._notificationListeners]) fn(event);
+      }),
+      on("open", (value) => {
+        if (typeof value === "string" && value.length > 0) this.openUrl(value);
+      }),
+      on("download", (value) => this._receiveDownload(value)),
+    ];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }
+
+  /** @returns {Promise<void>} */
+  async _loadBlocklist() {
+    try {
+      const list = await backend().call.blocklist();
+      this._blockedHosts = new Set(list);
+    } catch {
+      this._blockedHosts = new Set();
+    }
+  }
+
+  /** @param {unknown} value */
+  _receiveDownload(value) {
+    const event = /** @type {Record<string, unknown> | null} */ (value);
+    if (event === null || typeof event !== "object") return;
+    const id = typeof event.id === "string" ? event.id : "";
+    if (id.length === 0) return;
+    const item = {
+      id,
+      url: typeof event.url === "string" ? event.url : "",
+      file: typeof event.file === "string" ? event.file : "",
+      state: typeof event.state === "string" ? event.state : "started",
+      received: typeof event.received === "number" ? event.received : 0,
+      total: typeof event.total === "number" ? event.total : 0,
+    };
+    this.downloads.value = [...this.downloads.value.filter((entry) => entry.id !== id), item];
+  }
+
+  /** @param {string} level @param {string} text */
+  log(level, text) {
+    void Promise.resolve(backend().log(level, "browser: " + text)).catch(() => {});
+  }
+
+  /** @param {string} host @returns {boolean} */
+  isBlocked(host) {
+    return isBlockedHost(host, this._blockedHosts);
+  }
+
+  /** @param {string} id @param {string} host */
+  blockRequest(id, host) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    const blocked = tab.blocked + 1;
+    this._update(id, { blocked });
+    if (blocked === 1) this.log("info", "blocked on " + tab.url + ": " + host);
+  }
+
+  /** @param {string} id @returns {SiteState} */
+  _siteState(id) {
+    return this._siteStates.get(id) ?? { unread: 0, title: "", text: "", at: 0 };
+  }
+
+  /** @param {string} id @param {SiteState} state */
+  _applySite(id, state) {
+    this._siteStates.set(id, state);
+    hub.setSite(id, { ...state });
+  }
+
+  /** @param {SiteNotificationEvent} value */
+  _noteSiteNotification(value) {
+    if (typeof value !== "object" || value === null) return;
+    const site = siteForHost(hostOf(value.origin));
+    if (site === null) return;
+    const title = typeof value.title === "string" ? value.title : "";
+    const text = typeof value.body === "string" ? value.body : "";
+    const before = this._siteState(site.id);
+    this._applySite(site.id, { unread: before.unread, title: title.trim(), text, at: Date.now() });
+    notifications.notify({ app: "browser", appName: site.name, title, text, onOpen: () => this.openSite(site.url) });
+  }
+
+  /** @param {string} url @param {string} title */
+  _noteSiteTitle(url, title) {
+    const site = siteForHost(hostOf(url));
+    if (site === null) return;
+    const before = this._siteState(site.id);
+    const unread = parseUnread(title);
+    this._applySite(site.id, unread === 0 ? { unread: 0, title: "", text: "", at: 0 } : { ...before, unread });
+  }
+
+  /** @param {SiteNotificationEvent} value */
+  siteNotification(value) {
+    this._noteSiteNotification(value);
+  }
+
+  /** @param {string} url @param {string} title */
+  siteTitle(url, title) {
+    this._noteSiteTitle(url, title);
+  }
+
+  /**
+   * The page's own title and icon, read from its frame.
+   * @param {string} id
+   * @param {string} title
+   * @param {string} icon
+   */
+  setMeta(id, title, icon) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    const raw = typeof title === "string" ? title.trim() : "";
+    const host = hostOf(tab.url).replace(/^www\./, "");
+    const label = raw.length > 0 ? raw : host.length > 0 ? host : "New tab";
+    const iconUrl = resolveIcon(icon, tab.url);
+    if (tab.title === label && tab.pageTitle === raw && tab.iconUrl === iconUrl) return;
+    const changed = raw !== tab.pageTitle;
+    this._update(id, { title: label, pageTitle: raw, iconUrl });
+    if (changed) {
+      this._emitTitle({ url: tab.url, title: raw });
+      this._noteSiteTitle(tab.url, raw);
+    }
+  }
+
+  /** @returns {BrowserTab | null} */
+  activeTab() {
+    return this.tabs.value.find((tab) => tab.id === this.activeId.value) ?? null;
+  }
+
+  /** @param {string} id @returns {BrowserTab | null} */
+  get(id) {
+    return this.tabs.value.find((tab) => tab.id === id) ?? null;
+  }
+
+  /**
+   * @param {string} id
+   * @param {Partial<BrowserTab>} changes
+   */
+  _update(id, changes) {
+    this.tabs.value = this.tabs.value.map((tab) => (tab.id === id ? { ...tab, ...changes } : tab));
+  }
+
+  /**
+   * Whatever was typed in an address field: a URL, a host or words to search the web for.
+   * Opens it in the active tab when that tab is still blank, else in a new one.
+   * @param {string} text
+   * @returns {void}
+   */
+  openUrl(text) {
+    const value = resolveAddress(String(text));
+    if (value.length === 0) return;
+    windows.open("browser");
+    this.openTab(value);
+  }
+
+  /**
+   * @param {string} input
+   * @returns {BrowserTab}
+   */
+  openTab(input) {
+    const value = resolveAddress(String(input));
+    const current = this.activeTab();
+    if (value.length === 0) return this.createTab("");
+    if (current !== null && current.url.length === 0) {
+      this.navigateTo(current.id, value);
+      return this.get(current.id) ?? current;
+    }
+    return this.createTab(value);
+  }
+
+  /**
+   * A site opened from its Start tile: the tab already showing its host comes forward.
+   * @param {string} input
+   * @returns {BrowserTab | null}
+   */
+  openSite(input) {
+    const value = resolveAddress(String(input));
+    if (value.length === 0) return null;
+    const host = hostOf(value).replace(/^www\./, "");
+    if (host.length > 0) {
+      const found = this.tabs.value.find((tab) => hostOf(tab.url).replace(/^www\./, "") === host);
+      if (found !== undefined) {
+        windows.open("browser");
+        this.activeId.value = found.id;
+        return found;
+      }
+    }
+    windows.open("browser");
+    return this.openTab(value);
+  }
+
+  /** @returns {string} */
+  _token() {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    return "tab-" + String(++this._next) + "-" + String(Date.now());
+  }
+
+  /**
+   * @param {string} url
+   * @param {boolean} [attachable] a frame a new window attaches to: it starts without a document.
+   * @returns {BrowserTab}
+   */
+  createTab(url = "", attachable = false) {
+    const resolved = url.length > 0 ? resolveAddress(url) : "";
+    const tab = {
+      id: "tab-" + String(++this._next),
+      url: resolved,
+      title: resolved.length > 0 ? hostForTab(resolved) : "New tab",
+      pageTitle: "",
+      loading: resolved.length > 0 && !attachable,
+      blocked: 0,
+      history: /** @type {string[]} */ ([]),
+      historyAt: -1,
+      iconUrl: "",
+      zoom: 1,
+      token: this._token(),
+      attachable,
+      attached: false,
+    };
+    this.tabs.value = [...this.tabs.value, tab];
+    this.activeId.value = tab.id;
+    return tab;
+  }
+
+  /** @returns {BrowserTab} an empty tab whose frame a page's new window attaches to */
+  createAttachedTab() {
+    return this.createTab("", true);
+  }
+
+  /** @param {string} id @param {string} url */
+  adoptWindow(id, url) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    const value = resolveAddress(url);
+    if (value.length === 0) return;
+    this._update(id, { url: value, title: hostForTab(value), pageTitle: "", iconUrl: "", attached: true, loading: true });
+  }
+
+  /** @param {string} id */
+  activate(id) {
+    if (this.get(id) === null) return;
+    this.addressFocused.value = false;
+    this.activeId.value = id;
+  }
+
+  /** @param {string} id */
+  closeTab(id) {
+    const index = this.tabs.value.findIndex((tab) => tab.id === id);
+    if (index < 0) return;
+    const rest = this.tabs.value.filter((tab) => tab.id !== id);
+    this.tabs.value = rest;
+    if (rest.length === 0) {
+      this.createTab("");
+      return;
+    }
+    if (this.activeId.value === id) this.activeId.value = rest[Math.min(index, rest.length - 1)].id;
+  }
+
+  newTab() {
+    this.createTab("");
+    this.focusAddress();
+  }
+
+  /** @param {string} id @param {string} input */
+  navigateTo(id, input) {
+    const next = resolveAddress(String(input));
+    if (next.length === 0) return;
+    this._update(id, { url: next, title: hostForTab(next), pageTitle: "", loading: true, iconUrl: "" });
+  }
+
+  /** @param {string} input */
+  navigate(input) {
+    const tab = this.activeTab();
+    if (tab !== null) this.navigateTo(tab.id, input);
+  }
+
+  focusAddress() {
+    const tab = this.activeTab();
+    this.addressText.value = tab === null ? "" : tab.url;
+    this.addressFocused.value = true;
+  }
+
+  blurAddress() {
+    this.addressFocused.value = false;
+  }
+
+  submitAddress() {
+    const text = this.addressText.value;
+    this.addressFocused.value = false;
+    const tab = this.activeTab();
+    if (tab === null) {
+      this.createTab(text);
+      return;
+    }
+    this.navigateTo(tab.id, text);
+  }
+
+  /** @param {BrowserTab | null} tab @param {"back" | "forward"} direction */
+  canGo(tab, direction) {
+    if (tab === null) return false;
+    return direction === "back" ? tab.historyAt > 0 : tab.historyAt < tab.history.length - 1;
+  }
+
+  canGoBack() {
+    return this.canGo(this.activeTab(), "back");
+  }
+
+  canGoForward() {
+    return this.canGo(this.activeTab(), "forward");
+  }
+
+  goBack() {
+    const tab = this.activeTab();
+    if (tab === null || tab.historyAt <= 0) return;
+    const target = tab.history[tab.historyAt - 1];
+    this._update(tab.id, { url: target, title: hostForTab(target), pageTitle: "", loading: true, historyAt: tab.historyAt - 1 });
+  }
+
+  goForward() {
+    const tab = this.activeTab();
+    if (tab === null || tab.historyAt >= tab.history.length - 1) return;
+    const target = tab.history[tab.historyAt + 1];
+    this._update(tab.id, { url: target, title: hostForTab(target), pageTitle: "", loading: true, historyAt: tab.historyAt + 1 });
+  }
+
+  reload() {
+    const tab = this.activeTab();
+    if (tab === null) return;
+    if (tab.loading) {
+      this._update(tab.id, { loading: false });
+      return;
+    }
+    if (tab.url.length === 0) return;
+    this.reloadTick.value += 1;
+  }
+
+  /** @param {"tabs" | "downloads"} view */
+  setTabsView(view) {
+    this.tabsView.value = view;
+  }
+
+  toggleTabs() {
+    this.showTabs.value = !this.showTabs.value;
+  }
+
+  /** @param {string} id */
+  started(id) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    if (tab.blocked > 0) this.log("info", "blocked " + String(tab.blocked) + " on " + (tab.url.length > 0 ? tab.url : "a page"));
+    this._update(id, { loading: true, blocked: 0 });
+  }
+
+  /** @param {string} id @param {Event} event */
+  loaded(id, event) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    const target = event.target;
+    let href = "";
+    if (target !== null && typeof target === "object") {
+      const src = /** @type {{ src?: unknown }} */ (target).src;
+      if (typeof src === "string") href = src;
+      try {
+        const location = /** @type {{ contentWindow?: { location?: { href?: unknown } } }} */ (target).contentWindow?.location?.href;
+        if (typeof location === "string" && location !== "about:blank") href = location;
+      } catch {}
+    }
+    const url = href.length > 0 && href !== "about:blank" ? href : tab.url;
+    if (url.length === 0) {
+      this._update(id, { loading: false });
+      return;
+    }
+    const history = [...tab.history];
+    let at = tab.historyAt;
+    const unchanged = at >= 0 && history[at] === url;
+    if (!unchanged && at > 0 && history[at - 1] === url) at -= 1;
+    else if (!unchanged && history[at + 1] === url) at += 1;
+    else if (!unchanged) {
+      const trail = history.slice(0, at + 1);
+      trail.push(url);
+      history.length = 0;
+      history.push(...trail);
+      at = history.length - 1;
+    }
+    this._update(id, { url, title: hostForTab(url), loading: false, history, historyAt: at });
+    this.log("info", "tab loaded " + url);
+  }
+
+  /**
+   * What a website sees of this browser, logged once at the first page that loads (the journal's
+   * "web identity": navigator.webdriver, the brands and the user agent).
+   * @param {(code: string) => unknown} run runs code in the page's frame and answers its result
+   */
+  reportIdentity(run) {
+    if (this._identityReported) return;
+    this._identityReported = true;
+    const probe = "JSON.stringify({ webdriver: navigator.webdriver, brands: navigator.userAgentData && navigator.userAgentData.brands, ua: navigator.userAgent })";
+    Promise.resolve()
+      .then(() => run(probe))
+      .then(
+        (value) => this.log("info", "web identity " + String(Array.isArray(value) ? value[0] : value)),
+        (error) => this.log("warn", "web identity unknown: " + String(error)),
+      );
+  }
+
+  /** @param {string} id @param {Event} [event] */
+  failed(id, event) {
+    const tab = this.get(id);
+    if (tab === null) return;
+    const detail = /** @type {{ url?: unknown, reason?: unknown } | undefined} */ (event);
+    const url = typeof detail?.url === "string" && detail.url.length > 0 ? detail.url : tab.url;
+    const reason = typeof detail?.reason === "string" && detail.reason.length > 0 ? " " + detail.reason : "";
+    this.log("info", "tab failed " + url + reason);
+    this._update(id, { loading: false });
+  }
+
+  /** @param {string} id */
+  iconFailed(id) {
+    if (this.get(id) === null) return;
+    this._update(id, { iconUrl: "" });
+  }
+
+  /** @param {string} id @param {number} value */
+  setZoomFor(id, value) {
+    if (this.get(id) === null) return;
+    this._update(id, { zoom: clampZoom(value) });
+  }
+
+  /** @param {number} delta */
+  zoomBy(delta) {
+    const tab = this.activeTab();
+    if (tab !== null) this.setZoomFor(tab.id, tab.zoom + delta);
+  }
+
+  resetZoom() {
+    const tab = this.activeTab();
+    if (tab !== null) this.setZoomFor(tab.id, 1);
+  }
+
+  /**
+   * A field in a page took or lost focus: on a phone the keyboard follows, a moment late on losing
+   * it so moving from one field to the next does not drop and raise it, and not at all while keys
+   * are being typed (each key takes the frame's focus and gives it back).
+   * @param {string} id
+   * @param {boolean} editing
+   */
+  async _pageEdit(id, editing) {
+    const { default: keyboard } = await import("./keyboard.js");
+    const { default: system } = await import("./system.js");
+    if (system.size.value !== "compact") return;
+    if (this._editTimer !== null) clearTimeout(this._editTimer);
+    this._editTimer = null;
+    if (editing) {
+      keyboard.beforeKey = () => {
+        this._lastKeyAt = Date.now();
+        const frame = /** @type {HTMLElement | null} */ (document.querySelector(`[data-tab="${id}"]`));
+        if (frame === null) return;
+        if (document.activeElement === frame) frame.blur();
+        frame.focus();
+      };
+      keyboard.open();
+      return;
+    }
+    if (Date.now() - this._lastKeyAt < 800) return;
+    this._editTimer = setTimeout(() => {
+      keyboard.beforeKey = null;
+      keyboard.close();
+    }, 400);
+  }
+
+  /**
+   * A line a frame's content script logged, when it carries this tab's token.
+   * @param {string} id
+   * @param {string} message
+   */
+  frameMessage(id, message) {
+    const tab = this.get(id);
+    if (tab === null || typeof message !== "string" || !message.startsWith(tab.token)) return;
+    let data;
+    try {
+      data = JSON.parse(message.slice(tab.token.length));
+    } catch {
+      return;
+    }
+    if (typeof data !== "object" || data === null || Array.isArray(data)) return;
+    const value = /** @type {Record<string, unknown>} */ (data);
+    if (typeof value.edit === "boolean") {
+      void this._pageEdit(id, value.edit);
+      return;
+    }
+    if (value.key === "Power") {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Power", bubbles: true }));
+      return;
+    }
+    const action = shortcutFor({
+      key: typeof value.key === "string" ? value.key : "",
+      ctrlKey: value.ctrlKey === true,
+      shiftKey: value.shiftKey === true,
+      altKey: value.altKey === true,
+      metaKey: value.metaKey === true,
+    });
+    if (action.length > 0) this.perform(action);
+  }
+
+  /** @param {string} action */
+  perform(action) {
+    if (action.startsWith("tab-")) {
+      const number = Number(action.slice(4));
+      const tab = this.tabs.value[number - 1];
+      if (number >= 1 && number <= 8 && tab !== undefined) this.activate(tab.id);
+      return;
+    }
+    if (action === "last-tab") {
+      const last = this.tabs.value[this.tabs.value.length - 1];
+      if (last !== undefined) this.activate(last.id);
+    } else if (action === "next-tab") this._step(1);
+    else if (action === "previous-tab") this._step(-1);
+    else if (action === "address") this.focusAddress();
+    else if (action === "new-tab") this.newTab();
+    else if (action === "close-tab") {
+      const tab = this.activeTab();
+      if (tab !== null) this.closeTab(tab.id);
+    } else if (action === "reload") this.reload();
+    else if (action === "back") this.goBack();
+    else if (action === "forward") this.goForward();
+    else if (action === "zoom-in") this.zoomBy(0.1);
+    else if (action === "zoom-out") this.zoomBy(-0.1);
+    else if (action === "zoom-reset") this.resetZoom();
+  }
+
+  /** @param {number} delta */
+  _step(delta) {
+    const tabs = this.tabs.value;
+    if (tabs.length < 2) return;
+    const at = tabs.findIndex((tab) => tab.id === this.activeId.value);
+    const next = tabs[(at + delta + tabs.length) % tabs.length];
+    if (next !== undefined) this.activate(next.id);
+  }
+
+  openDownloadsFolder() {
+    windows.open("files");
+  }
+
+  /** @param {SiteTitle} value */
+  _emitTitle(value) {
+    for (const fn of [...this._titleListeners]) fn(value);
+  }
+
+  /** @param {(event: SiteNotificationEvent) => void} fn @returns {() => void} */
+  onSiteNotification(fn) {
+    this._notificationListeners.add(fn);
+    return () => {
+      this._notificationListeners.delete(fn);
+    };
+  }
+
+  /** @param {(value: SiteTitle) => void} fn @returns {() => void} */
+  onSiteTitle(fn) {
+    this._titleListeners.add(fn);
+    return () => {
+      this._titleListeners.delete(fn);
+    };
+  }
+
+  /** @returns {boolean} */
+  back() {
+    if (this.moreOpen.value) {
+      this.moreOpen.value = false;
+      return true;
+    }
+    if (this.showTabs.value) {
+      this.showTabs.value = false;
+      return true;
+    }
+    if (this.canGoBack()) {
+      this.goBack();
+      return true;
+    }
+    return false;
+  }
+}
+
+export default new Browser();

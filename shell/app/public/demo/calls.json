@@ -1,0 +1,14 @@
+[
+  { "number": "+55 11 5555-0101", "direction": "in", "missed": false, "offset": 35, "seconds": 252 },
+  { "number": "+55 11 5555-0187", "direction": "in", "missed": true, "offset": 150, "seconds": 0 },
+  { "number": "+55 11 5555-0198", "direction": "out", "missed": false, "offset": 240, "seconds": 62 },
+  { "number": "+55 11 5555-0199", "direction": "in", "missed": false, "offset": 320, "seconds": 45 },
+  { "number": "+55 11 5555-0102", "direction": "out", "missed": false, "offset": 700, "seconds": 130 },
+  { "number": "+55 11 5555-0103", "direction": "in", "missed": true, "offset": 1500, "seconds": 0 },
+  { "number": "+55 11 5555-0105", "direction": "in", "missed": false, "offset": 2000, "seconds": 310 },
+  { "number": "+55 11 5555-0112", "direction": "out", "missed": false, "offset": 2600, "seconds": 88 },
+  { "number": "+55 11 5555-0107", "direction": "in", "missed": true, "offset": 3300, "seconds": 0 },
+  { "number": "+1 555-0101", "direction": "out", "missed": false, "offset": 4300, "seconds": 420 },
+  { "number": "+1 555-0106", "direction": "in", "missed": false, "offset": 5600, "seconds": 75 },
+  { "number": "+55 11 5555-0116", "direction": "in", "missed": true, "offset": 7000, "seconds": 0 }
+]

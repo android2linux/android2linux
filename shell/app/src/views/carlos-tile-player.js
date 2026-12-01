@@ -1,0 +1,66 @@
+import View from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import T from "@lightstart/light/types";
+import music from "../controllers/music.js";
+import start from "../controllers/start.js";
+
+/** @import { HomeTile } from "../lib/home.js" */
+
+/** @param {number} seconds */
+const timeText = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+};
+
+/**
+ * @param {string} icon
+ * @param {string} className
+ * @param {string} label
+ * @param {() => void} action
+ */
+const control = (icon, className, label, action) => html`
+  <button type="button" class=${"ctl " + className} aria-label=${label} @click=${(/** @type {Event} */ e) => { e.stopPropagation(); action(); }}><lc-icon name=${"os-" + (icon)}></lc-icon></button>`;
+
+class PlayerTile extends View.props({
+  entry: /** @type {import("@lightstart/light/types").TypeDefinition<HomeTile | null>} */ (T.object({ attribute: false, defaultValue: null })),
+}) {
+  connected() {
+    this.classList.add("tile", "player");
+    this.dataset.role = "live";
+    this.setAttribute("role", "button");
+    this.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("button") !== null) return;
+      start.launch("music");
+    });
+  }
+
+  render() {
+    const first = music.albums.value[0];
+    const playingTrack = music.hasTrack.value && music.title.value.length > 0;
+    const door = !playingTrack && first === undefined;
+    const title = playingTrack ? music.title.value : first !== undefined ? first.name : "Music";
+    const artist = playingTrack ? music.artist.value : first !== undefined ? first.artist : "";
+    const cover = playingTrack ? music.cover.value : first !== undefined ? music.coverOf(first) : "";
+    const playing = playingTrack && music.playing.value;
+    const position = playingTrack ? music.position.value : 0;
+    const duration = playingTrack ? music.duration.value : first?.tracks[0]?.duration ?? 0;
+    const times = duration > 0 ? timeText(position) + " of " + timeText(duration) : "";
+    this.classList.toggle("door", door);
+    this.style.setProperty("--tile", door ? "var(--app-music)" : "var(--magenta)");
+    this.setAttribute("aria-label", door ? "Music" : "Now playing: " + title);
+    const percent = duration > 0 ? Math.max(0, Math.min(100, (position / duration) * 100)) : 0;
+    return html`
+      ${door ? nothing : html`<button type="button" class="cover" aria-label=${playing ? "Pause" : "Play"} style=${cover.length > 0 ? 'background-image:url("' + cover + '")' : ""}
+        @click=${(/** @type {Event} */ e) => { e.stopPropagation(); void music.toggle(); }}><lc-icon name=${"os-" + (playing ? "pause" : "play")}></lc-icon></button>`}
+      <div class="ptext"><span class="ptitle">${title}</span>${door ? nothing : html`<span class="partist">${[artist, times].filter((part) => part.length > 0).join(" · ")}</span>`}</div>
+      ${door ? nothing : html`
+        ${control("prev", "previous", "Previous", () => music.previous())}
+        ${control("next", "next", "Next", () => music.next())}
+        ${control("shuffle", "shuffle " + (music.shuffle.value ? "on" : "off"), "Shuffle", () => music.toggleShuffle())}
+        <div class="pbar"><i style=${"width:" + percent + "%"}></i></div>`}
+    `;
+  }
+}
+
+View.register("carlos-tile-player", PlayerTile);

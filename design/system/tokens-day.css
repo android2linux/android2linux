@@ -1,0 +1,137 @@
+/* Generated from design/system/tokens.mjs (theme day); do not edit. */
+:root {
+  --font: "Selawik", "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+  --mono: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  --ground: #e6e8ee;
+  --bar: #f4f5f8;
+  --pane: #eef0f4;
+  --surface: #ffffff;
+  --chrome: #eceef2;
+  --raised: #f5f6f9;
+  --field: #e4e7ec;
+  --hover: #e1e4ea;
+  --scrim: rgba(20, 22, 30, 0.35);
+  --text: #15171c;
+  --text2: #4b5563;
+  --text3: #8a919c;
+  --accent: #1f6bf0;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(31, 107, 240, 0.14);
+  --accent-text: #1a5ad0;
+  --secure: #1f9d55;
+  --warning: #b86e00;
+  --danger: #d1343b;
+  --shadow1: 0 -4px 14px rgba(20, 24, 40, 0.08);
+  --shadow2: 0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1);
+  --shadow3: 0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12);
+  --shadow4: 0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  --app-browser: var(--cobalt);
+  --app-files: var(--amber);
+  --app-music: var(--magenta);
+  --app-settings: var(--steel);
+  --app-terminal: var(--#0b0e14);
+  --app-notes: var(--violet);
+  --app-photos: var(--emerald);
+  --app-calendar: var(--crimson);
+  --app-mail: var(--mauve);
+  --app-messages: var(--teal);
+  --app-store: var(--cyan);
+  --app-camera: var(--orange);
+  --app-tasks: var(--crimson);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --tile-gap: 6px;
+  --taskbar: 52px;
+  --titlebar: 40px;
+  --statusbar: 44px;
+  --gesturebar: 34px;
+  --navbar: 52px;
+  --navbar-inset: 12px;
+  --navbar-clear: 76px;
+  --row-pointer: 44px;
+  --row-touch: 56px;
+  --row-rich: 64px;
+  --focus-ring: 2px;
+  --motion-instant: 100ms;
+  --motion-state: 150ms;
+  --motion-enter: 250ms;
+  --motion-leave: 150ms;
+  --motion-page: 300ms;
+  --motion-move: 350ms;
+  --motion-tile-turn: 600ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-press: 0.97;
+  --motion-slide: 24px;
+  --motion-stagger: 20ms;
+  --motion-stagger-max: 8;
+  --motion-spring-snappy: linear(0, 0.0528, 0.1633, 0.294, 0.4237, 0.5417, 0.6431, 0.7271, 0.7947, 0.8478, 0.8887, 0.9197, 0.9429, 0.9599, 0.9723, 0.9812, 0.9874, 0.9918, 0.9947, 0.9968, 0.9981, 0.9989, 0.9995, 0.9998, 1);
+  --motion-spring-snappy-duration: 400ms;
+  --motion-spring-smooth: linear(0, 0.0292, 0.0953, 0.1811, 0.2748, 0.3688, 0.4584, 0.5407, 0.6145, 0.6793, 0.7354, 0.7833, 0.8237, 0.8574, 0.8855, 0.9085, 0.9273, 0.9426, 0.9549, 0.9647, 0.9726, 0.9788, 0.9837, 0.9876, 0.9906, 0.9929, 0.9947, 0.9961, 0.9971, 0.9979, 0.9985, 0.999, 0.9993, 0.9995, 1);
+  --motion-spring-smooth-duration: 567ms;
+  --motion-spring-bouncy: linear(0, 0.0416, 0.1418, 0.2777, 0.4303, 0.5841, 0.7277, 0.8532, 0.9565, 1.0357, 1.0916, 1.1262, 1.1425, 1.1443, 1.1351, 1.1185, 1.0978, 1.0753, 1.0534, 1.0333, 1.0161, 1.0022, 0.9918, 0.9848, 0.9807, 0.979, 0.9794, 0.9811, 0.9837, 0.9869, 0.9901, 0.9932, 0.996, 0.9984, 1.0002, 1.0016, 1.0024, 1.0029, 1.0031, 1.0029, 1.0026, 1.0022, 1.0018, 1.0013, 1.0008, 1.0005, 1.0001, 0.9999, 1);
+  --motion-spring-bouncy-duration: 800ms;
+  --margin: 32px;
+  --tile-unit: 92px;
+  --type-display: 300 64px/1 var(--font);
+  --track-display: -0.02em;
+  --type-headline: 300 42px/1.1 var(--font);
+  --track-headline: -0.01em;
+  --type-title: 350 22px/1.25 var(--font);
+  --track-title: 0;
+  --type-body: 400 14px/1.45 var(--font);
+  --track-body: 0;
+  --type-label: 400 13px/1.3 var(--font);
+  --track-label: 0;
+  --type-caption: 400 12px/1.35 var(--font);
+  --track-caption: 0;
+  --type-eyebrow: 600 11px/1.3 var(--font);
+  --track-eyebrow: 0.14em;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --margin: 16px;
+    --type-display: 300 56px/1 var(--font);
+    --track-display: -0.02em;
+    --type-headline: 300 34px/1.1 var(--font);
+    --track-headline: -0.01em;
+    --type-title: 350 20px/1.25 var(--font);
+    --track-title: 0;
+    --type-body: 400 15px/1.45 var(--font);
+    --track-body: 0;
+    --type-label: 400 13px/1.3 var(--font);
+    --track-label: 0;
+    --type-caption: 400 12px/1.35 var(--font);
+    --track-caption: 0;
+    --type-eyebrow: 600 11px/1.3 var(--font);
+    --track-eyebrow: 0.14em;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1199px) {
+  :root {
+    --margin: 24px;
+    --tile-unit: 120px;
+  }
+}

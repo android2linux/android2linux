@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store: discover</title>
+<style>
+/* Generated from design/system/tokens.mjs (theme night); do not edit. */
+:root {
+  --font: "Selawik", "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+  --mono: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  --ground: #0c0e15;
+  --bar: #121419;
+  --pane: #16181f;
+  --surface: #1b1e26;
+  --chrome: #23272f;
+  --raised: #262a35;
+  --field: #101218;
+  --hover: #2b2f39;
+  --scrim: rgba(6, 7, 12, 0.6);
+  --text: #eef0f4;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --accent: #2d7dff;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(45, 125, 255, 0.2);
+  --accent-text: #8fb6ff;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  --app-browser: var(--cobalt);
+  --app-files: var(--amber);
+  --app-music: var(--magenta);
+  --app-settings: var(--steel);
+  --app-terminal: var(--#0b0e14);
+  --app-notes: var(--violet);
+  --app-photos: var(--emerald);
+  --app-calendar: var(--crimson);
+  --app-mail: var(--mauve);
+  --app-messages: var(--teal);
+  --app-store: var(--cyan);
+  --app-camera: var(--orange);
+  --app-tasks: var(--crimson);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --tile-gap: 6px;
+  --taskbar: 52px;
+  --titlebar: 40px;
+  --statusbar: 44px;
+  --gesturebar: 34px;
+  --navbar: 52px;
+  --navbar-inset: 12px;
+  --navbar-clear: 76px;
+  --row-pointer: 44px;
+  --row-touch: 56px;
+  --row-rich: 64px;
+  --focus-ring: 2px;
+  --motion-instant: 100ms;
+  --motion-state: 150ms;
+  --motion-enter: 250ms;
+  --motion-leave: 150ms;
+  --motion-page: 300ms;
+  --motion-move: 350ms;
+  --motion-tile-turn: 600ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-press: 0.97;
+  --motion-slide: 24px;
+  --motion-stagger: 20ms;
+  --motion-stagger-max: 8;
+  --motion-spring-snappy: linear(0, 0.0528, 0.1633, 0.294, 0.4237, 0.5417, 0.6431, 0.7271, 0.7947, 0.8478, 0.8887, 0.9197, 0.9429, 0.9599, 0.9723, 0.9812, 0.9874, 0.9918, 0.9947, 0.9968, 0.9981, 0.9989, 0.9995, 0.9998, 1);
+  --motion-spring-snappy-duration: 400ms;
+  --motion-spring-smooth: linear(0, 0.0292, 0.0953, 0.1811, 0.2748, 0.3688, 0.4584, 0.5407, 0.6145, 0.6793, 0.7354, 0.7833, 0.8237, 0.8574, 0.8855, 0.9085, 0.9273, 0.9426, 0.9549, 0.9647, 0.9726, 0.9788, 0.9837, 0.9876, 0.9906, 0.9929, 0.9947, 0.9961, 0.9971, 0.9979, 0.9985, 0.999, 0.9993, 0.9995, 1);
+  --motion-spring-smooth-duration: 567ms;
+  --motion-spring-bouncy: linear(0, 0.0416, 0.1418, 0.2777, 0.4303, 0.5841, 0.7277, 0.8532, 0.9565, 1.0357, 1.0916, 1.1262, 1.1425, 1.1443, 1.1351, 1.1185, 1.0978, 1.0753, 1.0534, 1.0333, 1.0161, 1.0022, 0.9918, 0.9848, 0.9807, 0.979, 0.9794, 0.9811, 0.9837, 0.9869, 0.9901, 0.9932, 0.996, 0.9984, 1.0002, 1.0016, 1.0024, 1.0029, 1.0031, 1.0029, 1.0026, 1.0022, 1.0018, 1.0013, 1.0008, 1.0005, 1.0001, 0.9999, 1);
+  --motion-spring-bouncy-duration: 800ms;
+  --margin: 32px;
+  --tile-unit: 92px;
+  --type-display: 300 64px/1 var(--font);
+  --track-display: -0.02em;
+  --type-headline: 300 42px/1.1 var(--font);
+  --track-headline: -0.01em;
+  --type-title: 350 22px/1.25 var(--font);
+  --track-title: 0;
+  --type-body: 400 14px/1.45 var(--font);
+  --track-body: 0;
+  --type-label: 400 13px/1.3 var(--font);
+  --track-label: 0;
+  --type-caption: 400 12px/1.35 var(--font);
+  --track-caption: 0;
+  --type-eyebrow: 600 11px/1.3 var(--font);
+  --track-eyebrow: 0.14em;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --margin: 16px;
+    --type-display: 300 56px/1 var(--font);
+    --track-display: -0.02em;
+    --type-headline: 300 34px/1.1 var(--font);
+    --track-headline: -0.01em;
+    --type-title: 350 20px/1.25 var(--font);
+    --track-title: 0;
+    --type-body: 400 15px/1.45 var(--font);
+    --track-body: 0;
+    --type-label: 400 13px/1.3 var(--font);
+    --track-label: 0;
+    --type-caption: 400 12px/1.35 var(--font);
+    --track-caption: 0;
+    --type-eyebrow: 600 11px/1.3 var(--font);
+    --track-eyebrow: 0.14em;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1199px) {
+  :root {
+    --margin: 24px;
+    --tile-unit: 120px;
+  }
+}
+
+
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawkl.ttf"); font-weight: 300; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawksl.ttf"); font-weight: 350; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawk.ttf"); font-weight: 400; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawksb.ttf"); font-weight: 600; }
+@font-face { font-family: "Selawik"; src: url("../assets/fonts/selawkb.ttf"); font-weight: 700; }
+/* Album covers drawn in CSS (the mockups' music has no real art): .cover.c1 … .c12. */
+.cover { position: relative; overflow: hidden; }
+.cover::before, .cover::after { content: ""; position: absolute; border-radius: 50%; }
+.c1 { background: linear-gradient(160deg, #ff8a5c, #c02e68); }
+.c1::before { inset: 22% 22% auto auto; width: 44%; height: 44%; background: rgba(255, 230, 180, 0.9); }
+.c1::after { inset: auto -10% -24% auto; width: 80%; height: 50%; border-radius: 50% 50% 0 0; background: rgba(60, 10, 50, 0.6); }
+.c2 { background: linear-gradient(180deg, #0b1b3a, #2a4b8f); }
+.c2::before { inset: 12% 10%; border-radius: 0; border-top: 1px solid rgba(255,255,255,0.4); border-bottom: 1px solid rgba(255,255,255,0.4); }
+.c2::after { inset: 36% 30%; border-radius: 2px; background: rgba(255, 255, 255, 0.92); transform: rotate(12deg); }
+.c3 { background: radial-gradient(circle at 50% 50%, #1b1b1f 0 36%, #2b2b33 36.5% 48%, #1b1b1f 48.5%); }
+.c3::before { inset: 30%; width: 40%; height: 40%; border: 10px solid #e8d26a; }
+.c4 { background: linear-gradient(135deg, #f3e8d2, #d9c4a4); }
+.c4::before { inset: 18% auto auto 18%; width: 30%; height: 30%; background: #2b2a2a; }
+.c4::after { inset: auto 18% 18% auto; width: 30%; height: 30%; background: #c25a3a; }
+.c5 { background: linear-gradient(180deg, #0f0f12 0%, #0f0f12 60%, #1ed3b4 60%, #1ed3b4 100%); }
+.c5::before { inset: 22% auto auto 50%; width: 2px; height: 56%; border-radius: 0; background: #1ed3b4; }
+.c5::after { inset: auto auto 30% 20%; width: 60%; height: 2px; border-radius: 0; background: #0f0f12; }
+.c6 { background: linear-gradient(160deg, #a7d8f0, #4b7bb5); }
+.c6::before { inset: -20% -20% auto auto; width: 70%; height: 70%; background: rgba(255, 255, 255, 0.55); }
+.c6::after { inset: auto auto -10% -10%; width: 50%; height: 50%; background: rgba(20, 40, 90, 0.5); }
+.c7 { background: linear-gradient(135deg, #2a1a3e, #6b2d7a); }
+.c7::before { inset: 20%; border: 1px solid rgba(255,255,255,0.5); }
+.c7::after { inset: 34%; border: 1px solid rgba(255,255,255,0.5); }
+.c8 { background: linear-gradient(180deg, #e6e2da, #b9b3a7); }
+.c8::before { inset: 28% auto auto 28%; width: 44%; height: 44%; background: #1b1b1b; border-radius: 6px; transform: rotate(45deg); }
+.c9 { background: linear-gradient(160deg, #053b3b, #0f8f82); }
+.c9::before { inset: 10% auto auto 10%; width: 25%; height: 25%; background: #ffd166; }
+.c9::after { inset: auto 12% 12% auto; width: 50%; height: 50%; border: 2px solid rgba(255,255,255,0.6); }
+.c10 { background: linear-gradient(135deg, #ff3d6e, #ff9f43); }
+.c10::before { inset: 20% 20%; border-radius: 12%; background: rgba(0,0,0,0.25); }
+.c10::after { inset: 36% 36%; border-radius: 12%; background: rgba(255,255,255,0.85); }
+.c11 { background: url("../assets/covers/night-lines.jpg") center / cover; }
+.c12 { background: linear-gradient(135deg, #cfe8ff, #8fb3e0); }
+.c12::before { inset: auto 0 0 0; height: 45%; border-radius: 0; background: rgba(20, 40, 70, 0.75); }
+.c12::after { inset: 14% auto auto 60%; width: 20%; height: 20%; background: #fff6d6; }
+
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: var(--ground); color: var(--text); font: var(--type-body); -webkit-font-smoothing: antialiased; }
+.wall { background: linear-gradient(rgba(6, 8, 18, 0.25), rgba(6, 8, 18, 0.45)), url("../assets/wallpaper.png") center / cover; }
+.wall.dawn { background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0)), url("../assets/wallpaper-dawn.png"); }
+.fill { position: absolute; inset: 0; }
+.col { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.grow { flex: 1; min-width: 0; min-height: 0; }
+.clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.display { font: var(--type-display); letter-spacing: var(--track-display); }
+.headline { font: var(--type-headline); letter-spacing: var(--track-headline); }
+.title { font: var(--type-title); }
+.label { font: var(--type-label); }
+.caption { font: var(--type-caption); color: var(--text2); }
+.eyebrow { font: var(--type-eyebrow); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--text2); }
+.t2 { color: var(--text2); } .t3 { color: var(--text3); }
+
+/* App icon: the app's colour, its glyph in white at half the tile */
+.app-icon { display: grid; place-items: center; flex: none; color: #fff; }
+.app-icon svg { width: 50%; height: 50%; }
+
+/* Tiles: square, solid, the name at the bottom-left, a count at the bottom-right */
+.tiles { display: grid; grid-auto-flow: dense; gap: var(--tile-gap); }
+.tile { position: relative; overflow: hidden; color: #fff; }
+.tile.s1 { grid-column: span 1; grid-row: span 1; }
+.tile.s2 { grid-column: span 2; grid-row: span 1; }
+.tile.s4 { grid-column: span 2; grid-row: span 2; }
+.tile .g { position: absolute; left: 0; top: 0; bottom: 0; aspect-ratio: 1; display: grid; place-items: center; }
+.tile .g svg { width: 38%; height: 38%; }
+.tile .g.text { font-weight: 600; }
+.tile .name { position: absolute; left: 8px; bottom: 6px; font: var(--type-caption); z-index: 2; }
+.tile .count { position: absolute; right: 8px; bottom: 3px; font-size: 16px; font-weight: 300; z-index: 2; }
+.tile .live { position: absolute; top: 10px; right: 10px; bottom: 24px; display: flex; flex-direction: column; justify-content: flex-end; z-index: 2; }
+.tile .live .big { font-size: 26px; font-weight: 300; line-height: 1.05; }
+.tile .live .line { font: var(--type-caption); }
+.tile .live .dim { opacity: 0.75; }
+.tile .photo, .tile .cover { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.tile .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55)); z-index: 1; }
+.tile.ink { color: #15171c; }
+.tile.sel::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* Buttons and fields */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; font: var(--type-label); color: var(--text); background: var(--raised); white-space: nowrap; }
+.btn svg { color: var(--text2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.primary svg { color: var(--on-accent); }
+.btn.flat { background: transparent; }
+.btn.touch { height: 44px; padding: 0 20px; }
+.field { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; background: var(--field); color: var(--text3); font: var(--type-label); }
+.field.touch { height: 48px; padding: 0 16px; font: var(--type-body); }
+.field .v { color: var(--text); }
+.field .lock { color: var(--secure); }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; background: var(--accent-soft); color: var(--accent-text); font: 600 12px/1 var(--font); }
+.toggle { position: relative; width: 44px; height: 22px; flex: none; background: var(--hover); }
+.toggle::after { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; background: var(--text2); }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: auto; right: 4px; background: #fff; }
+.slider { display: flex; align-items: center; gap: 12px; }
+.slider .track, .progress { flex: 1; height: 4px; background: var(--hover); }
+.slider .track i, .progress i { display: block; height: 100%; background: var(--text); }
+.progress i { background: var(--accent); }
+
+/* Pivots: the places of an app, as words; the nav pane is their Expanded form */
+.pivots { display: flex; gap: 26px; white-space: nowrap; font: var(--type-headline); letter-spacing: var(--track-headline); }
+.pivots span { color: var(--text3); }
+.pivots span.on { color: var(--text); }
+.nav { display: flex; flex-direction: column; padding: 12px 0; background: var(--pane); }
+.nav .label { margin: 16px 20px 6px; }
+.nav .item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 20px; color: var(--text2); }
+.nav .item.on { background: var(--hover); color: var(--text); }
+.nav .item.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+
+/* Commands: circles with labels at the bottom on touch, a row of flat buttons with a pointer */
+.cmdbar { display: flex; align-items: center; }
+.cmdbar.touch { justify-content: space-around; height: 84px; padding-bottom: 20px; background: var(--bar); box-shadow: var(--shadow1); }
+.cmdbar.touch .cmd { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; font: var(--type-caption); color: var(--text); }
+.cmdbar.touch .cmd .ring { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--text); }
+.cmdbar.pointer { gap: 2px; height: 50px; padding: 0 12px; background: var(--chrome); }
+.cmdbar.pointer .sp { flex: 1; }
+
+/* Lists: rich rows on touch, detail columns with a pointer */
+.rows { display: flex; flex-direction: column; }
+.lrow { position: relative; display: flex; align-items: center; gap: 14px; padding: 0 var(--margin); }
+.lrow.rich { height: var(--row-rich); }
+.lrow.detail { height: 36px; display: grid; grid-template-columns: var(--cols); gap: 0; padding: 0 22px; }
+.lrow .kind { display: grid; place-items: center; flex: none; color: #fff; }
+.lrow.rich .kind { width: 48px; height: 48px; }
+.lrow.detail .kind { width: 22px; height: 22px; }
+.lrow .thumb { flex: none; width: 48px; height: 48px; background-size: cover; background-position: center; }
+.lrow .name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lrow .m { color: var(--text2); }
+.lrow.sel { background: var(--accent-soft); }
+.lrow.sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.lhead { display: grid; grid-template-columns: var(--cols); height: 34px; align-items: center; padding: 0 22px; color: var(--text2); font: var(--type-caption); }
+
+/* Windows: a solid title bar, caption buttons at the right; level 2 */
+.win { position: absolute; display: flex; flex-direction: column; background: var(--surface); box-shadow: var(--shadow2); overflow: hidden; }
+.win.max { box-shadow: none; }
+.titlebar { display: flex; align-items: center; gap: 10px; height: var(--titlebar); padding-left: 14px; background: var(--chrome); font: var(--type-label); flex: none; }
+.titlebar .app-icon { width: 20px; height: 20px; }
+.caption-btns { display: flex; height: 100%; margin-left: auto; }
+.caption-btns span { display: grid; place-items: center; width: 46px; color: var(--text2); }
+.win.blur .titlebar { color: var(--text2); }
+
+/* The system bars */
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--taskbar); display: flex; align-items: stretch; background: var(--bar); box-shadow: var(--shadow1); z-index: 20; }
+.taskbar .start { display: grid; place-items: center; width: 56px; color: var(--text); }
+.taskbar .start.on { background: var(--accent); color: #fff; }
+.taskbar .search { display: flex; align-items: center; gap: 10px; width: 320px; flex: none; white-space: nowrap; margin: 8px 6px; padding: 0 14px; background: var(--field); color: var(--text3); font: var(--type-label); }
+.taskbar .slot { position: relative; display: grid; place-items: center; width: 56px; }
+.taskbar .slot .app-icon { width: 28px; height: 28px; }
+.taskbar .slot.run::after { content: ""; position: absolute; bottom: 0; left: 16px; right: 16px; height: 3px; background: var(--text3); }
+.taskbar .slot.on { background: var(--hover); }
+.taskbar .slot.on::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+.taskbar .tray { display: flex; align-items: center; gap: 16px; margin-left: auto; padding: 0 16px; }
+.taskbar .clock { text-align: right; font: var(--type-caption); color: var(--text); line-height: 1.35; }
+.status { display: flex; align-items: center; height: var(--statusbar); padding: 0 var(--margin); font: 600 14px/1 var(--font); flex: none; }
+.status .icons { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.status .signal { display: flex; align-items: center; gap: 4px; }
+.status .bars { display: flex; align-items: flex-end; gap: 2px; height: 10px; }
+.status .bars i { width: 3px; background: currentColor; opacity: 0.35; }
+.status .bars i:nth-child(1) { height: 3px; } .status .bars i:nth-child(2) { height: 5px; } .status .bars i:nth-child(3) { height: 7px; } .status .bars i:nth-child(4) { height: 9px; }
+.status .bars i.on { opacity: 1; }
+.status .tech { font-size: 10px; letter-spacing: 0.02em; }
+.status .battery { display: flex; align-items: center; gap: 5px; }
+.status .gauge { position: relative; width: 20px; height: 10px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.status .gauge i { position: absolute; left: 3px; top: 3px; bottom: 3px; background: currentColor; }
+.navbar { position: absolute; left: var(--navbar-inset); right: var(--navbar-inset); bottom: var(--navbar-inset); height: var(--navbar); display: flex; background: transparent; z-index: 30; }
+.navbar .nb { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.navbar .nb:active { transform: scale(var(--motion-press)); }
+
+/* Floating: flyouts (level 3), dialogs over a scrim (level 4), notifications */
+.flyout { position: absolute; background: var(--chrome); box-shadow: var(--shadow3); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--chrome); box-shadow: var(--shadow4); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.dialog { position: absolute; background: var(--chrome); box-shadow: var(--shadow4); padding: 24px; }
+.note { display: flex; gap: 12px; padding: 12px; background: var(--raised); }
+.note .kind { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: #fff; }
+.qtoggle { display: flex; flex-direction: column; justify-content: space-between; padding: 10px; background: var(--raised); font: var(--type-caption); color: var(--text); }
+.qtoggle.on { background: var(--accent); color: #fff; }
+
+/* A web page: what a site draws, never the system's style */
+.page { position: relative; overflow: hidden; background: #fff; }
+.page img { position: absolute; top: -83px; left: 50%; transform: translateX(-50%); height: calc(100% + 119px); }
+
+
+.desk { position: absolute; inset: 0; }
+.icons { position: absolute; left: 18px; top: 18px; display: grid; gap: 14px; }
+.icons .ic { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 86px; font: var(--type-caption); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.start-panel { position: absolute; left: 0; bottom: 52px; width: 1000px; height: 760px; display: grid; grid-template-columns: 56px 290px 1fr; background: var(--chrome); box-shadow: var(--shadow3); z-index: 15; }
+.start-panel .rail { display: flex; flex-direction: column; align-items: center; padding: 10px 0; color: var(--text2); }
+.start-panel .rail span { display: grid; place-items: center; width: 56px; height: 46px; }
+.start-panel .apps { padding: 22px 8px 22px 4px; overflow: hidden; }
+.start-panel .apps .letter { margin: 14px 12px 4px; font: 300 15px/1 var(--font); }
+.start-panel .apps .a { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; font: var(--type-label); }
+.start-panel .apps .a.hot { background: var(--hover); }
+.start-panel .groups { padding: 22px 26px; display: flex; flex-direction: column; gap: 20px; }
+.start-panel .groups h2 { margin: 0 0 10px; font: var(--type-label); color: var(--text); }
+.start-panel .tiles { grid-template-columns: repeat(6, 92px); grid-auto-rows: 92px; }
+.tabs { display: flex; align-items: stretch; height: 42px; background: var(--bar); flex: none; }
+.tabs .tab { display: flex; align-items: center; gap: 10px; width: 250px; padding: 0 10px 0 14px; color: var(--text2); font: var(--type-label); }
+.tabs .tab.on { background: var(--chrome); color: var(--text); box-shadow: inset 0 3px 0 var(--accent); }
+.tabs .tab .clip { flex: 1; }
+.fav { display: grid; place-items: center; width: 16px; height: 16px; flex: none; font: 700 10px/1 var(--font); }
+.toolbar { display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 8px; background: var(--chrome); flex: none; }
+.toolbar .nb { display: grid; place-items: center; width: 38px; height: 38px; color: var(--text2); }
+.store-main { padding: 28px 40px; overflow: hidden; }
+.store-main .tiles { grid-template-columns: repeat(4, 92px); grid-auto-rows: 92px; }
+.dhero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 250px; padding: 28px 32px; color: #fff; overflow: hidden; }
+.dhero .art { position: absolute; right: 60px; top: 50px; opacity: 0.92; }
+.shelves { display: grid; grid-template-columns: repeat(2, max-content); gap: 26px 56px; margin-top: 26px; }
+.dfact { display: flex; gap: 16px; align-items: flex-start; padding: 12px 0; }
+.dfact svg { margin-top: 2px; color: var(--text2); }
+.optrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; }
+.trow { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; }
+.trow:hover { background: var(--hover); }
+.trow .tb { display: grid; place-items: center; width: 18px; height: 18px; flex: none; box-shadow: inset 0 0 0 1.5px var(--text2); }
+.trow.done .tb { background: var(--crimson); box-shadow: none; color: #fff; }
+.trow.done .tt { color: var(--text3); text-decoration: line-through; }
+.trow .tt { flex: 1; min-width: 0; }
+.trow .tm { display: flex; align-items: center; gap: 6px; font: var(--type-caption); color: var(--text2); }
+.pdot { width: 9px; height: 9px; flex: none; }
+.tprog { display: flex; align-items: center; gap: 12px; margin: 10px 0 18px; font: var(--type-caption); color: var(--text2); }
+.tprog .bar { width: 320px; height: 4px; background: var(--raised); }
+.tprog .bar i { display: block; height: 100%; background: var(--crimson); }
+.pcard { display: flex; flex-direction: column; justify-content: flex-end; height: 120px; padding: 14px; color: #fff; }
+.prompt-anchor::before { content: ""; position: absolute; top: -6px; left: 40px; width: 12px; height: 12px; background: var(--chrome); transform: rotate(45deg); }
+
+</style>
+</head>
+<body class="wall">
+<div class="icons"><div class="ic"><span class="app-icon" style="width:48px;height:48px;background:#f0a30a;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="rgba(255,255,255,0.22)"/><path d="M3.5 10.5h17"/></svg></span>Home</div><div class="ic"><span class="app-icon" style="width:48px;height:48px;background:#3d8bf2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Downloads</div></div><section class="win" style="left:180px;top:50px;width:1560px;height:1050px"><div class="titlebar"><span class="app-icon" style="width:20px;height:20px;background:#1ba1e2;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"></svg></span><span>Store</span><div class="caption-btns"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 12h14"/></svg></span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="14" height="14"/></svg></span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M6 6l12 12M18 6L6 18"/></svg></span></div></div><div class="grow" style="display:grid;grid-template-columns:250px 1fr;min-height:0"><aside class="nav" ><div class="item on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="label">Discover</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span class="label">Categories</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="label">Installed</span></div><div class="label eyebrow">Categories</div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 5h16v11h-7l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span class="label">Messaging</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="label">AI</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span class="label">Read</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg><span class="label">Play</span></div><div class="item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span class="label">Make</span></div></aside><main class="store-main"><div class="row" style="justify-content:space-between;align-items:center"><div class="headline">discover</div><div class="field" style="width:360px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="clip">Search apps and sites</span></div></div><div class="dhero" style="background:#6965db;margin-top:22px"><span class="art"><svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 18V6A1.5 1.5 0 0 1 7 4.5z" fill="rgba(255,255,255,0.2)"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><span class="eyebrow" style="color:#fff;opacity:.8">This week</span><div style="font:200 52px/1.05 var(--font);letter-spacing:-0.02em">Excalidraw</div><div style="font:var(--type-body)">Diagrams that look drawn by hand. Works offline.</div><div style="margin-top:12px"><span class="btn primary"><span>Install</span></span></div></div><div class="shelves"><div><div class="eyebrow" style="margin-bottom:10px">Messaging</div><div class="tiles"><div class="tile s1" style="background:#128c4a"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.2 8.2c-.6.6-.6 1.8.3 3.3 1 1.7 2.4 2.9 3.9 3.4 1.1.4 2 .1 2.4-.5l.3-.9-1.9-1-.8.8c-1-.4-2-1.4-2.5-2.4l.7-.8-.8-2z"/></svg></span><span class="name">WhatsApp</span></div><div class="tile s1" style="background:#229ed9"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M20 4L4 11l6 2 2 6z"/><path d="M20 4L10 13"/></svg></span><span class="name">Telegram</span></div><div class="tile s1" style="background:#0dbd8b"><span class="g text" style="font-size:40px">E</span><span class="name">Element</span></div><div class="tile s1" style="background:#6d4aff"><span class="g text" style="font-size:40px">P</span><span class="name">Proton Mail</span></div></div></div><div><div class="eyebrow" style="margin-bottom:10px">AI</div><div class="tiles"><div class="tile s1 ink" style="background:#d97757"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 3.2v17.6M3.2 12h17.6M6 6l12 12M18 6L6 18"/></svg></span><span class="name">Claude</span></div><div class="tile s1" style="background:#4d6bfe"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M3 12.5C3 9.3 6.4 7 11 7c3.6 0 6.4 1.6 7.4 4L21 8.5V13c0 3.6-3.9 6-9.5 6C6.2 19 3 16.4 3 12.5z"/><path d="M5.5 14.6c1.6 1 3.6 1.2 5.6.5"/><circle cx="8" cy="11.3" r="0.9" fill="currentColor"/></svg></span><span class="name">DeepSeek</span></div><div class="tile s1" style="background:#202123"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg></span><span class="name">ChatGPT</span></div></div></div><div><div class="eyebrow" style="margin-bottom:10px">Read</div><div class="tiles"><div class="tile s1 ink" style="background:#ff6600"><span class="g text" style="font-size:40px">Y</span><span class="name">Hacker News</span></div><div class="tile s1" style="background:#9a1b1b"><span class="g text" style="font-size:40px">L</span><span class="name">Lobsters</span></div><div class="tile s1 ink" style="background:#f4f4f2"><span class="g text" style="font:400 40px/1 Georgia,serif">W</span><span class="name">Wikipedia</span></div><div class="tile s1" style="background:#bb1919"><span class="g text" style="font-size:22px;font-weight:700">BBC</span><span class="name">BBC News</span></div></div></div><div><div class="eyebrow" style="margin-bottom:10px">Play</div><div class="tiles"><div class="tile s1 ink" style="background:#f4f4f2"><span class="g text" style="font-size:40px">♞</span><span class="name">Lichess</span></div><div class="tile s1 ink" style="background:#edc22e"><span class="g text" style="font-size:21px;font-weight:700">2048</span><span class="name">2048</span></div></div></div><div><div class="eyebrow" style="margin-bottom:10px">Make</div><div class="tiles"><div class="tile s1" style="background:#6965db"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 18V6A1.5 1.5 0 0 1 7 4.5z" fill="rgba(255,255,255,0.2)"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><span class="name">Excalidraw</span></div><div class="tile s1" style="background:#e5336b"><span class="g" style=""><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="name">Squoosh</span></div></div></div></div></main></div></section><nav class="taskbar"><span class="start"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search apps, files and the web</span><span class="slot run"><span class="app-icon" style="width:28px;height:28px;background:#0050ef;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.5 3.4 5.3 3.4 8.5s-1.1 6-3.4 8.5c-2.3-2.5-3.4-5.3-3.4-8.5s1.1-6 3.4-8.5z"/></svg></span></span><span class="slot"><span class="app-icon" style="width:28px;height:28px;background:#f0a30a;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="rgba(255,255,255,0.22)"/><path d="M3.5 10.5h17"/></svg></span></span><span class="slot"><span class="app-icon" style="width:28px;height:28px;background:#d80073;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.6" cy="17.5" r="2.4" fill="currentColor"/><circle cx="16.6" cy="15.5" r="2.4" fill="currentColor"/></svg></span></span><span class="slot"><span class="app-icon" style="width:28px;height:28px;background:#4d5b70;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg></span></span><div class="tray"><span class="badge" style="background:none;color:var(--text2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg>12</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/></svg><span class="clock">14:32<br>21/11/2026</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div></nav>
+</body>
+</html>

@@ -1,0 +1,637 @@
+/* tasks: the Tasks app (see apps/tasks.js). A window on the desktop, with the command bar, the nav
+   pane, today's list and the projects as cards; on a phone the pivots (today, projects, duties), a
+   project's own page, and sheets from the bottom for adding and planning. */
+
+.tasks-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.tasks-cmdbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  order: 0;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--chrome);
+}
+.tasks-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  color: var(--text);
+  font: var(--type-body);
+}
+.tasks-cmd:hover {
+  background: var(--hover);
+}
+.tasks-cmd.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.tasks-cmd.primary:hover {
+  background: var(--accent);
+}
+.tasks-cmd .ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.tasks-cmd .ring svg {
+  width: 18px;
+  height: 18px;
+}
+.tasks-cmd-short {
+  display: none;
+}
+.tasks-cmd-long {
+  display: inline;
+}
+
+.tasks-body {
+  display: grid;
+  grid-template-columns: 260px 1fr 360px;
+  flex: 1;
+  min-height: 0;
+  order: 1;
+}
+
+.tasks-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 22px 8px;
+  overflow-y: auto;
+  background: var(--pane);
+}
+.tasks-navitem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--text2);
+  font: var(--type-label);
+}
+.tasks-navitem:hover {
+  background: var(--hover);
+}
+.tasks-navitem.on {
+  color: var(--text);
+  background: var(--hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.tasks-navitem svg {
+  width: 18px;
+  height: 18px;
+}
+.tasks-navlabel {
+  margin: 18px 0 6px 14px;
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.tasks-navproject .tasks-caption {
+  margin-left: auto;
+  padding-right: 10px;
+}
+.tasks-navproject .tasks-dot {
+  margin: 0 4px;
+}
+
+.tasks-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 26px 36px;
+}
+.tasks-title {
+  color: var(--text);
+  font: var(--type-headline);
+}
+.tasks-head {
+  display: none;
+}
+.tasks-phead {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: none;
+  height: 150px;
+  padding: 0 16px 14px;
+  color: #fff;
+}
+.tasks-phead-eyebrow {
+  color: #fff;
+  opacity: 0.8;
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.tasks-phead-name {
+  font: 300 34px/1.1 var(--font);
+  letter-spacing: -0.01em;
+}
+.tasks-phead-caption {
+  color: rgba(255, 255, 255, 0.85);
+  font: var(--type-caption);
+}
+
+.tasks-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tasks-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 18px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.tasks-bar {
+  width: 320px;
+  height: 4px;
+  flex: none;
+  background: var(--raised);
+}
+.tasks-bar i {
+  display: block;
+  height: 100%;
+  background: var(--crimson);
+}
+
+.tasks-trow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.tasks-trow:hover {
+  background: var(--hover);
+}
+.tasks-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  box-shadow: inset 0 0 0 1.5px var(--text2);
+}
+.tasks-trow.done .tasks-box {
+  color: #fff;
+  background: var(--crimson);
+  box-shadow: none;
+}
+.tasks-trow.done .tasks-tt {
+  color: var(--text3);
+  text-decoration: line-through;
+}
+.tasks-tt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--type-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tasks-grow {
+  flex: 1;
+  min-width: 0;
+}
+.tasks-grow .tasks-tt {
+  display: block;
+}
+.tasks-caption {
+  overflow: hidden;
+  color: var(--text2);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tasks-tm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.tasks-tm svg {
+  width: 14px;
+  height: 14px;
+}
+.tasks-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+}
+.tasks-done {
+  margin: 18px 14px 6px;
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+.tasks-donerow {
+  min-height: 44px;
+}
+.tasks-doneicon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  flex: none;
+  color: var(--text2);
+}
+.tasks-donerow .tasks-tt {
+  color: var(--text2);
+  flex: none;
+}
+.tasks-lockrow {
+  width: 100%;
+  margin-top: 8px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.tasks-lockrow > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text2);
+}
+.tasks-lockrow .tasks-tt {
+  color: var(--text);
+}
+.tasks-lockrow .tasks-tm svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tasks-prow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 72px;
+  padding: 0 16px;
+}
+.tasks-prow:hover {
+  background: var(--hover);
+}
+.tasks-psq {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  color: #fff;
+  font: 300 24px/1 var(--font);
+}
+.tasks-body-title {
+  overflow: hidden;
+  font: var(--type-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tasks-projlock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.tasks-projlock svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tasks-empty {
+  padding: 16px;
+  color: var(--text2);
+  font: var(--type-label);
+}
+
+.tasks-eyebrow {
+  color: var(--text2);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+.tasks-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px 24px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tasks-side > .tasks-eyebrow {
+  margin-bottom: 6px;
+}
+.tasks-pcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 120px;
+  padding: 14px;
+  color: #fff;
+}
+.tasks-pcard-caption {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.85);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tasks-pcard-name {
+  font: 300 22px/1.2 var(--font);
+}
+
+/* Sheets: from the bottom on a phone, a small dialog in the desktop's window. */
+.tasks-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tasks-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.tasks-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 520px;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--chrome);
+  box-shadow: var(--shadow4);
+}
+.tasks-grip {
+  display: none;
+}
+.tasks-sheet-title {
+  color: var(--text);
+  font: var(--type-title);
+}
+.tasks-sheet-caption {
+  margin-top: -6px;
+  color: var(--text2);
+  font: var(--type-caption);
+}
+.tasks-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--field);
+  color: var(--text);
+  font: var(--type-body);
+}
+.tasks-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tasks-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-caption);
+}
+.tasks-chip.on {
+  box-shadow: inset 0 0 0 2px var(--crimson);
+}
+.tasks-swatch {
+  width: 32px;
+  height: 32px;
+}
+.tasks-swatch.on {
+  box-shadow: 0 0 0 3px #fff;
+}
+.tasks-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.tasks-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  background: var(--raised);
+  color: var(--text);
+  font: var(--type-label);
+}
+.tasks-btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.tasks-btn.danger {
+  background: var(--crimson);
+  color: #fff;
+}
+.tasks-error {
+  color: var(--danger);
+  font: var(--type-caption);
+}
+.tasks-optrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+}
+.tasks-radio {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text2);
+}
+.tasks-radio.on {
+  box-shadow: inset 0 0 0 6px var(--accent);
+}
+.tasks-planrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+/* Compact (a phone): one screen at a time, the pivots as the app's places, the commands as circles
+   at the bottom. */
+[data-size="compact"] .tasks-app {
+  background: var(--ground);
+}
+[data-size="compact"] .tasks-cmdbar {
+  order: 2;
+  justify-content: space-around;
+  align-items: flex-start;
+  height: auto;
+  padding: 8px var(--margin);
+  background: var(--bar);
+  box-shadow: var(--shadow1);
+}
+[data-size="compact"] .tasks-cmd {
+  flex-direction: column;
+  gap: 6px;
+  width: 72px;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: var(--type-caption);
+  text-transform: lowercase;
+}
+[data-size="compact"] .tasks-cmd.primary {
+  background: none;
+  color: var(--text);
+}
+[data-size="compact"] .tasks-cmd .ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+[data-size="compact"] .tasks-cmd .ring svg {
+  width: 19px;
+  height: 19px;
+}
+[data-size="compact"] .tasks-cmd-short {
+  display: inline;
+}
+[data-size="compact"] .tasks-cmd-long {
+  display: none;
+}
+[data-size="compact"] .tasks-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+[data-size="compact"] .tasks-nav,
+[data-size="compact"] .tasks-side,
+[data-size="compact"] .tasks-title {
+  display: none;
+}
+[data-size="compact"] .tasks-main {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+[data-size="compact"] .tasks-head {
+  display: block;
+  flex: none;
+  padding: 4px var(--margin) 0;
+}
+[data-size="compact"] .tasks-pivots {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(14px, 4.6vw, 18px);
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-size="compact"] .tasks-pivot {
+  flex: none;
+  color: var(--text3);
+  font: 300 clamp(31px, 8.7vw, 34px)/1.1 var(--font);
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+[data-size="compact"] .tasks-pivot.on {
+  color: var(--text);
+}
+[data-size="compact"] .tasks-phead {
+  height: 150px;
+  padding: 0 var(--margin) 14px;
+}
+[data-size="compact"] .tasks-phead-name {
+  font: 300 34px/1.1 var(--font);
+}
+[data-size="compact"] .tasks-progress {
+  flex: none;
+  gap: 10px;
+  margin: 0;
+  padding: 6px var(--margin) 10px;
+}
+[data-size="compact"] .tasks-bar {
+  flex: 1;
+  width: auto;
+}
+[data-size="compact"] .tasks-content {
+  padding-top: 6px;
+}
+[data-size="compact"] .tasks-trow {
+  min-height: 56px;
+  padding: 0 var(--margin);
+}
+[data-size="compact"] .tasks-trow:hover {
+  background: none;
+}
+[data-size="compact"] .tasks-box {
+  width: 22px;
+  height: 22px;
+  box-shadow: inset 0 0 0 2px var(--text2);
+}
+[data-size="compact"] .tasks-done {
+  margin: 14px var(--margin) 4px;
+}
+[data-size="compact"] .tasks-doneicon {
+  width: 22px;
+}
+[data-size="compact"] .tasks-prow {
+  padding: 0 var(--margin);
+}
+[data-size="compact"] .tasks-prow:hover {
+  background: none;
+}
+[data-size="compact"] .tasks-empty {
+  padding: 16px var(--margin);
+}
+[data-size="compact"] .tasks-overlay {
+  align-items: flex-end;
+}
+[data-size="compact"] .tasks-sheet {
+  width: 100%;
+  padding: 0 20px calc(var(--navbar-clear) + 16px);
+}
+[data-size="compact"] .tasks-grip {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 4px;
+  background: var(--text3);
+}
+[data-size="compact"] .tasks-lockrow {
+  margin-top: 8px;
+  box-shadow: inset 0 1px 0 var(--line);
+}

@@ -1,0 +1,152 @@
+/* The keyboard (Compact; shell/keyboard.js): over the navigation bar, the app shrinking above it. Square
+   keys on the bar's surface, a step lighter for letters, the accent for a pressed key and for Enter. */
+#keyboard[hidden] {
+  display: none;
+}
+:root[data-size="compact"] {
+  --keyboard: 262px;
+}
+[data-size="compact"] .keyboard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* It reaches the bottom edge, so the transparent navigation bar sits on the keyboard's colour. */
+  height: calc(var(--keyboard) + var(--navbar-clear));
+  padding: 8px 3px calc(6px + var(--navbar-clear));
+  background: var(--bar);
+  touch-action: none;
+}
+/* With the keyboard up, the app and home end above it (the bar stays under the keyboard). */
+[data-size="compact"] body.keyboard-open #windows,
+[data-size="compact"] body.keyboard-open .menu {
+  bottom: calc(var(--navbar-clear) + var(--keyboard));
+}
+[data-size="compact"] body.keyboard-open .fwin .win-content {
+  padding-bottom: 0;
+}
+[data-size="compact"] .keyboard .row {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+[data-size="compact"] .keyboard .row.inset {
+  padding: 0 calc((100% - 4px * 9) / 20);
+}
+[data-size="compact"] .keyboard .key {
+  flex: 1 1 0;
+  align-self: stretch;
+  height: auto;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: var(--raised);
+  color: var(--text);
+  font: 400 20px/1 var(--font);
+  text-align: center;
+}
+[data-size="compact"] .keyboard .key.mod {
+  flex-grow: 1.5;
+  background: var(--surface);
+  font: var(--type-label);
+}
+[data-size="compact"] .keyboard .key.space {
+  flex-grow: 5;
+  color: var(--text2);
+  font: var(--type-label);
+}
+[data-size="compact"] .keyboard .key.enter {
+  flex-grow: 1.5;
+  background: var(--accent);
+  color: #fff;
+}
+[data-size="compact"] .keyboard .key svg {
+  width: 20px;
+  height: 20px;
+}
+[data-size="compact"] .keyboard .key.shift.on {
+  color: var(--accent);
+}
+[data-size="compact"] .keyboard .key.shift.lock {
+  background: var(--accent);
+  color: #fff;
+}
+[data-size="compact"] .keyboard .key.down {
+  background: var(--accent);
+  color: #fff;
+}
+/* The variants of a letter held down: a row above the key, on the raised surface with the level 3
+   shadow, each key 40 px wide at least. */
+[data-size="compact"] .keyboard .variants {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--raised);
+  box-shadow: var(--shadow3);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+[data-size="compact"] .keyboard .variants .variant {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 44px;
+  padding: 0 6px;
+  background: var(--chrome);
+  color: var(--text);
+  font: 400 20px/1 var(--font);
+  text-align: center;
+  touch-action: none;
+}
+[data-size="compact"] .keyboard .variants .variant.over {
+  background: var(--accent);
+  color: #fff;
+}
+/* The key under a finger, shown above it (the thumb hides the key itself): a tile a little wider
+   than the key, in the accent, the letter large and light, with the level 3 shadow. */
+[data-size="compact"] .keyboard .preview {
+  position: absolute;
+  z-index: 1;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font: 300 32px/1 var(--font);
+  box-shadow: var(--shadow3);
+  pointer-events: none;
+}
+/* Suggestions above the keys: three words, the likeliest in the middle and a step brighter; a tap
+   types it whole with a space after. Empty between words, so nothing flickers. */
+[data-size="compact"] .keyboard .sugg {
+  flex: none;
+  display: flex;
+  height: 38px;
+  margin: -4px -3px 0;
+  border-bottom: 1px solid var(--surface);
+}
+[data-size="compact"] .keyboard .sugg button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  font: 400 16px/1 var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-size="compact"] .keyboard .sugg button + button {
+  border-left: 1px solid var(--surface);
+}
+[data-size="compact"] .keyboard .sugg button.best {
+  color: var(--text);
+  font-weight: 600;
+}

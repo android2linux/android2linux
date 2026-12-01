@@ -1,0 +1,162 @@
+import View from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import clock from "../controllers/clock.js";
+import notifications from "../controllers/notifications.js";
+import quick from "../controllers/quick.js";
+import { pad } from "../lib/time.js";
+
+/** @import { Notice } from "../controllers/notifications.js" */
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SWIPE_CLOSE = 60;
+const SWIPE_ROW = 24;
+const APP_IDS = new Set(["browser", "files", "music", "terminal", "notes", "settings", "photos", "tasks"]);
+
+/**
+ * @param {string} glyph
+ * @param {string} label
+ * @param {boolean} on
+ * @param {() => void} action
+ * @param {boolean} [hidden]
+ */
+const tile = (glyph, label, on, action, hidden = false) => hidden ? nothing : html`
+  <button type="button" class=${"qs-tile" + (on ? " on" : "")} aria-pressed=${on ? "true" : "false"} @click=${action}>
+    <span class="qs-icon"><lc-icon name=${"os-" + (glyph)}></lc-icon></span><span class="qs-label">${label}</span>
+  </button>`;
+
+/**
+ * A track the finger drags across: the level follows it and is committed on release.
+ * @param {number} level
+ * @param {(level: number) => void} commit
+ */
+const track = (level, commit) => {
+  /** @param {PointerEvent} event */
+  const at = (event) => {
+    const rect = /** @type {HTMLElement} */ (event.currentTarget).getBoundingClientRect();
+    return Math.max(0, Math.min(100, Math.round(rect.width > 0 ? ((event.clientX - rect.left) / rect.width) * 100 : 0)));
+  };
+  /** @param {PointerEvent} event @param {number} value */
+  const show = (event, value) => {
+    const fill = /** @type {HTMLElement} */ (event.currentTarget).querySelector(".qs-fill");
+    if (fill instanceof HTMLElement) fill.style.width = value + "%";
+  };
+  let dragging = false;
+  return html`
+    <div class="qs-track" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${String(level)}
+      @pointerdown=${(/** @type {PointerEvent} */ e) => { dragging = true; /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); show(e, at(e)); e.preventDefault(); }}
+      @pointermove=${(/** @type {PointerEvent} */ e) => { if (dragging) show(e, at(e)); }}
+      @pointerup=${(/** @type {PointerEvent} */ e) => { if (!dragging) return; dragging = false; commit(at(e)); }}
+      @pointercancel=${() => { dragging = false; }}
+      @keydown=${(/** @type {KeyboardEvent} */ e) => {
+        const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -5 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 5 : 0;
+        if (e.key === "Home") commit(0);
+        else if (e.key === "End") commit(100);
+        else if (step !== 0) commit(Math.max(0, Math.min(100, level + step)));
+        else return;
+        e.preventDefault();
+      }}>
+      <div class="qs-track-line"><i class="qs-fill" style=${"width:" + level + "%"}></i></div>
+    </div>`;
+};
+
+class QuickView extends View {
+  /** @type {{ id: number, y: number } | null} */
+  _swipe = null;
+
+  connected() {
+    this.classList.add("quicksettings");
+    this.id = "quicksettings";
+    /** @param {KeyboardEvent} event */
+    const escape = (event) => {
+      if (quick.shown.value && event.key === "Escape") {
+        event.preventDefault();
+        quick.close();
+      }
+    };
+    document.addEventListener("keydown", escape);
+    this.$own(() => document.removeEventListener("keydown", escape));
+  }
+
+  updated() {
+    const pulled = quick.pulled.value;
+    const shown = quick.shown.value;
+    this.hidden = !shown && pulled === null;
+    this.classList.toggle("open", shown);
+    this.style.transform = pulled === null ? "" : "translateY(" + Math.min(0, pulled - (this.offsetHeight || innerHeight)) + "px)";
+  }
+
+  /** @param {Notice} item */
+  note(item) {
+    /** @type {{ x: number, y: number } | null} */
+    let start = null;
+    let swiped = false;
+    const known = APP_IDS.has(item.app);
+    return html`
+      <div class="qs-message" role="button" tabindex="0"
+        @pointerdown=${(/** @type {PointerEvent} */ e) => { start = { x: e.clientX, y: e.clientY }; swiped = false; }}
+        @pointerup=${(/** @type {PointerEvent} */ e) => {
+          if (start === null) return;
+          const dx = e.clientX - start.x;
+          const dy = e.clientY - start.y;
+          start = null;
+          if (Math.abs(dx) >= SWIPE_ROW && Math.abs(dx) > Math.abs(dy)) { swiped = true; notifications.dismiss(item.id); }
+        }}
+        @click=${() => { if (swiped) { swiped = false; return; } quick.close(); notifications.open(item); }}>
+        <span class=${"app-icon" + (known ? " " + item.app : "")} style=${known ? "" : "background:var(--text3)"}><lc-icon name=${"os-" + (known ? "app-" + item.app : item.app)}></lc-icon></span>
+        <div class="qs-message-body">
+          <div class="qs-message-title">${item.title}</div><div class="qs-message-text">${item.text}</div>
+          ${item.actions.length === 0 ? nothing : html`<div class="notification-actions">${item.actions.map((action) => html`
+            <button type="button" class=${"notification-action" + (action.primary ? " primary" : "")} @click=${(/** @type {Event} */ e) => { e.stopPropagation(); notifications.act(item, action); }}>${action.label}</button>`)}</div>`}
+        </div>
+      </div>`;
+  }
+
+  /** @param {Event} event */
+  _onControl(event) {
+    return event.target instanceof Element && event.target.closest(".qs-tile, .qs-slider, .qs-track, .qs-notifications") !== null;
+  }
+
+  render() {
+    if (!quick.shown.value && quick.pulled.value === null) return nothing;
+    const now = clock.now.value;
+    const date = WEEKDAYS[now.getDay()] + " " + now.getDate() + " " + MONTHS[now.getMonth()];
+    const battery = quick.battery.value;
+    const volume = quick.volume.value;
+    const brightness = quick.brightness.value;
+    const wifi = quick.wifi.value;
+    const items = notifications.items.value;
+    return html`
+      <div class="qs-body"
+        @pointerdown=${(/** @type {PointerEvent} */ e) => { this._swipe = this._onControl(e) ? null : { id: e.pointerId, y: e.clientY }; }}
+        @pointerup=${(/** @type {PointerEvent} */ e) => {
+          if (this._swipe === null || e.pointerId !== this._swipe.id) return;
+          const rise = this._swipe.y - e.clientY;
+          this._swipe = null;
+          if (rise >= SWIPE_CLOSE) quick.close();
+        }}
+        @click=${(/** @type {Event} */ e) => { if (!this._onControl(e)) quick.close(); }}>
+        <div class="qs-head"><span class="qs-clock">${pad(now.getHours()) + ":" + pad(now.getMinutes())}</span><span class="qs-when">${battery.length > 0 ? date + " · " + battery : date}</span></div>
+        <div class="qs-grid">
+          ${tile("wifi", wifi.connected === true ? "Connected" : "Wi-Fi", wifi.on, () => void quick.toggleWifi(), !wifi.present)}
+          ${tile("mobile", "Mobile data", quick.mobile.value.on, () => void quick.toggleMobile(), !quick.mobile.value.present)}
+          ${tile("plane", "Airplane mode", quick.airplane.value.on, () => void quick.toggleAirplane(), !quick.airplane.value.present)}
+          ${tile("shield", "Blocking", quick.blocking.value, () => void quick.toggleBlocking())}
+          ${tile("moon", "Do not disturb", notifications.quiet.value, () => void notifications.setQuiet(!notifications.quiet.value))}
+          ${tile("power", "Power", false, () => void quick.power())}
+          ${tile("settings", "All settings", false, () => quick.openSettings())}
+        </div>
+        <div class="qs-sliders">
+          ${brightness.present ? html`<div class="qs-slider"><span class="qs-slider-icon"><lc-icon name="os-sun"></lc-icon></span>${track(brightness.level, (level) => void quick.setBrightness(level))}</div>` : nothing}
+          ${volume.present ? html`<div class="qs-slider"><button type="button" class=${"qs-slider-icon" + (volume.muted ? " muted" : "")} aria-label=${volume.muted ? "Unmute" : "Mute"} @click=${() => void quick.toggleMute()}><lc-icon name=${"os-" + (volume.muted ? "mute" : "volume")}></lc-icon></button>${track(volume.level, (level) => void quick.setVolume(level))}</div>` : nothing}
+        </div>
+        <div class="qs-notifications">
+          <div class="qs-notes-head"><div class="qs-eyebrow">Notifications</div>${items.length === 0 ? nothing : html`<button type="button" class="qs-clear" @click=${() => notifications.clear()}>Clear all</button>`}</div>
+          <div class="qs-notes">${items.length === 0 ? html`<p class="qs-empty">No notifications</p>` : items.map((item) => this.note(item))}</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+View.register("carlos-quick", QuickView);

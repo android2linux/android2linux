@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { Files } from "../src/files.ts";
+
+const withHome = (run: (home: string, files: Files) => void): void => {
+  const home = mkdtempSync(join(tmpdir(), "os-files-"));
+  try {
+    run(home, new Files(home));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+};
+
+describe("files", () => {
+  it("lists folders first, then files, each by name without hidden entries", () => {
+    withHome((home, files) => {
+      mkdirSync(join(home, "zebra"));
+      mkdirSync(join(home, "Alpha"));
+      mkdirSync(join(home, ".hidden-folder"));
+      writeFileSync(join(home, "apple.txt"), "apple");
+      writeFileSync(join(home, "Banana.md"), "# banana");
+      writeFileSync(join(home, "Cherry.PNG"), "png");
+      writeFileSync(join(home, ".secret"), "secret");
+
+      const listing = files.listDir("");
+      assert.equal(listing.path, "");
+      assert.deepEqual(
+        listing.entries.map((entry) => entry.name),
+        ["Alpha", "zebra", "apple.txt", "Banana.md", "Cherry.PNG"],
+      );
+      const alpha = listing.entries[0];
+      assert.equal(alpha?.kind, "folder");
+      assert.equal(alpha?.size, 0);
+      assert.equal(alpha?.type, "Folder");
+      assert.equal(listing.entries[2]?.type, "Text");
+      assert.equal(listing.entries[3]?.type, "Markdown");
+      assert.equal(listing.entries[4]?.type, "PNG image");
+      for (const entry of listing.entries) assert.ok(entry.modified > 0);
+    });
+  });
+
+  it("names types by extension", () => {
+    withHome((home, files) => {
+      const types: Record<string, string> = {
+        "a.png": "PNG image",
+        "a.jpg": "JPEG image",
+        "a.jpeg": "JPEG image",
+        "a.gif": "GIF image",
+        "a.webp": "WebP image",
+        "a.svg": "SVG image",
+        "a.pdf": "PDF document",
+        "a.zip": "ZIP archive",
+        "a.tar": "Tar archive",
+        "a.tgz": "Tar archive",
+        "a.gz": "Archive",
+        "a.xz": "Archive",
+        "a.zst": "Archive",
+        "a.iso": "Disk image",
+        "a.img": "Disk image",
+        "a.qcow2": "Disk image",
+        "a.raw": "Disk image",
+        "a.mp3": "MP3 audio",
+        "a.flac": "FLAC audio",
+        "a.ogg": "Ogg audio",
+        "a.opus": "Opus audio",
+        "a.wav": "WAV audio",
+        "a.m4a": "M4A audio",
+        "a.mp4": "MP4 video",
+        "a.webm": "WebM video",
+        "a.mkv": "MKV video",
+        "a.txt": "Text",
+        "a.md": "Markdown",
+        "a.json": "JSON",
+        "a.html": "HTML document",
+        "a.bin": "File",
+        "noext": "File",
+      };
+      for (const name of Object.keys(types)) writeFileSync(join(home, name), "x");
+      const byName = new Map(files.listDir("").entries.map((entry) => [entry.name, entry.type]));
+      for (const [name, type] of Object.entries(types)) assert.equal(byName.get(name), type, name);
+    });
+  });
+
+  it("makes folders, renames and removes, answering the affected folder", () => {
+    withHome((home, files) => {
+      const made = files.makeDir("Photos");
+      assert.equal(made.path, "");
+      assert.ok(made.entries.some((entry) => entry.name === "Photos" && entry.kind === "folder"));
+
+      const nested = files.makeDir("Photos/2026");
+      assert.equal(nested.path, "Photos");
+      assert.deepEqual(nested.entries.map((entry) => entry.name), ["2026"]);
+
+      writeFileSync(join(home, "Photos", "2026", "a.txt"), "hi");
+      const renamed = files.rename("Photos/2026/a.txt", "b.txt");
+      assert.equal(renamed.path, "Photos/2026");
+      assert.deepEqual(renamed.entries.map((entry) => entry.name), ["b.txt"]);
+      assert.equal(renamed.entries[0]?.size, 2);
+
+      const removed = files.remove("Photos/2026/b.txt");
+      assert.equal(removed.path, "Photos/2026");
+      assert.deepEqual(removed.entries, []);
+
+      const gone = files.remove("Photos");
+      assert.equal(gone.path, "");
+      assert.ok(!gone.entries.some((entry) => entry.name === "Photos"));
+    });
+  });
+
+  it("removes folders with everything inside", () => {
+    withHome((home, files) => {
+      mkdirSync(join(home, "Old", "deep"), { recursive: true });
+      writeFileSync(join(home, "Old", "deep", "a.txt"), "x");
+      const listing = files.remove("Old");
+      assert.deepEqual(listing.entries, []);
+    });
+  });
+
+  it("refuses unsafe paths and names", () => {
+    withHome((home, files) => {
+      writeFileSync(join(home, "a.txt"), "a");
+      writeFileSync(join(home, "b.txt"), "b");
+      assert.throws(() => files.listDir("/etc"), /absolute|outside the home/);
+      assert.throws(() => files.listDir("../x"), /invalid path/);
+      assert.throws(() => files.listDir("a\u0000b"), /invalid path/);
+      assert.throws(() => files.rename("a.txt", "x/y"), /invalid name/);
+      assert.throws(() => files.rename("a.txt", ".."), /invalid name/);
+      assert.throws(() => files.rename("a.txt", "b.txt"), /already exists/);
+      assert.throws(() => files.remove(""), /cannot remove the home folder/);
+      assert.throws(() => files.listDir("a.txt"), /no such folder/);
+      assert.throws(() => files.remove("missing.txt"), /no such file or folder/);
+    });
+  });
+
+  it("refuses a symlink whose real location is outside the home", () => {
+    const outside = mkdtempSync(join(tmpdir(), "os-files-outside-"));
+    try {
+      writeFileSync(join(outside, "secret.txt"), "secret");
+      withHome((home, files) => {
+        symlinkSync(outside, join(home, "escape"), "dir");
+        assert.throws(() => files.listDir("escape"), /outside the home/);
+        assert.throws(() => files.listDir("escape/secret.txt"), /outside the home/);
+        assert.throws(() => files.makeDir("escape/new"), /outside the home/);
+        assert.throws(() => files.remove("escape"), /outside the home/);
+      });
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("places lists only the folders that exist", () => {
+    withHome((home, files) => {
+      mkdirSync(join(home, "Downloads"));
+      mkdirSync(join(home, "Documents"));
+      mkdirSync(join(home, "Pictures"));
+      writeFileSync(join(home, "Music"), "not a folder");
+      const places = files.places();
+      assert.deepEqual(places, [
+        { id: "home", name: "Home", path: "" },
+        { id: "downloads", name: "Downloads", path: "Downloads" },
+        { id: "documents", name: "Documents", path: "Documents" },
+        { id: "pictures", name: "Pictures", path: "Pictures" },
+      ]);
+    });
+  });
+
+  it("reports the storage of the home filesystem", () => {
+    withHome((_home, files) => {
+      const storage = files.storage();
+      assert.ok(storage.total > 0);
+      assert.ok(storage.free > 0);
+      assert.ok(storage.free <= storage.total);
+    });
+  });
+});

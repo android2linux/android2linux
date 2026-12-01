@@ -1,0 +1,58 @@
+{
+  "storage": { "total": 32212254720, "free": 24266645222 },
+  "places": [
+    { "id": "home", "name": "Home", "path": "" },
+    { "id": "downloads", "name": "Downloads", "path": "Downloads" },
+    { "id": "documents", "name": "Documents", "path": "Documents" },
+    { "id": "music", "name": "Music", "path": "Music" },
+    { "id": "pictures", "name": "Pictures", "path": "Pictures" }
+  ],
+  "listings": [
+    {
+      "path": "Downloads",
+      "entries": [
+        { "name": "images", "kind": "folder", "size": 0, "type": "Folder", "offset": 1120 },
+        { "name": "papers", "kind": "folder", "size": 0, "type": "Folder", "offset": 14520 },
+        { "name": "os-sealed-20261121.qcow2", "kind": "file", "size": 633339904, "type": "Disk image", "offset": 42 },
+        { "name": "nixpkgs-master.zip", "kind": "file", "size": 105906176, "type": "ZIP archive", "offset": 56 },
+        { "name": "light-0.3.0.tgz", "kind": "file", "size": 2202009, "type": "Tar archive", "offset": 228 },
+        { "name": "Invoice 2026-11.pdf", "kind": "file", "size": 188416, "type": "PDF document", "offset": 1200 },
+        { "name": "Screenshot 2026-11-21 at 10.44.png", "kind": "file", "size": 1782579, "type": "PNG image", "offset": 236 },
+        { "name": "Weightless.flac", "kind": "file", "size": 50331648, "type": "FLAC audio", "offset": 3140 },
+        { "name": "notes.md", "kind": "file", "size": 6144, "type": "Markdown", "offset": 4620 },
+        { "name": "chromium-policies.json", "kind": "file", "size": 2048, "type": "JSON", "offset": 6180 },
+        { "name": "ubuntu-26.04-desktop-arm64.iso", "kind": "file", "size": 6227702579, "type": "Disk image", "offset": 9240 },
+        { "name": "talk-slides.pdf", "kind": "file", "size": 3355443, "type": "PDF document", "offset": 12180 }
+      ]
+    },
+    {
+      "path": "",
+      "entries": [
+        { "name": "Downloads", "kind": "folder", "size": 0, "type": "Folder", "offset": 42 },
+        { "name": "Documents", "kind": "folder", "size": 0, "type": "Folder", "offset": 900 },
+        { "name": "Music", "kind": "folder", "size": 0, "type": "Folder", "offset": 1400 },
+        { "name": "Pictures", "kind": "folder", "size": 0, "type": "Folder", "offset": 1600 },
+        { "name": "notes.md", "kind": "file", "size": 6144, "type": "Markdown", "offset": 4320 }
+      ]
+    },
+    {
+      "path": "Documents",
+      "entries": [
+        { "name": "Invoice 2026-11.pdf", "kind": "file", "size": 188416, "type": "PDF document", "offset": 1200 },
+        { "name": "talk-slides.pdf", "kind": "file", "size": 3355443, "type": "PDF document", "offset": 12180 }
+      ]
+    },
+    {
+      "path": "Music",
+      "entries": [
+        { "name": "Weightless.flac", "kind": "file", "size": 50331648, "type": "FLAC audio", "offset": 3140 }
+      ]
+    },
+    {
+      "path": "Pictures",
+      "entries": [
+        { "name": "Screenshot 2026-11-21 at 10.44.png", "kind": "file", "size": 1782579, "type": "PNG image", "offset": 236 }
+      ]
+    }
+  ]
+}

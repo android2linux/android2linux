@@ -1,0 +1,167 @@
+/* camera: the Camera app (see apps/camera.js). The viewfinder fills the screen edge to edge under a
+   transparent status bar; the controls sit on a dark band above the navigation bar: the last photo
+   on the left, the shutter as a white ring in the middle, switching cameras dimmed on the right. */
+
+/* On a phone the picture runs under the status bar, which stays transparent over it. */
+[data-size="compact"] .fwin.camera-win {
+  top: calc(-1 * var(--status)) !important;
+  height: calc(100% + var(--status)) !important;
+}
+
+.camera-app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.camera-view {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+/* A soft shade at the top, so the status bar reads on a bright scene. */
+.cam-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 110px;
+  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.camtop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+  pointer-events: none;
+}
+[data-size="compact"] .camera-app .camtop {
+  top: var(--statusbar);
+}
+.camchip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: var(--type-caption);
+  white-space: nowrap;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.camchip svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.camband {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 124px;
+  padding: 0 34px;
+  background: rgba(0, 0, 0, 0.55);
+}
+/* On a phone the band reaches under the floating navigation bar, which stays transparent. */
+[data-size="compact"] .camera-app .camband {
+  height: calc(124px + var(--navbar-clear));
+  padding-bottom: var(--navbar-clear);
+}
+
+.lastshot {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: #333 center / cover no-repeat;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+.lastshot.filled {
+  background-color: transparent;
+}
+
+.shutter {
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 5px #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.shutter i {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 120ms ease;
+}
+.shutter:active i,
+.shutter.pressed i {
+  transform: scale(0.82);
+}
+
+.camside {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+.camside:disabled {
+  background: transparent;
+  opacity: 0.35;
+  cursor: default;
+}
+.camside svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 300ms ease;
+}
+.camside.turning svg {
+  transform: rotate(180deg);
+}
+
+.camtoast {
+  position: absolute;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font: var(--type-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-size="compact"] .camera-app .camtoast {
+  bottom: calc(150px + var(--navbar-clear));
+}

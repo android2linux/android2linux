@@ -1,0 +1,158 @@
+// The design system canvas: the language of design/GUIDELINES.md drawn as boards. Every board is
+// built from tokens.mjs and kit.mjs, the same parts the desktop and mobile canvases compose.
+import { apps, palette, themes, type, space } from "./tokens.mjs";
+import * as k from "./kit.mjs";
+
+const { icon, appIcon, tile, pivots, navPane, commandBar, button, field, toggle, slider, progress, listRow, listHead, window, taskbar, statusBar, navbar, notification, quickToggle } = k;
+
+// The boards that explain: a heading, then the content; the board's own ground.
+const docCss = `
+.doc { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; gap: 40px; }
+.doc > header .eyebrow { color: var(--accent-text); }
+.doc > header h1 { margin: 10px 0 0; font: 200 56px/1.05 var(--font); letter-spacing: -0.03em; }
+.doc > header p { margin: 14px 0 0; max-width: 980px; color: var(--text2); font-size: 17px; line-height: 1.5; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.cell .eyebrow { margin-bottom: 14px; }
+.sw { display: flex; flex-direction: column; justify-content: flex-end; height: 92px; padding: 10px; font-size: 12px; }
+.sw b { font-weight: 600; font-size: 13px; }
+.spec { font: 12px/1.4 var(--mono); color: var(--text3); }
+`;
+
+const doc = (eyebrow, title, lead, content) => `<div class="doc"><header><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ""}</header>${content}</div>`;
+
+export default (tokensCss) => {
+  const B = (file, title, w, h, body, note, extra = {}) => ({ file, title, w, h, note, html: k.board({ title, tokensCss, body, css: docCss + (extra.css ?? ""), bodyClass: extra.bodyClass ?? "" }) });
+
+  // ── Principles ──
+  const principles = [
+    ["One OS, three sizes", "Every concept exists at every size. A size changes density and placement, never names, order or behaviour."],
+    ["Content first, chrome last", "Words, pictures and the page carry the interface. Chrome is solid, flat and quiet."],
+    ["Square and solid", "Square corners, solid colour, no gradients the system draws. No outlines: areas part by surface, and only what floats has a shadow."],
+    ["Type is the hierarchy", "A place is named in big light words; a label is a small capital eyebrow. Size and weight do what boxes would."],
+    ["Live and honest", "A tile shows its app's real state. Nothing is drawn the system cannot back."],
+    ["The web is the platform", "The browser is a first-class app; a site can be pinned beside the apps."],
+    ["Calm security", "Sealed, and says so plainly. A site gets nothing until the person allows it; what was blocked is counted, quietly."],
+  ];
+  const principlesBoard = B("Principles.dc.html", "The seven principles", 1600, 840, doc("The design language", "Seven principles", "What every screen in carlOS keeps, on a phone and on a desktop. When two of them pull apart, the first wins.",
+    `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px 32px">${principles.map(([t, d], i) => `<div style="padding:22px;background:var(--surface);min-height:230px"><div class="display" style="font-size:44px;color:var(--accent)">${i + 1}</div><div class="title" style="margin:14px 0 8px">${t}</div><div class="t2" style="font-size:14px;line-height:1.5">${d}</div></div>`).join("")}
+    <div style="padding:22px;background:var(--accent);min-height:230px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end"><div class="title">design/GUIDELINES.md</div><div style="font-size:14px;opacity:.85;margin-top:6px">holds these words; tokens.mjs holds the values; kit.mjs draws the parts.</div></div></div>`),
+    "The principles are ordered: when two pull apart, the earlier one wins. 'Square and solid' is the one most easily broken by habit: no 1 px borders, no gradients on system surfaces.");
+
+  // ── Size classes: Files at each size ──
+  const filesRows = [
+    { kind: "folder", name: "images", sub: "Folder · 24 items", cells: ["Yesterday, 18:40", "Folder", ""] },
+    { kind: "disk", name: "os-sealed-20261121.qcow2", sub: "Disk image · 604 MB · today", cells: ["Today, 14:12", "Disk image", "604 MB"], sel: true },
+    { kind: "archive", name: "nixpkgs-master.zip", sub: "ZIP archive · 101 MB · today", cells: ["Today, 13:58", "ZIP archive", "101 MB"] },
+    { kind: "pdf", name: "Invoice 2026-11.pdf", sub: "PDF · 184 KB · yesterday", cells: ["Yesterday, 09:21", "PDF document", "184 KB"] },
+    { kind: "image", name: "Screenshot 2026-11-21.png", sub: "PNG image · 1.7 MB · today", cells: ["Today, 10:44", "PNG image", "1.7 MB"], thumb: "../assets/wallpaper-dawn.png" },
+    { kind: "audio", name: "Night Lines.flac", sub: "FLAC audio · 48 MB · 19 Nov", cells: ["19 Nov 2026", "FLAC audio", "48 MB"] },
+    { kind: "text", name: "notes.md", sub: "Markdown · 6 KB · 18 Nov", cells: ["18 Nov 2026", "Markdown", "6 KB"] },
+  ];
+  const places = [{ items: [{ icon: "home", text: "Home" }, { icon: "download", text: "Downloads", on: true }, { icon: "doc", text: "Documents" }, { icon: "music", text: "Music" }, { icon: "image", text: "Pictures" }] }];
+  const cmds = [{ icon: "plus", text: "New folder", primary: true }, { icon: "notes", text: "Rename" }, { icon: "folder", text: "Move" }, { icon: "x", text: "Delete" }];
+  const frameLabel = (cls, size) => `<div style="margin-bottom:14px"><div class="eyebrow" style="color:var(--accent-text)">${cls}</div><div class="caption">${size}</div></div>`;
+  const compactFiles = `<div style="position:relative;width:390px;height:844px;background:var(--ground);overflow:hidden;padding-bottom:var(--navbar-clear)" class="col">${statusBar()}<div style="padding:4px 16px 0"><div class="eyebrow">Files</div>${pivots(["downloads", "documents", "music"], 0, 'style="font-size:34px;margin-top:2px"')}</div><div class="caption" style="padding:12px 16px">home › downloads · 10 items</div><div class="rows grow">${filesRows.map((r) => listRow({ ...r, rich: true })).join("")}</div>${commandBar(cmds.map((c) => ({ ...c, text: c.text.replace("New folder", "new") })), { touch: true })}${navbar()}</div>`;
+  const mediumFiles = `<div style="position:relative;width:1024px;height:768px;background:var(--surface);overflow:hidden;display:grid;grid-template-columns:240px 1fr;grid-template-rows:44px 1fr 84px">${statusBar({ style: "grid-column:1/-1;background:var(--bar)" })}${navPane([{ label: "Places", items: places[0].items }], 'style="grid-row:2/4"')}<div class="col" style="min-height:0"><div style="padding:18px 24px 6px"><div class="headline">downloads</div><div class="caption" style="margin-top:4px">home › downloads · 10 items</div></div><div class="rows">${filesRows.map((r) => listRow({ ...r, rich: true })).join("")}</div></div>${commandBar(cmds, { touch: true })}</div>`;
+  const expandedFiles = `<div style="position:relative;width:1280px;height:800px">${window({ app: "files", title: "Downloads", box: [0, 0, 1280, 800], body: `${commandBar(cmds, { trailing: [{ icon: "list", text: "Sort" }, { icon: "gridview", text: "View" }] })}<div class="row" style="gap:8px;padding:10px 12px">${icon("left", 17)}${icon("right", 17, 'style="opacity:.4"')}${field({ icon: "", value: "Home › Downloads", extra: 'style="flex:1"' })}${field({ text: "Search Downloads", extra: 'style="width:260px"' })}</div><div class="grow" style="display:grid;grid-template-columns:230px 1fr;min-height:0">${navPane([{ label: "Places", items: places[0].items }])}<div style="--cols:1fr 170px 140px 90px">${listHead(["Name", "Date modified", "Type", "Size"])}<div class="rows">${filesRows.map((r) => listRow(r)).join("")}</div></div></div><div class="row caption" style="gap:20px;height:28px;padding:0 16px;background:var(--chrome)"><span>10 items</span><span>1 selected, 604 MB</span></div>` })}</div>`;
+  const sizesBoard = B("SizeClasses.dc.html", "One app at three sizes: Files", 2960, 1240,
+    `<div class="doc" style="gap:30px"><header><div class="eyebrow">Size classes</div><h1>One app, three sizes</h1><p>The same places in the same order, the same commands, the same rows. Compact puts places in pivots and commands under the thumb; Medium turns pivots into the nav pane; Expanded is a window with commands under its title and the rows in columns.</p></header>
+    <div class="row" style="align-items:flex-start;gap:72px"><div>${frameLabel("Compact", "under 600 px · phones · 390 × 844")}${compactFiles}</div><div>${frameLabel("Medium", "600 to 1199 px · tablets · 1024 × 768")}${mediumFiles}</div><div>${frameLabel("Expanded", "1200 px and up · a window on a desktop · here 1280 × 800")}${expandedFiles}</div></div></div>`,
+    "The anchor of the language. Downloads is the same place, the selection the same row, the four commands the same four; only where they sit and how dense they are changes. A window takes the class of its own width: a narrow Files window lays out as Medium.");
+
+  // ── The concepts map ──
+  const concepts = [
+    ["Start", "Home screen of tiles, four columns", "Full screen, groups across", "A panel over the desktop: apps by letter, tiles"],
+    ["System bar", "Status bar on top; the navigation bar below: Apps, Home, Back", "Status bar, taskbar", "The taskbar: Start, search, apps, tray, clock"],
+    ["Search", "In Start's dock row", "In the taskbar", "In the taskbar"],
+    ["App", "Full screen", "Full screen, or half", "A window you move and resize"],
+    ["Places", "Pivots, swiped", "Nav pane in landscape", "Nav pane on the left"],
+    ["Commands", "Circles at the bottom, then More", "At the bottom", "Flat buttons under the title"],
+    ["Flyout", "A sheet from the bottom", "Anchored to its control", "Anchored to its control"],
+    ["Quick settings", "Pulled down from the top", "Pulled down, or the tray", "A flyout from the tray"],
+    ["Dialog", "Full width at the bottom", "Centred, 480 px", "Centred, 480 px"],
+    ["Switching", "One app; the switcher", "Two side by side", "Windows and the taskbar"],
+    ["Browser address", "At the bottom", "At the top", "At the top, under the tabs"],
+    ["Browser tabs", "A page of cards", "A strip at the top", "A strip in the title bar"],
+  ];
+  const conceptsBoard = B("Concepts.dc.html", "The concepts at each size", 1600, 1100, doc("The anchor", "Concepts, at each size", "Each row is one concept with one name, used in code and on screen. The columns say where it sits; nothing else changes.",
+    `<div style="display:grid;grid-template-columns:220px repeat(3,1fr);font-size:14.5px">${["", "Compact", "Medium", "Expanded"].map((h) => `<div class="eyebrow" style="padding:0 16px 12px">${h}</div>`).join("")}${concepts.map((r, i) => r.map((c, j) => `<div style="padding:13px 16px;background:${i % 2 ? "transparent" : "var(--surface)"};${j === 0 ? "font-weight:600" : "color:var(--text2)"}">${c}</div>`).join("")).join("")}</div>`),
+    "The words in the first column are the names in code and in the shell: a 'flyout' is a flyout in windows.js and on the phone, where it happens to be a sheet.");
+
+  // ── Colour ──
+  const ramp = (theme) => ["ground", "bar", "pane", "surface", "chrome", "raised", "hover", "field"].map((r) => `<div class="sw" style="background:${themes[theme][r]};color:${themes[theme].text}"><b>${r}</b><span class="spec">${themes[theme][r]}</span></div>`).join("");
+  const colourBoard = B("Colour.dc.html", "Colour: surfaces, text, accent, apps", 1600, 920, doc("Colour", "Surfaces rise; one accent", "Night is the default and Day has the same roles. Surfaces step lighter as they rise. One accent marks the one thing that matters on a screen. Each app owns one solid colour.",
+    `<div class="grid2"><div class="cell"><div class="eyebrow">Night · surfaces</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${ramp("night")}</div></div><div class="cell"><div class="eyebrow">Day · surfaces</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${ramp("day")}</div></div></div>
+    <div class="grid3"><div class="cell"><div class="eyebrow">Text</div>${["text", "text2", "text3"].map((t) => `<div style="font-size:20px;color:${themes.night[t]};padding:6px 0">${t} <span class="spec">${themes.night[t]}</span></div>`).join("")}</div>
+    <div class="cell"><div class="eyebrow">Accent and signals</div><div class="row" style="gap:6px">${["accent", "accentSoft", "secure", "warning", "danger"].map((t) => `<div class="sw" style="flex:1;background:${themes.night[t]};color:#fff"><b>${t}</b></div>`).join("")}</div><div class="caption" style="margin-top:10px">The accent is the person's choice; blue until they choose.</div></div>
+    <div class="cell"><div class="eyebrow">App colours</div><div class="row" style="gap:10px;flex-wrap:wrap">${Object.keys(apps).map((a) => `<div class="col" style="align-items:center;gap:6px;width:62px">${appIcon(a, 48)}<span class="caption">${apps[a].name}</span></div>`).join("")}</div></div></div>
+    <div class="cell"><div class="eyebrow">Tile palette</div><div style="display:grid;grid-template-columns:repeat(13,1fr);gap:6px">${Object.entries(palette).map(([n, v]) => `<div class="sw" style="background:${v};color:#fff;height:80px"><b>${n}</b><span class="spec" style="color:#fffa">${v}</span></div>`).join("")}</div></div>`),
+    "Contrast: body text keeps 4.5:1 against what it sits on, large text and icons 3:1. text3 is for captions on ground and surface only, never on raised.");
+
+  // ── Type ──
+  const typeBoard = B("Type.dc.html", "Type: one family, seven roles", 1600, 1050, doc("Type", "Seven roles, one family", "Selawik, Microsoft's open twin of Segoe UI, for Latin, Greek and Cyrillic; Noto Sans, which ships with the system, for every other script. Places are named in light, large words; labels in small capitals.",
+    `<div style="display:grid;grid-template-columns:200px 1fr 220px;gap:18px 32px;align-items:baseline">${Object.entries(type).map(([role, s]) => {
+      const [px, w, lh, tr] = s.expanded;
+      const sample = { display: "14:32", headline: "downloads", title: "Storage and the data partition", body: "A site gets nothing until you allow it. You can change this later in Settings.", label: "New folder", caption: "Disk image · 604 MB · today", eyebrow: "Places" }[role];
+      return `<div class="eyebrow" style="color:var(--text)">${role}</div><div style="font:${w} ${px}px/${lh} var(--font);letter-spacing:${tr};${role === "eyebrow" ? "text-transform:uppercase;" : ""}">${sample}</div><div class="spec">${s.compact[0]} / ${px} px · ${w}${tr !== "0" ? ` · ${tr}` : ""}</div>`;
+    }).join("")}</div>`),
+    "Sizes are Compact / Expanded. Pivots and page titles are lowercase words; names of things keep their own case. Body grows to 15 px on touch, where it is read at arm's length.");
+
+  // ── Layout ──
+  const spaceBoard = B("Layout.dc.html", "Layout: the 4 px unit, the tile grid, targets", 1600, 1050, doc("Layout", "A 4 px unit and the tile grid", "Spacing steps by 4. Tiles share one gap on every size; their unit is a quarter of a phone's width, 120 px on a tablet, 92 px in the desktop's Start.",
+    `<div class="grid2"><div class="cell"><div class="eyebrow">Spacing</div>${space.slice(1).map((v) => `<div class="row" style="gap:16px;height:30px"><span class="spec" style="width:48px">${v}</span><span style="height:14px;width:${v * 4}px;background:var(--accent)"></span></div>`).join("")}<div class="eyebrow" style="margin-top:28px">Targets and rows</div><div class="row" style="gap:16px;align-items:flex-end"><div class="col" style="align-items:center;gap:8px"><span style="width:44px;height:44px;background:var(--raised)"></span><span class="caption">44 touch</span></div><div class="col" style="align-items:center;gap:8px"><span style="width:32px;height:32px;background:var(--raised)"></span><span class="caption">32 pointer</span></div><div class="col" style="gap:8px"><span style="width:240px;height:56px;background:var(--raised)"></span><span class="caption">a row: 56 touch, 64 rich, 44 pointer</span></div></div></div>
+    <div class="cell"><div class="eyebrow">Tiles: 1×1, 2×1, 2×2 on a phone (4 columns)</div><div style="width:358px;--tile-gap:6px"><div class="tiles" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:85px">${tile({ size: "s4", app: "music", cover: "c11", live: { eyebrow: "Now playing", big: "Night Lines", lines: ["The Static Field"] } })}${tile({ size: "s2", app: "calendar", live: { big: "21", lines: ["Dentist · 16:00"] } })}${tile({ app: "files", count: 3 })}${tile({ app: "settings" })}${tile({ size: "s2", app: "browser", live: { big: "4 tabs", lines: ["Linux – Wikipedia"] } })}${tile({ app: "photos", photo: "../assets/wallpaper-dawn.png" })}${tile({ app: "terminal" })}</div></div><div class="caption" style="margin-top:14px">Name 8 px from the bottom-left; a count at the bottom-right; live content to the right of the glyph on a wide tile, over a picture on a large one.</div></div></div>`),
+    "The phone's tile unit is computed (a quarter of the width minus the gaps) so Start fills any phone edge to edge; the tablet and desktop units are fixed.");
+
+  // ── Elevation and states ──
+  const level = (n, label, shadow, w = 200, bg = "var(--surface)") => `<div class="col" style="gap:12px"><div style="width:${w}px;height:120px;background:${bg};box-shadow:${shadow};display:flex;align-items:flex-end;padding:14px"><span class="display" style="font-size:40px">${n}</span></div><div class="label">${label}</div></div>`;
+  const elevationBoard = B("Elevation.dc.html", "Elevation and states", 1600, 820, doc("Depth", "No outlines; only floating things cast a shadow", "Inside a surface, areas part by a change of surface. Height is shown by a shadow, and five levels cover everything. The focus ring is the one outline the system draws.",
+    `<div class="grid2" style="gap:24px"><div style="background:${themes.day.ground};color:${themes.day.text};padding:36px 32px"><div class="eyebrow" style="color:${themes.day.text2};margin-bottom:22px">Day: the shadow carries the height</div><div class="row" style="gap:22px;align-items:flex-start">${[0, 1, 2, 3, 4].map((n) => level(n, ["Inside", "Bars", "Windows", "Flyouts", "Dialogs"][n], n ? themes.day[`shadow${n}`] : "none", 100, "#fff")).join("")}</div></div><div style="background:${themes.night.ground};padding:36px 32px;box-shadow:inset 0 0 0 9999px rgba(255,255,255,0.0)"><div class="eyebrow" style="margin-bottom:22px">Night: one step lighter as well</div><div class="row" style="gap:22px;align-items:flex-start">${[0, 1, 2, 3, 4].map((n) => level(n, ["Inside", "Bars", "Windows", "Flyouts", "Dialogs"][n], n ? themes.night[`shadow${n}`] : "none", 100, [themes.night.ground, themes.night.bar, themes.night.surface, themes.night.chrome, themes.night.raised][n])).join("")}</div></div></div>
+    <div class="eyebrow">States</div><div class="row" style="gap:28px;align-items:flex-start">${[["Rest", ""], ["Hover", "background:var(--hover)"], ["Pressed", "background:var(--hover);transform:scale(.97)"], ["Focus", "box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--accent)"], ["Disabled", "opacity:.4"]].map(([n, st]) => `<div class="col" style="gap:10px;align-items:flex-start"><span class="btn" style="${st}">${icon("folder", 16)}Move to</span><span class="caption">${n}</span></div>`).join("")}<div class="col" style="gap:10px;width:360px"><div style="--cols:1fr">${listRow({ kind: "disk", name: "os-sealed-20261121.qcow2", sel: true })}</div><span class="caption">Selected in a list: accent at 20%, a 4 px bar</span></div><div class="col" style="gap:10px"><div style="width:92px;height:92px">${tile({ app: "files", sel: true }).replace('class="tile s1', 'style="width:92px;height:92px" class="tile s1')}</div><span class="caption">Selected item: a frame inside</span></div></div>`),
+    "On Night a shadow barely shows, so a floating surface is also one step lighter (bar, surface, chrome, raised). Pressed is a sink (scale 0.97, 100 ms), not a colour. Focus shows for the keyboard only. A window loses its shadow when maximised: it is no longer floating.");
+
+  // ── Components ──
+  const comp = (name, desc, body, implName) => `<div class="cell" style="background:var(--surface);padding:22px;display:flex;flex-direction:column;gap:14px"><div><div class="title">${name}</div><div class="caption" style="margin-top:4px">${desc}</div></div><div>${body}</div><div class="spec">${implName}</div></div>`;
+  const componentsBoard = B("Components.dc.html", "Components: navigation and commands", 1600, 1250, doc("Components", "Navigation and commands", "Each part has a touch form and a pointer form. The pair is one component: the shell picks the form from the size class.",
+    `<div class="grid2" style="gap:24px">
+    ${comp("Places: pivots ↔ nav pane", "Compact: words across the top, swiped. Medium and Expanded: the pane.", `<div class="row" style="gap:24px;align-items:flex-start"><div style="width:330px;overflow:hidden">${pivots(["downloads", "documents", "music"], 0, 'style="font-size:30px"')}</div><div style="width:200px">${navPane(places)}</div></div>`, "pivots() ↔ navPane()")}
+    ${comp("Commands: circles ↔ flat row", "Touch: up to four circles with labels at the bottom, then More. Pointer: labelled buttons under the title, the primary first.", `<div style="width:620px">${commandBar(cmds, { touch: true })}</div><div style="margin-top:12px">${commandBar(cmds, { trailing: [{ icon: "gridview", text: "View" }] })}</div>`, "commandBar({ touch })")}
+    ${comp("System bar: status bar, navigation bar ↔ taskbar", "Compact: the status bar on top and the navigation bar floating 12 px in. Medium and Expanded: the status bar and the taskbar.", `<div style="width:390px;background:var(--bar)">${statusBar()}</div><div style="position:relative;height:96px;margin-top:12px;width:390px;background:var(--ground);overflow:hidden">${navbar()}</div><div class="caption" style="margin-top:6px;width:390px">Apps, Home, Back; 52 px tall, 12 px in, solid raised with the level 1 shadow. With the keyboard up, Back is a chevron down.</div><div style="position:relative;height:52px;margin-top:12px;width:700px;overflow:hidden">${taskbar({ running: ["browser"], on: "files" })}</div>`, "statusBar() ↔ taskbar(); navbar() on Compact")}
+    ${comp("Window", "Expanded only: an app's surface. Title bar with the app's icon and name, caption buttons at the right; level 2.", `<div style="position:relative;height:150px">${window({ app: "settings", title: "Settings", box: [0, 0, 620, 150], body: `<div style="padding:16px" class="t2">The app's content, its nav pane and its command row.</div>` })}</div>`, "window()")}
+    ${comp("Fields", "Search and address: a well, an icon, the value; 48 px on touch, 36 with a pointer.", `<div class="col" style="gap:10px">${field({ text: "Search apps, files and the web", touch: true })}${field({ icon: "lock", value: "github.com/NixOS/nixpkgs", trailing: '<span class="badge">' + icon("shield", 13) + "12</span>" })}</div>`, "field()")}
+    ${comp("Buttons, toggles, sliders, progress", "Primary in the accent; everything else on raised or flat.", `<div class="row" style="gap:10px;flex-wrap:wrap">${button("Allow", { primary: true })}${button("Don't allow")}${button("Sort", { icon: "list", flat: true })}${toggle(true)}${toggle(false)}</div><div style="margin-top:14px;width:420px" class="col">${slider(62, "volume")}<div style="height:12px"></div>${progress(40)}</div>`, "button() toggle() slider() progress()")}
+    </div>`),
+    "Every component here is a function in design/system/kit.mjs with the same name the shell's code uses; a change to a component changes every screen that uses it.");
+
+  const content2 = B("Components2.dc.html", "Components: content and feedback", 1600, 1480, doc("Components", "Content and feedback", "Rows, tiles, notifications and the floating surfaces.",
+    `<div class="grid2" style="gap:24px">
+    ${comp("Rows: rich ↔ detail", "Touch: the kind as a square, the name, a line under it. Pointer: columns.", `<div class="rows" style="width:390px;background:var(--ground)">${filesRows.slice(0, 3).map((r) => listRow({ ...r, rich: true })).join("")}</div><div style="--cols:1fr 150px 120px 70px;margin-top:12px;background:var(--ground)">${listHead(["Name", "Modified", "Type", "Size"])}${filesRows.slice(0, 3).map((r) => listRow(r)).join("")}</div>`, "listRow({ rich })")}
+    ${comp("Tiles", "1×1, 2×1, 2×2; an app's colour and glyph, a site's brand, or live content.", `<div class="tiles" style="grid-template-columns:repeat(6,92px);grid-auto-rows:92px">${tile({ size: "s2", app: "browser", live: { big: "4 tabs", lines: ["Linux – Wikipedia"] } })}${tile({ app: "files", count: 12 })}${tile({ bg: "#f4f4f2", text: "W", textStyle: "font:400 44px Georgia,serif;color:#000", ink: true, name: "Wikipedia" })}${tile({ bg: "#24292f", g: "github", name: "GitHub" })}${tile({ bg: "#ff6600", text: "Y", textStyle: "font-size:40px", name: "Hacker News" })}${tile({ size: "s2", app: "calendar", live: { big: "21", lines: ["Dentist · 16:00"] } })}${tile({ size: "s2", app: "music", cover: "c11", live: { eyebrow: "Now playing", big: "Night Lines" } })}</div>`, "tile()")}
+    ${comp("Notifications", "What happened and where it went, one line each.", `<div class="col" style="gap:6px;width:440px">${notification({ kind: "teal", i: "download", title: "nixpkgs-master.zip downloaded", sub: "101 MB · Home › Downloads" })}${notification({ kind: "cobalt", i: "shield", title: "1,284 requests blocked today", sub: "Ads and trackers, by host" })}</div>`, "notification()")}
+    ${comp("Quick settings", "Toggles that say what they are on; accent when on.", `<div style="display:grid;grid-template-columns:repeat(4,96px);grid-auto-rows:82px;gap:6px">${quickToggle({ i: "wifi", text: "Home-5G", on: true })}${quickToggle({ i: "bluetooth", text: "Bluetooth" })}${quickToggle({ i: "moon", text: "Do not disturb" })}${quickToggle({ i: "shield", text: "Blocking", on: true })}</div>`, "quickToggle()")}
+    ${comp("Flyout ↔ sheet", "A panel from a control: anchored on a pointer, up from the bottom on a phone. Level 3.", `<div style="position:relative;height:170px"><div class="flyout" style="left:0;top:0;width:300px;padding:14px"><div class="label" style="font-weight:600;margin-bottom:10px">Downloads</div>${notification({ kind: "violet", i: "archive", title: "nixpkgs-master.zip", sub: "62 of 101 MB · 4 s left" })}</div><div style="position:absolute;left:340px;top:0;width:240px;height:170px;background:var(--ground);overflow:hidden"><div class="sheet" style="height:110px;padding:14px"><div class="label" style="font-weight:600">Downloads</div><div class="caption">Up from the bottom</div></div></div></div>`, "flyout")}
+    ${comp("Dialog", "A question that blocks: the title says what, the buttons say what they do. Level 4.", `<div style="position:relative;height:170px;background:var(--surface)"><div class="scrim"></div><div class="dialog" style="left:40px;top:18px;width:420px"><div class="title">Delete “notes.md”?</div><div class="caption" style="margin:8px 0 18px">It goes straight away; there is no trash yet.</div><div class="row" style="gap:8px;justify-content:flex-end">${button("Cancel")}${button("Delete", { primary: true })}</div></div></div>`, "dialog")}
+    </div>`),
+    "Words in dialogs say what the button does ('Delete', not 'OK'). A notification names the thing and where it went.");
+
+  // ── Icons and identity ──
+  const iconNames = ["globe", "folder", "music", "settings", "terminal", "notes", "image", "home", "download", "doc", "search", "plus", "x", "left", "right", "down", "chevron", "apps", "square", "reload", "lock", "shield", "wifi", "battery", "volume", "bell", "moon", "sun", "bluetooth", "list", "gridview", "disk", "archive", "clock", "user", "disc", "heart", "shuffle", "prev", "next", "pause", "repeat", "calendar", "mail", "more", "power", "grid", "sidebar", "star"];
+  const iconsBoard = B("Icons.dc.html", "Icons and app identity", 1600, 1000, doc("Icons", "One stroke, one colour", "A stroked set on a 24 px grid, 1.8 px lines with round ends, drawn by the system: no icon font, nothing from the network. An app's icon is its glyph in white on its colour.",
+    `<div style="display:grid;grid-template-columns:repeat(16,1fr);gap:10px">${iconNames.map((n) => `<div class="col" style="align-items:center;gap:8px;padding:14px 0;background:var(--surface)">${icon(n, 24)}<span class="spec" style="font-size:10px">${n}</span></div>`).join("")}</div>
+    <div class="row" style="gap:40px;align-items:flex-end">${[96, 64, 48, 32, 20].map((px) => `<div class="col" style="align-items:center;gap:8px">${appIcon("files", px)}<span class="caption">${px}</span></div>`).join("")}<div class="t2" style="max-width:520px;font-size:14px;line-height:1.5">The glyph takes half the tile at every size. Square tiles, no rounding, no gloss, no outline: on a dark ground the colour carries the edge, on a light one a level-1 shadow does.</div></div>`),
+    "The shell draws these from web/ui/icons.js; the canvases from design/system/icons.mjs. Both carry the same path data.");
+
+  // ── Motion ──
+  const motionBoard = B("Motion.dc.html", "Motion: where things come from", 1600, 900, doc("Motion", "Things move to say where they come from", "A surface enters by sliding 24 px from its origin and fading in, 250 ms, ease-out, and leaves in 150 ms. A state change takes 150 ms. With reduced motion set, everything fades instead.",
+    `<div class="grid3">${[["Start", "rises from the taskbar's Start button (Expanded) or Home in the navigation bar (Compact)", "translateY(24px)"], ["A window", "grows from its taskbar slot when opened or restored", "scale(.94)"], ["A flyout", "drops from its control, 24 px", "translateY(-24px)"], ["A tile", "turns over to show new live content", "perspective(400px) rotateX(40deg)"], ["A pivot", "slides the content sideways with the words", "translateX(48px)"], ["A dialog", "fades in over the scrim, no slide", "none"]].map(([t, d, tr]) => `<div style="background:var(--surface);padding:22px;height:210px;position:relative;overflow:hidden"><div class="title">${t}</div><div class="caption" style="margin-top:6px;max-width:300px">${d}</div><div style="position:absolute;right:28px;bottom:26px;width:120px;height:70px;background:var(--accent);opacity:.35;transform:${tr}"></div><div style="position:absolute;right:28px;bottom:26px;width:120px;height:70px;background:var(--accent)"></div></div>`).join("")}</div>`),
+    "Durations and the curve live in tokens.mjs (motion); the shell reads them as --motion-*.");
+
+  return {
+    title: "carlOS · the design system",
+    bands: [
+      { title: "The language", date: "Nov 21", note: "What the system is made of and why: the principles, the three size classes with one app drawn at each, and the concepts every size shares, named the way the code names them. design/GUIDELINES.md is the written form.", boards: [principlesBoard, sizesBoard, conceptsBoard] },
+      { title: "Foundations", date: "Nov 21", note: "The values, all from design/system/tokens.mjs: colour (Night and Day, one accent, the app colours), type (seven roles of Selawik, Noto Sans for the other scripts), layout (the 4 px unit and the tile grid), depth (no outlines, five levels) and motion.", boards: [colourBoard, typeBoard, spaceBoard, elevationBoard, motionBoard] },
+      { title: "Components", date: "Nov 21", note: "The parts every screen is built from, each with its touch and pointer forms, from design/system/kit.mjs. The desktop and mobile canvases use nothing else.", boards: [componentsBoard, content2, iconsBoard] },
+    ],
+  };
+};

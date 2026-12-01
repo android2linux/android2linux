@@ -1,0 +1,32 @@
+#!/bin/sh
+# scripts/compare/prepare-ubuntu: make ~/VMs/compare/ubuntu.qcow2 once, on the Mac: Ubuntu 26.04's
+# arm64 cloud image grown to 20 GiB, and a first boot (cloud-init, user-data beside this script)
+# that installs the desktop and Chrome and powers off. Later runs boot copies of it.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+dir="$HOME/VMs/compare"
+mkdir -p "$dir"
+cd "$dir"
+
+[ -f key ] || ssh-keygen -q -t ed25519 -N "" -f key
+[ -f base.img ] || curl -fL -o base.img https://cloud-images.ubuntu.com/releases/26.04/release/ubuntu-26.04-server-cloudimg-arm64.img
+
+rm -f ubuntu.qcow2
+qemu-img convert -O qcow2 base.img ubuntu.qcow2
+qemu-img resize -q ubuntu.qcow2 20G
+
+rm -rf seed seed.iso
+mkdir seed
+sed "s|@KEY@|$(cat key.pub)|" "$here/user-data" > seed/user-data
+printf 'instance-id: ubuntu-compare\nlocal-hostname: ubuntu\n' > seed/meta-data
+hdiutil makehybrid -quiet -iso -joliet -default-volume-name cidata -o seed.iso seed
+
+echo "installing (the VM powers off when done; up to an hour)"
+qemu-system-aarch64 -machine virt -accel hvf -cpu host -smp 4 -m 4096 \
+  -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd \
+  -drive if=virtio,format=qcow2,file=ubuntu.qcow2 \
+  -drive if=virtio,format=raw,file=seed.iso,readonly=on \
+  -device virtio-gpu-pci -display none \
+  -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
+  -serial file:install.log
+grep -q "Cloud-init .* finished" install.log && echo "installed: $dir/ubuntu.qcow2" || { echo "cloud-init did not finish; see $dir/install.log"; exit 1; }
