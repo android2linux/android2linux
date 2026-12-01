@@ -12,3 +12,15 @@ hosts.merged
 stevenblack.hosts
 # Logs from flashing or devices
 *.log
+
+# carlOS: build output, dependencies and notes about your own machines
+result
+result-*
+node_modules/
+.light/
+.deployed/
+dist/
+__pycache__/
+boot-check/
+design/renders/
+CLAUDE.local.md

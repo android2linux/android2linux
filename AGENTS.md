@@ -1,0 +1,45 @@
+# Working on carlOS
+
+carlOS is a phone OS on Linux, and this repository is also where the guides for putting Linux on a
+phone live. `README.md` maps the folders; `PLAN.md` is what is being built and why,
+`measurements.md` what it costs, `design/GUIDELINES.md` how it looks. The interface is built on
+[Light](https://github.com/alantriesagain/lightstart), checked out beside this repository
+(`../light`); its own `AGENTS.md` covers it.
+
+Notes about your own machines (hosts, paths, devices) go in `CLAUDE.local.md` at the repository's
+root, which git ignores. Never put a password, a key, a token or a PIN in a file, a command or a
+commit.
+
+## The areas
+
+| Area | Folder | Checked with |
+|---|---|---|
+| The interface (a Light app) | `shell/app/` | `pnpm test`, `pnpm typecheck`, `pnpm check`; `npx light serve` and `?backend=demo` for the page in a tab |
+| The backend (Chromium, the system) | `shell/` | `pnpm test` (headless Chromium), `pnpm typecheck` |
+| carlOS on a postmarketOS phone | `phone/` | `phone/build.sh`, then `phone/smoke.sh` on the phone (an ssh host alias named `phone`) |
+| carlOS's images | `nixos/`, `pkgs/`, `kernel/`, `scripts/` | `scripts/builder build <image>`, `scripts/boot-check.py` |
+| The website | `website/` | `pnpm test:e2e`; `scripts/deploy.sh` publishes it |
+| The design | `design/` | `light design:build` from the root renders the canvases |
+| Guides, phones, apps, the skill | `skills/android2linux/`, `phones/`, `apps/` | `CONTRIBUTING.md` |
+
+`shell/app/PORTING.md` holds the interface's rules: logic in `src/lib/` with node tests, state and
+behaviour in controllers, drawing in views with `html` templates, `lc-*` components where one fits.
+
+## Building
+
+- The interface and the backend build anywhere with Node and pnpm.
+- The phone's backend cross-compiles for aarch64 with scriptc and zig; `phone/build.sh` runs that on
+  a Mac (`CARLOS_MAC=user@host`), in a clone of its own.
+- The images are arm64 NixOS, built by `scripts/builder` in a Linux builder VM on a Mac
+  (`darwin/workshop.nix` is that Mac's nix-darwin configuration). A sealed image is signed with
+  carlOS's Secure Boot keys (`scripts/make-keys` makes a set): the private keys never enter the
+  repository, the Nix store or a log; the public ones are in `keys/`.
+
+## Changes
+
+- Small commits, each named for its area: `shell/app: …`, `phone: …`, `website: …`,
+  `phones: xiaomi-curtana, …`. Commit only the files you changed, by name.
+- Measure before and after a change that claims to save something, and write the numbers in
+  `measurements.md`.
+- A subagent never commits, stashes, resets or checks out, and agents working at once get disjoint
+  files.

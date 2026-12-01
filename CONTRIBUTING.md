@@ -14,7 +14,7 @@ Phones, apps, guide fixes and scripts are all welcome, whether something worked 
 
 ## How a change gets in
 
-1. **Open an issue** with the form that fits: [a phone](https://github.com/android2linux/android2linux/issues/new?template=phone.yml), [an app](https://github.com/android2linux/android2linux/issues/new?template=app.yml), [a guide fix](https://github.com/android2linux/android2linux/issues/new?template=guide.yml) or [a script bug](https://github.com/android2linux/android2linux/issues/new?template=script.yml). Say what you want to change and why. Someone with the same phone may already be on it, and the issue is where that shows.
+1. **Open an issue** with the form that fits: [a phone](https://github.com/trycarlos/carlos/issues/new?template=phone.yml), [an app](https://github.com/trycarlos/carlos/issues/new?template=app.yml), [a guide fix](https://github.com/trycarlos/carlos/issues/new?template=guide.yml) or [a script bug](https://github.com/trycarlos/carlos/issues/new?template=script.yml). Say what you want to change and why. Someone with the same phone may already be on it, and the issue is where that shows.
 2. **Fork, branch and make the change.** Commit messages start with the area: `phones: xiaomi-curtana, postmarketOS v26.06`, `Safe flashing: …`, `apps/whatsapp: …`.
 3. **Open a pull request** with `Closes #<issue>` on its first line, and fill in its checklist.
 
