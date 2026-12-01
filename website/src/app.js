@@ -2,7 +2,7 @@ import { defineApp } from "@lightstart/app";
 
 export default defineApp({
   name: "carlos-website",
-  title: "carlOS",
+  title: "carlOS · give your old Android a second life",
   host: "web",
   root: "site-root",
   url: "https://trycarlos.dev",
