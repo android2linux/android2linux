@@ -41,8 +41,10 @@ const PICTURED = '.tile:not([data-role="content"]), .lock-tile:not([data-role="c
 
 /**
  * Keeps every pictured tile under `root` on its slice of the background while `source.active()`
- * holds, measuring again when the tiles move or settle; `schedule` asks for a new measure (the
- * theme, the background or the size changed), `stop` ends it.
+ * holds. A tile is measured only once nothing in the page is moving (a finite animation still
+ * running anywhere, such as Start arriving after an unlock, would give a passing box), and again
+ * whenever an animation or a transition ends, the tiles change or the size does; `schedule` asks for
+ * a new measure (the theme, the background or the size changed), `stop` ends it.
  * @param {HTMLElement} root
  * @param {BackdropSource} source
  * @returns {{ schedule: () => void, stop: () => void }}
@@ -96,7 +98,7 @@ export const watchBackdrop = (root, source) => {
     loadImage();
     if (natural === null) return;
     const nodes = /** @type {HTMLElement[]} */ ([...root.querySelectorAll(PICTURED)]);
-    const moving = nodes.flatMap((node) => node.getAnimations());
+    const moving = document.getAnimations().filter((animation) => animation.playState === "running" && Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)));
     if (moving.length > 0) {
       void Promise.allSettled(moving.map((animation) => animation.finished)).then(schedule);
       return;
@@ -111,16 +113,13 @@ export const watchBackdrop = (root, source) => {
     painted = true;
   }
 
-  /** @param {TransitionEvent} event */
-  const settled = (event) => {
-    if (event.propertyName === "transform" && event.target instanceof Element && event.target.classList.contains("start-pages")) schedule();
-  };
   const resized = new ResizeObserver(schedule);
   resized.observe(root);
   const changed = new MutationObserver(schedule);
   changed.observe(root, { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true, characterData: true });
   window.addEventListener("resize", schedule);
-  root.addEventListener("transitionend", settled);
+  document.addEventListener("transitionend", schedule, true);
+  document.addEventListener("animationend", schedule, true);
   document.fonts.addEventListener("loadingdone", schedule);
   void document.fonts.ready.then(schedule);
   schedule();
@@ -133,7 +132,8 @@ export const watchBackdrop = (root, source) => {
       resized.disconnect();
       changed.disconnect();
       window.removeEventListener("resize", schedule);
-      root.removeEventListener("transitionend", settled);
+      document.removeEventListener("transitionend", schedule, true);
+      document.removeEventListener("animationend", schedule, true);
       document.fonts.removeEventListener("loadingdone", schedule);
     },
   };
