@@ -35,7 +35,7 @@ cp light/packages/light/native/desktop/client.js "$out/share/carlos-shell/light/
 cd ..
 zig cc -target aarch64-linux-musl -static -O2 pkgs/chromium-launch/launch.c -o "$out/bin/chromium-launch"
 file "$out/bin/carlos-shell" "$out/bin/chromium-launch"
-cd /tmp && COPYFILE_DISABLE=1 tar --no-xattrs -czf phone-exp.tgz phone-exp
+cd /tmp && COPYFILE_DISABLE=1 tar --no-xattrs --uid 0 --gid 0 --uname root --gname root -czf phone-exp.tgz phone-exp
 echo DONE
 JOB
 
