@@ -39,7 +39,7 @@ const PINNED = [
   { name: "Wikipedia", url: "https://en.wikipedia.org", colour: "#f4f4f2", text: "W", font: "400 34px Georgia, serif", glyphColour: "#000", nameColour: "#222" },
   { name: "GitHub", url: "https://github.com", colour: "#24292f", glyph: "github" },
   { name: "Hacker News", url: "https://news.ycombinator.com", colour: "#ff6600", text: "Y", font: "600 30px 'Noto Sans', sans-serif" },
-  { name: "BBC News", url: "https://www.bbc.com/news", colour: "#b80000", text: "BBC", font: "700 19px 'Noto Sans', sans-serif" },
+  { name: "Lobsters", url: "https://lobste.rs", colour: "#9a1b1b", text: "L", font: "600 30px 'Noto Sans', sans-serif" },
 ];
 
 const FRAME_READY = "__carlos_frame_ready__";
