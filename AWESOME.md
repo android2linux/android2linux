@@ -1,6 +1,6 @@
 # Awesome: Linux on your phone
 
-A curated list of what you need to turn a phone into a Linux pocket computer and live with it, from the people and projects that make it possible. Everything here was used or checked while writing android2linux (November 2026). Suggestions welcome: open an issue or a pull request.
+A curated list of what you need to turn a phone into a Linux pocket computer and live with it, from the people and projects that make it possible. Everything here was used or checked while writing carlOS (November 2026). Suggestions welcome: open an issue or a pull request.
 
 ## Operating systems
 
@@ -38,13 +38,13 @@ A curated list of what you need to turn a phone into a Linux pocket computer and
 ## Apps
 
 - [LinuxPhoneApps.org](https://linuxphoneapps.org): the catalogue of apps made for Linux phones. Start here.
-- [android2linux apps](apps/): web apps reworked for phone screens, with one installer.
-- WhatsApp on a Linux phone: [Karere](https://github.com/tobagin/karere) ([Flathub](https://flathub.org/apps/io.github.tobagin.karere)), [ZapZap](https://github.com/rafatosta/zapzap) and [Whatsie](https://github.com/keshavbhatt/whatsie) are full clients; [whatsapp-web-ios](https://github.com/Etelis/whatsapp-web-ios) has the two-page layout technique the android2linux WhatsApp app borrows.
+- [carlOS apps](apps/): web apps reworked for phone screens, with one installer.
+- WhatsApp on a Linux phone: [Karere](https://github.com/tobagin/karere) ([Flathub](https://flathub.org/apps/io.github.tobagin.karere)), [ZapZap](https://github.com/rafatosta/zapzap) and [Whatsie](https://github.com/keshavbhatt/whatsie) are full clients; [whatsapp-web-ios](https://github.com/Etelis/whatsapp-web-ios) has the two-page layout technique the carlOS WhatsApp app borrows.
 - [Waydroid](https://waydro.id): runs Android apps in a container on Linux, for the ones you can't replace yet.
 - [StevenBlack/hosts](https://github.com/StevenBlack/hosts): a maintained hosts-file blocklist for system-wide ad and tracker blocking.
 
 ## Doing it with an AI pair
 
-- [The android2linux skill](skills/android2linux/SKILL.md): loads the method, safety rules and references into your assistant.
+- [The carlOS skill](skills/carlos/SKILL.md): loads the method, safety rules and references into your assistant.
 - [Agent skills in Claude Code](https://code.claude.com/docs/en/skills): how skills are installed and used.
-- Know the rules of the community you talk to: [postmarketOS/Nura's AI policy](https://docs.nura.eco/policies-and-processes/development/ai-policy.html) forbids AI-made contributions; the [Linux kernel's](https://docs.kernel.org/process/generated-content.html) allows them with disclosure. See [Communities and AI](skills/android2linux/references/guides/communities-and-ai.md).
+- Know the rules of the community you talk to: [postmarketOS/Nura's AI policy](https://docs.nura.eco/policies-and-processes/development/ai-policy.html) forbids AI-made contributions; the [Linux kernel's](https://docs.kernel.org/process/generated-content.html) allows them with disclosure. See [Communities and AI](skills/carlos/references/guides/communities-and-ai.md).

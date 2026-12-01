@@ -20,7 +20,7 @@ commit.
 | carlOS's images | `nixos/`, `pkgs/`, `kernel/`, `scripts/` | `scripts/builder build <image>`, `scripts/boot-check.py` |
 | The website | `website/` | `pnpm test:e2e`; `scripts/deploy.sh` publishes it |
 | The design | `design/` | `light design:build` from the root renders the canvases |
-| Guides, phones, apps, the skill | `skills/android2linux/`, `phones/`, `apps/` | `CONTRIBUTING.md` |
+| Guides, phones, apps, the skill | `skills/carlos/`, `phones/`, `apps/` | `CONTRIBUTING.md` |
 
 `shell/app/PORTING.md` holds the interface's rules: logic in `src/lib/` with node tests, state and
 behaviour in controllers, drawing in views with `html` templates, `lc-*` components where one fits.

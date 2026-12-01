@@ -24,7 +24,7 @@ sh apps/install whatsapp --copy-profile --hide-web-app
 - `--copy-profile` starts from a copy of your Chromium profile, so an existing WhatsApp Web login carries over (no QR code). Close Chromium first.
 - `--hide-web-app` hides the icon of a WhatsApp web app you installed earlier from Chromium.
 
-It creates `~/.local/share/android2linux/apps/whatsapp/` (a Chromium profile of its own and the extension), the launcher `~/.local/bin/a2l-whatsapp`, and a **WhatsApp** entry in the app grid. [`apps/install`](../install) explains each choice; `sh apps/install whatsapp --uninstall` removes it.
+It creates `~/.local/share/carlos/apps/whatsapp/` (a Chromium profile of its own and the extension), the launcher `~/.local/bin/carlos-whatsapp`, and a **WhatsApp** entry in the app grid. [`apps/install`](../install) explains each choice; `sh apps/install whatsapp --uninstall` removes it.
 
 The installer also turns off Chromium's own window frame in the app's profile (`browser.custom_chrome_frame = false`), so Phosh shows the page edge to edge.
 

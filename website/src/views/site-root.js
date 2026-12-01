@@ -2,7 +2,7 @@ import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { MUSTACHE, WORDMARK } from "../lib/brand.js";
 
-const GITHUB = "https://github.com/android2linux/android2linux";
+const GITHUB = "https://github.com/trycarlos/carlos";
 
 const footerBrand = {
   name: "",

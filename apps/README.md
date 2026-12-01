@@ -61,4 +61,4 @@ The method is in [dev/](dev/): run the site on the phone with DevTools, map its 
 - Only change layout. Never read, store or send the user's content.
 - Check the service's terms, and say plainly in the app's README what they are.
 
-With the android2linux skill installed, ask your assistant to "build a phone app for <site>" and it will follow this method with you.
+With the carlOS skill installed, ask your assistant to "build a phone app for <site>" and it will follow this method with you.

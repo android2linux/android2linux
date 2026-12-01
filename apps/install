@@ -18,8 +18,8 @@
 # and can't be narrower than 500 CSS px; a plain app window has neither limit, so it fits a
 # 360-px-wide phone screen natively.
 #
-# Creates: ~/.local/share/android2linux/apps/<id>/ (profile, extension), ~/.local/bin/a2l-<id>,
-#          ~/.local/share/applications/android2linux-<id>.desktop
+# Creates: ~/.local/share/carlos/apps/<id>/ (profile, extension), ~/.local/bin/carlos-<id>,
+#          ~/.local/share/applications/carlos-<id>.desktop
 set -eu
 
 usage() { sed -n '2,24p' "$0"; }
@@ -54,10 +54,10 @@ icon_url=$(field icon_url)
 categories=$(field categories)
 [ -n "$id" ] && [ -n "$name" ] && [ -n "$url" ] || { echo "app.json needs id, name and url" >&2; exit 1; }
 
-base="$HOME/.local/share/android2linux/apps/$id"
-launcher="$HOME/.local/bin/a2l-$id"
-desktop="$HOME/.local/share/applications/android2linux-$id.desktop"
-icon_file="$HOME/.local/share/icons/hicolor/512x512/apps/android2linux-$id.png"
+base="$HOME/.local/share/carlos/apps/$id"
+launcher="$HOME/.local/bin/carlos-$id"
+desktop="$HOME/.local/share/applications/carlos-$id.desktop"
+icon_file="$HOME/.local/share/icons/hicolor/512x512/apps/carlos-$id.png"
 
 if [ "$uninstall" = yes ]; then
   rm -rf "$base" "$launcher" "$desktop" "$icon_file"
@@ -110,7 +110,7 @@ EOF
 # The launcher.
 cat > "$launcher" <<EOF
 #!/bin/sh
-# Starts $name as a phone app (installed by android2linux apps/install).
+# Starts $name as a phone app (installed by carlOS apps/install).
 exec "$chromium" --user-data-dir="$base/profile" --app=$url $ext_option \\
   --ozone-platform=wayland --no-first-run "\$@"
 EOF

@@ -101,7 +101,7 @@ Photos (emerald) is the camera's other half: every photo in ~/Pictures by day, n
 
 ## Store · Nov 22
 
-The store installs web apps: sites and PWAs from a catalogue reviewed in the open (android2linux's apps/), some with an adapter that lays a site out for a phone. An installed app is an app, not a tab: its tile on Start, its row in All apps, its own window and card in the switcher, no address bar, the browser's logins. Installing is where it may notify. Its places are pivots here and the nav pane on the desktop: discover, categories, installed. The browser's More offers Install on a site the catalogue knows or one with a manifest; search finds what isn't installed yet.
+The store installs web apps: sites and PWAs from a catalogue reviewed in the open (carlOS's apps/), some with an adapter that lays a site out for a phone. An installed app is an app, not a tab: its tile on Start, its row in All apps, its own window and card in the switcher, no address bar, the browser's logins. Installing is where it may notify. Its places are pivots here and the nav pane on the desktop: discover, categories, installed. The browser's More offers Install on a site the catalogue knows or one with a manifest; search finds what isn't installed yet.
 
 - Store: Store: discover
 - StoreApp: An app's page

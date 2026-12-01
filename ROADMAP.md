@@ -46,7 +46,7 @@ the phone. The riskiest unknowns are tried first, before any screen is drawn for
 
 - **2026-11-27:**
   - **The Store's backend** is in (`shell/src/store.ts`, tests 18/0): the catalogue from
-    android2linux's `apps/catalogue.json` (cached for an hour, the last copy offline), installed
+    carlOS's `apps/catalogue.json` (cached for an hour, the last copy offline), installed
     apps in `~/.local/share/carlos/installed.json`, uninstall clearing the site's data, and
     "Add a site" reading a page's manifest, icons and theme colour. The page side (the Store app,
     install into All apps and Start, Search) is not built yet.
@@ -62,7 +62,7 @@ the phone. The riskiest unknowns are tried first, before any screen is drawn for
    SM7125/SM7150/SC7180 phones in postmarketOS do, and write a `Voice Call` UCM verb.
 3. Decide:
    - Audio works: go on.
-   - Audio needs kernel work: it becomes its own project, recorded in android2linux like the
+   - Audio needs kernel work: it becomes its own project, recorded in this repository like the
      camera. The phone app still gets built, with calls marked as not working yet.
 
 **Contacts**, the foundation shared by Messages and the phone app:
@@ -182,7 +182,7 @@ The new Start has tiles with nothing behind them yet; this track builds what bac
 
 Each step ends with the gates (`pnpm -s typecheck`, `pnpm -s test`), the phone shot compared with
 its boards, an install on the phone and a check there. Anything learnt about the hardware goes to
-android2linux, as the camera did.
+this repository, as the camera did.
 
 ## What needs the person
 

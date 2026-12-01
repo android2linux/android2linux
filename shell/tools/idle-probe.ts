@@ -93,9 +93,9 @@ const buildFakeTasks = (): {
   ]) {
     seedTask(title, "carlos", { done: true, doneAt: stamp() });
   }
-  seedTask("Guide: your own session", "a2l");
-  seedTask("The store's shelves", "a2l");
-  seedTask("An adapter for WhatsApp", "a2l");
+  seedTask("Guide: your own session", "guides");
+  seedTask("The store's shelves", "guides");
+  seedTask("An adapter for WhatsApp", "guides");
   seedTask("Book the flat", "lisbon", { due: today, today: true });
   seedTask("Flights to Lisbon", "lisbon");
   seedTask("Pack the bags", "lisbon");

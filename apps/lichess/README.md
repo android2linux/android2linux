@@ -6,4 +6,4 @@
 apps/install lichess
 ```
 
-The icon is fetched from lichess.org when you install. Logging in is optional; the profile is the app's own, in `~/.local/share/android2linux/apps/lichess/profile`.
+The icon is fetched from lichess.org when you install. Logging in is optional; the profile is the app's own, in `~/.local/share/carlos/apps/lichess/profile`.

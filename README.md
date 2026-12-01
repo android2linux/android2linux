@@ -27,6 +27,8 @@ Your phone is a computer you paid for, and Google still decides what runs on it.
 
 carlOS runs on Linux: [postmarketOS](https://postmarketos.org) on the phone, NixOS in its own images. Getting Linux onto a phone in the first place is half the work, so this repository holds both: carlOS itself, and the guides, phone notes and agent skill for turning an Android phone into a Linux pocket computer you control.
 
+This repository was **android2linux** until the project was renamed carlOS: its guides, phone notes and apps carry on here, and its agent skill is now [`skills/carlos`](skills/carlos/SKILL.md).
+
 ## Contents
 
 - [What's in this repository](#whats-in-this-repository)
@@ -49,8 +51,8 @@ carlOS runs on Linux: [postmarketOS](https://postmarketos.org) on the phone, Nix
 | [`scripts/`](scripts/) | Building, signing, booting and checking the images |
 | [`website/`](website/) | [trycarlos.dev](https://trycarlos.dev), with the live demo |
 | [`design/`](design/) | The guidelines, the design system and the screens' canvases |
-| [`skills/android2linux/`](skills/android2linux/SKILL.md) | An agent skill for putting Linux on a phone: the method, the safety rules, and which guide to read when |
-| [Guides](skills/android2linux/references/guides/) | The method step by step, for any phone, and a list of [gotchas](skills/android2linux/references/gotchas.md) |
+| [`skills/carlos/`](skills/carlos/SKILL.md) | An agent skill for putting Linux on a phone: the method, the safety rules, and which guide to read when |
+| [Guides](skills/carlos/references/guides/) | The method step by step, for any phone, and a list of [gotchas](skills/carlos/references/gotchas.md) |
 | [`phones/`](phones/) | One folder per phone: what runs on it, how to install it, what works, the fixes it needs |
 | [`apps/`](apps/) | Web apps reworked for phone screens, with one installer |
 | [`AWESOME.md`](AWESOME.md) | The systems, tools, apps and communities this builds on |
@@ -76,12 +78,12 @@ The full list, generated from each phone's `phone.json`, is in [`phones/`](phone
 ```sh
 git clone https://github.com/trycarlos/carlos ~/carlos
 mkdir -p ~/.claude/skills
-ln -s ~/carlos/skills/android2linux ~/.claude/skills/android2linux
+ln -s ~/carlos/skills/carlos ~/.claude/skills/carlos
 ```
 
 Then start a session in a working folder and describe what you want, for example "I have a Redmi Note 9 Pro, can it run Linux?" or "my SIM doesn't work on postmarketOS". Other assistants that support agent skills can load the same folder.
 
-**Without one.** Start with [Assess your phone](skills/android2linux/references/guides/assess-your-phone.md) and follow the links.
+**Without one.** Start with [Assess your phone](skills/carlos/references/guides/assess-your-phone.md) and follow the links.
 
 ## Safety
 
@@ -93,30 +95,30 @@ Flashing a phone can destroy it and its data. The skill and the guides keep to a
 
 | Guide | Covers |
 |---|---|
-| [Assess your phone](skills/android2linux/references/guides/assess-your-phone.md) | Whether it can run Linux: codename, ports, unlock policy |
-| [Unlock a Xiaomi from Linux](skills/android2linux/references/guides/xiaomi-unlock-from-linux.md) | Mi Unlock binding, MiUnlockTool with browser login |
-| [Safe flashing](skills/android2linux/references/guides/safe-flashing.md) | Read-only checks, verifying ROMs, anti-rollback, never relock |
-| [Ubuntu Touch](skills/android2linux/references/guides/ubuntu-touch.md) | Installer, access, the read-only system, notch fix |
-| [postmarketOS on an unsupported variant](skills/android2linux/references/guides/postmarketos-unsupported-variant.md) | pmbootstrap from git, the U-Boot match patch, flashing |
-| [Working from your PC](skills/android2linux/references/guides/working-from-your-pc.md) | SSH, adb, screenshots, sudo, pitfalls |
-| [Communities and AI](skills/android2linux/references/guides/communities-and-ai.md) | Each project's rules, and how to report bugs |
+| [Assess your phone](skills/carlos/references/guides/assess-your-phone.md) | Whether it can run Linux: codename, ports, unlock policy |
+| [Unlock a Xiaomi from Linux](skills/carlos/references/guides/xiaomi-unlock-from-linux.md) | Mi Unlock binding, MiUnlockTool with browser login |
+| [Safe flashing](skills/carlos/references/guides/safe-flashing.md) | Read-only checks, verifying ROMs, anti-rollback, never relock |
+| [Ubuntu Touch](skills/carlos/references/guides/ubuntu-touch.md) | Installer, access, the read-only system, notch fix |
+| [postmarketOS on an unsupported variant](skills/carlos/references/guides/postmarketos-unsupported-variant.md) | pmbootstrap from git, the U-Boot match patch, flashing |
+| [Working from your PC](skills/carlos/references/guides/working-from-your-pc.md) | SSH, adb, screenshots, sudo, pitfalls |
+| [Communities and AI](skills/carlos/references/guides/communities-and-ai.md) | Each project's rules, and how to report bugs |
 
 ### Hardware, by area
 
 | Guide | Area | Covers |
 |---|---|---|
-| [Qualcomm modem debugging](skills/android2linux/references/guides/qualcomm-modem-debugging.md) | Modem | From `DeviceNotReady` to a working modem |
-| [Charging on a mainline Qualcomm kernel](skills/android2linux/references/guides/charging-without-a-driver.md) | Charging, USB | No charger driver, and a USB-C port set to source only |
-| [Cameras on a mainline Qualcomm kernel](skills/android2linux/references/guides/mainline-camera.md) | Cameras | Why no camera shows, which sensors can work, a fix booted from a second entry |
+| [Qualcomm modem debugging](skills/carlos/references/guides/qualcomm-modem-debugging.md) | Modem | From `DeviceNotReady` to a working modem |
+| [Charging on a mainline Qualcomm kernel](skills/carlos/references/guides/charging-without-a-driver.md) | Charging, USB | No charger driver, and a USB-C port set to source only |
+| [Cameras on a mainline Qualcomm kernel](skills/carlos/references/guides/mainline-camera.md) | Cameras | Why no camera shows, which sensors can work, a fix booted from a second entry |
 
 ### Interface
 
 | Guide | Covers |
 |---|---|
-| [Chromium kiosk, and Chromium in Phosh](skills/android2linux/references/guides/chromium-kiosk.md) | Full-screen web UIs with cage; web apps that fit the screen |
-| [Your own interface, as a session on the login screen](skills/android2linux/references/guides/your-own-session.md) | An interface of your own as a session next to Phosh, with a log out back |
+| [Chromium kiosk, and Chromium in Phosh](skills/carlos/references/guides/chromium-kiosk.md) | Full-screen web UIs with cage; web apps that fit the screen |
+| [Your own interface, as a session on the login screen](skills/carlos/references/guides/your-own-session.md) | An interface of your own as a session next to Phosh, with a log out back |
 
-Pitfalls from all of them, one line each: [Gotchas](skills/android2linux/references/gotchas.md).
+Pitfalls from all of them, one line each: [Gotchas](skills/carlos/references/gotchas.md).
 
 ## Apps
 
@@ -130,7 +132,7 @@ Many services have no Linux app, only a web app made for a desktop screen. Each 
 
 ## Contributing
 
-Phones, apps, guide fixes and scripts are welcome, including a phone that can't run Linux yet. A change starts with an [issue](https://github.com/trycarlos/carlos/issues/new/choose) and arrives as a pull request; [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow, what to test and what to leave out. Contributions made with an AI assistant are welcome here; postmarketOS forbids them in its own spaces ([Communities and AI](skills/android2linux/references/guides/communities-and-ai.md)).
+Phones, apps, guide fixes and scripts are welcome, including a phone that can't run Linux yet. A change starts with an [issue](https://github.com/trycarlos/carlos/issues/new/choose) and arrives as a pull request; [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow, what to test and what to leave out. Contributions made with an AI assistant are welcome here; postmarketOS forbids them in its own spaces ([Communities and AI](skills/carlos/references/guides/communities-and-ai.md)).
 
 ## License
 

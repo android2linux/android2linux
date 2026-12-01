@@ -62,7 +62,7 @@ export const pinned = () => [
 ];
 
 // The store's catalogue: web apps, each a site or a PWA, some with an adapter that lays the site out
-// for a phone (`adapter`). The same entries as android2linux's apps/ folder, which is where they are
+// for a phone (`adapter`). The same entries as carlOS's apps/ folder, which is where they are
 // reviewed. `t` is how its tile looks.
 export const store = [
   { id: "whatsapp", name: "WhatsApp", host: "web.whatsapp.com", cat: "messaging", kind: "adapter", t: { bg: "#128c4a", g: "whatsapp" } },
@@ -96,7 +96,7 @@ export const storeKinds = {
 // (`lock`: "titles", "counts" or "hidden"). Duties come back every day; some have a time and remind.
 export const projects = [
   { id: "carlos", name: "carlOS", color: "#4f46e5", lock: "titles", open: 4, done: 12, next: "Lock screen on the phone" },
-  { id: "a2l", name: "android2linux", color: "#0f766e", lock: "titles", open: 3, done: 7, next: "Guide: your own session" },
+  { id: "guides", name: "Phone guides", color: "#0f766e", lock: "titles", open: 3, done: 7, next: "Guide: your own session" },
   { id: "lisbon", name: "Lisbon trip", color: "#c2410c", lock: "titles", open: 5, done: 3, next: "Book the flat" },
   { id: "taxes", name: "Taxes 2026", color: "#475569", lock: "counts", open: 2, done: 4, next: "Send the receipts to Ana" },
 ];

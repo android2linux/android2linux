@@ -61,7 +61,7 @@ export const HOMES = {
     tiles: [
       { id: "me", label: "Me", cols: 2, steps: 4, priority: 9 }, { id: "messages", label: "Messages", cols: 2, steps: 4, priority: 9 },
       { id: "today", label: "Today", cols: 4, steps: 2, priority: 9 },
-      { id: "p1", label: "carlOS", cols: 2, steps: 2, priority: 5 }, { id: "p2", label: "android2linux", cols: 2, steps: 2, priority: 5 },
+      { id: "p1", label: "carlOS", cols: 2, steps: 2, priority: 5 }, { id: "p2", label: "Phone guides", cols: 2, steps: 2, priority: 5 },
       { id: "p3", label: "Lisbon trip", cols: 2, steps: 2, priority: 4 }, { id: "p4", label: "Taxes", cols: 2, steps: 2, priority: 4 },
       ...["WhatsApp", "X", "Instagram", "Claude"].map((label) => ({ id: label, label, cols: 1, steps: 2, priority: 3 })),
       ...["DeepSeek", "Hacker News", "Lobsters", "GitHub"].map((label) => ({ id: label, label, cols: 1, steps: 2, priority: 2 })),

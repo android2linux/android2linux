@@ -10,7 +10,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { InstalledApp, StoreApp, StoreCatalogue } from "../contract.ts";
 
-export const CATALOGUE_URL = "https://raw.githubusercontent.com/android2linux/android2linux/main/apps/catalogue.json";
+export const CATALOGUE_URL = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/catalogue.json";
 const HOUR = 60 * 60 * 1000;
 const PAGE_LIMIT = 2 * 1024 * 1024;
 const MANIFEST_LIMIT = 256 * 1024;
