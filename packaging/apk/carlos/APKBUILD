@@ -1,5 +1,5 @@
-# Contributor: carlOS <https://github.com/trycarlos/carlos>
-# Maintainer: carlOS <https://github.com/trycarlos/carlos>
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
 #
 # carlOS as a session on postmarketOS's login screen. The binaries are built once, outside abuild
 # (phone/build.sh: the backend cross-compiled by scriptc, the page by light, chromium-launch by

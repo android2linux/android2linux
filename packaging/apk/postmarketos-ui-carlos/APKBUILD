@@ -1,5 +1,5 @@
-# Contributor: carlOS <https://github.com/trycarlos/carlos>
-# Maintainer: carlOS <https://github.com/trycarlos/carlos>
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
 #
 # carlOS as a postmarketOS interface: what `pmbootstrap init` offers as the UI "carlos", and what
 # carlOS's ready-made images are built with. The phone starts in carlOS; Phrog stays as the

@@ -23,11 +23,11 @@ fi
 [ -x "$root/usr/bin/abuild" ] || bw /bin/sh -c 'apk add -q abuild'
 bw /bin/sh -euc '
   key=$(ls /work/*.rsa)
-  export PACKAGER="carlOS <https://github.com/trycarlos/carlos>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo
+  export PACKAGER="carlOS <packages@trycarlos.dev>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo SRCDEST=/work/src
   for pkg in carlos postmarketos-ui-carlos; do
     cd /work/carlos/$pkg
-    SRCDEST=/work/carlos/$pkg abuild -F checksum
-    SRCDEST=/work/carlos/$pkg abuild -F -d
+    abuild -F checksum
+    abuild -F -d
   done
   ls -l /work/repo/carlos/aarch64
 '
