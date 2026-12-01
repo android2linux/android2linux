@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@scriptc/runtime-linux-arm64-musl": "0.4.12",
+    "@scriptc/runtime-linux-x64-musl": "0.4.12",
     "@types/node": "^26.6.5",
     "scriptc": "0.4.12",
     "typescript": "^6.0.3"

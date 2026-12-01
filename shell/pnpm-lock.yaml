@@ -18,6 +18,9 @@ importers:
       '@scriptc/runtime-linux-arm64-musl':
         specifier: 0.4.12
         version: 0.4.12
+      '@scriptc/runtime-linux-x64-musl':
+        specifier: 0.4.12
+        version: 0.4.12
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.6
@@ -222,8 +225,7 @@ snapshots:
   '@scriptc/runtime-linux-x64-gnu@0.4.12':
     optional: true
 
-  '@scriptc/runtime-linux-x64-musl@0.4.12':
-    optional: true
+  '@scriptc/runtime-linux-x64-musl@0.4.12': {}
 
   '@scriptc/runtime-win32-x64-msvc@0.4.12':
     optional: true
