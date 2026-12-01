@@ -10,7 +10,8 @@ work=/tmp/carlos-apk
 bw() {
   nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#bubblewrap -c \
     bwrap --unshare-user --uid 0 --gid 0 --bind "$root" / --dev /dev --proc /proc --tmpfs /tmp \
-      --ro-bind /etc/resolv.conf /etc/resolv.conf --bind "$work" /work --setenv HOME /root "$@"
+      --ro-bind /etc/resolv.conf /etc/resolv.conf --bind "$work" /work --setenv HOME /root \
+      --setenv PATH /usr/sbin:/usr/bin:/sbin:/bin "$@"
 }
 if [ ! -x "$root/sbin/apk" ]; then
   base=https://dl-cdn.alpinelinux.org/alpine/v$alpine/releases/aarch64
@@ -18,9 +19,9 @@ if [ ! -x "$root/sbin/apk" ]; then
   [ -n "$file" ] || { echo "no minirootfs for Alpine $alpine" >&2; exit 1; }
   rm -rf "$root" && mkdir -p "$root"
   curl -fsSL "$base/$file" | tar -xz -C "$root"
-  bw sh -c 'apk add -q abuild'
+  bw /bin/sh -c 'apk add -q abuild'
 fi
-bw sh -euc '
+bw /bin/sh -euc '
   key=$(ls /work/*.rsa)
   export PACKAGER="carlOS <https://github.com/trycarlos/carlos>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo
   for pkg in carlos postmarketos-ui-carlos; do
