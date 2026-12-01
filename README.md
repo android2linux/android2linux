@@ -16,6 +16,7 @@ This repository was **android2linux** until the project was renamed carlOS: its 
 
 ## Contents
 
+- [Install](#install)
 - [What's in this repository](#whats-in-this-repository)
 - [Phones](#phones)
 - [Getting started](#getting-started)
@@ -25,6 +26,12 @@ This repository was **android2linux** until the project was renamed carlOS: its 
 - [Building carlOS](#building-carlos)
 - [Contributing](#contributing)
 - [License](#license)
+
+## Install
+
+- **Try it in your browser.** [trycarlos.dev](https://trycarlos.dev) runs carlOS in a phone on the page, and [os.trycarlos.dev](https://os.trycarlos.dev) runs it on its own. Nothing to install; it runs on demo data in the tab.
+- **On a phone with postmarketOS.** carlOS installs as a session next to Phosh, on the login screen. Signed packages from carlOS's own repository are coming, so `apk add` will install it and `apk upgrade` keep it current; until then it installs from a build, as [DEVELOPMENT.md](DEVELOPMENT.md#on-a-phone) describes.
+- **A fresh install.** Ready-made images for supported phones, starting with the Xiaomi Redmi Note 9 Pro Max, and an installer at trycarlos.dev/install that flashes them from the browser, are coming. Today it takes Linux first ([Getting started](#getting-started)), then carlOS as above.
 
 ## What's in this repository
 
@@ -111,9 +118,7 @@ Many services have no Linux app, only a web app made for a desktop screen. Each 
 
 ## Building carlOS
 
-- **Try the interface** in a browser: `cd shell/app && pnpm install && npx light serve`, then open it with `?backend=demo`. [`shell/app/README.md`](shell/app/README.md) has the rest.
-- **On a postmarketOS phone:** [`phone/PLAN.md`](phone/PLAN.md) and [`phone/build.sh`](phone/build.sh) (the backend cross-compiles on a Mac or Linux machine) and [`phone/install.sh`](phone/install.sh), which adds carlOS as a session on the login screen next to Phosh.
-- **carlOS's own images** are NixOS, built by [`scripts/builder`](scripts/builder) in a Linux builder VM and checked headless by [`scripts/boot-check.py`](scripts/boot-check.py). [`PLAN.md`](PLAN.md) is what is being built and why, [`ROADMAP.md`](ROADMAP.md) what comes next, and [`measurements.md`](measurements.md) what it costs.
+[DEVELOPMENT.md](DEVELOPMENT.md) covers working on carlOS: the interface in a browser, the backend, the phone build, carlOS's own images and the website.
 
 ## Contributing
 

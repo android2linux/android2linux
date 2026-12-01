@@ -145,3 +145,10 @@ site-mark, site-mark svg { display: block; }
 .hero .big svg { width: 100%; height: auto; }
 site-phone { display: contents; }
 lc-footer ul { list-style: none; margin: 0; padding: 0; }
+
+/* The Install page: a short opening, then the three ways as chapters. */
+.install-hero { min-height: auto; grid-template-columns: minmax(0, 720px); padding-top: 168px; padding-bottom: 24px; }
+.install-hero .eyebrow { justify-content: center; }
+.install-ways .chapter { padding-top: 56px; padding-bottom: 56px; border-top: 1px solid rgba(41,34,31,.18); }
+.install-ways code { font: 500 .92em ui-monospace, "DejaVu Sans Mono", monospace; background: rgba(41,34,31,.08); padding: 1px 5px; }
+.install-ways p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

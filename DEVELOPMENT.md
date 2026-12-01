@@ -1,0 +1,96 @@
+# Developing carlOS
+
+How to work on carlOS itself: its interface, its backend, the phone build, its own images and the
+website. To install carlOS, see [Install](README.md#install); to propose a change, see
+[CONTRIBUTING.md](CONTRIBUTING.md). [`PLAN.md`](PLAN.md) is what is being built and why,
+[`ROADMAP.md`](ROADMAP.md) what comes next, and [`measurements.md`](measurements.md) what it costs.
+
+## Contents
+
+- [What you need](#what-you-need)
+- [The interface](#the-interface)
+- [The backend](#the-backend)
+- [On a phone](#on-a-phone)
+- [carlOS's own images](#carloss-own-images)
+- [The website](#the-website)
+- [The design](#the-design)
+- [Releases](#releases)
+
+## What you need
+
+- Node.js 22 or later and pnpm.
+- [Light](https://github.com/alantriesagain/lightstart), the framework the interface is built on, checked out beside this repository: `git clone https://github.com/alantriesagain/lightstart ../light`, then `pnpm install` in it. The interface, the backend and the website link Light's packages from there.
+- Chromium, for the browser tests and the screenshot tools.
+- For the phone and the images: an arm64 machine or a Mac (see [On a phone](#on-a-phone) and [carlOS's own images](#carloss-own-images)).
+
+## The interface
+
+[`shell/app/`](shell/app/) is the page carlOS shows: the lock screen, Start, search, the apps, the keyboard and the first-use steps. It is a Light app; [`shell/app/README.md`](shell/app/README.md) maps its folders and [`shell/app/PORTING.md`](shell/app/PORTING.md) holds its rules (logic in `src/lib/` with node tests, state in controllers, drawing in views).
+
+```sh
+cd shell/app
+pnpm install
+npx light serve        # then open the address it prints with ?backend=demo
+pnpm test              # node and browser tests
+pnpm check && pnpm typecheck && pnpm lint
+```
+
+In a browser tab the page runs on its demo backend, which answers the same contract as the real one from `public/demo/`. The address takes arguments: `setup=skip` starts set up, `unlock=auto` unlocks after the boot, `boot=fast`, `theme`, `background`, `accent`, `open=<app>` and `onboarding` (`src/app.js` lists them). A phone's size is 390 × 844; a desktop's is anything wider.
+
+## The backend
+
+[`shell/`](shell/) is the program that runs on carlOS: it starts Chromium, installs the page as an installed web app, and answers the page over Light's desktop bridge ([`shell/contract.ts`](shell/contract.ts) is the contract). It is TypeScript, compiled to a static binary by scriptc.
+
+```sh
+cd shell
+pnpm install
+pnpm typecheck
+pnpm test              # includes end-to-end tests in headless Chromium (~70 s)
+```
+
+The tools in `shell/tools/` (`shot.ts` for screenshots, `memdump.ts` for memory) serve the newest page build; `CARLOS_WEB=DIR` points them at another.
+
+## On a phone
+
+carlOS runs on [postmarketOS](https://postmarketos.org) as a session next to Phosh. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
+
+- `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no builder VM is needed. The result is `phone/dist/carlos-phone.tgz`.
+- `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
+- `phone/smoke.sh HOST` checks a build on the phone, nested inside Phosh: the page is ready, a tab loads, the GPU is hardware, and what a website sees. Run it from Phosh, not from the carlOS session.
+- The fast loop for the interface: `shell/app/build.sh DIR`, then `CARLOS_WEB=DIR phone/smoke.sh HOST` lays the new page over the installed build without a new backend.
+
+Putting Linux on a phone in the first place is what the guides and [`skills/carlos/`](skills/carlos/SKILL.md) cover, and [`phones/`](phones/) has each phone's notes.
+
+## carlOS's own images
+
+carlOS also builds sealed NixOS images (arm64): Secure Boot on carlOS's own keys, the data partition released by the TPM to a signed kernel only. They build on a Mac in a Linux builder VM.
+
+```sh
+scripts/builder build vm-sealed-gpu "what changed"   # result-vm-sealed-gpu/vm-sealed-gpu.qcow2
+scripts/boot-check.py result-vm-sealed-gpu/vm-sealed-gpu.qcow2 --out OUT --expect "page ready" --run "journalctl -b | grep carlos-shell"
+scripts/screenshots.py IMAGE --out OUT URL...
+```
+
+The images are the flake's outputs (`vm-chromium`, `vm-sealed`, `vm-sealed-gpu`, `vm-release`); `darwin/workshop.nix` is the Mac's nix-darwin configuration with the builder. A sealed image is signed with keys made once by `scripts/make-keys`: the private keys never enter the repository, the Nix store or a log, and the public ones are in [`keys/`](keys/).
+
+## The website
+
+[`website/`](website/) is [trycarlos.dev](https://trycarlos.dev), a Light app prerendered into static pages. Its live phone frames the interface's own build, served at [os.trycarlos.dev](https://os.trycarlos.dev).
+
+```sh
+cd website
+pnpm install
+npx light serve                 # ?os=http://localhost:PORT/ points the live phone at a local interface
+node --test test/smoke.e2e.js
+scripts/deploy.sh               # publishes both on GitHub Pages; site or os publishes one
+```
+
+`scripts/screens.mjs`, `scripts/hero.mjs`, `scripts/social-card.mjs` and `scripts/brand-files.mjs` make the tour's screens, the README's picture, the share card and the brand files.
+
+## The design
+
+[`design/`](design/) holds [`GUIDELINES.md`](design/GUIDELINES.md) (how carlOS looks and why), the design system ([`design/system/`](design/system/), which also writes the interface's `tokens.css`) and the screens' canvases for the phone and the desktop ([`design/mobile/`](design/mobile/), [`design/desktop/`](design/desktop/)). `node ../light/packages/cli/bin/light.js design:build mobile` (or `desktop`, `system`) from the repository's root renders them, after `pnpm install` there.
+
+## Releases
+
+carlOS is moving to signed packages from its own repository, ready-made phone images and a web installer; this section will describe how a release is built and published as each lands.

@@ -21,12 +21,12 @@ class SiteRoot extends View {
   render() {
     return html`
       <header class="bar">
-        <a class="brand" href="#top" aria-label="carlOS" data-no-router>
+        <a class="brand" href="/" aria-label="carlOS" data-no-router>
           <span class="tile" aria-hidden="true"><site-mark></site-mark></span><site-wordmark height="22"></site-wordmark>
         </a>
-        <a class="flag" href="#web" data-no-router title="carlOS is early, experimental software: try it in the browser, or on a phone you can spare">Experimental</a>
-        <nav><a href="#why" data-no-router>Why</a><a href="#tiles" data-no-router>Start</a><a href="#apps" data-no-router>Apps</a><a href="#yours" data-no-router>Looks</a><a href="#web" data-no-router>Status</a></nav>
-        <a class="go" href="#top" data-no-router>Try it</a>
+        <a class="flag" href="/#web" data-no-router title="carlOS is early, experimental software: try it in the browser, or on a phone you can spare">Experimental</a>
+        <nav><a href="/#why" data-no-router>Why</a><a href="/#tiles" data-no-router>Start</a><a href="/#apps" data-no-router>Apps</a><a href="/#yours" data-no-router>Looks</a><a href="/install" data-no-router>Install</a></nav>
+        <a class="go" href="/#top" data-no-router>Try it</a>
       </header>
       <app-container></app-container>
       <lc-footer .brand=${footerBrand} .columns=${footerColumns} copyright="A personal project. Set in Montserrat by Julieta Ulanovsky and others."></lc-footer>
