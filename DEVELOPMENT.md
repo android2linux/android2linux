@@ -93,4 +93,7 @@ scripts/deploy.sh               # publishes both on GitHub Pages; site or os pub
 
 ## Releases
 
-carlOS is moving to signed packages from its own repository, ready-made phone images and a web installer; this section will describe how a release is built and published as each lands.
+On a phone with postmarketOS, carlOS installs from its own signed apk repository,
+[packages.trycarlos.dev](https://packages.trycarlos.dev): the packages, how they are built, signed
+and published are in [`packaging/README.md`](packaging/README.md). Ready-made phone images and the
+web installer come next.

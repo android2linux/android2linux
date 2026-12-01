@@ -1,0 +1,23 @@
+# Packaging
+
+carlOS ships to phones running postmarketOS as apk packages from its own signed repository,
+[packages.trycarlos.dev](https://packages.trycarlos.dev) (the GitHub Pages repository
+`trycarlos/packages`).
+
+| Package | What it installs |
+|---|---|
+| `carlos` | The phone build under `/usr/lib/carlos` (the backend, `chromium-launch`, the page and Light's client), `/usr/bin/carlos-session` and the login screen's entry `/usr/share/wayland-sessions/carlos.desktop`. State stays in each user's `~/.local/share/carlos`. |
+| `carlos-autologin` | Starts the phone in carlOS: greetd logs the user in once at boot (`/usr/lib/carlos/autologin on`, run on install, `off` on removal). Phrog comes back when the session ends. |
+| `postmarketos-ui-carlos` | carlOS as a postmarketOS interface, for `pmbootstrap init` and carlOS's phone images. |
+
+The packages repack what `phone/build.sh` builds (all static): nothing is compiled by abuild.
+
+## A release
+
+1. Set the version in `apk/*/APKBUILD` (`pkgver`, and `pkgrel=0`; a packaging-only change raises `pkgrel`).
+2. `CARLOS_MAC=user@host phone/build.sh`: the phone build, on the Mac, as `/tmp/phone-exp.tgz` there (and `phone/dist/carlos-phone.tgz` here). Its files belong to root.
+3. On the Mac: `scripts/build-packages /tmp/phone-exp.tgz ~/carlos-packages/v26.06`. It builds the packages in the builder VM, in a rootless Alpine 3.24 userland (`abuild-in-alpine.sh`, bubblewrap), and signs them and the index with the package key from `~/.carlos-keys/apk`, which goes into the builder for the run and leaves with it.
+4. From the laptop: `CARLOS_MAC=user@host scripts/publish-packages`: the repository goes to `trycarlos/packages` as one commit.
+5. Attach the tarball to a GitHub Release `vVERSION` on trycarlos/carlos: the `carlos` APKBUILD's source names it there.
+
+The package key is made once by `scripts/make-package-key` on the Mac; its public half is `keys/carlos-packages.rsa.pub`, which a phone puts in `/etc/apk/keys`.
