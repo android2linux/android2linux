@@ -23,6 +23,7 @@ fi
 [ -x "$root/usr/bin/abuild" ] || bw /bin/sh -c 'apk add -q abuild'
 bw /bin/sh -euc '
   key=$(ls /work/*.rsa)
+  cp "$key.pub" /etc/apk/keys/
   export PACKAGER="carlOS <packages@trycarlos.dev>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo SRCDEST=/work/src
   for pkg in carlos postmarketos-ui-carlos; do
     cd /work/carlos/$pkg
