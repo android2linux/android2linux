@@ -1,0 +1,34 @@
+#!/bin/sh
+# scripts/publish-packages: publishes carlOS's signed apk repository, built on the Mac by
+# scripts/build-packages into ~/carlos-packages, to trycarlos/packages on GitHub Pages
+# (packages.trycarlos.dev). Run from the laptop. Each publish is the repository's one commit: the
+# packages are rebuilt and re-signed whole, so no history is kept.
+#
+#   scripts/publish-packages [MAC]      (default: $CARLOS_MAC)
+set -eu
+mac=${1:-${CARLOS_MAC:?set CARLOS_MAC to the Mac that builds, user@host}}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/site"
+ssh -o BatchMode=yes "$mac" 'COPYFILE_DISABLE=1 tar --no-xattrs -c -C carlos-packages .' | tar -x -C "$work/site"
+[ -f "$work/site/v26.06/carlos/aarch64/APKINDEX.tar.gz" ] || { echo "no repository in $mac:carlos-packages" >&2; exit 1; }
+cp "$work/site/v26.06/carlos-packages.rsa.pub" "$work/site/carlos-packages.rsa.pub"
+printf 'packages.trycarlos.dev\n' > "$work/site/CNAME"
+touch "$work/site/.nojekyll"
+cat > "$work/site/index.html" <<'HTML'
+<!doctype html>
+<meta charset="utf-8">
+<title>carlOS packages</title>
+<h1>carlOS packages</h1>
+<p>The signed apk repository for <a href="https://trycarlos.dev">carlOS</a> on postmarketOS v26.06 (aarch64). On a phone running postmarketOS:</p>
+<pre>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
+echo https://packages.trycarlos.dev/v26.06/carlos | sudo tee -a /etc/apk/repositories
+sudo apk add carlos carlos-autologin</pre>
+<p>Source and docs: <a href="https://github.com/trycarlos/carlos">github.com/trycarlos/carlos</a>.</p>
+HTML
+cd "$work/site"
+git init -q -b main
+git add -A
+git commit -q -m "Packages $(date -u +%Y-%m-%d)"
+git push -q -f git@github.com:trycarlos/packages.git main
+echo "published: https://packages.trycarlos.dev/"
