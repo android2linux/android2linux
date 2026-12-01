@@ -19,8 +19,8 @@ if [ ! -x "$root/sbin/apk" ]; then
   [ -n "$file" ] || { echo "no minirootfs for Alpine $alpine" >&2; exit 1; }
   rm -rf "$root" && mkdir -p "$root"
   curl -fsSL "$base/$file" | tar -xz -C "$root"
-  bw /bin/sh -c 'apk add -q abuild'
 fi
+[ -x "$root/usr/bin/abuild" ] || bw /bin/sh -c 'apk add -q abuild'
 bw /bin/sh -euc '
   key=$(ls /work/*.rsa)
   export PACKAGER="carlOS <https://github.com/trycarlos/carlos>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo
