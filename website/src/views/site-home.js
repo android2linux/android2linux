@@ -1,6 +1,5 @@
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
-import { pageHead } from "@lightstart/app";
 
 /**
  * @param {number} y the note's height as a share of the screen
@@ -10,10 +9,6 @@ import { pageHead } from "@lightstart/app";
 const note = (y, title, text) => html`<li style=${"--y: " + y + "%"}><b>${title}</b>${text}</li>`;
 
 class SiteHome extends View {
-  connected() {
-    pageHead({ image: "/social.png" });
-  }
-
   hero() {
     return html`
       <section class="hero" id="top">
