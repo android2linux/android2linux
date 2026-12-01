@@ -1,11 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.svg">
-    <img src="docs/brand/lockup-light.svg" alt="carlOS" height="64">
-  </picture>
-</h1>
-
-**Give your old Android a second life.**
+# carlOS
 
 <a href="https://trycarlos.dev"><img src="docs/images/carlos-hero.webp" alt="trycarlos.dev: carlOS running live in a phone beside the headline Give your old Android a second life"></a>
 
