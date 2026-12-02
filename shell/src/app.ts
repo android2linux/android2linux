@@ -751,13 +751,6 @@ export class ChromiumApp {
     });
     const version = await startupSend(launched.cdp, "Browser.getVersion");
     this.identity(version);
-    const target = await this.isolatedAppTarget(launched.cdp, this.userDataDir, reuse);
-    this.origin = appOrigin(target.url);
-    const attached = await startupSend(launched.cdp, "Target.attachToTarget", { targetId: target.targetId, flatten: true });
-    const sessionId = attached["sessionId"];
-    if (typeof sessionId !== "string") throw new Error("could not attach to the isolated-app target");
-    this.sessionId = sessionId;
-    this.mainFrameId = target.targetId;
     launched.cdp.on("Runtime.executionContextCreated", (params, from) => {
       if (from === this.sessionId) this.onContextCreated(params);
     });
@@ -768,18 +761,25 @@ export class ChromiumApp {
     launched.cdp.on("Runtime.executionContextsCleared", (_params, from) => {
       if (from === this.sessionId) this.trusted.clear();
     });
-    await startupSend(launched.cdp, "Page.enable", {}, sessionId);
-    const tree = await startupSend(launched.cdp, "Page.getFrameTree", {}, sessionId);
-    const frameId = frameTreeId(tree);
-    if (frameId !== null) this.mainFrameId = frameId;
-    await startupSend(launched.cdp, "Runtime.enable", {}, sessionId);
-    // Copy the hints a real top-level page reports, while the shell's page is still the target
-    // in front: its hints have no ControlledFrame brand. Frames attaching meanwhile wait on it.
-    this.hints = this.readClientHints(launched.cdp, sessionId).then((metadata) => {
-      if (metadata !== null) this.userAgentMetadata = metadata;
-    });
-    await startupSend(launched.cdp, "Runtime.addBinding", { name: "__desktopSend" }, sessionId);
-    await startupSend(launched.cdp, "Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim }, sessionId);
+    // A fresh profile's install opens the shell in a window Chromium then replaces: attaching to
+    // that first one fails with its session gone. The shell's window is looked for again in the
+    // same Chromium, which costs a moment rather than a whole new launch.
+    const gone = new Set<string>();
+    let target: { targetId: string; url: string } | null = null;
+    for (let tries = 1; target === null; tries += 1) {
+      const found = await this.isolatedAppTarget(launched.cdp, this.userDataDir, reuse, gone);
+      try {
+        await this.attachShell(launched.cdp, found);
+        target = found;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (tries >= 3 || !/session with given id not found|no target with given id|target closed/i.test(message)) throw error;
+        gone.add(found.targetId);
+        process.stderr.write("carlos-shell: the shell's window closed as it was attached (" + message + "): looking for the new one\n");
+      }
+    }
+    const sessionId = this.sessionId;
+    if (sessionId === null) throw new Error("could not attach to the isolated-app target");
     // Pause each new webview target and replace the identity Chromium adds for controlled
     // frames before letting it run. A frame's first navigation can still carry the old hints,
     // so the page opens each tab on about:blank and only then sets the tab's URL.
@@ -790,6 +790,33 @@ export class ChromiumApp {
     // The shell is the screen: its window goes fullscreen (the compositor grants it; headless
     // has no window to speak of, so a refusal is only logged).
     if (!this.windowed) await this.fullscreen(launched.cdp, target.targetId);
+  }
+
+  /**
+   * Attach the bridge to the shell's window: its session, its page and runtime, the client hints
+   * it reports, the binding and the bridge's script for each new document.
+   * @param cdp
+   * @param target
+   */
+  async attachShell(cdp: Cdp, target: { targetId: string; url: string }): Promise<void> {
+    this.origin = appOrigin(target.url);
+    const attached = await startupSend(cdp, "Target.attachToTarget", { targetId: target.targetId, flatten: true });
+    const sessionId = attached["sessionId"];
+    if (typeof sessionId !== "string") throw new Error("could not attach to the isolated-app target");
+    this.sessionId = sessionId;
+    this.mainFrameId = target.targetId;
+    await startupSend(cdp, "Page.enable", {}, sessionId);
+    const tree = await startupSend(cdp, "Page.getFrameTree", {}, sessionId);
+    const frameId = frameTreeId(tree);
+    if (frameId !== null) this.mainFrameId = frameId;
+    await startupSend(cdp, "Runtime.enable", {}, sessionId);
+    // Copy the hints a real top-level page reports, while the shell's page is still the target
+    // in front: its hints have no ControlledFrame brand. Frames attaching meanwhile wait on it.
+    this.hints = this.readClientHints(cdp, sessionId).then((metadata) => {
+      if (metadata !== null) this.userAgentMetadata = metadata;
+    });
+    await startupSend(cdp, "Runtime.addBinding", { name: "__desktopSend" }, sessionId);
+    await startupSend(cdp, "Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim }, sessionId);
   }
 
   /**
@@ -849,8 +876,9 @@ export class ChromiumApp {
    * @param cdp
    * @param userDataDir
    * @param known the origin of an install the profile already holds, opened straight away
+   * @param gone windows that closed while the bridge attached, never answered again
    */
-  async isolatedAppTarget(cdp: Cdp, userDataDir: string, known = ""): Promise<{ targetId: string; url: string }> {
+  async isolatedAppTarget(cdp: Cdp, userDataDir: string, known = "", gone: ReadonlySet<string> = new Set()): Promise<{ targetId: string; url: string }> {
     const seen: { target: { targetId: string; url: string } | null } = { target: null };
     cdp.on("Target.targetCreated", (params) => {
       const info = params["targetInfo"];
@@ -858,7 +886,7 @@ export class ChromiumApp {
       const record = info as Record<string, unknown>;
       const url = record["url"];
       const targetId = record["targetId"];
-      if (typeof url === "string" && url.startsWith("isolated-app://") && typeof targetId === "string") seen.target = { targetId, url };
+      if (typeof url === "string" && url.startsWith("isolated-app://") && typeof targetId === "string" && !gone.has(targetId)) seen.target = { targetId, url };
     });
     await startupSend(cdp, "Target.setDiscoverTargets", { discover: true });
     const prefFile = join(userDataDir, "Default", "Preferences");
@@ -873,7 +901,7 @@ export class ChromiumApp {
         const record = entry as Record<string, unknown>;
         const url = record["url"];
         const targetId = record["targetId"];
-        if (typeof url === "string" && url.startsWith("isolated-app://") && typeof targetId === "string") return { targetId, url };
+        if (typeof url === "string" && url.startsWith("isolated-app://") && typeof targetId === "string" && !gone.has(targetId)) return { targetId, url };
       }
       if (seen.target !== null) return seen.target;
       if (hint.length === 0) {
