@@ -42,6 +42,14 @@ describe("host platform", () => {
     });
   });
 
+  it("takes postmarketOS's elogind, which keeps no /run/elogind, from loginctl", () => {
+    withFolder((folder) => {
+      const platform = readPlatform({ path: "/usr/bin:/bin:/sbin", requestsDir: folder, exists: existing(["/run/openrc", "/usr/bin/loginctl"], folder) });
+      assert.equal(platform.init, "openrc");
+      assert.equal(platform.logind, "elogind");
+    });
+  });
+
   it("reads an OpenRC phone with NetworkManager, PipeWire and a modem", () => {
     withFolder((folder) => {
       const platform = readPlatform({

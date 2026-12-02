@@ -41,9 +41,11 @@ export class Platform {
 
     const loginctl = hasTool(folders, exists, "loginctl");
     const systemctl = hasTool(folders, exists, "systemctl");
+    // elogind keeps its state in /run/systemd and its daemon in /usr/libexec (postmarketOS): without
+    // systemd, a loginctl is elogind's.
     const elogind = exists("/run/elogind") || hasTool(folders, exists, "elogind");
     if (this.init === "systemd" && (loginctl || systemctl)) this.logind = "systemd";
-    else if (elogind) this.logind = "elogind";
+    else if (elogind || loginctl) this.logind = "elogind";
     else this.logind = "none";
 
     if (hasTool(folders, exists, "nmcli") && exists("/run/NetworkManager")) this.network = "networkmanager";
