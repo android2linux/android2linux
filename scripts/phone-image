@@ -125,22 +125,8 @@ $as_root sed -i 's/^user:[^:]*:/user::/' "$mnt/etc/shadow"
 echo 'user ALL=(ALL) NOPASSWD: ALL' | $as_root tee "$mnt/etc/sudoers.d/carlos-phone" >/dev/null
 $as_root chmod 440 "$mnt/etc/sudoers.d/carlos-phone"
 $as_root grep -q '^user::' "$mnt/etc/shadow" && echo "the phone's user has no password"
-# carlOS's page installed into Chromium's profile now, as a first boot would otherwise do (slowly,
-# and racing Chromium's install): the image's own backend and Chromium, run in it as the phone's
-# user, headless, until the page has connected once (carlos-shell --prepare). The image is built on
-# its own architecture, so they run natively. Later boots, and updates of the page, use this install.
-$as_root mount -t proc proc "$mnt/proc"
-$as_root mount -o bind /sys "$mnt/sys"
-$as_root mount -o bind /dev "$mnt/dev"
-for dir in dev/shm tmp run; do $as_root mount -t tmpfs tmpfs "$mnt/$dir"; done
-prepare="/usr/lib/carlos/bin/carlos-shell --prepare --launcher /usr/lib/carlos/bin/chromium-launch --chromium /usr/lib/chromium/chromium --user-data-dir /home/user/.local/share/carlos/profile --home /home/user --downloads /home/user/Downloads --web /usr/lib/carlos/share/carlos-shell/web --light /usr/lib/carlos/share/carlos-shell/light --windowed -- --headless=new --no-sandbox --password-store=basic"
-if $as_root chroot "$mnt" su -s /bin/sh user -c "cd && HOME=/home/user $prepare" > "$fetched/prepare.log" 2>&1; then
-  echo "carlOS's page installed in the image's Chromium profile"
-else
-  grep "carlos-shell:" "$fetched/prepare.log" | tail -5 >&2
-  echo "the page could not be installed in the image: its first boot will install it" >&2
-fi
-for dir in run tmp dev/shm dev sys proc; do $as_root umount "$mnt/$dir"; done
+# carlOS's page installed into Chromium's profile now, so a first boot opens it as later boots do.
+$as_root sh "$here/scripts/prepare-profile" "$mnt" || true
 $as_root umount "$mnt"
 # A full check after the mount, or the first boot's resize2fs refuses to grow it to the phone's
 # userdata partition ("run e2fsck -f first").

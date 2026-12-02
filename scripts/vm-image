@@ -108,6 +108,9 @@ if [ -z "$pin" ]; then
   echo 'user ALL=(ALL) NOPASSWD: ALL' | sudo tee "$mnt/etc/sudoers.d/carlos-vm" >/dev/null
   sudo chmod 440 "$mnt/etc/sudoers.d/carlos-vm"
   sudo grep -q '^user::' "$mnt/etc/shadow" && echo "the VM's user has no password"
+  # carlOS's page installed into Chromium's profile now, so the first boot opens it as later boots
+  # do; only for this PC's own architecture, where the VM's programs run natively.
+  if [ "$(uname -m)" = "$arch" ]; then sudo sh "$(dirname "$0")/prepare-profile" "$mnt" || true; fi
   sudo umount "$mnt"
   # A full check after the mount, or the first boot's resize2fs refuses to grow it.
   sudo e2fsck -fy "${loop}p2" >/dev/null || [ $? -le 1 ]

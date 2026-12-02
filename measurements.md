@@ -166,3 +166,17 @@ About 95 MiB of disk, 46 MiB of memory and 6 s of boot less. The modem registers
 sound and the USB-C tree work as before, and a logout brings carlOS back. A fresh image's first boot
 is slower on both (45 s on systemd, up to 1 min 42 s here when the first install's window never
 loads and Chromium is started again): that is the shell's install race, not the init system.
+
+## The image with carlOS's page installed in Chromium (2026-12-02)
+
+A phone's first boot installed carlOS's page into a new Chromium profile, the step that raced
+Chromium's install and sometimes waited out the backend's 60 s limit. The image is now built with
+that profile ready (`scripts/prepare-profile`, `carlos-shell --prepare` run in the image as its
+user), so a first boot opens the page as any later boot does; updates still come with the
+`carlos` package, as the installed app is only the window over the page the backend serves.
+Measured on the Redmi Note 9 Pro Max, OpenRC, from a fresh flash: the page shown after the first
+boot.
+
+| | Installed at first boot (0.1.7) | Installed in the image (0.1.8) |
+|---|---|---|
+| Page shown after the first boot | 1 min 42 s | 19 s |

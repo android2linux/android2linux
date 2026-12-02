@@ -24,7 +24,7 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/src"
-tar -C "$here" -c scripts/pmb-vm scripts/phone-image keys/carlos-packages.rsa.pub \
+tar -C "$here" -c scripts/pmb-vm scripts/phone-image scripts/prepare-profile keys/carlos-packages.rsa.pub \
   packaging/apk/postmarketos-ui-carlos skills/carlos/scripts/pmbootstrap-small-boot.patch \
   skills/carlos/scripts/uboot-match-patch.py | tar -x -C "$stage/src"
 args=$phone

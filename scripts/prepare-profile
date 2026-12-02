@@ -1,0 +1,29 @@
+#!/bin/sh
+# scripts/prepare-profile ROOT [USER]: carlOS's page installed into Chromium's profile in a mounted
+# carlOS system at ROOT, as its first boot would otherwise do (slowly, racing Chromium's install):
+# the system's own backend and Chromium, run in it as its user (`user` by default), headless, until
+# the page has connected once (carlos-shell --prepare). The system must be of this machine's
+# architecture, as they run natively. Run as root (sudo or doas); scripts/phone-image and
+# scripts/vm-image call it on the image they build. Later boots, and updates of the page, use this
+# install. A failure is reported and leaves the first boot to install it.
+set -u
+root=${1:?usage: scripts/prepare-profile ROOT [USER]}
+user=${2:-user}
+home=/home/$user
+mount -t proc proc "$root/proc"
+mount -o bind /sys "$root/sys"
+mount -o bind /dev "$root/dev"
+for dir in dev/shm tmp run; do mount -t tmpfs tmpfs "$root/$dir"; done
+prepare="/usr/lib/carlos/bin/carlos-shell --prepare --launcher /usr/lib/carlos/bin/chromium-launch --chromium /usr/lib/chromium/chromium --user-data-dir $home/.local/share/carlos/profile --home $home --downloads $home/Downloads --web /usr/lib/carlos/share/carlos-shell/web --light /usr/lib/carlos/share/carlos-shell/light --windowed -- --headless=new --no-sandbox --password-store=basic"
+log=$(mktemp)
+if chroot "$root" su -s /bin/sh "$user" -c "cd && HOME=$home $prepare" > "$log" 2>&1; then
+  echo "carlOS's page installed in the system's Chromium profile"
+  status=0
+else
+  grep "carlos-shell:" "$log" | tail -5 >&2
+  echo "the page could not be installed: the first boot will install it" >&2
+  status=1
+fi
+rm -f "$log"
+for dir in run tmp dev/shm dev sys proc; do umount "$root/$dir"; done
+exit $status
