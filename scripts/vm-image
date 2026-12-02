@@ -1,7 +1,7 @@
 #!/bin/sh
-# scripts/vm-image amd64|aarch64 [--phone]: a "try carlOS" virtual machine, built with pmbootstrap on a Linux
-# PC: postmarketOS v26.06 for its QEMU device (qemu-amd64 for PCs, qemu-aarch64 for Apple Silicon
-# Macs, built under emulation and slow), with carlOS as its interface. It installs the published,
+# scripts/vm-image amd64|aarch64 [--phone]: carlOS's virtual machine image, built with pmbootstrap on a
+# Linux PC for its QEMU devices (qemu-amd64 for PCs, qemu-aarch64 for Apple Silicon Macs, built
+# under emulation and slow). It installs the published,
 # signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
 # the VM runs exactly what a phone runs.
 #
@@ -34,8 +34,8 @@ pmb() { pmbootstrap -c "$cfg" "$@"; }
 command -v pmbootstrap >/dev/null || { echo "pmbootstrap is not installed" >&2; exit 1; }
 command -v qemu-img >/dev/null || { echo "qemu-img is not installed (qemu-utils)" >&2; exit 1; }
 
-# The VM's configuration: your work folder and pmaports, then the VM's own choices. The UI is
-# carlOS's; pmbootstrap finds its package in the local repository below.
+# The VM's configuration: your work folder and pmaports, then the VM's own choices (pmbootstrap's
+# `ui` is carlos: its package comes from the local repository below).
 work=$(pmbootstrap config work | tail -1)
 [ -d "$work" ] || { echo "no pmbootstrap work folder: run pmbootstrap init once" >&2; exit 1; }
 cat > "$cfg" <<EOF

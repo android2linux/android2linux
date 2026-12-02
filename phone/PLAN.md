@@ -148,8 +148,8 @@ commit, checked with `scripts/boot-check.py` before it is pushed to the Mac.
 
 ## Decided on 2026-11-21
 
-- carlOS goes to the phone as a session on postmarketOS first; the base stays postmarketOS while
-  the shell is made a phone, and the desktop stays NixOS (sealed, A/B, its own Chromium). Moving
+- carlOS goes to the phone from postmarketOS's packages first, Phosh kept beside it while the shell
+  is made a phone, and the desktop stays NixOS (sealed, A/B, its own Chromium). Moving
   the desktop to Alpine was weighed and not taken: Chromium is most of the size and memory on any
   base, musl saves ~40 MiB, and the seal and the source-built Chromium would be lost.
 - Stages: (1) the shell runs on the phone (the first experiment), with Alpine's Chromium if it has

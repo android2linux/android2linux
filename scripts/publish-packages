@@ -24,7 +24,7 @@ cat > "$work/site/index.html" <<'HTML'
 <meta charset="utf-8">
 <title>carlOS packages</title>
 <h1>carlOS packages</h1>
-<p>The signed apk repository for <a href="https://trycarlos.dev">carlOS</a> on Alpine Linux 3.24 and postmarketOS v26.06 (aarch64, x86_64), with systemd or OpenRC:</p>
+<p>The signed apk repository of <a href="https://trycarlos.dev">carlOS</a>, a Linux distribution for phones and PCs (aarch64, x86_64). A system that runs Alpine Linux 3.24 or postmarketOS v26.06, with OpenRC or systemd, becomes carlOS with these commands:</p>
 <pre>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
 echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin</pre>

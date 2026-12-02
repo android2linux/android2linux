@@ -10,6 +10,6 @@ export default {
     view: "site-install",
     title: "Install",
     image: "/social.png",
-    description: "Four ways to carlOS: in your browser, in a virtual machine, on a phone with postmarketOS, and a fresh install.",
+    description: "Four ways to carlOS: in your browser, in a virtual machine, on a phone that runs postmarketOS, and a fresh install.",
   },
 };

@@ -53,7 +53,7 @@ The tools in `shell/tools/` (`shot.ts` for screenshots, `memdump.ts` for memory)
 
 ## On a phone
 
-carlOS runs on [postmarketOS](https://postmarketos.org) as a session next to Phosh. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
+The phone build is tried on a phone that runs [postmarketOS](https://postmarketos.org) with Phosh kept beside carlOS, so a log out leads back to a working phone while carlOS is in progress. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
 
 - `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no builder VM is needed. The result is `phone/dist/carlos-phone.tgz`.
 - `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
@@ -64,7 +64,7 @@ Putting Linux on a phone in the first place is what the guides and [`skills/carl
 
 ## Virtual machines
 
-`scripts/vm-image amd64|aarch64 [--phone]` builds a "try carlOS" VM on a Linux PC with pmbootstrap: postmarketOS v26.06 for its QEMU device, with carlOS's published packages as its interface, so it runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `~/carlos-vm/carlos-VERSION-ARCH[-phone].qcow2`. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
+`scripts/vm-image amd64|aarch64 [--phone]` builds carlOS's VM image on a Linux PC with pmbootstrap, for its QEMU devices, from carlOS's published packages, so the VM runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `~/carlos-vm/carlos-VERSION-ARCH[-phone].qcow2`. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
 
 ## carlOS's own images
 
@@ -98,7 +98,7 @@ scripts/deploy.sh               # publishes both on GitHub Pages; site or os pub
 
 ## Releases
 
-On a phone with postmarketOS, carlOS installs from its own signed apk repository,
+carlOS's packages come from its own signed apk repository,
 [packages.trycarlos.dev](https://packages.trycarlos.dev): the packages, how they are built, signed
 and published are in [`packaging/README.md`](packaging/README.md). Ready-made phone images and the
 web installer come next.

@@ -1,8 +1,7 @@
 # postmarketOS x carlOS
 
-postmarketOS as it ships, with its interface (Phosh), against carlOS, the distro built on top of
-it, which replaces that interface with its own shell: the shell's page and its tabs in one Chromium,
-under sway, with a small backend. Same phone, same base below the interface (Alpine and
+postmarketOS as it ships, with its interface (Phosh), against carlOS, with its own: the shell's page
+and its tabs in one Chromium, under sway, with a small backend. Same phone, same packages below the interface (Alpine and
 postmarketOS v26.06, the kernel, the drivers, the modem, Chromium 156), so every difference here
 comes from what carlOS changes.
 

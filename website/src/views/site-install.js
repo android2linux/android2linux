@@ -1,6 +1,6 @@
 /**
  * @file The Install page: the four ways to carlOS (in the browser, in a virtual machine, on a phone
- * already running postmarketOS, and a fresh install), each saying what works today and what is
+ * that already runs postmarketOS, and a fresh install), each saying what works today and what is
  * coming. The web installer will take the last one's place.
  */
 import View from "@lightstart/light";
@@ -29,16 +29,16 @@ class SiteInstall extends View {
         <section class="chapter">
           <div><div class="eyebrow"><b>2</b>In a virtual machine</div><h2>The real thing,<br><strong>in a window.</strong></h2></div>
           <div>
-            <p>postmarketOS with carlOS as its interface, the same packages a phone gets. Download an image from the <a href=${REPO + "/releases/latest"}>latest release</a>: <code>x86_64</code> for carlOS's desktop layout, <code>x86_64-phone</code> for a phone's screen.</p>
+            <p>carlOS's VM image is the same system a phone gets, with the same packages and updates. Download an image from the <a href=${REPO + "/releases/latest"}>latest release</a>: <code>x86_64</code> for carlOS's desktop layout, <code>x86_64-phone</code> for a phone's screen.</p>
             <p>In virt-manager, import it as an existing disk, with the plain UEFI firmware (not the Secure Boot one) and Virtio video. It starts carlOS by itself, with no password. The <a href=${REPO + "#install"}>README</a> has the steps. Images for Apple Silicon Macs are coming.</p>
           </div>
         </section>
         <section class="chapter">
-          <div><div class="eyebrow"><b>3</b>On postmarketOS</div><h2>A phone that<br><strong>runs Linux already.</strong></h2></div>
+          <div><div class="eyebrow"><b>3</b>From postmarketOS</div><h2>A phone that<br><strong>runs Linux already.</strong></h2></div>
           <div>
-            <p>On a phone with <a href="https://postmarketos.org">postmarketOS</a> v26.06, carlOS installs from its own signed repository and starts when the phone does; <code>apk upgrade</code> keeps it current.</p>
+            <p>A phone that runs <a href="https://postmarketos.org">postmarketOS</a> v26.06 becomes carlOS with three commands, from carlOS's own signed repository; <code>apk upgrade</code> keeps it current.</p>
             <pre><code>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
-echo https://packages.trycarlos.dev/v26.06/carlos | sudo tee -a /etc/apk/repositories
+echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin</code></pre>
           </div>
         </section>

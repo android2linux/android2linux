@@ -101,7 +101,7 @@ class SiteHome extends View {
           <div>
             <div class="eyebrow"><b>5</b>Status</div>
             <h2>Already on<br><strong>a real phone.</strong></h2>
-            <p>carlOS runs today on a Redmi Note 9 Pro Max, on top of postmarketOS's Linux, and in virtual machines with its own NixOS image. For now it's for people who are happy to flash a phone.</p>
+            <p>carlOS runs today on a Redmi Note 9 Pro Max and in virtual machines. For now it's for people who are happy to flash a phone.</p>
             <p>Next: more phones, and an assistant that can make the app you ask for.</p>
           </div>
         </section>

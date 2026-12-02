@@ -10,7 +10,7 @@ Your phone is a computer you paid for, and Google still decides what runs on it.
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/carlos-start.webp" width="200" alt="Start: the person, messages, today's tasks, music and sites as live tiles"> | <img src="docs/images/carlos-ask.webp" width="200" alt="Search, with every app under the field"> | <img src="docs/images/carlos-music.webp" width="200" alt="Music"> | <img src="docs/images/carlos-messages.webp" width="200" alt="Messages"> |
 
-carlOS runs on Linux: [postmarketOS](https://postmarketos.org) on the phone, NixOS in its own images. Getting Linux onto a phone in the first place is half the work, so this repository holds both: carlOS itself, and the guides, phone notes and agent skill for turning an Android phone into a Linux pocket computer you control.
+carlOS is a Linux distribution for phones and PCs: its own system, interface, apps, packages and images. Getting Linux onto a phone in the first place is half the work, so this repository holds both: carlOS itself, and the guides, phone notes and agent skill for turning an Android phone into a Linux pocket computer you control.
 
 This repository was **android2linux** until the project was renamed carlOS: its guides, phone notes and apps carry on here, and its agent skill is now [`skills/carlos`](skills/carlos/SKILL.md).
 
@@ -33,7 +33,7 @@ carlOS is experimental: try it in your browser or a virtual machine first, and p
 
 **In your browser.** [trycarlos.dev](https://trycarlos.dev) runs carlOS in a phone on the page, and [os.trycarlos.dev](https://os.trycarlos.dev) runs it on its own, on demo data in the tab.
 
-**In a virtual machine (a PC).** The VM is postmarketOS with carlOS as its interface, the same packages a phone gets. Download an image from the [latest release](https://github.com/trycarlos/carlos/releases/latest): `carlos-VERSION-x86_64.qcow2` shows carlOS's desktop layout, `carlos-VERSION-x86_64-phone.qcow2` a phone's screen. In virt-manager:
+**In a virtual machine (a PC).** carlOS's VM image is the same system a phone gets, with the same packages and updates. Download an image from the [latest release](https://github.com/trycarlos/carlos/releases/latest): `carlos-VERSION-x86_64.qcow2` shows carlOS's desktop layout, `carlos-VERSION-x86_64-phone.qcow2` a phone's screen. In virt-manager:
 
 1. New VM, **Import existing disk image**, the downloaded file, operating system "Generic Linux"; 4 GB of memory, 2 to 4 CPUs.
 2. Tick **Customize configuration before install**, then in Overview set the firmware to the plain **UEFI** (`OVMF_CODE_4M.fd`, not a `secboot` one: the image is not signed for Secure Boot); keep the disk on VirtIO and the video on Virtio.
@@ -41,15 +41,15 @@ carlOS is experimental: try it in your browser or a virtual machine first, and p
 
 `sudo apk add carlos-phone-screen` (or `del`) switches a VM between the phone's and the desktop's layout, at the next login. Images for Apple Silicon Macs (UTM) are coming.
 
-**On a phone with postmarketOS.** carlOS installs from its own signed repository, [packages.trycarlos.dev](https://packages.trycarlos.dev), as a session on the login screen next to Phosh, and `apk upgrade` keeps it current:
+**On a phone that already runs postmarketOS.** Three commands turn it into carlOS, from carlOS's own signed repository, [packages.trycarlos.dev](https://packages.trycarlos.dev); `apk upgrade` keeps it current:
 
 ```sh
 sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
-echo https://packages.trycarlos.dev/v26.06/carlos | sudo tee -a /etc/apk/repositories
+echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin
 ```
 
-`carlos-autologin` starts the phone in carlOS; without it, pick carlOS on the login screen. `carlos-bootsplash` adds carlOS's boot splash. `sudo apk del carlos carlos-autologin` takes it all away again. postmarketOS v26.06, on aarch64 phones.
+`carlos-autologin` starts the phone straight in carlOS; without it, carlOS is a choice on the login screen. `carlos-bootsplash` adds carlOS's boot splash. `sudo apk del carlos carlos-autologin` takes it all away again. From postmarketOS v26.06, on aarch64 phones.
 
 **A fresh install.** Ready-made images for supported phones, starting with the Xiaomi Redmi Note 9 Pro Max, and an installer at trycarlos.dev/install that flashes them from the browser, are coming. Today it takes Linux first ([Getting started](#getting-started)), then carlOS as above.
 
@@ -58,7 +58,7 @@ sudo apk add carlos carlos-autologin
 | | |
 |---|---|
 | [`shell/`](shell/) | carlOS's interface: [`shell/app/`](shell/app/) is the page (a [Light](https://github.com/alantriesagain/lightstart) app), the rest is the backend that runs Chromium and talks to the system |
-| [`phone/`](phone/) | carlOS on a postmarketOS phone: the build, the session and the checks |
+| [`phone/`](phone/) | carlOS on a phone: the build, the session and the checks |
 | [`nixos/`](nixos/), [`pkgs/`](pkgs/), [`kernel/`](kernel/), [`keys/`](keys/) | carlOS's own images: NixOS, sealed and signed, with Secure Boot on carlOS's keys |
 | [`scripts/`](scripts/) | Building, signing, booting and checking the images |
 | [`website/`](website/) | [trycarlos.dev](https://trycarlos.dev), with the live demo |
@@ -146,4 +146,4 @@ Phones, apps, guide fixes and scripts are welcome, including a phone that can't 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The projects this builds on (postmarketOS, Ubuntu Touch, U-Boot, the Linux kernel, tqftpserv and others) have their own licenses. This repository contains no firmware: vendor firmware is proprietary and stays on your own machine.
+MIT, see [LICENSE](LICENSE). The projects this builds on (Alpine Linux, postmarketOS, Ubuntu Touch, U-Boot, the Linux kernel, tqftpserv and others) have their own licenses. This repository contains no firmware: vendor firmware is proprietary and stays on your own machine.
