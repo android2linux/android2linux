@@ -11,6 +11,7 @@ website. To install carlOS, see [Install](README.md#install); to propose a chang
 - [The interface](#the-interface)
 - [The backend](#the-backend)
 - [On a phone](#on-a-phone)
+- [Virtual machines](#virtual-machines)
 - [carlOS's own images](#carloss-own-images)
 - [The website](#the-website)
 - [The design](#the-design)
@@ -60,6 +61,10 @@ carlOS runs on [postmarketOS](https://postmarketos.org) as a session next to Pho
 - The fast loop for the interface: `shell/app/build.sh DIR`, then `CARLOS_WEB=DIR phone/smoke.sh HOST` lays the new page over the installed build without a new backend.
 
 Putting Linux on a phone in the first place is what the guides and [`skills/carlos/`](skills/carlos/SKILL.md) cover, and [`phones/`](phones/) has each phone's notes.
+
+## Virtual machines
+
+`scripts/vm-image amd64|aarch64 [--phone]` builds a "try carlOS" VM on a Linux PC with pmbootstrap: postmarketOS v26.06 for its QEMU device, with carlOS's published packages as its interface, so it runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `~/carlos-vm/carlos-VERSION-ARCH[-phone].qcow2`. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
 
 ## carlOS's own images
 

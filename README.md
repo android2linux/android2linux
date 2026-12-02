@@ -29,9 +29,29 @@ This repository was **android2linux** until the project was renamed carlOS: its 
 
 ## Install
 
-- **Try it in your browser.** [trycarlos.dev](https://trycarlos.dev) runs carlOS in a phone on the page, and [os.trycarlos.dev](https://os.trycarlos.dev) runs it on its own. Nothing to install; it runs on demo data in the tab.
-- **On a phone with postmarketOS.** carlOS installs as a session next to Phosh, on the login screen. Signed packages from carlOS's own repository are coming, so `apk add` will install it and `apk upgrade` keep it current; until then it installs from a build, as [DEVELOPMENT.md](DEVELOPMENT.md#on-a-phone) describes.
-- **A fresh install.** Ready-made images for supported phones, starting with the Xiaomi Redmi Note 9 Pro Max, and an installer at trycarlos.dev/install that flashes them from the browser, are coming. Today it takes Linux first ([Getting started](#getting-started)), then carlOS as above.
+carlOS is experimental: try it in your browser or a virtual machine first, and put it only on a phone you can spare.
+
+**In your browser.** [trycarlos.dev](https://trycarlos.dev) runs carlOS in a phone on the page, and [os.trycarlos.dev](https://os.trycarlos.dev) runs it on its own, on demo data in the tab.
+
+**In a virtual machine (a PC).** The VM is postmarketOS with carlOS as its interface, the same packages a phone gets. Download an image from the [latest release](https://github.com/trycarlos/carlos/releases/latest): `carlos-VERSION-x86_64.qcow2` shows carlOS's desktop layout, `carlos-VERSION-x86_64-phone.qcow2` a phone's screen. In virt-manager:
+
+1. New VM, **Import existing disk image**, the downloaded file, operating system "Generic Linux"; 4 GB of memory, 2 to 4 CPUs.
+2. Tick **Customize configuration before install**, then in Overview set the firmware to the plain **UEFI** (`OVMF_CODE_4M.fd`, not a `secboot` one: the image is not signed for Secure Boot); keep the disk on VirtIO and the video on Virtio.
+3. **Begin installation.** It boots into carlOS by itself. The user is `user`, with no password: the lock is a swipe, and `sudo` asks for nothing. A phone-shaped screen taller than yours fits with View, Scale Display, Always.
+
+`sudo apk add carlos-phone-screen` (or `del`) switches a VM between the phone's and the desktop's layout, at the next login. Images for Apple Silicon Macs (UTM) are coming.
+
+**On a phone with postmarketOS.** carlOS installs from its own signed repository, [packages.trycarlos.dev](https://packages.trycarlos.dev), as a session on the login screen next to Phosh, and `apk upgrade` keeps it current:
+
+```sh
+sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
+echo https://packages.trycarlos.dev/v26.06/carlos | sudo tee -a /etc/apk/repositories
+sudo apk add carlos carlos-autologin
+```
+
+`carlos-autologin` starts the phone in carlOS; without it, pick carlOS on the login screen. `carlos-bootsplash` adds carlOS's boot splash. `sudo apk del carlos carlos-autologin` takes it all away again. postmarketOS v26.06, on aarch64 phones.
+
+**A fresh install.** Ready-made images for supported phones, starting with the Xiaomi Redmi Note 9 Pro Max, and an installer at trycarlos.dev/install that flashes them from the browser, are coming. Today it takes Linux first ([Getting started](#getting-started)), then carlOS as above.
 
 ## What's in this repository
 

@@ -11,6 +11,7 @@
 :root { --teal: #0abfbc; --espresso: #29221f; --red: #fc354c; --deep: #13747d; --pale: #fcf7c5; --pad: clamp(24px, 4vw, 64px); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html { background: var(--teal); }
 body { margin: 0; background: var(--teal); color: var(--espresso); font: 400 16px/1.55 Selawik, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; }
 svg, img { display: block; }
@@ -152,3 +153,4 @@ lc-footer ul { list-style: none; margin: 0; padding: 0; }
 .install-ways .chapter { padding-top: 56px; padding-bottom: 56px; border-top: 1px solid rgba(41,34,31,.18); }
 .install-ways code { font: 500 .92em ui-monospace, "DejaVu Sans Mono", monospace; background: rgba(41,34,31,.08); padding: 1px 5px; }
 .install-ways p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.install-ways pre { overflow-x: auto; padding: 14px 16px; background: rgba(41,34,31,.08); font-size: 12.5px; line-height: 1.6; } .install-ways pre code { background: none; padding: 0; }
