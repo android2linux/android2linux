@@ -5,8 +5,9 @@
 # signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
 # the VM runs exactly what a phone runs.
 #
-# The VM's user is `user`, with a numeric password that is also carlOS's lock-screen PIN: 147147 by
-# default, postmarketOS's own for its ready-made images (CARLOS_VM_PIN sets another).
+# The VM's user is `user`, without a password by default: carlOS's lock is then a swipe, with no
+# PIN, and logging in needs nothing. sudo needs a password, so `passwd` sets one first (it becomes
+# the lock's PIN: digits). CARLOS_VM_PIN=DIGITS builds the VM with that PIN instead.
 #
 # Run it in your own terminal: pmbootstrap needs sudo. It keeps
 # your own pmbootstrap configuration (your phone's) untouched: the VM's lives in
@@ -85,14 +86,28 @@ rm -rf "$work/cache_git/pmaports/main/postmarketos-ui-carlos"
 cp -R "$(dirname "$0")/../packaging/apk/postmarketos-ui-carlos" "$work/cache_git/pmaports/main/"
 cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarketos-ui-carlos/"
 
-pin=${CARLOS_VM_PIN:-147147}
-case $pin in *[!0-9]*|"") echo "CARLOS_VM_PIN must be digits: it is the lock screen's PIN" >&2; exit 2 ;; esac
-echo "building the image (user: user, PIN: $pin)"
+pin=${CARLOS_VM_PIN:-}
+case $pin in *[!0-9]*) echo "CARLOS_VM_PIN must be digits: it is the lock screen's PIN" >&2; exit 2 ;; esac
+if [ -n "$pin" ]; then echo "building the image (user: user, PIN: $pin)"; else echo "building the image (user: user, no PIN)"; fi
 # A fresh rootfs each time, so the packages are the newest published (the caches stay).
 pmb -y zap
 pmb chroot -- true
-pmb install --password "$pin"
+pmb install --password "${pin:-000000}"
 pmb export /tmp/carlos-vm-export
+# No PIN: pmbootstrap always sets a password, so the installed image's is cleared (user's shadow
+# entry left empty), on its root partition.
+if [ -z "$pin" ]; then
+  pmb shutdown
+  img=$(readlink -f "/tmp/carlos-vm-export/$device.img")
+  loop=$(sudo losetup -f --show -P "$img")
+  mnt=$(mktemp -d)
+  sudo mount "${loop}p2" "$mnt"
+  sudo sed -i 's/^user:[^:]*:/user::/' "$mnt/etc/shadow"
+  sudo grep -q '^user::' "$mnt/etc/shadow" && echo "the VM's user has no password"
+  sudo umount "$mnt"
+  sudo losetup -d "$loop"
+  rmdir "$mnt"
+fi
 mkdir -p "$out"
 qemu-img convert -c -p -O qcow2 "/tmp/carlos-vm-export/$device.img" "$out/carlos-$version-$arch$suffix.qcow2"
 echo "made $out/carlos-$version-$arch$suffix.qcow2"
