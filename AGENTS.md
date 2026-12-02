@@ -41,5 +41,9 @@ behaviour in controllers, drawing in views with `html` templates, `lc-*` compone
   `phones: xiaomi-curtana, …`. Commit only the files you changed, by name.
 - Measure before and after a change that claims to save something, and write the numbers in
   `measurements.md`.
+- `ARCHITECTURE.md` describes carlOS as it is. A change to how the pieces fit together (a new
+  service, slot, app kind, package, a moved responsibility, a step of its Next done or changed)
+  updates it in the same commit; before committing, read the sections your change touches and fix
+  what is no longer true.
 - A subagent never commits, stashes, resets or checks out, and agents working at once get disjoint
   files.
