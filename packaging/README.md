@@ -1,13 +1,16 @@
 # Packaging
 
-carlOS ships to phones running postmarketOS as apk packages from its own signed repository,
+carlOS ships to Alpine Linux and to postmarketOS (phones, Alpine with phone support) as apk
+packages from its own signed repository, by Alpine release (`alpine/v3.24/carlos`; postmarketOS v26.06 is
+Alpine 3.24, and `v26.06/carlos` holds the same files for phones set up before),
 [packages.trycarlos.dev](https://packages.trycarlos.dev) (the GitHub Pages repository
 `trycarlos/packages`).
 
 | Package | What it installs |
 |---|---|
 | `carlos` | For aarch64 (phones, Apple Silicon) and x86_64 (PCs and their virtual machines): the build under `/usr/lib/carlos` (the backend, `chromium-launch`, the page and Light's client), `/usr/bin/carlos-session` and the login screen's entry `/usr/share/wayland-sessions/carlos.desktop`. State stays in each user's `~/.local/share/carlos`. |
-| `carlos-autologin` | Starts the phone in carlOS: a greetd drop-in that, before greetd starts, writes `/etc/greetd/carlos.toml` (Phrog's config, and the phone's user logged in once at boot into carlOS, by `/usr/lib/carlos/autologin`). Phrog comes back when the session ends; removing the package removes it. |
+| `carlos-autologin` | Starts the device in carlOS: the login screen (greetd, with Phrog) logs the user in once at boot into carlOS; Phrog comes back when the session ends. `/usr/lib/carlos/autologin` writes `/etc/greetd/carlos.toml` (Phrog's config plus the autologin) before greetd starts: `carlos-autologin-systemd` by a greetd drop-in, `carlos-autologin-openrc` by an OpenRC service and greetd's `cfgfile`, each installed by itself with its init system. |
+| `carlos-openrc` | Installed by itself on OpenRC (Alpine): elogind, and D-Bus's and greetd's services, enabled. With systemd (postmarketOS's default) it is not needed. |
 | `carlos-phone-screen` | A phone's screen in a virtual machine: QEMU's display at 540x1200, so carlOS shows its phone layout (`scripts/vm-image ARCH --phone` builds a VM with it). |
 | `carlos-bootsplash` | The boot splash: a Plymouth theme with the mustache, cream on cobalt. Installing it sets it as Plymouth's theme and makes the initramfs again; removing it goes back to postmarketOS's. |
 | `postmarketos-ui-carlos` | carlOS as a postmarketOS interface, for `pmbootstrap init` and carlOS's images (phones and virtual machines). It points greetd at Phrog (as Phosh's UI package does) and trusts carlOS's repository: its public key in `/etc/apk/keys` and its line in `/etc/apk/repositories`, so `apk upgrade` keeps carlOS current. |
@@ -18,7 +21,7 @@ The packages repack what `phone/build.sh` builds (all static): nothing is compil
 
 1. Set the version in `apk/*/APKBUILD` (`pkgver`, and `pkgrel=0`; a packaging-only change raises `pkgrel`).
 2. `CARLOS_MAC=user@host phone/build.sh`, then `phone/build.sh x86_64`: the builds for both architectures, on the Mac, as `/tmp/phone-exp.tgz` and `/tmp/phone-exp-x86_64.tgz` there. Their files belong to root.
-3. On the Mac: `scripts/build-packages ~/carlos-packages/v26.06` (after `phone/build.sh` and `phone/build.sh x86_64`). It builds the packages in the builder VM, in a rootless Alpine 3.24 userland (`abuild-in-alpine.sh`, bubblewrap), and signs them and the index with the package key from `~/.carlos-keys/apk`, which goes into the builder for the run and leaves with it.
+3. On the Mac: `scripts/build-packages ~/carlos-packages/alpine/v3.24` (after `phone/build.sh` and `phone/build.sh x86_64`). It builds the packages in the builder VM, in a rootless Alpine 3.24 userland (`abuild-in-alpine.sh`, bubblewrap), and signs them and the index with the package key from `~/.carlos-keys/apk`, which goes into the builder for the run and leaves with it.
 4. From the laptop: `CARLOS_MAC=user@host scripts/publish-packages`: the repository goes to `trycarlos/packages` as one commit.
 5. Attach the tarball to a GitHub Release `vVERSION` on trycarlos/carlos: the `carlos` APKBUILD's source names it there.
 

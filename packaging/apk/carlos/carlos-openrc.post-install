@@ -1,0 +1,5 @@
+#!/bin/sh
+# What carlOS's session needs running under OpenRC: the system bus and elogind (seats, power,
+# brightness), and greetd to start the session.
+for service in dbus elogind greetd; do rc-update add "$service" default >/dev/null 2>&1; done
+exit 0

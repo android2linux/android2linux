@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+# carlos-autologin (OpenRC): writes /etc/greetd/carlos.toml before greetd starts, as the systemd
+# drop-in does with ExecStartPre: Phrog's config, and the user logged in once at boot into carlOS.
+
+description="Write greetd's carlOS autologin config"
+
+depend() {
+	before greetd
+}
+
+start() {
+	ebegin "Writing greetd's carlOS autologin config"
+	/usr/lib/carlos/autologin
+	eend $?
+}

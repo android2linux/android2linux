@@ -6,8 +6,8 @@
 # zig, all static), and released as carlos-$pkgver-$CARCH.tar.gz; this package lays them out
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
-pkgver=0.1.1
-pkgrel=3
+pkgver=0.1.2
+pkgrel=0
 pkgdesc="carlOS, a phone interface on Linux: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -26,14 +26,27 @@ depends="
 	xdg-desktop-portal
 	xdg-desktop-portal-wlr
 	"
-subpackages="$pkgname-autologin:autologin:noarch $pkgname-phone-screen:phone_screen:noarch"
-install="$pkgname-autologin.post-install $pkgname-autologin.pre-deinstall"
+subpackages="
+	$pkgname-openrc:openrc:noarch
+	$pkgname-autologin:autologin:noarch
+	$pkgname-autologin-systemd:autologin_systemd:noarch
+	$pkgname-autologin-openrc:autologin_openrc:noarch
+	$pkgname-phone-screen:phone_screen:noarch
+	"
+install="
+	$pkgname-openrc.post-install
+	$pkgname-autologin-systemd.post-install
+	$pkgname-autologin-systemd.pre-deinstall
+	$pkgname-autologin-openrc.post-install
+	$pkgname-autologin-openrc.pre-deinstall
+	"
 source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-$CARCH.tar.gz
 	session.sh
 	carlos-session
 	carlos.desktop
 	autologin
 	zz-carlos-autologin.conf
+	carlos-autologin.initd
 	phone-screen.conf
 	"
 # Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
@@ -49,11 +62,32 @@ package() {
 	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
 }
 
+openrc() {
+	pkgdesc="carlOS on OpenRC (Alpine): elogind, D-Bus and greetd's services, enabled"
+	depends="$pkgname=$pkgver-r$pkgrel elogind elogind-openrc dbus-openrc greetd-openrc"
+	install_if="$pkgname=$pkgver-r$pkgrel openrc"
+	mkdir -p "$subpkgdir"
+}
+
 autologin() {
-	pkgdesc="Start the phone in carlOS: the login screen logs the user in once at boot"
+	pkgdesc="Start the device in carlOS: the login screen logs the user in once at boot"
 	depends="$pkgname=$pkgver-r$pkgrel greetd-phrog"
+	mkdir -p "$subpkgdir"
+}
+
+autologin_systemd() {
+	pkgdesc="carlOS's autologin with systemd: a greetd drop-in writing its config at each start"
+	depends="$pkgname-autologin=$pkgver-r$pkgrel"
+	install_if="$pkgname-autologin=$pkgver-r$pkgrel systemd"
 	install -Dm644 "$srcdir"/zz-carlos-autologin.conf \
 		"$subpkgdir"/etc/systemd/system/greetd.service.d/zz-carlos-autologin.conf
+}
+
+autologin_openrc() {
+	pkgdesc="carlOS's autologin with OpenRC: a service writing greetd's config before it starts"
+	depends="$pkgname-autologin=$pkgver-r$pkgrel greetd-openrc"
+	install_if="$pkgname-autologin=$pkgver-r$pkgrel openrc"
+	install -Dm755 "$srcdir"/carlos-autologin.initd "$subpkgdir"/etc/init.d/carlos-autologin
 }
 
 phone_screen() {

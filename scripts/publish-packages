@@ -11,8 +11,12 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/site"
 ssh -o BatchMode=yes "$mac" 'COPYFILE_DISABLE=1 tar --no-xattrs -c -C carlos-packages .' | tar -x -C "$work/site"
-[ -f "$work/site/v26.06/carlos/aarch64/APKINDEX.tar.gz" ] || { echo "no repository in $mac:carlos-packages" >&2; exit 1; }
-cp "$work/site/v26.06/carlos-packages.rsa.pub" "$work/site/carlos-packages.rsa.pub"
+[ -f "$work/site/alpine/v3.24/carlos/aarch64/APKINDEX.tar.gz" ] || { echo "no repository in $mac:carlos-packages/alpine/v3.24" >&2; exit 1; }
+cp "$work/site/alpine/v3.24/carlos-packages.rsa.pub" "$work/site/carlos-packages.rsa.pub"
+# The repository by Alpine release (alpine/v3.24); postmarketOS v26.06 is Alpine 3.24, and phones
+# set up before the move still list v26.06/carlos: the same files, there too (Pages has no links).
+rm -rf "$work/site/v26.06" && mkdir -p "$work/site/v26.06"
+cp -R "$work/site/alpine/v3.24/carlos" "$work/site/v26.06/carlos"
 printf 'packages.trycarlos.dev\n' > "$work/site/CNAME"
 touch "$work/site/.nojekyll"
 cat > "$work/site/index.html" <<'HTML'
@@ -20,9 +24,9 @@ cat > "$work/site/index.html" <<'HTML'
 <meta charset="utf-8">
 <title>carlOS packages</title>
 <h1>carlOS packages</h1>
-<p>The signed apk repository for <a href="https://trycarlos.dev">carlOS</a> on postmarketOS v26.06 (aarch64). On a phone running postmarketOS:</p>
+<p>The signed apk repository for <a href="https://trycarlos.dev">carlOS</a> on Alpine Linux 3.24 and postmarketOS v26.06 (aarch64, x86_64), with systemd or OpenRC:</p>
 <pre>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
-echo https://packages.trycarlos.dev/v26.06/carlos | sudo tee -a /etc/apk/repositories
+echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin</pre>
 <p>Source and docs: <a href="https://github.com/trycarlos/carlos">github.com/trycarlos/carlos</a>.</p>
 HTML

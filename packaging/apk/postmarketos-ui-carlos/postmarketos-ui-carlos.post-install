@@ -1,6 +1,7 @@
 #!/bin/sh
-# carlOS's package repository, for the release this postmarketOS is (VERSION_ID, e.g. v26.06).
-. /etc/os-release
-line="https://packages.trycarlos.dev/$VERSION_ID/carlos"
-grep -qxF "$line" /etc/apk/repositories 2>/dev/null || echo "$line" >> /etc/apk/repositories
+# carlOS's package repository, for the Alpine release this system is built on (postmarketOS v26.06
+# is Alpine 3.24), unless one of its addresses is already listed.
+release=$(cut -d. -f1,2 /etc/alpine-release)
+grep -q '^https://packages.trycarlos.dev/' /etc/apk/repositories 2>/dev/null ||
+  echo "https://packages.trycarlos.dev/alpine/v$release/carlos" >> /etc/apk/repositories
 exit 0

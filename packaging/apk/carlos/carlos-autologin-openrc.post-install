@@ -1,0 +1,13 @@
+#!/bin/sh
+# greetd starts with carlOS's config (/etc/conf.d/greetd's cfgfile), written at each boot by the
+# carlos-autologin service; both are enabled, and the config is written now for this boot.
+conf=/etc/conf.d/greetd
+if grep -q '^cfgfile=' "$conf" 2>/dev/null; then
+  sed -i 's#^cfgfile=.*#cfgfile="/etc/greetd/carlos.toml"#' "$conf"
+else
+  echo 'cfgfile="/etc/greetd/carlos.toml"' >> "$conf"
+fi
+/usr/lib/carlos/autologin
+rc-update add carlos-autologin default >/dev/null 2>&1
+rc-update add greetd default >/dev/null 2>&1
+exit 0

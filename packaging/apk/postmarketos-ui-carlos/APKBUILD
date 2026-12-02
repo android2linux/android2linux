@@ -7,7 +7,7 @@
 # (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="carlOS: a phone interface with live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
