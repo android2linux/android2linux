@@ -6,7 +6,7 @@
 # zig, all static), and released as carlos-$pkgver-$CARCH.tar.gz; this package lays them out
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
-pkgver=0.1.4
+pkgver=0.1.5
 pkgrel=0
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
@@ -17,6 +17,7 @@ depends="
 	dbus
 	greetd
 	greetd-phrog
+	grim
 	gst-plugins-good
 	gstreamer-tools
 	libcamera-gstreamer
@@ -28,8 +29,10 @@ depends="
 	wireplumber
 	xdg-desktop-portal
 	xdg-desktop-portal-wlr
+	$pkgname-release=$pkgver-r$pkgrel
 	"
 subpackages="
+	$pkgname-release:release:noarch
 	$pkgname-openrc:openrc:noarch
 	$pkgname-autologin:autologin:noarch
 	$pkgname-autologin-systemd:autologin_systemd:noarch
@@ -63,6 +66,26 @@ package() {
 	install -Dm755 "$srcdir"/autologin "$pkgdir"/usr/lib/carlos/autologin
 	install -Dm755 "$srcdir"/carlos-session "$pkgdir"/usr/bin/carlos-session
 	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
+}
+
+release() {
+	pkgdesc="carlOS's identity: os-release names the system carlOS, with its version"
+	# The base's own os-release (postmarketOS's, or Alpine's on Alpine) gives way to carlOS's.
+	replaces="postmarketos-release alpine-release"
+	mkdir -p "$subpkgdir"/usr/lib "$subpkgdir"/etc
+	cat > "$subpkgdir"/usr/lib/os-release <<-EOF
+	NAME="carlOS"
+	PRETTY_NAME="carlOS $pkgver"
+	ID=carlos
+	ID_LIKE=alpine
+	VERSION="$pkgver"
+	VERSION_ID="$pkgver"
+	HOME_URL="https://trycarlos.dev/"
+	SUPPORT_URL="https://github.com/trycarlos/carlos"
+	BUG_REPORT_URL="https://github.com/trycarlos/carlos/issues"
+	ANSI_COLOR="0;34"
+	EOF
+	ln -s ../usr/lib/os-release "$subpkgdir"/etc/os-release
 }
 
 openrc() {
