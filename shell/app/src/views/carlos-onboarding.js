@@ -6,7 +6,7 @@ import appearance from "../controllers/appearance.js";
 import onboarding from "../controllers/onboarding.js";
 import { BACKGROUNDS, FONTS, THEMES, backgroundFile } from "../lib/appearance.js";
 import { animate } from "../lib/motion.js";
-import { HINTS, SUGGESTIONS, STEP_COUNT, firstNameOf, primaryLabel } from "../lib/onboarding.js";
+import { STEP_COUNT, firstNameOf, primaryLabel } from "../lib/onboarding.js";
 
 const NAME = app.title ?? app.name;
 const SWIPE_EDGE = 80;
@@ -17,7 +17,6 @@ class OnboardingView extends View {
   _lastStep = null;
   _wasShown = false;
   _closing = false;
-  _custom = "";
   /** @type {{ x: number, y: number } | null} */
   _swipe = null;
   _day = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
@@ -42,7 +41,7 @@ class OnboardingView extends View {
 
   updated() {
     const shown = onboarding.shown.value;
-    this.hidden = !shown && onboarding.hint.value === null;
+    this.hidden = !shown;
     if (shown) this.id = "onboarding";
     else this.removeAttribute("id");
     const opened = shown && !this._wasShown;
@@ -93,7 +92,6 @@ class OnboardingView extends View {
           }
         : () => onboarding.nextStep();
     return html`<div class="onboarding-foot">
-      ${step === 3 ? html`<button type="button" class="onboarding-skip" @click=${() => onboarding.goTo(4)}>Skip</button>` : nothing}
       <button type="button" class="onboarding-primary" @click=${primary}>${primaryLabel(step)}</button>
     </div>`;
   }
@@ -177,41 +175,6 @@ class OnboardingView extends View {
     </div>`;
   }
 
-  /** @param {string} name */
-  projectChip(name) {
-    const projects = onboarding.projects.value;
-    const on = projects.includes(name);
-    return html`<button type="button" class=${"onboarding-chip" + (on ? " on" : "")} data-name=${name}
-      aria-pressed=${on ? "true" : "false"} ?disabled=${!on && projects.length >= 3}
-      @click=${() => onboarding.addProject(name)}>${name}</button>`;
-  }
-
-  _addProject() {
-    if (!onboarding.addProject(this._custom)) return;
-    this._custom = "";
-    this.$requestUpdate();
-  }
-
-  stepWork() {
-    const projects = onboarding.projects.value;
-    const extra = projects.filter((name) => !SUGGESTIONS.includes(name));
-    return html`<div class="onboarding-step" data-step="work">
-      <h2 class="onboarding-heading">What are you working on?</h2>
-      <p class="onboarding-lead">Choose up to three.</p>
-      <div class="onboarding-chips">${[...SUGGESTIONS, ...extra].map((name) => key(name, this.projectChip(name)))}</div>
-      <div class="onboarding-custom">
-        <input type="text" class="onboarding-field" placeholder="Something else" aria-label="Another project" .value=${this._custom}
-          @input=${(/** @type {Event} */ event) => { this._custom = /** @type {HTMLInputElement} */ (event.target).value; }}
-          @keydown=${(/** @type {KeyboardEvent} */ event) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            this._addProject();
-          }} />
-        <button type="button" class="onboarding-add" @click=${() => this._addProject()}>Add</button>
-      </div>
-    </div>`;
-  }
-
   stepReady() {
     const first = firstNameOf(onboarding.name.value);
     return html`<div class="onboarding-step" data-step="ready">
@@ -243,30 +206,20 @@ class OnboardingView extends View {
     </div>`;
   }
 
-  hints() {
-    const index = onboarding.hint.value;
-    if (index === null) return nothing;
-    return html`<div class="onboarding-hints">
-      <button type="button" class="onboarding-hint" @click=${() => onboarding.advanceHint()}>${HINTS[index] ?? ""}</button>
-    </div>`;
-  }
-
   render() {
     const shown = onboarding.shown.value;
-    const hint = onboarding.hint.value;
     const closing = onboarding.closing.value;
-    if (!shown && hint === null && !closing) return nothing;
+    if (!shown && !closing) return nothing;
     const step = onboarding.step.value;
     return html`
       ${shown ? html`<div class="onboarding-panel">
         ${this.dots()}
         <div class="onboarding-body">
-          ${step === 0 ? this.stepHello() : step === 1 ? this.stepYou() : step === 2 ? this.stepYours() : step === 3 ? this.stepWork() : this.stepReady()}
+          ${step === 0 ? this.stepHello() : step === 1 ? this.stepYou() : step === 2 ? this.stepYours() : this.stepReady()}
         </div>
         ${this.foot()}
       </div>` : nothing}
       ${shown && onboarding.photoShown.value ? this.photoSheet() : nothing}
-      ${this.hints()}
     `;
   }
 }

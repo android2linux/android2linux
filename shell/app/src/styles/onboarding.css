@@ -81,8 +81,7 @@
   margin-top: auto;
   padding-top: 24px;
 }
-.onboarding-quiet,
-.onboarding-skip {
+.onboarding-quiet {
   min-height: 44px;
   padding: 0 2px;
   border: 0;
@@ -116,7 +115,7 @@
   transform: scale(var(--motion-press));
 }
 
-/* The name field, and the same field in the projects step. */
+/* The name field. */
 .onboarding-field {
   width: 100%;
   min-height: 48px;
@@ -296,42 +295,6 @@
   outline-offset: 3px;
 }
 
-/* Suggestion chips and the field for a project of the person's own. */
-.onboarding-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.onboarding-chip {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font: 400 14px/1 var(--font);
-}
-.onboarding-chip.on {
-  background: var(--accent);
-}
-.onboarding-chip:disabled {
-  opacity: 0.4;
-}
-.onboarding-custom {
-  display: flex;
-  gap: 8px;
-}
-.onboarding-add {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font: 600 14px/1 var(--font);
-}
-
 /* The photos sheet: the system's square thumbnails from the photos backend. */
 .onboarding-sheet {
   position: absolute;
@@ -391,28 +354,4 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* One hint at a time over Start, near the foot, dismissed by a tap. */
-.onboarding-hints {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
-  z-index: 120;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.onboarding-hint {
-  pointer-events: auto;
-  max-width: calc(100% - 32px);
-  min-height: 44px;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 8px;
-  background: rgba(16, 18, 24, 0.92);
-  color: #fff;
-  font: 400 14px/1.35 var(--font);
-  box-shadow: var(--shadow3);
 }

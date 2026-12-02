@@ -7,17 +7,16 @@ import lock from "./lock.js";
 import navigation, { LAYER } from "./navigation.js";
 import person from "./person.js";
 import { backend } from "../lib/backend/index.js";
-import { HINTS, canAddProject, projectColor, shouldStart, STEP_COUNT } from "../lib/onboarding.js";
+import { shouldStart, STEP_COUNT } from "../lib/onboarding.js";
 
 /** @import { PhotoThumb } from "../../../contract.ts" */
 
-const HINT_DELAY = 650;
 const PHOTO_LIMIT = 24;
 
 class Onboarding extends Controller {
   /** Whether the steps are on screen. @type {import("@lightstart/light/signals").Signal<boolean>} */
   shown = signal(false);
-  /** The step being shown, 0 to 4. @type {import("@lightstart/light/signals").Signal<number>} */
+  /** The step being shown, 0 to 3. @type {import("@lightstart/light/signals").Signal<number>} */
   step = signal(0);
   /** @type {import("@lightstart/light/signals").Signal<string>} */
   name = signal("");
@@ -29,17 +28,11 @@ class Onboarding extends Controller {
   photoLoading = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<PhotoThumb[]>} */
   photos = signal(/** @type {PhotoThumb[]} */ ([]));
-  /** @type {import("@lightstart/light/signals").Signal<string[]>} */
-  projects = signal(/** @type {string[]} */ ([]));
-  /** The hint being shown over Start, or null. @type {import("@lightstart/light/signals").Signal<number | null>} */
-  hint = signal(/** @type {number | null} */ (null));
   /** The last step is folding away. @type {import("@lightstart/light/signals").Signal<boolean>} */
   closing = signal(false);
 
   /** @type {(() => void) | null} */
   _layer = null;
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  _hintTimer = null;
   _autoStarted = false;
   _freshApplied = false;
   _initialized = false;
@@ -59,10 +52,7 @@ class Onboarding extends Controller {
       void this.start();
     });
     this.$own(() => watch.dispose());
-    this.$own(() => {
-      if (this._hintTimer !== null) clearTimeout(this._hintTimer);
-      this._layer?.();
-    });
+    this.$own(() => this._layer?.());
     return null;
   }
 
@@ -79,9 +69,6 @@ class Onboarding extends Controller {
     this.photoShown.value = false;
     this.photoLoading.value = false;
     this.photos.value = [];
-    this.projects.value = [];
-    this.hint.value = null;
-    this._clearHintTimer();
     if (app.args.flag("onboarding") && app.args.string("setup") !== "skip" && !this._freshApplied) {
       this._freshApplied = true;
       try {
@@ -101,7 +88,6 @@ class Onboarding extends Controller {
     this.shown.value = false;
     this.closing.value = false;
     this.photoShown.value = false;
-    this._clearHintTimer();
     this._layer?.();
     this._layer = null;
     return null;
@@ -131,12 +117,6 @@ class Onboarding extends Controller {
       return;
     }
     this.step.value = this.step.value + 1;
-  }
-
-  /** @param {number} step */
-  goTo(step) {
-    if (!this.shown.value) return;
-    this.step.value = Math.max(0, Math.min(STEP_COUNT - 1, step));
   }
 
   /** @returns {Promise<void>} */
@@ -185,18 +165,6 @@ class Onboarding extends Controller {
     this.photoLoading.value = false;
   }
 
-  /** @param {string} text @returns {boolean} */
-  addProject(text) {
-    const clean = text.trim();
-    if (!canAddProject(clean, this.projects.value)) return false;
-    const color = projectColor(this.projects.value.length);
-    this.projects.value = [...this.projects.value, clean];
-    void Promise.resolve(backend().call.addProject({ name: clean, color })).catch((error) => {
-      void backend().log("warn", "could not add the project: " + String(error));
-    });
-    return true;
-  }
-
   async finish() {
     if (this.closing.value || !this.shown.value) return;
     this.closing.value = true;
@@ -214,23 +182,6 @@ class Onboarding extends Controller {
     this._layer?.();
     this._layer = null;
     lock.unlock();
-    this._clearHintTimer();
-    this._hintTimer = setTimeout(() => {
-      this._hintTimer = null;
-      this.hint.value = 0;
-    }, HINT_DELAY);
-  }
-
-  advanceHint() {
-    const index = this.hint.value;
-    if (index === null) return;
-    this.hint.value = index + 1 >= HINTS.length ? null : index + 1;
-  }
-
-  _clearHintTimer() {
-    if (this._hintTimer === null) return;
-    clearTimeout(this._hintTimer);
-    this._hintTimer = null;
   }
 }
 
