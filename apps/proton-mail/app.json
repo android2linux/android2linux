@@ -1,0 +1,29 @@
+{
+  "id": "proton-mail",
+  "kind": "site",
+  "name": "Proton Mail",
+  "description": "Proton Mail: encrypted email that keeps your messages private.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "P",
+    "ink": false
+  },
+  "color": "#6d4aff",
+  "categories": [
+    "Messaging"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://mail.proton.me/",
+  "window": null,
+  "adapter": null,
+  "uses": [
+    "notifications"
+  ],
+  "version": "",
+  "tested": []
+}

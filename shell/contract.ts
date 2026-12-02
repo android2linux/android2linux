@@ -636,8 +636,18 @@ export interface Catalogue {
   /** The address relative paths in the records (icon.file, adapter, a light app's entry) are resolved against: "<base><id>/<path>". */
   base: string;
   apps: App[];
+  /** The apps a fresh machine starts with, in the order to install them. */
+  defaults: CatalogueDefault[];
   fetchedAt: number;
   offline: boolean;
+}
+
+/** One of the apps a fresh machine starts with, and whether it gets a tile on Start. */
+export interface CatalogueDefault {
+  /** An app's id in the catalogue. */
+  id: string;
+  /** Put a tile on Start; false keeps it in All apps only. */
+  start: boolean;
 }
 
 export interface Brightness {

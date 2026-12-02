@@ -1,0 +1,27 @@
+{
+  "id": "claude",
+  "kind": "site",
+  "name": "Claude",
+  "description": "Claude: Anthropic's assistant for writing, thinking and working through problems.",
+  "icon": {
+    "name": "app-claude",
+    "url": "",
+    "file": "",
+    "text": "",
+    "ink": true
+  },
+  "color": "#d97757",
+  "categories": [
+    "AI"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://claude.ai/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

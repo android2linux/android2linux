@@ -2,6 +2,262 @@
   "base": "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/",
   "apps": [
     {
+      "id": "bbc-news",
+      "kind": "site",
+      "name": "BBC News",
+      "description": "BBC News: world news, analysis and reporting from the BBC.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "BBC",
+        "ink": false
+      },
+      "color": "#bb1919",
+      "categories": [
+        "Read"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://www.bbc.com/news",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "chatgpt",
+      "kind": "site",
+      "name": "ChatGPT",
+      "description": "ChatGPT: OpenAI's assistant for questions, writing and ideas.",
+      "icon": {
+        "name": "app-chatgpt",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#202123",
+      "categories": [
+        "AI"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://chatgpt.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "claude",
+      "kind": "site",
+      "name": "Claude",
+      "description": "Claude: Anthropic's assistant for writing, thinking and working through problems.",
+      "icon": {
+        "name": "app-claude",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": true
+      },
+      "color": "#d97757",
+      "categories": [
+        "AI"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://claude.ai/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "deepseek",
+      "kind": "site",
+      "name": "DeepSeek",
+      "description": "DeepSeek: a chat assistant for questions, writing and code.",
+      "icon": {
+        "name": "app-deepseek",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#4d6bfe",
+      "categories": [
+        "AI"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://chat.deepseek.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "element",
+      "kind": "site",
+      "name": "Element",
+      "description": "Element: Matrix chat for secure conversations and rooms.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "E",
+        "ink": false
+      },
+      "color": "#0dbd8b",
+      "categories": [
+        "Messaging"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://app.element.io/",
+      "window": null,
+      "adapter": null,
+      "uses": [
+        "notifications"
+      ],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "excalidraw",
+      "kind": "pwa",
+      "name": "Excalidraw",
+      "description": "Excalidraw: a virtual whiteboard for diagrams that look drawn by hand.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "E",
+        "ink": false
+      },
+      "color": "#6965db",
+      "categories": [
+        "Make"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://excalidraw.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "github",
+      "kind": "site",
+      "name": "GitHub",
+      "description": "GitHub: browse and manage the repositories you work on, in the browser.",
+      "icon": {
+        "name": "github",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#24292f",
+      "categories": [
+        "Make"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://github.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "hacker-news",
+      "kind": "site",
+      "name": "Hacker News",
+      "description": "Hacker News: what the technology world is talking about, ranked by the community.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "Y",
+        "ink": true
+      },
+      "color": "#ff6600",
+      "categories": [
+        "Read"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://news.ycombinator.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "instagram",
+      "kind": "site",
+      "name": "Instagram",
+      "description": "Instagram: photos, stories and reels from the people you follow.",
+      "icon": {
+        "name": "app-instagram",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#c13584",
+      "categories": [
+        "Social"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://www.instagram.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [
+        "notifications"
+      ],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
       "id": "lichess",
       "kind": "site",
       "name": "Lichess",
@@ -37,12 +293,100 @@
       ]
     },
     {
+      "id": "lobsters",
+      "kind": "site",
+      "name": "Lobsters",
+      "description": "Lobsters: a small, focused community's links on computing and technology.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "L",
+        "ink": false
+      },
+      "color": "#9a1b1b",
+      "categories": [
+        "Read"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://lobste.rs/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "proton-mail",
+      "kind": "site",
+      "name": "Proton Mail",
+      "description": "Proton Mail: encrypted email that keeps your messages private.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "P",
+        "ink": false
+      },
+      "color": "#6d4aff",
+      "categories": [
+        "Messaging"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://mail.proton.me/",
+      "window": null,
+      "adapter": null,
+      "uses": [
+        "notifications"
+      ],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "telegram",
+      "kind": "site",
+      "name": "Telegram",
+      "description": "Telegram: fast messaging, groups and channels on the web.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "T",
+        "ink": false
+      },
+      "color": "#229ed9",
+      "categories": [
+        "Messaging"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://web.telegram.org/",
+      "window": null,
+      "adapter": null,
+      "uses": [
+        "notifications"
+      ],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
       "id": "whatsapp",
       "kind": "site",
       "name": "WhatsApp",
       "description": "WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar.",
       "icon": {
-        "name": "",
+        "name": "app-whatsapp",
         "url": "",
         "file": "",
         "text": "W",
@@ -76,6 +420,102 @@
           "os": "postmarketOS v26.06, Phosh"
         }
       ]
+    },
+    {
+      "id": "wikipedia",
+      "kind": "site",
+      "name": "Wikipedia",
+      "description": "Wikipedia: the free encyclopedia anyone can read and edit.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "W",
+        "ink": true
+      },
+      "color": "#f4f4f2",
+      "categories": [
+        "Read"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://www.wikipedia.org/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "x",
+      "kind": "site",
+      "name": "X",
+      "description": "X: the conversations, posts and news of the moment.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "X",
+        "ink": false
+      },
+      "color": "#101114",
+      "categories": [
+        "Social"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "https://x.com/",
+      "window": null,
+      "adapter": null,
+      "uses": [
+        "notifications"
+      ],
+      "version": "",
+      "source": "catalogue",
+      "tested": []
+    }
+  ],
+  "defaults": [
+    {
+      "id": "hacker-news",
+      "start": true
+    },
+    {
+      "id": "github",
+      "start": true
+    },
+    {
+      "id": "x",
+      "start": false
+    },
+    {
+      "id": "instagram",
+      "start": false
+    },
+    {
+      "id": "claude",
+      "start": false
+    },
+    {
+      "id": "deepseek",
+      "start": false
+    },
+    {
+      "id": "whatsapp",
+      "start": false
+    },
+    {
+      "id": "lobsters",
+      "start": false
+    },
+    {
+      "id": "lichess",
+      "start": false
     }
   ]
 }

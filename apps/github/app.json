@@ -1,0 +1,27 @@
+{
+  "id": "github",
+  "kind": "site",
+  "name": "GitHub",
+  "description": "GitHub: browse and manage the repositories you work on, in the browser.",
+  "icon": {
+    "name": "github",
+    "url": "",
+    "file": "",
+    "text": "",
+    "ink": false
+  },
+  "color": "#24292f",
+  "categories": [
+    "Make"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://github.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

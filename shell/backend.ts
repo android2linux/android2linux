@@ -139,6 +139,7 @@ host = new ServiceHost(
   }),
 );
 host.register(app);
+void store.installDefaults().catch((error: Error) => process.stderr.write("carlos-shell: the default apps could not be installed: " + error.message + "\n"));
 const emitShell = host.emitter("shell", (name, value) => app.emit(name, value));
 
 app.on("shown", (value) => {

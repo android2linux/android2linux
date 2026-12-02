@@ -1,0 +1,27 @@
+{
+  "id": "bbc-news",
+  "kind": "site",
+  "name": "BBC News",
+  "description": "BBC News: world news, analysis and reporting from the BBC.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "BBC",
+    "ink": false
+  },
+  "color": "#bb1919",
+  "categories": [
+    "Read"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://www.bbc.com/news",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

@@ -88,7 +88,8 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
   }
 };
 
-const catalogueBody = (apps: unknown[], base = BASE): string => JSON.stringify({ base, apps });
+const catalogueBody = (apps: unknown[], base = BASE, defaults: unknown[] = []): string =>
+  JSON.stringify({ base, apps, defaults });
 
 const validApp = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   id: "example",
@@ -247,7 +248,7 @@ describe("store catalogue", () => {
     await withStore(async (harness) => {
       harness.failures.add(CATALOGUE_URL);
       const answer: Catalogue = await harness.store().catalogue(false);
-      assert.deepEqual(answer, { base: "", apps: [], fetchedAt: 0, offline: true });
+      assert.deepEqual(answer, { base: "", apps: [], defaults: [], fetchedAt: 0, offline: true });
     });
   });
 
@@ -271,6 +272,117 @@ describe("store catalogue", () => {
       assert.equal(reread.base, BASE);
       assert.deepEqual(reread.apps, catalogue.apps);
       assert.equal(reread.fetchedAt, catalogue.fetchedAt);
+    });
+  });
+});
+
+describe("store defaults", () => {
+  it("reads and caches the defaults, dropping invalid entries", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody(
+          [validApp({ id: "one" }), validApp({ id: "two" })],
+          BASE,
+          [
+            { id: "two", start: true },
+            { id: "bad id", start: false },
+            { id: "one" },
+            { id: "three", start: "yes" },
+          ],
+        ),
+      );
+      const store = harness.store();
+      const catalogue = await store.catalogue(false);
+      assert.deepEqual(catalogue.defaults, [{ id: "two", start: true }]);
+
+      const cached = readCatalogue(harness) as { defaults: unknown };
+      assert.deepEqual(cached.defaults, [{ id: "two", start: true }]);
+
+      const second = harness.store();
+      const reread = await second.catalogue(false);
+      assert.deepEqual(reread.defaults, [{ id: "two", start: true }]);
+    });
+  });
+
+  it("installs the defaults once, with their uses, start and notifications", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody(
+          [
+            validApp({ id: "hn", uses: [] }),
+            validApp({ id: "wa", uses: ["notifications", "location"] }),
+            validApp({ id: "x", uses: ["notifications"] }),
+          ],
+          BASE,
+          [
+            { id: "hn", start: true },
+            { id: "missing", start: true },
+            { id: "wa", start: false },
+            { id: "x", start: true },
+          ],
+        ),
+      );
+      const store = harness.store();
+      await store.installDefaults();
+
+      const apps = store.list();
+      assert.deepEqual(apps.map((app) => app.id), ["hn", "wa", "x"]);
+      assert.deepEqual(apps.map((app) => app.start), [true, false, true]);
+      assert.deepEqual(apps.map((app) => app.granted), [[], ["notifications", "location"], ["notifications"]]);
+      assert.deepEqual(apps.map((app) => app.notifications), [false, true, true]);
+      assert.deepEqual(apps.map((app) => app.addedAt), [START, START, START]);
+      assert.deepEqual(readInstalled(harness), apps);
+
+      harness.clock.advance(5000);
+      await store.installDefaults();
+      assert.deepEqual(store.list(), apps, "a second call changes nothing");
+      assert.deepEqual(harness.calls, [CATALOGUE_URL], "a second call fetches nothing");
+    });
+  });
+
+  it("waits, writing nothing, while the catalogue lists no defaults", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "one" })], BASE, []));
+      const store = harness.store();
+      await store.installDefaults();
+      assert.deepEqual(store.list(), []);
+      assert.equal(existsSync(join(harness.share, "installed.json")), false);
+    });
+  });
+
+  it("skips a default whose adapter cannot be fetched and installs the rest", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody(
+          [
+            validApp({ id: "wa", adapter: { css: "", js: "a.js", runAt: "document-idle" } }),
+            validApp({ id: "hn" }),
+          ],
+          BASE,
+          [
+            { id: "wa", start: false },
+            { id: "hn", start: true },
+          ],
+        ),
+      );
+      harness.failures.add(BASE + "wa/a.js");
+      const store = harness.store();
+      await store.installDefaults();
+      assert.deepEqual(store.list().map((app) => app.id), ["hn"]);
+      assert.deepEqual(readInstalled(harness).map((app) => app.id), ["hn"]);
+    });
+  });
+
+  it("writes nothing when the catalogue cannot be had", async () => {
+    await withStore(async (harness) => {
+      harness.failures.add(CATALOGUE_URL);
+      const store = harness.store();
+      await store.installDefaults();
+      assert.deepEqual(store.list(), []);
+      assert.equal(existsSync(join(harness.share, "installed.json")), false);
     });
   });
 });

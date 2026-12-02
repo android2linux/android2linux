@@ -1,0 +1,27 @@
+{
+  "id": "chatgpt",
+  "kind": "site",
+  "name": "ChatGPT",
+  "description": "ChatGPT: OpenAI's assistant for questions, writing and ideas.",
+  "icon": {
+    "name": "app-chatgpt",
+    "url": "",
+    "file": "",
+    "text": "",
+    "ink": false
+  },
+  "color": "#202123",
+  "categories": [
+    "AI"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://chatgpt.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

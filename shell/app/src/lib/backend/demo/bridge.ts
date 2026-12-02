@@ -5,7 +5,13 @@
  * exist as soon as `installDemoBridge` returns; each call waits for the data to load.
  */
 import { appUrl } from "@lightstart/app";
-import { createDemoHandlers, type DemoAlbumSeed, type DemoData, type DemoPhotoSet } from "./handlers.ts";
+import {
+  createDemoHandlers,
+  type DemoAlbumSeed,
+  type DemoCatalogue,
+  type DemoData,
+  type DemoPhotoSet,
+} from "./handlers.ts";
 
 type Handler = (args: unknown[]) => Promise<unknown>;
 type Listener = (value: unknown) => void;
@@ -72,15 +78,24 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
   page.__desktopEmit = emit;
 
   const load = async (): Promise<Map<string, Handler>> => {
-    const [tasks, conversations, contacts, calls, files, music] = await Promise.all([
+    const [tasks, conversations, contacts, calls, files, music, catalogue] = await Promise.all([
       json("/demo/tasks.json"),
       json("/demo/conversations.json"),
       json("/demo/contacts.json"),
       json("/demo/calls.json"),
       json("/demo/files.json"),
       json("/demo/music.json"),
+      json("/demo/catalogue.json"),
     ]);
-    const data = { tasks, conversations, contacts, calls, files, music: music as DemoAlbumSeed[] | null } as DemoData;
+    const data = {
+      tasks,
+      conversations,
+      contacts,
+      calls,
+      files,
+      music: music as DemoAlbumSeed[] | null,
+      catalogue: catalogue as DemoCatalogue,
+    } as DemoData;
     const handlers = new Map<string, Handler>();
     createDemoHandlers(
       {

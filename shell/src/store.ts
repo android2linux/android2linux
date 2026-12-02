@@ -4,7 +4,7 @@
  * list lives in ~/.local/share, each written atomically. Every outside reach (the fetch, the
  * clock, the site-data cleaner) is a field, so tests run it against fakes.
  */
-import { mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -19,6 +19,7 @@ import type {
   AppTest,
   AppWindow,
   Catalogue,
+  CatalogueDefault,
   Installed,
 } from "../contract.ts";
 
@@ -176,6 +177,19 @@ const adapterOf = (value: unknown): AppAdapter | null => {
   };
 };
 
+const defaultsOf = (value: unknown): CatalogueDefault[] => {
+  const list: CatalogueDefault[] = [];
+  if (!Array.isArray(value)) return list;
+  for (const entry of value) {
+    const item = recordOf(entry);
+    if (item === null) continue;
+    const id = textOf(item["id"]);
+    if (!ID.test(id) || typeof item["start"] !== "boolean") continue;
+    list.push({ id, start: item["start"] });
+  }
+  return list;
+};
+
 const iconOf = (value: unknown): AppIcon => {
   const item = recordOf(value);
   if (item === null) return { name: "", url: "", file: "", text: "", ink: false };
@@ -283,6 +297,7 @@ const copyApp = (app: App): App => ({
 const copyCatalogue = (catalogue: Catalogue): Catalogue => ({
   base: catalogue.base,
   apps: catalogue.apps.map(copyApp),
+  defaults: catalogue.defaults.map((entry) => ({ ...entry })),
   fetchedAt: catalogue.fetchedAt,
   offline: catalogue.offline,
 });
@@ -539,12 +554,23 @@ export class Store {
       const app = appOf(entry);
       if (app !== null) apps.push(app);
     }
-    return { base: textOf(item["base"]), apps, fetchedAt, offline: false };
+    return {
+      base: textOf(item["base"]),
+      apps,
+      defaults: defaultsOf(item["defaults"]),
+      fetchedAt,
+      offline: false,
+    };
   }
 
   private saveCatalogue(catalogue: Catalogue): void {
     try {
-      writeJson(this.cacheFile, { base: catalogue.base, apps: catalogue.apps, fetchedAt: catalogue.fetchedAt });
+      writeJson(this.cacheFile, {
+        base: catalogue.base,
+        apps: catalogue.apps,
+        defaults: catalogue.defaults,
+        fetchedAt: catalogue.fetchedAt,
+      });
     } catch (error) {
       process.stderr.write("carlos-shell: could not save the catalogue: " + messageOf(error) + "\n");
     }
@@ -565,7 +591,13 @@ export class Store {
       const app = appOf(entry);
       if (app !== null) apps.push(app);
     }
-    return { base: textOf(item["base"]), apps, fetchedAt: this.clock(), offline: false };
+    return {
+      base: textOf(item["base"]),
+      apps,
+      defaults: defaultsOf(item["defaults"]),
+      fetchedAt: this.clock(),
+      offline: false,
+    };
   }
 
   /** The catalogue, from the hour's cache or the network; the last good copy when that fails. */
@@ -580,8 +612,35 @@ export class Store {
     } catch (error) {
       process.stderr.write("carlos-shell: the catalogue could not be fetched: " + messageOf(error) + "\n");
       if (cached !== null) return copyCatalogue({ ...cached, offline: true });
-      return { base: "", apps: [], fetchedAt: 0, offline: true };
+      return { base: "", apps: [], defaults: [], fetchedAt: 0, offline: true };
     }
+  }
+
+  /**
+   * Install the catalogue's default apps, once per machine: nothing when the installed list already
+   * exists. An offline first start with no catalogue writes nothing, so the next start tries again.
+   */
+  async installDefaults(): Promise<void> {
+    if (existsSync(this.installedFile())) return;
+    const catalogue = await this.catalogue(false);
+    if (catalogue.defaults.length === 0) {
+      process.stderr.write("carlos-shell: the default apps wait for a catalogue that lists them\n");
+      return;
+    }
+    for (const entry of catalogue.defaults) {
+      const app = catalogue.apps.find((candidate) => candidate.id === entry.id);
+      if (app === undefined) continue;
+      try {
+        await this.installApp(app, {
+          granted: [...app.uses],
+          start: entry.start,
+          notifications: app.uses.includes("notifications"),
+        });
+      } catch (error) {
+        process.stderr.write("carlos-shell: default app " + app.id + " not installed: " + messageOf(error) + "\n");
+      }
+    }
+    this.saveInstalled();
   }
 
   list(): Installed[] {

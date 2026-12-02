@@ -1,0 +1,29 @@
+{
+  "id": "instagram",
+  "kind": "site",
+  "name": "Instagram",
+  "description": "Instagram: photos, stories and reels from the people you follow.",
+  "icon": {
+    "name": "app-instagram",
+    "url": "",
+    "file": "",
+    "text": "",
+    "ink": false
+  },
+  "color": "#c13584",
+  "categories": [
+    "Social"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://www.instagram.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [
+    "notifications"
+  ],
+  "version": "",
+  "tested": []
+}

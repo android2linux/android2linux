@@ -14,6 +14,7 @@ import type {
   CallsState,
   Cameras,
   Catalogue,
+  CatalogueDefault,
   Contact,
   Conversation,
   Display,
@@ -44,63 +45,12 @@ import type {
   WifiNetworks,
 } from "../../../../../contract.ts";
 
-/** The catalogue the Store demo answers, copied from `apps/catalogue.json`. */
-const CATALOGUE_BASE = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/";
-const CATALOGUE_APPS: App[] = [
-  {
-    id: "lichess",
-    kind: "site",
-    name: "Lichess",
-    description:
-      "Free, open-source chess: play people or the computer, puzzles, study. The site already fits a phone screen.",
-    icon: {
-      name: "",
-      url: "https://lichess1.org/assets/logo/lichess-favicon-512.png",
-      file: "",
-      text: "",
-      ink: false,
-    },
-    color: "#f4f4f2",
-    categories: ["Game", "BoardGame"],
-    layouts: ["phone", "desktop"],
-    entry: "https://lichess.org/",
-    window: null,
-    adapter: null,
-    uses: [],
-    version: "",
-    source: "catalogue",
-    tested: [
-      {
-        date: "2026-11-21",
-        device: "Xiaomi Redmi Note 9 Pro Max (excalibur)",
-        os: "postmarketOS v26.06, Phosh",
-      },
-    ],
-  },
-  {
-    id: "whatsapp",
-    kind: "site",
-    name: "WhatsApp",
-    description: "WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar.",
-    icon: { name: "", url: "", file: "", text: "W", ink: false },
-    color: "#128c4a",
-    categories: ["Network", "InstantMessaging"],
-    layouts: ["phone", "desktop"],
-    entry: "https://web.whatsapp.com/",
-    window: null,
-    adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
-    uses: ["notifications"],
-    version: "2026.11.21",
-    source: "catalogue",
-    tested: [
-      {
-        date: "2026-11-21",
-        device: "Xiaomi Redmi Note 9 Pro Max (excalibur)",
-        os: "postmarketOS v26.06, Phosh",
-      },
-    ],
-  },
-];
+/** The catalogue file as `apps/catalogue.py` writes it: the apps and a fresh machine's defaults. */
+export interface DemoCatalogue {
+  base: string;
+  apps: App[];
+  defaults: CatalogueDefault[];
+}
 
 /** A conversation's messages as `conversations.json` keeps them: each offset in minutes before now. */
 interface MessageSeed {
@@ -218,6 +168,7 @@ export interface DemoData {
   calls: CallSeed[];
   files: FilesFile;
   music: DemoAlbumSeed[] | null;
+  catalogue: DemoCatalogue;
 }
 
 /** A prepared set of photos: real files already turned into URLs, or the gradients when null. */
@@ -1057,8 +1008,9 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("restart", () => Promise.resolve(true));
   app.handle("about", () => Promise.resolve(about));
 
-  // Store: the catalogue below, and an installed list kept in memory. Every change answers the
-  // list and emits "installed", as the real backend does.
+  // Store: the catalogue from `demo/catalogue.json`, and an installed list kept in memory. Every
+  // change answers the list and emits "installed", as the real backend does.
+  const catalogueFile = env.data.catalogue;
   let installed: Installed[] = [];
   const cloneApp = (entry: App): App => ({
     ...entry,
@@ -1100,9 +1052,23 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     app.emit("installed", list);
     return list;
   };
+  for (const entry of catalogueFile.defaults) {
+    const app = catalogueFile.apps.find((candidate) => candidate.id === entry.id);
+    if (app === undefined) continue;
+    const at = now();
+    installed.push({
+      ...cloneApp(app),
+      granted: [...app.uses],
+      start: entry.start,
+      notifications: app.uses.includes("notifications"),
+      addedAt: at,
+      updatedAt: at,
+    });
+  }
   const storeCatalogue = (): Catalogue => ({
-    base: CATALOGUE_BASE,
-    apps: CATALOGUE_APPS.map(cloneApp),
+    base: catalogueFile.base,
+    apps: catalogueFile.apps.map(cloneApp),
+    defaults: catalogueFile.defaults.map((entry) => ({ ...entry })),
     fetchedAt: now(),
     offline: false,
   });

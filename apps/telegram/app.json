@@ -1,0 +1,29 @@
+{
+  "id": "telegram",
+  "kind": "site",
+  "name": "Telegram",
+  "description": "Telegram: fast messaging, groups and channels on the web.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "T",
+    "ink": false
+  },
+  "color": "#229ed9",
+  "categories": [
+    "Messaging"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://web.telegram.org/",
+  "window": null,
+  "adapter": null,
+  "uses": [
+    "notifications"
+  ],
+  "version": "",
+  "tested": []
+}

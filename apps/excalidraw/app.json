@@ -1,0 +1,27 @@
+{
+  "id": "excalidraw",
+  "kind": "pwa",
+  "name": "Excalidraw",
+  "description": "Excalidraw: a virtual whiteboard for diagrams that look drawn by hand.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "E",
+    "ink": false
+  },
+  "color": "#6965db",
+  "categories": [
+    "Make"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://excalidraw.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

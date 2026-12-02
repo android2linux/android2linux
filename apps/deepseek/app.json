@@ -1,0 +1,27 @@
+{
+  "id": "deepseek",
+  "kind": "site",
+  "name": "DeepSeek",
+  "description": "DeepSeek: a chat assistant for questions, writing and code.",
+  "icon": {
+    "name": "app-deepseek",
+    "url": "",
+    "file": "",
+    "text": "",
+    "ink": false
+  },
+  "color": "#4d6bfe",
+  "categories": [
+    "AI"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://chat.deepseek.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

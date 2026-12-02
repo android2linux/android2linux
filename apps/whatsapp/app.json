@@ -4,7 +4,7 @@
   "name": "WhatsApp",
   "description": "WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar.",
   "icon": {
-    "name": "",
+    "name": "app-whatsapp",
     "url": "",
     "file": "",
     "text": "W",

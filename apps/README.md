@@ -19,8 +19,22 @@ Store installs from. [`ARCHITECTURE.md`](../ARCHITECTURE.md) has the design behi
 <!-- CATALOGUE:START -->
 | App | What it is | Kind | Layouts | Last tested on |
 |---|---|---|---|---|
+| [BBC News](bbc-news/) | BBC News: world news, analysis and reporting from the BBC. | site | phone, desktop | not tested yet |
+| [ChatGPT](chatgpt/) | ChatGPT: OpenAI's assistant for questions, writing and ideas. | site | phone, desktop | not tested yet |
+| [Claude](claude/) | Claude: Anthropic's assistant for writing, thinking and working through problems. | site | phone, desktop | not tested yet |
+| [DeepSeek](deepseek/) | DeepSeek: a chat assistant for questions, writing and code. | site | phone, desktop | not tested yet |
+| [Element](element/) | Element: Matrix chat for secure conversations and rooms. | site | phone, desktop | not tested yet |
+| [Excalidraw](excalidraw/) | Excalidraw: a virtual whiteboard for diagrams that look drawn by hand. | pwa | phone, desktop | not tested yet |
+| [GitHub](github/) | GitHub: browse and manage the repositories you work on, in the browser. | site | phone, desktop | not tested yet |
+| [Hacker News](hacker-news/) | Hacker News: what the technology world is talking about, ranked by the community. | site | phone, desktop | not tested yet |
+| [Instagram](instagram/) | Instagram: photos, stories and reels from the people you follow. | site | phone, desktop | not tested yet |
 | [Lichess](lichess/) | Free, open-source chess: play people or the computer, puzzles, study. The site already fits a phone screen. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
+| [Lobsters](lobsters/) | Lobsters: a small, focused community's links on computing and technology. | site | phone, desktop | not tested yet |
+| [Proton Mail](proton-mail/) | Proton Mail: encrypted email that keeps your messages private. | site | phone, desktop | not tested yet |
+| [Telegram](telegram/) | Telegram: fast messaging, groups and channels on the web. | site | phone, desktop | not tested yet |
 | [WhatsApp](whatsapp/) | WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
+| [Wikipedia](wikipedia/) | Wikipedia: the free encyclopedia anyone can read and edit. | site | phone, desktop | not tested yet |
+| [X](x/) | X: the conversations, posts and news of the moment. | site | phone, desktop | not tested yet |
 <!-- CATALOGUE:END -->
 
 `python3 apps/catalogue.py` writes the table above and [`catalogue.json`](catalogue.json) from

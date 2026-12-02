@@ -7,6 +7,7 @@ import search from "../src/controllers/search.js";
 import store from "../src/controllers/store.js";
 import system from "../src/controllers/system.js";
 import windows from "../src/controllers/windows.js";
+import { backend } from "../src/lib/backend/index.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
 let page = null;
@@ -35,6 +36,7 @@ describe("the Store on the demo backend", () => {
   });
 
   it("installs WhatsApp from its page with Pin to Start on, then lists it as installed", async () => {
+    await backend().call.uninstallApp("whatsapp");
     windows.open("store");
     const root = await opened().find("carlos-app-store .store-app");
     await waitFor(() => store.catalogue.value !== null);
@@ -68,6 +70,7 @@ describe("the Store on the demo backend", () => {
   });
 
   it("finds Lichess in the store from search", async () => {
+    await backend().call.uninstallApp("lichess");
     system.size.value = "compact";
     search.open();
     search.query.value = "lich";

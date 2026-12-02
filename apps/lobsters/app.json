@@ -1,0 +1,27 @@
+{
+  "id": "lobsters",
+  "kind": "site",
+  "name": "Lobsters",
+  "description": "Lobsters: a small, focused community's links on computing and technology.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "L",
+    "ink": false
+  },
+  "color": "#9a1b1b",
+  "categories": [
+    "Read"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://lobste.rs/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

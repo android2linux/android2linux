@@ -1,0 +1,27 @@
+{
+  "id": "hacker-news",
+  "kind": "site",
+  "name": "Hacker News",
+  "description": "Hacker News: what the technology world is talking about, ranked by the community.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "Y",
+    "ink": true
+  },
+  "color": "#ff6600",
+  "categories": [
+    "Read"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://news.ycombinator.com/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
+  "tested": []
+}

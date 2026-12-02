@@ -188,6 +188,22 @@ for manifest in sorted(here.glob('*/app.json')):
     entries.append(app_of(json.loads(manifest.read_text()), manifest))
 entries.sort(key=lambda app: app["id"])
 
+defaults = []
+defaults_file = here / 'defaults.json'
+if defaults_file.exists():
+    raw = json.loads(defaults_file.read_text())
+    if not isinstance(raw, list):
+        print("defaults.json: defaults", file=sys.stderr)
+        raise SystemExit(1)
+    known = {app["id"] for app in entries}
+    for item in raw:
+        record = item if isinstance(item, dict) else {}
+        app_id = text_of(record.get("id"))
+        if app_id not in known:
+            print(f"{app_id or 'defaults'}: id", file=sys.stderr)
+            raise SystemExit(1)
+        defaults.append({"id": app_id, "start": record.get("start") is True})
+
 rows = []
 for app in entries:
     tested = app["tested"]
@@ -205,7 +221,9 @@ start, end = '<!-- CATALOGUE:START -->', '<!-- CATALOGUE:END -->'
 before, rest = text.split(start, 1)
 _, after = rest.split(end, 1)
 readme.write_text(f"{before}{start}\n{chr(10).join(table)}\n{end}{after}")
-(here / 'catalogue.json').write_text(
-    json.dumps({'base': base, 'apps': entries}, ensure_ascii=False, indent=2) + '\n'
-)
+catalogue = json.dumps({'base': base, 'apps': entries, 'defaults': defaults}, ensure_ascii=False, indent=2) + '\n'
+(here / 'catalogue.json').write_text(catalogue)
+demo = here.parent / 'shell' / 'app' / 'public' / 'demo' / 'catalogue.json'
+demo.parent.mkdir(parents=True, exist_ok=True)
+demo.write_text(catalogue)
 print(f"{len(rows)} app(s) in the catalogue")

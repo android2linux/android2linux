@@ -1,0 +1,29 @@
+{
+  "id": "element",
+  "kind": "site",
+  "name": "Element",
+  "description": "Element: Matrix chat for secure conversations and rooms.",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "E",
+    "ink": false
+  },
+  "color": "#0dbd8b",
+  "categories": [
+    "Messaging"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://app.element.io/",
+  "window": null,
+  "adapter": null,
+  "uses": [
+    "notifications"
+  ],
+  "version": "",
+  "tested": []
+}
