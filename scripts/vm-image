@@ -5,9 +5,9 @@
 # signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
 # the VM runs exactly what a phone runs.
 #
-# The VM's user is `user`, without a password by default: carlOS's lock is then a swipe, with no
-# PIN, and logging in needs nothing. sudo needs a password, so `passwd` sets one first (it becomes
-# the lock's PIN: digits). CARLOS_VM_PIN=DIGITS builds the VM with that PIN instead.
+# The VM's user is `user`, without a password by default, as a live system's: carlOS's lock is a
+# swipe with no PIN, and sudo asks for nothing (a sudoers rule for user). A try-out VM is a sandbox;
+# phones always get a PIN. CARLOS_VM_PIN=DIGITS builds the VM with that PIN and an ordinary sudo.
 #
 # Run it in your own terminal: pmbootstrap needs sudo. It keeps
 # your own pmbootstrap configuration (your phone's) untouched: the VM's lives in
@@ -95,7 +95,7 @@ pmb chroot -- true
 pmb install --password "${pin:-000000}"
 pmb export /tmp/carlos-vm-export
 # No PIN: pmbootstrap always sets a password, so the installed image's is cleared (user's shadow
-# entry left empty), on its root partition.
+# entry left empty) and sudo asks for none, on its root partition.
 if [ -z "$pin" ]; then
   pmb shutdown
   img=$(readlink -f "/tmp/carlos-vm-export/$device.img")
@@ -103,6 +103,8 @@ if [ -z "$pin" ]; then
   mnt=$(mktemp -d)
   sudo mount "${loop}p2" "$mnt"
   sudo sed -i 's/^user:[^:]*:/user::/' "$mnt/etc/shadow"
+  echo 'user ALL=(ALL) NOPASSWD: ALL' | sudo tee "$mnt/etc/sudoers.d/carlos-vm" >/dev/null
+  sudo chmod 440 "$mnt/etc/sudoers.d/carlos-vm"
   sudo grep -q '^user::' "$mnt/etc/shadow" && echo "the VM's user has no password"
   sudo umount "$mnt"
   sudo losetup -d "$loop"
