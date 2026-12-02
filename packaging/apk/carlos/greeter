@@ -1,0 +1,6 @@
+#!/bin/sh
+# greetd's greeter with carlos-autologin, run as greetd's user when carlOS's session ends: there is
+# no login screen. It clears greetd's record that this boot's login has run and exits, so greetd
+# stops, its service manager starts it again, and it logs the user straight back into carlOS.
+rm -f /run/carlos-greetd/greetd.run
+exit 0
