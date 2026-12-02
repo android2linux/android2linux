@@ -53,16 +53,18 @@ branch=$(git -C "$work/cache_git/pmaports" branch --show-current)
 # carlOS's packages, signed with its key, in pmbootstrap's local repository for this release, and
 # its public key among those pmbootstrap gives every chroot.
 local=$work/packages/$channel/$arch
-mkdir -p "$local"
 echo "fetching carlOS's packages for $arch"
-index=$(mktemp)
-curl -fsSL "$repo/$channel/carlos/$arch/APKINDEX.tar.gz" -o "$index"
-for name in $(tar -xzOf "$index" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ { print p "-" $2 ".apk" }'); do
-  curl -fsSL "$repo/$channel/carlos/$arch/$name" -o "$local/$name"
+fetched=$(mktemp -d)
+trap 'rm -rf "$fetched"' EXIT
+curl -fsSL "$repo/$channel/carlos/$arch/APKINDEX.tar.gz" -o "$fetched/APKINDEX.tar.gz"
+for name in $(tar -xzOf "$fetched/APKINDEX.tar.gz" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ { print p "-" $2 ".apk" }'); do
+  curl -fsSL "$repo/$channel/carlos/$arch/$name" -o "$fetched/$name"
 done
-rm -f "$index"
+version=$(ls "$fetched" | sed -n 's/^carlos-\([0-9][^-]*\)-r[0-9]*\.apk$/\1/p' | sort -V | tail -1)
+# pmbootstrap's folders belong to root.
+sudo mkdir -p "$local"
+sudo cp "$fetched"/*.apk "$local/"
 sudo cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/config_apk_keys/carlos-packages.rsa.pub"
-version=$(ls "$local" | sed -n 's/^carlos-\([0-9][^-]*\)-r[0-9]*\.apk$/\1/p' | sort -V | tail -1)
 [ -n "$version" ] || { echo "no carlos package for $arch at $repo" >&2; exit 1; }
 pmb index
 
