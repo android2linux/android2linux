@@ -22,5 +22,6 @@ export const HOME = Object.freeze([
   { kind: "door", cols: 1, steps: 2, priority: 5, pinned: 1 },
   { kind: "suggested", cols: 2, steps: 2, priority: 6 },
   { kind: "door", cols: 1, steps: 2, priority: 4, door: { name: "Files", color: TILES.files, mark: "#f6c454", glyph: "folder", app: "files" } },
-  { kind: "workshop", cols: 1, steps: 2, priority: 4, door: { name: "Workshop", color: "#4b5563", mark: "#d7dde8", glyph: "wrench" } },
+  { kind: "door", cols: 1, steps: 2, priority: 4, door: { name: "Store", color: "#1ba1e2", mark: "#8fd3f5", glyph: "app-store", app: "store" } },
+  { kind: "workshop", cols: 1, steps: 2, priority: 3, door: { name: "Workshop", color: "#4b5563", mark: "#d7dde8", glyph: "wrench" } },
 ]);

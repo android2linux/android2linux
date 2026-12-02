@@ -19,7 +19,6 @@ Store installs from. [`ARCHITECTURE.md`](../ARCHITECTURE.md) has the design behi
 <!-- CATALOGUE:START -->
 | App | What it is | Kind | Layouts | Last tested on |
 |---|---|---|---|---|
-| [BBC News](bbc-news/) | BBC News: world news, analysis and reporting from the BBC. | site | phone, desktop | not tested yet |
 | [ChatGPT](chatgpt/) | ChatGPT: OpenAI's assistant for questions, writing and ideas. | site | phone, desktop | not tested yet |
 | [Claude](claude/) | Claude: Anthropic's assistant for writing, thinking and working through problems. | site | phone, desktop | not tested yet |
 | [DeepSeek](deepseek/) | DeepSeek: a chat assistant for questions, writing and code. | site | phone, desktop | not tested yet |
@@ -33,7 +32,6 @@ Store installs from. [`ARCHITECTURE.md`](../ARCHITECTURE.md) has the design behi
 | [Proton Mail](proton-mail/) | Proton Mail: encrypted email that keeps your messages private. | site | phone, desktop | not tested yet |
 | [Telegram](telegram/) | Telegram: fast messaging, groups and channels on the web. | site | phone, desktop | not tested yet |
 | [WhatsApp](whatsapp/) | WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
-| [Wikipedia](wikipedia/) | Wikipedia: the free encyclopedia anyone can read and edit. | site | phone, desktop | not tested yet |
 | [X](x/) | X: the conversations, posts and news of the moment. | site | phone, desktop | not tested yet |
 <!-- CATALOGUE:END -->
 

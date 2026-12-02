@@ -2,34 +2,6 @@
   "base": "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/",
   "apps": [
     {
-      "id": "bbc-news",
-      "kind": "site",
-      "name": "BBC News",
-      "description": "BBC News: world news, analysis and reporting from the BBC.",
-      "icon": {
-        "name": "",
-        "url": "",
-        "file": "",
-        "text": "BBC",
-        "ink": false
-      },
-      "color": "#bb1919",
-      "categories": [
-        "Read"
-      ],
-      "layouts": [
-        "phone",
-        "desktop"
-      ],
-      "entry": "https://www.bbc.com/news",
-      "window": null,
-      "adapter": null,
-      "uses": [],
-      "version": "",
-      "source": "catalogue",
-      "tested": []
-    },
-    {
       "id": "chatgpt",
       "kind": "site",
       "name": "ChatGPT",
@@ -420,34 +392,6 @@
           "os": "postmarketOS v26.06, Phosh"
         }
       ]
-    },
-    {
-      "id": "wikipedia",
-      "kind": "site",
-      "name": "Wikipedia",
-      "description": "Wikipedia: the free encyclopedia anyone can read and edit.",
-      "icon": {
-        "name": "",
-        "url": "",
-        "file": "",
-        "text": "W",
-        "ink": true
-      },
-      "color": "#f4f4f2",
-      "categories": [
-        "Read"
-      ],
-      "layouts": [
-        "phone",
-        "desktop"
-      ],
-      "entry": "https://www.wikipedia.org/",
-      "window": null,
-      "adapter": null,
-      "uses": [],
-      "version": "",
-      "source": "catalogue",
-      "tested": []
     },
     {
       "id": "x",

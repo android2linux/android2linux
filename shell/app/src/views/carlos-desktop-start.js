@@ -18,7 +18,7 @@ import { markOf } from "../lib/mark.js";
 /** @typedef {{ wide?: boolean, tall?: boolean, ink?: boolean, color?: string, mark?: string, role?: string, glyph?: string, glyphText?: string, glyphFont?: string, glyphColor?: string, image?: string, name?: string, nameColor?: string, live?: LiveLine[], count?: string, label?: string, onClick?: () => void }} TileOptions */
 /** @typedef {{ name: string, app?: string, installed?: Installed }} ListEntry */
 
-const EVERYDAY = Object.freeze(["browser", "files", "settings", "messages"]);
+const EVERYDAY = Object.freeze(["browser", "files", "settings", "messages", "store"]);
 
 class DesktopStartView extends View {
   connected() {
