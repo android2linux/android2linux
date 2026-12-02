@@ -21,6 +21,7 @@ class Device extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<Signal>} */
   cell = signal(/** @type {Signal} */ (null));
   wifi = signal(false);
+  online = signal(false);
 
   constructor() {
     super("device");
@@ -63,8 +64,10 @@ class Device extends Controller {
     try {
       const network = await call.network();
       const links = Array.isArray(network.interfaces) ? network.interfaces : [];
+      this.online.value = network.online === true;
       this.wifi.value = links.some((link) => link.kind === "wireless" && ["routable", "carrier", "up"].includes(link.state));
     } catch {
+      this.online.value = false;
       this.wifi.value = false;
     }
   }

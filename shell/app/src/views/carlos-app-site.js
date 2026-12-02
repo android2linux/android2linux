@@ -2,6 +2,7 @@ import View from "@lightstart/light";
 import { element, html, nothing } from "@lightstart/light/html";
 import apps from "../controllers/apps.js";
 import browser from "../controllers/browser.js";
+import host from "../controllers/host-api.js";
 import windows from "../controllers/windows.js";
 import { backend } from "../lib/backend/index.js";
 import { opensInFrame } from "../lib/browser.js";
@@ -16,6 +17,8 @@ import { markOf } from "../lib/mark.js";
 class AppSite extends View {
   /** @type {string | null} */
   _appId = null;
+  /** @type {string | null} */
+  _origin = null;
   /** @type {WeakSet<Element>} */
   _mounted = new WeakSet();
 
@@ -27,12 +30,28 @@ class AppSite extends View {
     if (appId === null) return null;
     this._appId = appId;
     this.$own(windows.onBack(id, () => this.back()));
+    this.$own(() => host.forget(appId));
+    const record = this.record();
+    if (record !== null && record.kind === "light") void this._loadOrigin(record);
     return null;
   }
 
   /** @returns {Installed | null} */
   record() {
     return this._appId === null ? null : apps.byId(this._appId);
+  }
+
+  /** @param {Installed} record */
+  async _loadOrigin(record) {
+    let origin = "";
+    try {
+      origin = await backend().call.appOrigin(record.id);
+    } catch {
+      origin = "";
+    }
+    if (!this.isConnected) return;
+    this._origin = typeof origin === "string" ? origin : "";
+    await this.$requestUpdate();
   }
 
   /**
@@ -86,6 +105,55 @@ class AppSite extends View {
     if (frame.isConnected && !frame.hasAttribute("src")) frame.setAttribute("src", record.entry);
   }
 
+  /**
+   * A Light app: its token and content script before it navigates, then its origin.
+   * @param {FrameElement} frame
+   * @param {Installed} record
+   * @param {string} origin
+   * @returns {Promise<void>}
+   */
+  async _mountLight(frame, record, origin) {
+    if (this._mounted.has(frame)) return;
+    this._mounted.add(frame);
+    const session = host.open(record, frame, origin);
+    if (typeof frame.addContentScripts === "function" && session.scripts.length > 0)
+      try {
+        await Promise.resolve(frame.addContentScripts(session.scripts));
+      } catch (error) {
+        this._log("warn", "could not install the host API: " + String(error));
+      }
+    if (frame.isConnected && !frame.hasAttribute("src")) frame.setAttribute("src", origin);
+  }
+
+  /** @param {Event} event */
+  _console(event) {
+    const ev = /** @type {{ message?: unknown, consoleMessage?: { message?: unknown } }} */ (event);
+    const message = typeof ev.message === "string" ? ev.message : ev.consoleMessage?.message;
+    if (typeof message !== "string") return;
+    const record = this.record();
+    if (record !== null && record.kind === "light") {
+      host.accept(record.id, message);
+      return;
+    }
+    if (message === FRAME_READY) this._log("info", "ready");
+  }
+
+  /** @param {Installed} record */
+  onCarlos(record) {
+    const mark = markOf(record);
+    return html`
+      <div class="view outside">
+        <div class="outside-card">
+          <span class="outside-mark" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+            <carlos-app-mark .app=${record}></carlos-app-mark>
+          </span>
+          <h2>${record.name} runs on carlOS</h2>
+          <p>On a carlOS phone it opens right here, in its own window. A browser tab cannot run an installed app.</p>
+        </div>
+      </div>
+    `;
+  }
+
   /** @param {Installed} record */
   outside(record) {
     const mark = markOf(record);
@@ -115,6 +183,23 @@ class AppSite extends View {
     if (record === null) return nothing;
     this.style.setProperty("--app-color", record.color.length > 0 ? record.color : "var(--surface)");
     this.style.setProperty("--app-fg", textOn(record.color));
+    if (record.kind === "light") {
+      if (!hasControlledFrame()) return html`<div class="views">${this.onCarlos(record)}</div>`;
+      if (this._origin === null) return html`<div class="view"></div>`;
+      if (this._origin.length === 0) return html`<div class="views">${this.onCarlos(record)}</div>`;
+      const origin = this._origin;
+      return element("controlledframe", {
+        class: "view",
+        partition: "persist:app-" + record.id,
+        style: "display:block;",
+        "@loadstart": () => this._log("info", "loading " + origin),
+        "@loadstop": () => this._log("info", "loaded " + origin),
+        "@loadabort": (/** @type {Event} */ event) => this._log("info", "load aborted " + String(event)),
+        "@consolemessage": (/** @type {Event} */ event) => this._console(event),
+        "@newwindow": (/** @type {Event} */ event) => this._newWindow(event),
+        "@permissionrequest": (/** @type {Event} */ event) => this._permission(event),
+      }, nothing);
+    }
     if (hasControlledFrame())
       return element("controlledframe", {
         class: "view",
@@ -123,11 +208,7 @@ class AppSite extends View {
         "@loadstart": () => this._log("info", "loading " + record.entry),
         "@loadstop": () => this._log("info", "loaded " + record.entry),
         "@loadabort": (/** @type {Event} */ event) => this._log("info", "load aborted " + String(event)),
-        "@consolemessage": (/** @type {Event} */ event) => {
-          const ev = /** @type {{ message?: unknown, consoleMessage?: { message?: unknown } }} */ (event);
-          const message = typeof ev.message === "string" ? ev.message : ev.consoleMessage?.message;
-          if (message === FRAME_READY) this._log("info", "ready");
-        },
+        "@consolemessage": (/** @type {Event} */ event) => this._console(event),
         "@newwindow": (/** @type {Event} */ event) => this._newWindow(event),
         "@permissionrequest": (/** @type {Event} */ event) => this._permission(event),
       }, nothing);
@@ -144,7 +225,13 @@ class AppSite extends View {
     const record = this.record();
     if (record === null) return;
     const frame = /** @type {FrameElement | null} */ (this.querySelector("controlledframe"));
-    if (frame !== null) void this._mount(frame, record);
+    if (frame === null) return;
+    if (record.kind === "light") {
+      const origin = this._origin;
+      if (origin !== null && origin.length > 0) void this._mountLight(frame, record, origin);
+      return;
+    }
+    void this._mount(frame, record);
   }
 }
 

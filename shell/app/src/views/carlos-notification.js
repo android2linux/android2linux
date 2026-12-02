@@ -1,6 +1,7 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import notifications from "../controllers/notifications.js";
+import { markOf } from "../lib/mark.js";
 
 const APP_IDS = new Set(["browser", "files", "music", "terminal", "notes", "settings", "photos", "tasks"]);
 const SWIPE_DISMISS = 24;
@@ -22,7 +23,9 @@ class NotificationBanner extends View {
   render() {
     const notice = notifications.banner.value;
     if (notice === null) return nothing;
-    const known = APP_IDS.has(notice.app);
+    const record = notice.record;
+    const mark = record === null ? null : markOf(record);
+    const known = record === null && APP_IDS.has(notice.app);
     return html`
       <div class="notification-banner" id="notification-banner" role="status" tabindex="0"
         @pointerdown=${(/** @type {PointerEvent} */ e) => { this._startY = e.clientY; this._swiped = false; }}
@@ -34,7 +37,9 @@ class NotificationBanner extends View {
         }}
         @pointercancel=${() => { this._startY = null; }}
         @click=${() => { if (this._swiped) { this._swiped = false; return; } notifications.open(notice); }}>
-        <span class=${"app-icon" + (known ? " " + notice.app : "")} style=${known ? "" : "background:var(--text3)"}><lc-icon name=${"os-" + (known ? "app-" + notice.app : notice.app)}></lc-icon></span>
+        <span class=${"app-icon" + (known ? " " + notice.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text3)"}>
+          ${record !== null ? html`<carlos-app-mark .app=${record}></carlos-app-mark>` : html`<lc-icon name=${"os-" + (known ? "app-" + notice.app : notice.app)}></lc-icon>`}
+        </span>
         <div class="notification-body">
           <div class="notification-app">${notice.appName.length > 0 ? notice.appName : notice.app}</div>
           <div class="notification-title">${notice.title}</div>

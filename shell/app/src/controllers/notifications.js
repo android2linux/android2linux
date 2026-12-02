@@ -8,8 +8,8 @@ import system from "./system.js";
  * actions. One banner shows at a time on a phone, for five seconds (ten with actions); the list
  * keeps the last fifty for quick settings. Do not disturb keeps them in the list without a banner.
  * @typedef {{ label: string, run: () => void, primary: boolean }} NoticeAction
- * @typedef {{ id: string, app: string, appName: string, title: string, text: string, onOpen: (() => void) | null, actions: NoticeAction[] }} Notice
- * @typedef {{ app?: string, appName?: string, title?: string, text?: string, onOpen?: () => void, actions?: { label?: string, run?: () => void, primary?: boolean }[] }} NoticeOptions
+ * @typedef {{ id: string, app: string, appName: string, title: string, text: string, onOpen: (() => void) | null, actions: NoticeAction[], record: import("../../../contract.ts").App | null }} Notice
+ * @typedef {{ app?: string, appName?: string, title?: string, text?: string, onOpen?: () => void, actions?: { label?: string, run?: () => void, primary?: boolean }[], record?: import("../../../contract.ts").App | null }} NoticeOptions
  */
 
 const SHOW_MS = 5000;
@@ -59,6 +59,7 @@ class Notifications extends Controller {
       text: String(options.text ?? "").split("\n")[0],
       onOpen: typeof options.onOpen === "function" ? options.onOpen : null,
       actions,
+      record: options.record ?? null,
     };
     this.items.value = [notice, ...this.items.value].slice(0, LIMIT);
     if (!this.quiet.value) this._pending.push(notice.id);

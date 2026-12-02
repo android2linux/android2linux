@@ -3,6 +3,7 @@ import { html, nothing } from "@lightstart/light/html";
 import clock from "../controllers/clock.js";
 import notifications from "../controllers/notifications.js";
 import quick from "../controllers/quick.js";
+import { markOf } from "../lib/mark.js";
 import { pad } from "../lib/time.js";
 
 /** @import { Notice } from "../controllers/notifications.js" */
@@ -91,7 +92,9 @@ class QuickView extends View {
     /** @type {{ x: number, y: number } | null} */
     let start = null;
     let swiped = false;
-    const known = APP_IDS.has(item.app);
+    const record = item.record;
+    const mark = record === null ? null : markOf(record);
+    const known = record === null && APP_IDS.has(item.app);
     return html`
       <div class="qs-message" role="button" tabindex="0"
         @pointerdown=${(/** @type {PointerEvent} */ e) => { start = { x: e.clientX, y: e.clientY }; swiped = false; }}
@@ -103,7 +106,9 @@ class QuickView extends View {
           if (Math.abs(dx) >= SWIPE_ROW && Math.abs(dx) > Math.abs(dy)) { swiped = true; notifications.dismiss(item.id); }
         }}
         @click=${() => { if (swiped) { swiped = false; return; } quick.close(); notifications.open(item); }}>
-        <span class=${"app-icon" + (known ? " " + item.app : "")} style=${known ? "" : "background:var(--text3)"}><lc-icon name=${"os-" + (known ? "app-" + item.app : item.app)}></lc-icon></span>
+        <span class=${"app-icon" + (known ? " " + item.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text3)"}>
+          ${record !== null ? html`<carlos-app-mark .app=${record}></carlos-app-mark>` : html`<lc-icon name=${"os-" + (known ? "app-" + item.app : item.app)}></lc-icon>`}
+        </span>
         <div class="qs-message-body">
           <div class="qs-message-title">${item.title}</div><div class="qs-message-text">${item.text}</div>
           ${item.actions.length === 0 ? nothing : html`<div class="notification-actions">${item.actions.map((action) => html`

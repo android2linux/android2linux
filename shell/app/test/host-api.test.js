@@ -1,0 +1,233 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  CLIENT_CODE,
+  MAX_BODY,
+  MAX_TITLE,
+  argumentError,
+  capabilityOf,
+  eventCode,
+  hostScripts,
+  isMethod,
+  newToken,
+  readChannelMessage,
+  readNotify,
+  refusal,
+  responseCode,
+} from "../src/lib/host-api.js";
+
+/** @typedef {{ type: string, detail?: string }} FakeEvent */
+/**
+ * @typedef {{
+ *   addEventListener: (type: string, fn: (event: FakeEvent) => void, capture?: boolean) => void,
+ *   removeEventListener: (type: string, fn: (event: FakeEvent) => void, capture?: boolean) => void,
+ *   dispatchEvent: (event: FakeEvent) => boolean,
+ *   CustomEvent: typeof FakeCustomEvent,
+ *   carlos?: ClientApi,
+ * }} FakeWindow
+ */
+/**
+ * @typedef {{
+ *   present: boolean,
+ *   ready: Promise<{ capabilities: string[] }>,
+ *   can: (name: string) => boolean,
+ *   request: (method: string, args?: unknown[]) => Promise<unknown>,
+ *   on: (name: string, fn: (value: unknown) => void) => () => void,
+ * }} ClientApi
+ */
+
+class FakeCustomEvent {
+  /** @param {string} type @param {{ detail?: string }} [init] */
+  constructor(type, init = {}) {
+    this.type = type;
+    this.detail = init.detail;
+  }
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** @returns {FakeWindow} */
+const fakeWindow = () => {
+  /** @type {Map<string, Set<(event: FakeEvent) => void>>} */
+  const listeners = new Map();
+  return {
+    addEventListener: (type, fn) => {
+      const set = listeners.get(type) ?? new Set();
+      listeners.set(type, set);
+      set.add(fn);
+    },
+    removeEventListener: (type, fn) => {
+      listeners.get(type)?.delete(fn);
+    },
+    dispatchEvent: (event) => {
+      for (const fn of [...(listeners.get(event.type) ?? [])]) fn(event);
+      return true;
+    },
+    CustomEvent: FakeCustomEvent,
+  };
+};
+
+const runClient = () => {
+  /** @type {import("../src/lib/host-api.js").Request[]} */
+  const sent = [];
+  const window = fakeWindow();
+  window.addEventListener("carlos-request", (event) => {
+    if (typeof event.detail === "string") sent.push(JSON.parse(event.detail));
+  });
+  new Function("window", "CustomEvent", CLIENT_CODE)(window, FakeCustomEvent);
+  const client = window.carlos;
+  assert.ok(client !== undefined);
+  return { window, sent, client };
+};
+
+/** @param {FakeWindow} window @param {Record<string, unknown>} payload */
+const respond = (window, payload) => {
+  window.dispatchEvent(new FakeCustomEvent("carlos-response", { detail: JSON.stringify(payload) }));
+};
+
+describe("the host API's channel", () => {
+  it("makes a 32-character hex token per frame", () => {
+    const first = newToken();
+    assert.match(first, /^[0-9a-f]{32}$/);
+    assert.notEqual(first, newToken());
+  });
+
+  it("accepts only a token-prefixed, well-formed request", () => {
+    const token = newToken();
+    const request = { id: 7, method: "app.info", args: [] };
+    assert.deepEqual(readChannelMessage(token, token + JSON.stringify(request)), request);
+    assert.equal(readChannelMessage(token, "not-the-token" + JSON.stringify(request)), null);
+    assert.equal(readChannelMessage(token, token + "{bad"), null);
+    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: "7", method: "app.info", args: [] })), null);
+    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: 7, method: "", args: [] })), null);
+    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: 7, method: "app.info", args: "no" })), null);
+    assert.equal(readChannelMessage("", token + JSON.stringify(request)), null);
+  });
+
+  it("treats a missing args array as empty", () => {
+    const token = newToken();
+    assert.deepEqual(readChannelMessage(token, token + JSON.stringify({ id: 1, method: "app.info" })), { id: 1, method: "app.info", args: [] });
+  });
+});
+
+describe("the host API's methods and capabilities", () => {
+  it("lists only the methods it offers", () => {
+    assert.equal(isMethod("app.info"), true);
+    assert.equal(isMethod("system.battery"), true);
+    assert.equal(isMethod("system.network"), true);
+    assert.equal(isMethod("notify"), true);
+    assert.equal(isMethod("files.read"), false);
+    assert.equal(capabilityOf("app.info"), null);
+    assert.equal(capabilityOf("system:battery"), null);
+    assert.equal(capabilityOf("system.battery"), "system:battery");
+    assert.equal(capabilityOf("system.network"), "system:network");
+    assert.equal(capabilityOf("notify"), "notifications");
+  });
+
+  it("refuses an ungranted capability and an unknown method in plain words", () => {
+    assert.equal(refusal({ name: "Notes", granted: [] }, "system.battery"), "Notes may not use system:battery");
+    assert.equal(refusal({ name: "Notes", granted: ["system:battery"] }, "system.battery"), null);
+    assert.equal(refusal({ name: "Notes", granted: [] }, "app.info"), null);
+    assert.equal(refusal({ name: "Notes", granted: [] }, "steal"), "carlos does not offer steal");
+  });
+
+  it("checks notify's one object, its title and its body", () => {
+    assert.deepEqual(readNotify([{ title: " Hello ", body: "World" }]), { value: { title: "Hello", body: "World" } });
+    assert.deepEqual(readNotify([{ title: "Hello" }]), { value: { title: "Hello", body: "" } });
+    assert.deepEqual(readNotify([]), { error: "notify takes one object" });
+    assert.deepEqual(readNotify([{ title: "Hello" }, { title: "Again" }]), { error: "notify takes one object" });
+    assert.deepEqual(readNotify(["Hello"]), { error: "notify takes one object" });
+    assert.deepEqual(readNotify([{ title: 7 }]), { error: "notify needs a title" });
+    assert.deepEqual(readNotify([{ title: "   " }]), { error: "notify needs a title" });
+    assert.deepEqual(readNotify([{ title: "x".repeat(MAX_TITLE + 1) }]), { error: "the title is longer than " + String(MAX_TITLE) + " characters" });
+    assert.deepEqual(readNotify([{ title: "Hello", body: 7 }]), { error: "notify's body must be text" });
+    assert.deepEqual(readNotify([{ title: "Hello", body: "x".repeat(MAX_BODY + 1) }]), { error: "the body is longer than " + String(MAX_BODY) + " characters" });
+  });
+
+  it("lets every other method take no arguments", () => {
+    assert.equal(argumentError("app.info", []), null);
+    assert.equal(argumentError("system.battery", [1]), "system.battery takes no arguments");
+    assert.equal(argumentError("notify", [{ title: "Hello" }]), null);
+    assert.equal(argumentError("notify", []), "notify takes one object");
+  });
+});
+
+describe("the host API's generated code", () => {
+  it("builds content scripts on the app's origin only", () => {
+    const token = newToken();
+    const scripts = hostScripts("http://notes.apps.localhost:8471/", token);
+    assert.equal(scripts.length, 1);
+    const script = /** @type {Record<string, unknown>} */ (scripts[0]);
+    assert.equal(script["runAt"], "document-start");
+    assert.equal(script["allFrames"], false);
+    assert.deepEqual(script["urlPatterns"], ["http://notes.apps.localhost:8471/*"]);
+    assert.deepEqual(hostScripts("not a url", token), []);
+  });
+
+  it("writes responses and events as JSON-string CustomEvents", () => {
+    assert.equal(
+      responseCode(3, true, { level: 40 }),
+      "window.dispatchEvent(new CustomEvent(\"carlos-response\",{detail:\"{\\\"id\\\":3,\\\"ok\\\":true,\\\"value\\\":{\\\"level\\\":40}}\"}))",
+    );
+    assert.match(responseCode(4, false, "no"), /carlos-response/);
+    assert.match(responseCode(4, false, "no"), /\\"error\\":\\"no\\"/);
+    assert.match(eventCode("system.battery", { level: 40 }), /carlos-event/);
+  });
+});
+
+describe("the client in the app's main world", () => {
+  it("answers ready with app.info, and can() after it", async () => {
+    const { window, sent, client } = runClient();
+    assert.equal(client.present, true);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].method, "app.info");
+    respond(window, { id: sent[0].id, ok: true, value: { id: "notes", name: "Notes", version: "1", capabilities: ["system:battery"] } });
+    await client.ready;
+    assert.equal(client.can("system:battery"), true);
+    assert.equal(client.can("notifications"), false);
+  });
+
+  it("matches a request's id and ignores another id", async () => {
+    const { window, sent, client } = runClient();
+    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    await client.ready;
+    const pending = client.request("system.battery");
+    const request = sent[1];
+    let settled = false;
+    void pending.then(() => { settled = true; });
+    respond(window, { id: request.id + 1, ok: true, value: "wrong" });
+    await tick();
+    assert.equal(settled, false);
+    respond(window, { id: request.id, ok: true, value: { level: 42 } });
+    assert.deepEqual(await pending, { level: 42 });
+  });
+
+  it("rejects with the refusal's text", async () => {
+    const { window, sent, client } = runClient();
+    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    await client.ready;
+    const pending = client.request("notify", [{ title: "Hi" }]);
+    const request = sent[1];
+    respond(window, { id: request.id, ok: false, error: "Notes may not use notifications" });
+    await assert.rejects(pending, /Notes may not use notifications/);
+  });
+
+  it("lets on() listen, asks for the battery, and unsubscribes", async () => {
+    const { window, sent, client } = runClient();
+    respond(window, { id: sent[0].id, ok: true, value: { capabilities: ["system:battery"] } });
+    await client.ready;
+    /** @type {unknown[]} */
+    const seen = [];
+    const off = client.on("system.battery", (value) => seen.push(value));
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].method, "system.battery");
+    respond(window, { id: sent[1].id, ok: true, value: { level: 50 } });
+    await tick();
+    assert.deepEqual(seen, [{ level: 50 }]);
+    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "system.battery", value: { level: 60 } }) }));
+    assert.deepEqual(seen, [{ level: 50 }, { level: 60 }]);
+    off();
+    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "system.battery", value: { level: 70 } }) }));
+    assert.deepEqual(seen, [{ level: 50 }, { level: 60 }]);
+  });
+});
