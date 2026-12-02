@@ -122,3 +122,15 @@ The native AI's first job is not a chat: it cooks apps. An app of yours is a Lig
 - Workshop: Workshop: the apps you made
 - WorkshopApp: An app's page: its changes, who has it
 - SendApp: Launch: send it to a person
+
+## The mustache lock · Dec 2
+
+One of the lock screens, chosen in Settings. The boot splash's cobalt and cream carry on into the lock, so starting the phone, waiting on it and opening it read as one movement. The clock is the poster here, stacked, over three times Display; under it what waits, in labelled lines like the site's; at the foot, the mustache to slide into the lock. Square and solid like the rest: no track is drawn, the words are the track.
+
+- LockMustacheBoot: The boot splash, and the lock's first frame
+- LockMustache: Locked: the time, what waits, the mustache to slide
+- LockMustacheSlide: Sliding: the mustache follows the finger to the lock
+- LockMustacheOpen: Open: the mustache in the lock, the face lifting away
+- LockMustachePin: With a PIN: the mustache waits at the top
+- LockMustachePrivate: What it may show: counts only
+- SettingsLock: Settings: the lock screen's look, and what it shows

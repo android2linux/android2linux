@@ -649,6 +649,45 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .hrow .when { margin-left: auto; font: var(--type-caption); color: var(--text3); flex: none; }
 .this { display: flex; align-items: center; gap: 8px; margin: 8px 0 14px; font: var(--type-caption); color: var(--text2); }
 .this i { width: 12px; height: 12px; flex: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* The mustache lock: the boot splash's cobalt and cream, the clock as a poster, the mustache to slide. */
+.mu { background: #2457c5; --text: #f3ead8; --text2: rgba(243, 234, 216, 0.9); --text3: rgba(243, 234, 216, 0.9); color: var(--text); --mu-ground: #2457c5; }
+.mu-mark { display: block; fill: currentColor; }
+.mu-boot { position: absolute; inset: 0; display: grid; place-items: center; }
+.mu-face { flex: 1; display: flex; flex-direction: column; padding: 36px 24px 0; }
+.mu-date { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
+.mu-clock { margin: 16px 0 0 -10px; font: 300 184px/0.84 var(--font); letter-spacing: -0.05em; font-feature-settings: "tnum"; }
+.mu-clock span { display: block; }
+.mu-glance { display: grid; grid-template-columns: 88px 1fr; gap: 16px 12px; margin: auto 0 36px; align-items: baseline; }
+.mu-glance dt { font: 600 11px/1.5 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
+.mu-glance dd { margin: 0; font: 400 16px/1.4 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-glance dd small { font-size: 14px; color: var(--text2); }
+.mu-slide { position: relative; height: 64px; margin: 0 24px 44px; flex: none; }
+.mu-handle { position: absolute; left: 0; top: 0; width: 84px; height: 64px; display: flex; align-items: center; }
+.mu-hint { position: absolute; left: 84px; right: 56px; top: 0; height: 64px; display: flex; align-items: center; justify-content: center; font: 400 14px/1 var(--font); color: var(--text2); }
+.mu-slide.sliding .mu-hint { visibility: hidden; }
+.mu-lock { position: absolute; right: 0; top: 6px; width: 52px; height: 52px; display: grid; place-items: center; color: var(--text); }
+.mu-lock.ready, .mu-lock.docked { background: var(--text); color: var(--mu-ground); }
+.mu-slide.sliding .mu-handle { left: 132px; transform: rotate(-7deg); }
+.mu.leaving .mu-face { opacity: 0.6; }
+.mu.lifting .mu-face { opacity: 0.3; transform: translateY(-28px); }
+.mu-pintop { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 52px; }
+.mu-pintime { font: 300 34px/1 var(--font); letter-spacing: -0.02em; }
+.mu-dots { display: flex; justify-content: center; gap: 18px; margin: 34px 0 0; }
+.mu-dots i { width: 12px; height: 12px; box-shadow: inset 0 0 0 2px var(--text); }
+.mu-dots i.on { background: var(--text); }
+.mu-pad { display: grid; grid-template-columns: repeat(3, 1fr); margin: auto 24px 0; }
+.mu-key { height: 78px; display: grid; place-items: center; font: 300 36px/1 var(--font); }
+.mu-key svg { width: 28px; height: 28px; }
+.mu-cancel { text-align: center; padding: 18px 0 40px; font: 400 15px/1 var(--font); }
+.lookpick { display: flex; gap: 12px; padding: 12px 16px 4px; }
+.lookpick .look { flex: 1; display: flex; flex-direction: column; gap: 8px; font: var(--type-label); }
+.lookpick .thumb { position: relative; width: 104px; height: 225px; overflow: hidden; }
+.lookpick .thumb > .scaled { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.2667); transform-origin: 0 0; }
+.lookpick .look.on .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+.lookpick .look .check { position: absolute; right: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: var(--accent); color: #fff; }
+.look-time { position: absolute; inset: 0; background: #000; color: #eef0f4; display: flex; flex-direction: column; align-items: center; padding-top: 220px; gap: 12px; }
+.look-time .t { font: 300 120px/1 var(--font); letter-spacing: -0.04em; }
+
 
 </style>
 </head>

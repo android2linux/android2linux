@@ -325,7 +325,55 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .hrow .when { margin-left: auto; font: var(--type-caption); color: var(--text3); flex: none; }
 .this { display: flex; align-items: center; gap: 8px; margin: 8px 0 14px; font: var(--type-caption); color: var(--text2); }
 .this i { width: 12px; height: 12px; flex: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* The mustache lock: the boot splash's cobalt and cream, the clock as a poster, the mustache to slide. */
+.mu { background: #2457c5; --text: #f3ead8; --text2: rgba(243, 234, 216, 0.9); --text3: rgba(243, 234, 216, 0.9); color: var(--text); --mu-ground: #2457c5; }
+.mu-mark { display: block; fill: currentColor; }
+.mu-boot { position: absolute; inset: 0; display: grid; place-items: center; }
+.mu-face { flex: 1; display: flex; flex-direction: column; padding: 36px 24px 0; }
+.mu-date { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
+.mu-clock { margin: 16px 0 0 -10px; font: 300 184px/0.84 var(--font); letter-spacing: -0.05em; font-feature-settings: "tnum"; }
+.mu-clock span { display: block; }
+.mu-glance { display: grid; grid-template-columns: 88px 1fr; gap: 16px 12px; margin: auto 0 36px; align-items: baseline; }
+.mu-glance dt { font: 600 11px/1.5 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
+.mu-glance dd { margin: 0; font: 400 16px/1.4 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-glance dd small { font-size: 14px; color: var(--text2); }
+.mu-slide { position: relative; height: 64px; margin: 0 24px 44px; flex: none; }
+.mu-handle { position: absolute; left: 0; top: 0; width: 84px; height: 64px; display: flex; align-items: center; }
+.mu-hint { position: absolute; left: 84px; right: 56px; top: 0; height: 64px; display: flex; align-items: center; justify-content: center; font: 400 14px/1 var(--font); color: var(--text2); }
+.mu-slide.sliding .mu-hint { visibility: hidden; }
+.mu-lock { position: absolute; right: 0; top: 6px; width: 52px; height: 52px; display: grid; place-items: center; color: var(--text); }
+.mu-lock.ready, .mu-lock.docked { background: var(--text); color: var(--mu-ground); }
+.mu-slide.sliding .mu-handle { left: 132px; transform: rotate(-7deg); }
+.mu.leaving .mu-face { opacity: 0.6; }
+.mu.lifting .mu-face { opacity: 0.3; transform: translateY(-28px); }
+.mu-pintop { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 52px; }
+.mu-pintime { font: 300 34px/1 var(--font); letter-spacing: -0.02em; }
+.mu-dots { display: flex; justify-content: center; gap: 18px; margin: 34px 0 0; }
+.mu-dots i { width: 12px; height: 12px; box-shadow: inset 0 0 0 2px var(--text); }
+.mu-dots i.on { background: var(--text); }
+.mu-pad { display: grid; grid-template-columns: repeat(3, 1fr); margin: auto 24px 0; }
+.mu-key { height: 78px; display: grid; place-items: center; font: 300 36px/1 var(--font); }
+.mu-key svg { width: 28px; height: 28px; }
+.mu-cancel { text-align: center; padding: 18px 0 40px; font: 400 15px/1 var(--font); }
+.lookpick { display: flex; gap: 12px; padding: 12px 16px 4px; }
+.lookpick .look { flex: 1; display: flex; flex-direction: column; gap: 8px; font: var(--type-label); }
+.lookpick .thumb { position: relative; width: 104px; height: 225px; overflow: hidden; }
+.lookpick .thumb > .scaled { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.2667); transform-origin: 0 0; }
+.lookpick .look.on .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+.lookpick .look .check { position: absolute; right: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: var(--accent); color: #fff; }
+.look-time { position: absolute; inset: 0; background: #000; color: #eef0f4; display: flex; flex-direction: column; align-items: center; padding-top: 220px; gap: 12px; }
+.look-time .t { font: 300 120px/1 var(--font); letter-spacing: -0.04em; }
+
 `;
+
+
+// The mustache lock's pieces: the mark (the brand's own geometry), the face and its foot.
+const mustache = (w, extra = "") => `<svg class="mu-mark" viewBox="6 76 244 102" width="${w}" ${extra} aria-hidden="true"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></svg>`;
+const muRows = [["Messages", "Ana, João <small>· 3 new</small>"], ["Next", "Book the flat <small>· 14:00</small>"], ["Weather", "27° clear <small>· Rio</small>"], ["Playing", "Águas de Março <small>· Elis &amp; Tom</small>"]];
+const muRowsCounts = [["Messages", "3 new"], ["Next", "2 left today"], ["Weather", "27° clear <small>· Rio</small>"]];
+const muFoot = (state = "") => `<div class="mu-slide ${state}" role="button" aria-label="Unlock">${state === "docked" ? "" : `<span class="mu-handle">${mustache(76)}</span>`}<span class="mu-hint">${state === "docked" ? "" : "Slide to unlock"}</span><span class="mu-lock ${state === "sliding" ? "ready" : state}">${state === "docked" ? mustache(36) : icon("lock", 24)}</span></div>`;
+const muFace = (rows = muRows) => `<div class="mu-face"><div class="mu-date">Wednesday · 2 December</div><div class="mu-clock"><span>14</span><span>32</span></div><dl class="mu-glance">${rows.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl></div>`;
+const muScreen = ({ rows = muRows, foot = "", cls = "" } = {}) => `<div class="screen nobar mu ${cls}">${statusBar({ time: "" })}${muFace(rows)}${muFoot(foot)}</div>`;
 
 const favicon = (t) => `<span class="fav" style="background:${t.fav[0]};color:${t.fav[2]};${t.fav[3] ?? ""}">${t.fav[1] || icon("github", 11)}</span>`;
 const backspaceKey = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H9l-6 6 6 6h12z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg>`;
@@ -627,6 +675,15 @@ export default (tokensCss) => {
         B("Workshop.dc.html", "Workshop: the apps you made", workshop, "Every app made here, with how many changes, when, and where it is (on Start, sent). Making shows what is being made now; Shared what was sent or put in the store. New app opens the field."),
         B("WorkshopApp.dc.html", "An app's page: its changes, who has it", workshopApp, "The app's colour fills the top, as the store's pages do. Its changes newest first, each with where it was asked; a tap on one goes back to it. Shared lists who has it. Open, Ask, Send and Store are its commands."),
         B("SendApp.dc.html", "Launch: send it to a person", sendAsk, "“send runs to ana” in the field: the plan says what she gets (an app she installs with a tap, no store, no account), what her phone will ask her, and that later changes are offered, never pushed. Send sends it in Messages."),
+      ] },
+      { title: "The mustache lock", date: "Dec 2", note: "One of the lock screens, chosen in Settings. The boot splash's cobalt and cream carry on into the lock, so starting the phone, waiting on it and opening it read as one movement. The clock is the poster here, stacked, over three times Display; under it what waits, in labelled lines like the site's; at the foot, the mustache to slide into the lock. Square and solid like the rest: no track is drawn, the words are the track.", boards: [
+        B("LockMustacheBoot.dc.html", "The boot splash, and the lock's first frame", `<div class="screen nobar mu"><div class="mu-boot">${mustache(130)}</div></div>`, "Plymouth draws the mustache centred on cobalt (#2457c5), a third of the width. The lock draws exactly this frame first, and sway's background is the same cobalt, so the handover from boot to the session has no cut. Then the mustache glides down to its place at the foot (350 ms, ease-in-out, on a slight curve, shrinking to 76 px) while the date, the clock and the lines come in from 24 px below, 20 ms apart."),
+        B("LockMustache.dc.html", "Locked: the time, what waits, the mustache to slide", muScreen(), "The date as an eyebrow over the hours and the minutes, stacked, Light, 184 px; what waits sits low, by the hand, one labelled line each: messages (who, or how many), the next task, the weather, what's playing. A line is there only when it has something to say; the battery joins only when low or charging. The status bar leaves the time out, as on every lock. Cream is 5.4:1 on this cobalt; the labels are 90% cream, 4.7:1."),
+        B("LockMustacheSlide.dc.html", "Sliding: the mustache follows the finger to the lock", muScreen({ foot: "sliding", cls: "leaving" }), "The finger leads: the words go as it lands, and the mustache moves with it along the foot, tilting into the slide. Near the lock, the lock turns solid, cream with the cobalt glyph, and pulls the mustache in over the last 24 px; let go before it and a spring brings the mustache home. The face dims as it goes. A tap on the mustache or Enter does what the slide does, for anyone who can't drag; to a screen reader the foot is one button, Unlock."),
+        B("LockMustacheOpen.dc.html", "Open: the mustache in the lock, the face lifting away", muScreen({ foot: "docked", cls: "lifting" }), "In the lock, the mustache takes the glyph's place. With no PIN the cobalt lifts away upward at the finger's speed (smooth) and Start is underneath, as it was all along; with a PIN, the PIN comes first."),
+        B("LockMustachePin.dc.html", "With a PIN: the mustache waits at the top", `<div class="screen nobar mu">${statusBar({ time: "" })}<div class="mu-pintop">${mustache(64)}<div class="mu-pintime">14:32</div><div class="mu-date">Enter PIN</div></div><div class="mu-dots"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="mu-pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n) => `<div class="mu-key">${n}</div>`).join("")}<div class="mu-key"></div><div class="mu-key">0</div><div class="mu-key">${backspace}</div></div><div class="mu-cancel">Cancel</div></div>`, "The mustache rises from the lock to the top of the keypad and waits there over the time. The digits are numbers alone, Light, no keys drawn; each one typed fills a square. A wrong PIN shakes the mustache and clears the squares; five wrong dim the keypad for 30 s, as on the other lock. Cancel goes back to the face."),
+        B("LockMustachePrivate.dc.html", "What it may show: counts only", muScreen({ rows: muRowsCounts }), "Each line follows Settings: messages show who or only how many, the next task its title or only how many are left, music its title or nothing. Counts only is the default for messages; names are a choice."),
+        B("SettingsLock.dc.html", "Settings: the lock screen's look, and what it shows", `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Settings</div><div class="title" style="font:300 34px/1.15 var(--font)">lock screen</div></div><div class="eyebrow" style="margin:14px 16px 0">Look</div><div class="lookpick">${[["Mustache", `<div class="scaled">${muScreen()}</div>`, true], ["Glance", `<div class="scaled" style="background:linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)), url(../assets/wallpaper-aurora.png) center / cover"><div class="screen nobar locked">${statusBar({ time: "" })}<div class="start" style="flex:1;display:flex;flex-direction:column"><div class="tiles">${meTile()}${timeTile()}${tasksStripLocked()}${hubStrip()}</div></div></div></div>`, false], ["Time", `<div class="scaled"><div class="look-time"><div class="t">14:32</div><div class="mu-date" style="color:#9ca3af">Wednesday · 2 December</div></div></div>`, false]].map(([name, preview, on]) => `<div class="look${on ? " on" : ""}"><div class="thumb">${preview}${on ? `<span class="check">${icon("check", 16)}</span>` : ""}</div>${name}</div>`).join("")}</div><div class="eyebrow" style="margin:20px 16px 8px">On the lock screen</div><div class="col" style="gap:4px">${[["Messages", "Who wrote, or only how many", '<span class="t2">How many</span>'], ["Next task", "Its title, or only how many are left", '<span class="t2">Title</span>'], ["Weather", "Here and now", toggle(true)], ["What's playing", "The song and the artist", toggle(true)]].map(([t, sub, end]) => `<div class="row" style="gap:14px;padding:14px 16px;background:var(--raised)"><div class="grow"><div>${t}</div><div class="caption">${sub}</div></div>${end}</div>`).join("")}</div></div>`, "Lock screens are looks over one lock: the same PIN, the same waking, the same lines of what waits, each drawing them its own way. Mustache, the splash's; Glance, Start locked over the wallpaper; Time, the clock alone on black, kind to the battery. Under them, what any of them may show."),
       ] },
     ],
   };
