@@ -61,9 +61,11 @@ for name in $(tar -xzOf "$fetched/APKINDEX.tar.gz" APKINDEX | awk -F: '/^P:/ { p
   curl -fsSL "$repo/$channel/carlos/$arch/$name" -o "$fetched/$name"
 done
 version=$(ls "$fetched" | sed -n 's/^carlos-\([0-9][^-]*\)-r[0-9]*\.apk$/\1/p' | sort -V | tail -1)
-# pmbootstrap's folders belong to root.
+# pmbootstrap's local repository belongs to its build user (uid 12345 in its chroots), which signs
+# the index there; its keys folder belongs to root.
 sudo mkdir -p "$local"
 sudo cp "$fetched"/*.apk "$local/"
+sudo chown -R 12345:12345 "$local"
 sudo cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/config_apk_keys/carlos-packages.rsa.pub"
 [ -n "$version" ] || { echo "no carlos package for $arch at $repo" >&2; exit 1; }
 pmb index
