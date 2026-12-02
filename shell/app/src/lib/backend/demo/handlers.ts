@@ -1018,6 +1018,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     categories: [...entry.categories],
     layouts: [...entry.layouts],
     uses: [...entry.uses],
+    lock: entry.lock === null ? null : { themes: entry.lock.themes.map((theme) => ({ ...theme })), defaultTheme: entry.lock.defaultTheme, mark: entry.lock.mark, preview: entry.lock.preview },
     tested: entry.tested.map((test) => ({ ...test })),
     window: entry.window === null ? null : { ...entry.window },
     adapter: entry.adapter === null ? null : { ...entry.adapter },
@@ -1125,6 +1126,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       adapter: null,
       uses: [],
       version: "",
+      lock: null,
       source: "site",
       tested: [],
     };
@@ -1136,6 +1138,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("uninstallApp", (args: unknown[]) => Promise.resolve(uninstallApp(str(args, 0))));
   app.handle("appAdapter", () => Promise.resolve({ css: "", js: "", runAt: "document-idle" })); // The demo carries no adapter code.
   app.handle("appOrigin", () => Promise.resolve("")); // The demo serves no Light apps.
+  app.handle("lockLooks", () => Promise.resolve([])); // The demo's looks come with the page build, in a later change.
   app.handle("inspectSite", (args: unknown[]) => Promise.resolve(inspectSite(str(args, 0))));
 
   // The demo has no terminal, security or session controls, and nothing to snooze: answer "not

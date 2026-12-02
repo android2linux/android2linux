@@ -124,6 +124,8 @@ export interface Api {
   appAdapter(id: string): AdapterCode;
   /** Where an installed Light app is served, for the page to open in its frame; "" when it is not one */
   appOrigin(id: string): string;
+  /** Every lockscreen package this machine has: the system's first, then the person's, each once. */
+  lockLooks(): App[];
   /** What "Add a site" learns from a page: kind "pwa" when it has a web manifest, "site" otherwise. */
   inspectSite(url: string): App;
   /** Turn the screen off or on (the power key, idle); false without a sway session. */
@@ -553,7 +555,7 @@ export interface ReminderEvent {
 export interface App {
   /** [a-z0-9-]{1,40} */
   id: string;
-  kind: "shell" | "site" | "pwa" | "light";
+  kind: "shell" | "site" | "pwa" | "light" | "lockscreen";
   /** 1 to 60 characters. */
   name: string;
   /** One line; at most 300 characters. */
@@ -574,9 +576,29 @@ export interface App {
   uses: string[];
   /** Its version, "" when it has none (a site). */
   version: string;
+  /** A lock screen's look; null for every other kind. */
+  lock: LockLook | null;
   source: "shell" | "catalogue" | "site" | "made";
   /** Where it was last checked to work, newest first. */
   tested: AppTest[];
+}
+
+/** A lock screen's look: the colour presets it offers, which one it starts with, and two files in its bundle: its mark (drawn by the shell over the PIN keypad) and a preview picture for Settings. */
+export interface LockLook {
+  themes: LockTheme[];
+  defaultTheme: string;
+  mark: string;
+  preview: string;
+}
+
+/** One colour preset of a lock screen, as "#rrggbb". */
+export interface LockTheme {
+  id: string;
+  name: string;
+  ground: string;
+  ink: string;
+  inkDim: string;
+  accent: string;
 }
 
 export interface AppIcon {

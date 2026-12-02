@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -21,6 +21,7 @@ interface Clock {
 interface Harness {
   root: string;
   share: string;
+  system: string;
   cache: string;
   bodies: Map<string, string>;
   bytes: Map<string, Buffer>;
@@ -68,6 +69,7 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
     const emitted: Installed[][] = [];
     const cleared: string[] = [];
     const share = join(root, "share");
+    const system = join(root, "system");
     const cache = join(root, "cache", "catalogue.json");
     const defaults: StoreOptions = {
       dir: share,
@@ -85,6 +87,7 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
     const harness: Harness = {
       root,
       share,
+      system,
       cache,
       bodies,
       bytes,
@@ -115,6 +118,47 @@ const lightRecord = (overrides: Record<string, unknown> = {}): Record<string, un
     adapter: null,
     ...overrides,
   });
+
+const lockTheme = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  id: "cobalt",
+  name: "Cobalt",
+  ground: "#2457c5",
+  ink: "#f4ecd8",
+  inkDim: "#b9c6e8",
+  accent: "#f4ecd8",
+  ...overrides,
+});
+
+const lockRecord = (overrides: Record<string, unknown> = {}): Record<string, unknown> =>
+  validApp({
+    id: "lock-mustache",
+    kind: "lockscreen",
+    name: "Mustache",
+    entry: "bundle/",
+    version: "1.0.0",
+    source: "catalogue",
+    adapter: null,
+    lock: {
+      themes: [lockTheme(), lockTheme({ id: "night", name: "Night" })],
+      defaultTheme: "cobalt",
+      mark: "mark.svg",
+      preview: "preview.png",
+    },
+    ...overrides,
+  });
+
+const writeSystem = (
+  dir: string,
+  record: Record<string, unknown>,
+  version: string,
+  body: string,
+): void => {
+  const appRoot = join(dir, String(record["id"]));
+  mkdirSync(join(appRoot, version), { recursive: true });
+  writeFileSync(join(appRoot, "app.json"), JSON.stringify(record));
+  writeFileSync(join(appRoot, "current"), version);
+  writeFileSync(join(appRoot, version, "index.html"), body);
+};
 
 const filesJson = (version: string, files: Array<{ path: string; size: number }>): string =>
   JSON.stringify({ version, files });
@@ -247,6 +291,7 @@ describe("store catalogue", () => {
           adapter: null,
           uses: [],
           version: "",
+          lock: null,
           source: "catalogue",
           tested: [],
         },
@@ -821,6 +866,86 @@ describe("store Light apps", () => {
   });
 });
 
+describe("store lock screens", () => {
+  it("validates a lockscreen's look, dropping a bad theme and correcting the default", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody([
+          lockRecord({
+            lock: {
+              themes: [
+                lockTheme({ id: "bad", ground: "not-a-colour" }),
+                lockTheme({ id: "good" }),
+              ],
+              defaultTheme: "bad",
+              mark: "../escape.svg",
+              preview: "preview.png",
+            },
+          }),
+          lockRecord({ id: "no-lock", lock: null }),
+          validApp({
+            id: "plain",
+            kind: "site",
+            entry: "https://plain.example/",
+            lock: { themes: [lockTheme()], defaultTheme: "cobalt", mark: "", preview: "" },
+          }),
+        ]),
+      );
+      const apps = (await harness.store().catalogue(false)).apps;
+      const look = apps.find((app) => app.id === "lock-mustache");
+      assert.equal(look?.lock?.themes.length, 1);
+      assert.equal(look?.lock?.themes[0]?.id, "good");
+      assert.equal(look?.lock?.defaultTheme, "good");
+      assert.equal(look?.lock?.mark, "");
+      assert.equal(apps.find((app) => app.id === "no-lock"), undefined, "a lockscreen without a look is refused");
+      assert.equal(apps.find((app) => app.id === "plain")?.lock, null);
+    });
+  });
+
+  it("serves a system package's origin and refuses uninstalling or installing over it", async () => {
+    await withStore(async (harness) => {
+      const record = lockRecord({ id: "lock-system", name: "System" });
+      writeSystem(harness.system, record, "1.0.0", "system lock");
+      const store = harness.store({ systemDir: harness.system, port: 4567 });
+
+      assert.deepEqual(store.list(), []);
+      assert.equal(store.isLightApp("lock-system"), true);
+      assert.equal(store.appOrigin("lock-system"), "http://lock-system.apps.localhost:4567/");
+
+      assert.deepEqual(store.uninstallApp("lock-system"), []);
+      assert.deepEqual(harness.emitted, [], "refusing to uninstall announces nothing");
+
+      const installing = lockRecord({ id: "lock-system", name: "Over the system" });
+      assert.deepEqual(await store.installApp(installing, choiceOf()), []);
+      assert.deepEqual(harness.calls, [], "nothing is fetched for an install over a system package");
+      assert.equal(existsSync(join(harness.share, "apps", "lock-system")), false);
+    });
+  });
+
+  it("lists system then installed lockscreen packages and no other kind", async () => {
+    await withStore(async (harness) => {
+      writeSystem(harness.system, lockRecord({ id: "lock-system", name: "System" }), "1.0.0", "system");
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody([lockRecord({ id: "lock-installed", name: "Installed" }), lightRecord()]),
+      );
+      const store = harness.store({ systemDir: harness.system });
+      await store.catalogue(false);
+
+      setBundle(harness, "lock-installed", "1.0.0", [{ path: "index.html", body: "lock" }]);
+      await store.installApp(lockRecord({ id: "lock-installed", name: "Installed" }), choiceOf());
+      setBundle(harness, "notes", "1.0.0", [{ path: "index.html", body: "notes" }]);
+      await store.installApp(lightRecord(), choiceOf());
+
+      const looks = store.lockLooks();
+      assert.deepEqual(looks.map((app) => app.id), ["lock-system", "lock-installed"]);
+      assert.equal(looks[0]?.source, "shell");
+      assert.equal(looks[0]?.lock?.defaultTheme, "cobalt");
+    });
+  });
+});
+
 describe("store updateInstalled", () => {
   it("changes the grants, the tile and the notifications, keeping addedAt", async () => {
     await withStore(async (harness) => {
@@ -991,6 +1116,7 @@ describe("store inspectSite", () => {
         adapter: null,
         uses: [],
         version: "",
+        lock: null,
         source: "site",
         tested: [],
       });
@@ -1126,7 +1252,7 @@ describe("store service", () => {
       assert.equal(service.name, "store");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "inspectSite"],
+        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "lockLooks", "inspectSite"],
       );
       assert.deepEqual(service.events, ["installed"]);
 

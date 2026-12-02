@@ -18,7 +18,7 @@ base = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/"
 ID = re.compile(r'^[a-z0-9-]{1,40}$')
 COLOR = re.compile(r'^#[0-9a-f]{6}$')
 USE = re.compile(r'^[a-z]+(:[a-z*-]+)?$')
-KINDS = {"shell", "site", "pwa", "light"}
+KINDS = {"shell", "site", "pwa", "light", "lockscreen"}
 LIGHT_MAX_FILES = 500
 LIGHT_MAX_FILE = 5 * 1024 * 1024
 LIGHT_MAX_TOTAL = 30 * 1024 * 1024
@@ -125,6 +125,48 @@ def icon_of(value):
     }
 
 
+def lock_theme_of(value):
+    if not isinstance(value, dict):
+        return None
+    theme_id = text_of(value.get("id"))
+    name = text_of(value.get("name")).strip()
+    if not ID.fullmatch(theme_id) or not 1 <= len(name) <= 40:
+        return None
+    ground = color_of(value.get("ground"))
+    ink = color_of(value.get("ink"))
+    ink_dim = color_of(value.get("inkDim"))
+    accent = color_of(value.get("accent"))
+    if "" in (ground, ink, ink_dim, accent):
+        return None
+    return {"id": theme_id, "name": name, "ground": ground, "ink": ink, "inkDim": ink_dim, "accent": accent}
+
+
+def lock_of(value):
+    if not isinstance(value, dict):
+        return None
+    raw = value.get("themes")
+    if not isinstance(raw, list):
+        return None
+    themes = []
+    for item in raw:
+        theme = lock_theme_of(item)
+        if theme is None:
+            return None
+        themes.append(theme)
+        if len(themes) > 20:
+            return None
+    if not themes:
+        return None
+    default = text_of(value.get("defaultTheme"))
+    if default not in {theme["id"] for theme in themes}:
+        return None
+    mark = relative_of(value.get("mark"))
+    preview = relative_of(value.get("preview"))
+    if mark is None or preview is None:
+        return None
+    return {"themes": themes, "defaultTheme": default, "mark": mark, "preview": preview}
+
+
 def tested_of(value):
     if not isinstance(value, list):
         return []
@@ -146,6 +188,8 @@ def entry_of(kind, value):
         return "" if text == "" else None
     if kind in ("site", "pwa"):
         return text if is_https(text) else None
+    if is_https(text):
+        return None
     relative = relative_of(value)
     if relative is None or not relative.endswith("/"):
         return None
@@ -236,6 +280,7 @@ def validate_light(record, manifest):
         refuse(f"files.json unexpected {unexpected[0]}")
     if changed:
         refuse(f"files.json size of {changed[0]}")
+    return listed
 
 
 def app_of(raw, where):
@@ -258,8 +303,13 @@ def app_of(raw, where):
     if entry is None:
         refuse("entry")
     version = text_of(item.get("version"))[:40]
-    if kind == "light" and version == "":
+    if kind in ("light", "lockscreen") and version == "":
         refuse("version")
+    lock = None
+    if kind == "lockscreen":
+        lock = lock_of(item.get("lock"))
+        if lock is None:
+            refuse("lock")
     record = {
         "id": app_id,
         "kind": kind,
@@ -274,11 +324,17 @@ def app_of(raw, where):
         "adapter": adapter_of(item.get("adapter")),
         "uses": uses_of(item.get("uses")),
         "version": version,
+        "lock": lock,
         "source": "catalogue",
         "tested": tested_of(item.get("tested")),
     }
-    if kind == "light":
-        validate_light(record, where)
+    if kind in ("light", "lockscreen"):
+        listed = validate_light(record, where)
+        if kind == "lockscreen":
+            for field in ("mark", "preview"):
+                path = lock[field]
+                if path != "" and path not in listed:
+                    refuse(f"lock {field}")
     return record
 
 

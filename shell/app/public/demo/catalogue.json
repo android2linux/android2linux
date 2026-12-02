@@ -26,6 +26,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -54,6 +55,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -82,6 +84,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -112,6 +115,7 @@
         "notifications"
       ],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -140,6 +144,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -168,6 +173,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -196,6 +202,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -226,6 +233,7 @@
         "notifications"
       ],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -255,6 +263,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": [
         {
@@ -289,6 +298,7 @@
       "adapter": null,
       "uses": [],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -321,6 +331,7 @@
       "adapter": null,
       "uses": [],
       "version": "1.0.0",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -351,6 +362,7 @@
         "notifications"
       ],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -381,6 +393,7 @@
         "notifications"
       ],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     },
@@ -416,6 +429,7 @@
         "notifications"
       ],
       "version": "2026.11.21",
+      "lock": null,
       "source": "catalogue",
       "tested": [
         {
@@ -452,6 +466,7 @@
         "notifications"
       ],
       "version": "",
+      "lock": null,
       "source": "catalogue",
       "tested": []
     }

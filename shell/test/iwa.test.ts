@@ -33,6 +33,7 @@ describe("the loopback server's Light app origins", () => {
   let web: string;
   let light: string;
   let state: string;
+  let system: string;
   let server: IwaServer;
 
   before(async () => {
@@ -40,9 +41,16 @@ describe("the loopback server's Light app origins", () => {
     web = join(root, "web");
     light = join(root, "light");
     state = join(root, "state");
+    system = join(root, "system");
     mkdirSync(web, { recursive: true });
     mkdirSync(light, { recursive: true });
     writeFileSync(join(web, "index.html"), "<h1>the shell</h1>");
+    mkdirSync(join(web, "assets", "fonts"), { recursive: true });
+    mkdirSync(join(web, "assets", "wallpapers"), { recursive: true });
+    mkdirSync(join(web, "icons"), { recursive: true });
+    writeFileSync(join(web, "assets", "fonts", "x.ttf"), Buffer.from([0, 1, 2, 3]));
+    writeFileSync(join(web, "assets", "wallpapers", "x.jpg"), Buffer.from([4, 5, 6]));
+    writeFileSync(join(web, "icons", "os-lock.svg"), "<svg></svg>");
 
     const app = join(state, "apps", "demo");
     mkdirSync(join(app, "1.0.0", "assets"), { recursive: true });
@@ -51,12 +59,18 @@ describe("the loopback server's Light app origins", () => {
     writeFileSync(join(app, "1.0.0", "assets", "app.js"), "console.log('demo');");
     writeFileSync(join(app, "1.0.0", "assets", "logo.png"), Buffer.from([0, 1, 2, 255]));
 
+    const systemApp = join(system, "lock-mustache");
+    mkdirSync(join(systemApp, "1.0.0"), { recursive: true });
+    writeFileSync(join(systemApp, "current"), "1.0.0");
+    writeFileSync(join(systemApp, "1.0.0", "index.html"), "<h1>a system lock</h1>");
+
     const gone = join(state, "apps", "gone");
     mkdirSync(gone, { recursive: true });
 
     server = await start(web, light, {
       dir: state,
-      installed: (id) => id === "demo",
+      systemDir: system,
+      installed: (id) => id === "demo" || id === "lock-mustache",
     });
   });
 
@@ -141,6 +155,62 @@ describe("the loopback server's Light app origins", () => {
       server.port,
       "demo.apps.localhost:" + String(server.port),
       "/.well-known/manifest.webmanifest",
+    );
+    assert.equal(got.status, 404);
+  });
+
+  it("serves a system package on its origin", async () => {
+    const got = await answer(
+      server.port,
+      "lock-mustache.apps.localhost:" + String(server.port),
+      "/",
+    );
+    assert.equal(got.status, 200);
+    assert.equal(got.body.toString("utf8"), "<h1>a system lock</h1>");
+    assert.equal(got.headers["content-type"], "text/html; charset=utf-8");
+  });
+
+  it("serves the shell's fonts, wallpapers and icons on an app origin", async () => {
+    const host = "demo.apps.localhost:" + String(server.port);
+    const font = await answer(server.port, host, "/.carlos/fonts/x.ttf");
+    assert.equal(font.status, 200);
+    assert.deepEqual(font.body, Buffer.from([0, 1, 2, 3]));
+    assert.equal(font.headers["content-type"], "font/ttf");
+    assert.equal(font.headers["cache-control"], "max-age=86400");
+    assert.equal(font.headers["x-content-type-options"], "nosniff");
+
+    const wallpaper = await answer(server.port, host, "/.carlos/wallpapers/x.jpg");
+    assert.equal(wallpaper.status, 200);
+    assert.deepEqual(wallpaper.body, Buffer.from([4, 5, 6]));
+    assert.equal(wallpaper.headers["content-type"], "image/jpeg");
+
+    const icon = await answer(server.port, host, "/.carlos/icons/os-lock.svg");
+    assert.equal(icon.status, 200);
+    assert.equal(icon.body.toString("utf8"), "<svg></svg>");
+    assert.equal(icon.headers["content-type"], "image/svg+xml");
+    assert.equal(icon.headers["cache-control"], "max-age=86400");
+
+    const head = await answer(server.port, host, "/.carlos/fonts/x.ttf", "HEAD");
+    assert.equal(head.status, 200);
+    assert.equal(head.headers["content-type"], "font/ttf");
+    assert.equal(head.body.length, 0);
+  });
+
+  it("refuses a parent path and its encoded form under the shared assets", async () => {
+    const host = "demo.apps.localhost:" + String(server.port);
+    const plain = await answer(server.port, host, "/.carlos/../../etc/passwd");
+    assert.equal(plain.status, 404);
+    const encoded = await answer(server.port, host, "/.carlos/%2e%2e/%2e%2e/etc/passwd");
+    assert.equal(encoded.status, 404);
+    const slash = await answer(server.port, host, "/.carlos/fonts/%2e%2e/%2e%2e/passwd");
+    assert.equal(slash.status, 404);
+  });
+
+  it("keeps the shared assets off the shell's own host", async () => {
+    const got = await answer(
+      server.port,
+      "127.0.0.1:" + String(server.port),
+      "/.carlos/fonts/x.ttf",
     );
     assert.equal(got.status, 404);
   });

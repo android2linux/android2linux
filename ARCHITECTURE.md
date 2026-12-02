@@ -92,7 +92,11 @@ content never reaches it: only the page's own context at the page's origin may c
 - **The loopback server** (`shell/src/iwa.ts`, port 8471) serves the page for the IWA install on
   Host `127.0.0.1`, the camera's and music's streams behind a per-run key, and each installed Light
   app's current bundle on Host `<id>.apps.localhost` (a route without an extension is
-  `index.html`; every path is held inside the bundle's folder).
+  `index.html`; every path is held inside the bundle's folder). Every app origin also gets the
+  shell's fonts, icons and wallpapers under `/.carlos/`, same-origin.
+- **System packages**: bundles shipped with carlOS in `--system-apps` (beside the page's folder),
+  in the installed layout, served like installed ones and never uninstalled; the built-in lock
+  screens are these. `lockLooks()` lists the lockscreen packages.
 - **Privilege**: the backend runs as the person. Power and brightness go through logind. Updates
   and the disk's encryption expected a root runner that only the NixOS images had: on Alpine, the
   Updates and Security pages have nothing behind them yet ([Next](#next)).
@@ -135,6 +139,7 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 | `site` | A website as an app, with an adapter when it needs a phone layout | the catalogue, or Add a site |
 | `pwa` | A site with a web manifest | the catalogue, or Add a site |
 | `light` | A Light app as a bundle of files, on an origin of its own | the catalogue (Notes, `apps/notes/`) |
+| `lockscreen` | A lock screen's look, a bundle like a Light app, with its colour presets (`lock` in its record) | built into carlOS (`--system-apps`), or the catalogue |
 
 - **The catalogue** is `apps/<id>/app.json`, gathered by `apps/catalogue.py` into
   `apps/catalogue.json`. The backend fetches it from GitHub's `main` and keeps it for an hour;
@@ -162,6 +167,15 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   an event when it changes), `system.network` (`system:network`; `{ online, wifi, cell }`),
   `notify` (`notifications`; a title and a body shown as the app's notification). Anything else is
   refused with a plain reason. `shell/test/light-app.e2e.test.ts` runs the whole chain in Chromium.
+- **The lock API.** A `lockscreen` package may call only `app.info` and `lock.*`, and no other kind
+  may call `lock.*`: `lock.info` (its theme with font, the privacy choices, whether a PIN is
+  wanted), `lock.lines` and `lock.glance` (what waits, filtered by Settings' privacy choices in
+  `src/lib/lock-lines.js` and `lock-glance.js`, pushed again when they change), `lock.unlock`
+  (the shell decides: `"open"`, or `"pin"` and its own keypad), `lock.opened`, `lock.shown`, and
+  the events `lock.wake`, `lock.theme`, `lock.pin`. The shell owns locking: a package never sees a
+  digit, and `lock.opened` finishes only an opening the shell granted. The chosen look, its preset,
+  font and privacy are the `setting` row's `lock*` fields (the `lock-look` controller), and the
+  address bar's `lock`, `lockColor`, `lockInk` and `lockFont` override them without saving.
 - **The Store** (`carlos-app-store` and its parts, the `store` controller) follows its boards:
   discover, categories, installed, an app's page, the install sheet. Search finds catalogue apps.
 
@@ -170,17 +184,21 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
+1. **Lock screens as packages, the rest** (the plan approved on 2026-12-02): the lock host that
+   shows the chosen package's frame, the shell's fallback lock and themed keypad, the demo's iframe
+   transport, Settings › Lock screen, and the packages Mustache and Glance; then packaging the
+   built-in ones into the `carlos` apk.
+2. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
    pictures, location; per-request prompts for what was not granted at install.
-2. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed
+3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed
    with the package key and a bundle's files checked against it; Update per app in the Store; a
    rollback to the previous version, which is already kept.
-3. **The system's gaps.** A root runner in the `carlos` package (OpenRC and systemd), so Updates
+4. **The system's gaps.** A root runner in the `carlos` package (OpenRC and systemd), so Updates
    runs `apk upgrade`; the Security page out until Alpine has an encryption story; Chromium's
    managed policies in the package; host blocking for installed sites (it runs in the Browser's
    frames only); uninstalling an app clears its own partition; downloads and permissions checked
    in an app's own partition on the phone.
-4. **Later.** What the NixOS track had that Alpine could grow (`ROADMAP.md`, "Later, on Alpine").
+5. **Later.** What the NixOS track had that Alpine could grow (`ROADMAP.md`, "Later, on Alpine").
 
 ## Decisions
 

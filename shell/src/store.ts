@@ -21,6 +21,8 @@ import type {
   Catalogue,
   CatalogueDefault,
   Installed,
+  LockLook,
+  LockTheme,
 } from "../contract.ts";
 
 export const CATALOGUE_URL = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/catalogue.json";
@@ -32,8 +34,9 @@ const FILE_LIMIT = 5 * 1024 * 1024;
 const TOTAL_LIMIT = 30 * 1024 * 1024;
 const FILE_COUNT_LIMIT = 500;
 const ID = /^[a-z0-9-]{1,40}$/;
+const LOCK_ID = /^[a-z0-9-]{1,40}$/;
 const COLOR = /^#[0-9a-f]{6}$/;
-const KINDS = new Set(["shell", "site", "pwa", "light"]);
+const KINDS = new Set(["shell", "site", "pwa", "light", "lockscreen"]);
 const SOURCES = new Set(["shell", "catalogue", "site", "made"]);
 const USE = /^[a-z]+(:[a-z*-]+)?$/;
 
@@ -46,6 +49,8 @@ export type FetchBytes = (url: string, limit: number) => Promise<Buffer>;
 export interface StoreOptions {
   /** The directory the installed list (`installed.json`) lives in. */
   dir: string;
+  /** A read-only folder of system packages, each `<id>/<version>/`, `<id>/current` and `<id>/app.json`. */
+  systemDir?: string;
   /** The catalogue cache file; defaults to ~/.cache/carlos/catalogue.json. */
   cache?: string;
   fetchText?: FetchText;
@@ -228,6 +233,44 @@ const adapterOf = (value: unknown): AppAdapter | null => {
   };
 };
 
+const lockThemeOf = (value: unknown): LockTheme | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const id = textOf(item["id"]);
+  if (!LOCK_ID.test(id)) return null;
+  const name = textOf(item["name"]).trim();
+  if (name.length === 0 || name.length > 40) return null;
+  const ground = colorOf(item["ground"]);
+  const ink = colorOf(item["ink"]);
+  const inkDim = colorOf(item["inkDim"]);
+  const accent = colorOf(item["accent"]);
+  if (ground.length === 0 || ink.length === 0 || inkDim.length === 0 || accent.length === 0) return null;
+  return { id, name, ground, ink, inkDim, accent };
+};
+
+/** A lockscreen record's look; themes with a bad id, name or colour are left out, a bad default names the first, and a bad file path is "". */
+const lockOf = (value: unknown, kind: App["kind"]): LockLook | null => {
+  if (kind !== "lockscreen") return null;
+  const item = recordOf(value);
+  if (item === null) return null;
+  const themes: LockTheme[] = [];
+  const raw = Array.isArray(item["themes"]) ? item["themes"] : [];
+  for (const entry of raw) {
+    const theme = lockThemeOf(entry);
+    if (theme !== null) themes.push(theme);
+    if (themes.length === 20) break;
+  }
+  if (themes.length === 0) return null;
+  const defaultTheme = textOf(item["defaultTheme"]);
+  const chosen = themes.some((theme) => theme.id === defaultTheme) ? defaultTheme : themes[0]!.id;
+  return {
+    themes,
+    defaultTheme: chosen,
+    mark: relativeOf(item["mark"]) ?? "",
+    preview: relativeOf(item["preview"]) ?? "",
+  };
+};
+
 const defaultsOf = (value: unknown): CatalogueDefault[] => {
   const list: CatalogueDefault[] = [];
   if (!Array.isArray(value)) return list;
@@ -278,6 +321,11 @@ const entryOf = (kind: App["kind"], value: unknown): string | null => {
   const text = textOf(value);
   if (kind === "shell") return text.length === 0 ? "" : null;
   if (kind === "site" || kind === "pwa") return isHttps(text) ? text : null;
+  if (kind === "light" || kind === "lockscreen") {
+    if (isHttps(text)) return null;
+    const path = relativeOf(value);
+    return path !== null && path.length > 0 ? path : null;
+  }
   if (isHttps(text)) return text;
   const path = relativeOf(value);
   return path !== null && path.length > 0 ? path : null;
@@ -295,6 +343,10 @@ const appOf = (value: unknown): App | null => {
   if (name.length === 0 || name.length > 60) return null;
   const entry = entryOf(kind as App["kind"], item["entry"]);
   if (entry === null) return null;
+  const lock = lockOf(item["lock"], kind as App["kind"]);
+  if (kind === "lockscreen" && lock === null) return null;
+  const version = textOf(item["version"]).slice(0, 40);
+  if (kind === "lockscreen" && version.length === 0) return null;
   return {
     id,
     kind: kind as App["kind"],
@@ -308,7 +360,8 @@ const appOf = (value: unknown): App | null => {
     window: windowOf(item["window"]),
     adapter: adapterOf(item["adapter"]),
     uses: usesOf(item["uses"]),
-    version: textOf(item["version"]).slice(0, 40),
+    version,
+    lock,
     source: sourceOf(item["source"]),
     tested: testedOf(item["tested"]),
   };
@@ -334,6 +387,16 @@ const installedOf = (value: unknown, fallbackAddedAt: number): Installed | null 
   };
 };
 
+const copyLock = (lock: LockLook | null): LockLook | null =>
+  lock === null
+    ? null
+    : {
+        themes: lock.themes.map((theme) => ({ ...theme })),
+        defaultTheme: lock.defaultTheme,
+        mark: lock.mark,
+        preview: lock.preview,
+      };
+
 const copyApp = (app: App): App => ({
   ...app,
   icon: { ...app.icon },
@@ -342,6 +405,7 @@ const copyApp = (app: App): App => ({
   window: app.window === null ? null : { ...app.window },
   adapter: app.adapter === null ? null : { ...app.adapter },
   uses: [...app.uses],
+  lock: copyLock(app.lock),
   tested: app.tested.map((entry) => ({ ...entry })),
 });
 
@@ -362,6 +426,7 @@ const copyApps = (apps: Installed[]): Installed[] =>
     window: app.window === null ? null : { ...app.window },
     adapter: app.adapter === null ? null : { ...app.adapter },
     uses: [...app.uses],
+    lock: copyLock(app.lock),
     tested: app.tested.map((entry) => ({ ...entry })),
     granted: [...app.granted],
   }));
@@ -562,6 +627,7 @@ const defaultFetchBytes: FetchBytes = async (url, limit) => {
 
 export class Store {
   dir: string;
+  systemDir: string;
   cacheFile: string;
   fetchText: FetchText;
   fetchBytes: FetchBytes;
@@ -570,10 +636,12 @@ export class Store {
   private emitInstalled: ((apps: Installed[]) => void) | null;
   private clearSiteData: ((origin: string) => Promise<void>) | null;
   private apps: Installed[];
+  private systemApps: App[];
   private cached: Catalogue | null;
 
   constructor(options: StoreOptions) {
     this.dir = options.dir;
+    this.systemDir = options.systemDir ?? "";
     this.cacheFile = options.cache ?? join(homedir(), ".cache", "carlos", "catalogue.json");
     this.fetchText = options.fetchText ?? defaultFetchText;
     this.fetchBytes = options.fetchBytes ?? defaultFetchBytes;
@@ -582,11 +650,44 @@ export class Store {
     this.emitInstalled = options.emitInstalled ?? null;
     this.clearSiteData = options.clearSiteData ?? null;
     this.apps = this.loadInstalled();
+    this.systemApps = this.loadSystem();
     this.cached = this.loadCatalogue();
   }
 
   private installedFile(): string {
     return join(this.dir, "installed.json");
+  }
+
+  /** The read-only system packages, each `<id>/app.json`, made as if installed from the shell. */
+  private loadSystem(): App[] {
+    if (this.systemDir.length === 0) return [];
+    let names: string[];
+    try {
+      names = readdirSync(this.systemDir);
+    } catch {
+      return [];
+    }
+    const apps: App[] = [];
+    for (const name of names) {
+      let folder = false;
+      try {
+        folder = statSync(join(this.systemDir, name)).isDirectory();
+      } catch {
+        folder = false;
+      }
+      if (!folder) continue;
+      const raw = recordOf(readJson(join(this.systemDir, name, "app.json")));
+      if (raw === null) continue;
+      raw["source"] = "shell";
+      const app = appOf(raw);
+      if (app === null || (app.kind !== "light" && app.kind !== "lockscreen")) continue;
+      apps.push(app);
+    }
+    return apps;
+  }
+
+  private systemApp(id: string): App | undefined {
+    return this.systemApps.find((entry) => entry.id === id);
   }
 
   private loadInstalled(): Installed[] {
@@ -828,7 +929,8 @@ export class Store {
   async installApp(input: unknown, choice: unknown): Promise<Installed[]> {
     const app = appOf(input);
     if (app === null || app.kind === "shell") return this.list();
-    if (app.kind === "light") {
+    if (this.systemApp(app.id) !== undefined) return this.list();
+    if (app.kind === "light" || app.kind === "lockscreen") {
       if (app.source !== "catalogue" || bundlePathOf(app.version) === null) return this.list();
       await this.installLight(app);
     }
@@ -883,17 +985,47 @@ export class Store {
     };
   }
 
-  /** Whether an installed app of kind "light" has a current version on disk. */
+  /** Whether a bundle folder has a current version on disk. */
+  private hasCurrent(root: string): boolean {
+    const version = readText(join(root, "current")).trim();
+    if (bundlePathOf(version) === null) return false;
+    try {
+      return statSync(join(root, version)).isDirectory();
+    } catch {
+      return false;
+    }
+  }
+
+  /** Whether an installed or system app of kind "light" or "lockscreen" has a current version on disk. */
   isLightApp(id: string): boolean {
     const app = this.apps.find((entry) => entry.id === id);
-    if (app === undefined || app.kind !== "light") return false;
-    return readText(join(this.dir, "apps", id, "current")).trim().length > 0;
+    if (app !== undefined && (app.kind === "light" || app.kind === "lockscreen")) {
+      return this.hasCurrent(join(this.dir, "apps", id));
+    }
+    return this.systemApp(id) !== undefined && this.hasCurrent(join(this.systemDir, id));
   }
 
   /** Where an installed Light app is served, for the page to open in its frame; "" when it is not one. */
   appOrigin(id: string): string {
     if (!this.isLightApp(id)) return "";
     return "http://" + id + ".apps.localhost:" + String(this.port) + "/";
+  }
+
+  /** Every lockscreen package this machine has: the system's first, then the person's, each once. */
+  lockLooks(): App[] {
+    const looks: App[] = [];
+    const seen = new Set<string>();
+    for (const app of this.systemApps) {
+      if (app.kind !== "lockscreen" || seen.has(app.id)) continue;
+      seen.add(app.id);
+      looks.push(copyApp(app));
+    }
+    for (const app of this.apps) {
+      if (app.kind !== "lockscreen" || seen.has(app.id)) continue;
+      seen.add(app.id);
+      looks.push(copyApp(app));
+    }
+    return looks;
   }
 
   /** Change what an installed app was allowed, its tile and its notifications. */
@@ -915,6 +1047,7 @@ export class Store {
 
   /** Remove an app and clear the site's stored data; a failed clear is logged, not thrown. */
   uninstallApp(id: string): Installed[] {
+    if (this.systemApp(id) !== undefined) return this.list();
     const app = this.apps.find((entry) => entry.id === id);
     if (app === undefined) return this.list();
     this.apps = this.apps.filter((entry) => entry.id !== id);
@@ -999,6 +1132,7 @@ export class Store {
       adapter: null,
       uses: [],
       version: "",
+      lock: null,
       source: "site",
       tested: [],
     };
@@ -1025,6 +1159,10 @@ export const storeService = (store: Store): Service =>
       }),
       method("appAdapter", ["string"], (args) => store.appAdapter(args.str(0))),
       method("appOrigin", ["string"], (args) => store.appOrigin(args.str(0))),
+      method("lockLooks", [], () => {
+        const value: unknown = store.lockLooks();
+        return Promise.resolve(value);
+      }),
       asyncMethod("inspectSite", ["string"], (args) => store.inspectSite(args.str(0))),
     ],
     events: ["installed"],

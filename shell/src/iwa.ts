@@ -17,6 +17,8 @@ import type { Music } from "./music.ts";
 export interface LightApps {
   /** The state folder where `apps/<id>/<version>/` and `apps/<id>/current` live. */
   dir: string;
+  /** A read-only system folder, each `<id>/<version>/` and `<id>/current`; tried after the state folder. */
+  systemDir?: string;
   /** Whether `id` names an installed Light app with a current version on disk. */
   installed: (id: string) => boolean;
 }
@@ -55,6 +57,31 @@ const isFile = (path: string): boolean => {
   }
 };
 
+const isDir = (path: string): boolean => {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/** A bundle's current folder: the state folder first, then the system folder. */
+const currentFolder = (apps: LightApps, id: string): string | null => {
+  const stateRoot = join(apps.dir, "apps", id);
+  const stateVersion = readTextFile(join(stateRoot, "current")).trim();
+  if (bundlePathOf(stateVersion) !== null && isDir(join(stateRoot, stateVersion))) {
+    return join(stateRoot, stateVersion);
+  }
+  if (apps.systemDir !== undefined && apps.systemDir.length > 0) {
+    const systemRoot = join(apps.systemDir, id);
+    const systemVersion = readTextFile(join(systemRoot, "current")).trim();
+    if (bundlePathOf(systemVersion) !== null && isDir(join(systemRoot, systemVersion))) {
+      return join(systemRoot, systemVersion);
+    }
+  }
+  return null;
+};
+
 /** The file's real path is inside the folder's real path (symlinks resolved). */
 const inside = (folder: string, file: string): boolean => {
   try {
@@ -77,10 +104,8 @@ const readTextFile = (path: string): string => {
 /** One file of an installed Light app, or a 404; `/` is index.html and a route without an extension is too. */
 const appFile = (c: Context, id: string, apps: LightApps): Reply => {
   if (!apps.installed(id)) return text("not found", 404);
-  const root = join(apps.dir, "apps", id);
-  const version = readTextFile(join(root, "current")).trim();
-  if (bundlePathOf(version) === null) return text("not found", 404);
-  const folder = join(root, version);
+  const folder = currentFolder(apps, id);
+  if (folder === null) return text("not found", 404);
 
   let path = c.path;
   if (path === "/") {
@@ -111,6 +136,44 @@ const appFile = (c: Context, id: string, apps: LightApps): Reply => {
   }
   return bytes(new Uint8Array(body), mimeOf(file))
     .header("cache-control", "no-cache")
+    .header("x-content-type-options", "nosniff");
+};
+
+/** A shared asset on an app origin: `/.carlos/fonts/*`, `/.carlos/wallpapers/*` and `/.carlos/icons/*` from the shell's web folder. */
+const assetFile = (c: Context, webDir: string): Reply => {
+  let path: string;
+  try {
+    path = decodeURIComponent(c.path);
+  } catch {
+    return text("not found", 404);
+  }
+  const roots: Array<[string, string]> = [
+    ["/.carlos/fonts/", join(webDir, "assets", "fonts")],
+    ["/.carlos/wallpapers/", join(webDir, "assets", "wallpapers")],
+    ["/.carlos/icons/", join(webDir, "icons")],
+  ];
+  let folder = "";
+  let rest = "";
+  for (const [prefix, root] of roots) {
+    if (path.startsWith(prefix)) {
+      folder = root;
+      rest = path.slice(prefix.length);
+      break;
+    }
+  }
+  if (folder.length === 0) return text("not found", 404);
+  const relative = bundlePathOf(rest);
+  if (relative === null) return text("not found", 404);
+  const file = join(folder, relative);
+  if (!isFile(file) || !inside(folder, file)) return text("not found", 404);
+  let body: Buffer;
+  try {
+    body = readFileSync(file);
+  } catch {
+    return text("not found", 404);
+  }
+  return bytes(new Uint8Array(body), mimeOf(file))
+    .header("cache-control", "max-age=86400")
     .header("x-content-type-options", "nosniff");
 };
 
@@ -230,8 +293,11 @@ export const createIwaServer = (webDir: string, lightDir: string, port: number, 
       if (c.method !== "GET" && c.method !== "HEAD") return text("not found", 404);
       if (host.startsWith("127.0.0.1:")) return null;
       const id = appIdOf(host, handle.port);
-      const served = apps !== undefined ? apps : lightApps;
-      if (id.length > 0 && served !== null) return appFile(c, id, served);
+      if (id.length > 0) {
+        if (c.path.startsWith("/.carlos/")) return assetFile(c, webDir);
+        const served = apps !== undefined ? apps : lightApps;
+        if (served !== null) return appFile(c, id, served);
+      }
       return text("not found", 404);
     })
     .get("/.well-known/manifest.webmanifest", manifest)

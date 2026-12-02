@@ -48,6 +48,7 @@ branch and keeps it for an hour.
 | `site` | A website as an app, with an adapter when it needs a phone layout | This catalogue, or Add a site | Record, install and adapter in the backend; the Store's screens and the app's own window are next |
 | `pwa` | A site with a web manifest: its own name, icon and colour | This catalogue, or Add a site | As `site` |
 | `light` | A Light app as a bundle of files, in a frame of its own | This catalogue, or made by the Workshop | Built: a bundle in the catalogue, installed by the backend, served at its own origin |
+| `lockscreen` | A lock screen look: a Light bundle that draws the face, with its colour presets | This catalogue; the system's own are shipped with carlOS | Record, install and serving in the backend |
 
 ## Make a Light app
 
@@ -100,18 +101,19 @@ old one.
 ```
 
 - `id`: `[a-z0-9-]{1,40}`, also the folder's name.
-- `kind`: `shell`, `site`, `pwa` or `light`.
+- `kind`: `shell`, `site`, `pwa`, `light` or `lockscreen`.
 - `name`: 1 to 60 characters.
 - `description`: one line, at most 300 characters.
 - `icon`: `name` (an icon of the shell's own set), `url` (https), `file` (beside this record, e.g. `icon.png`), `text` (a letter or two drawn on the colour) and `ink` (draw the letter dark); each empty when unused.
 - `color`: `#rrggbb`, the tile's and the bars' colour; `""` when the app has none.
 - `categories`: at most 10 short strings.
 - `layouts`: the screens it suits, `phone` and/or `desktop`.
-- `entry`: the site's https URL for `site` and `pwa`; the bundle's folder for `light`, relative to the app's folder and ending in `/` (e.g. `bundle/`); `""` for `shell`.
+- `entry`: the site's https URL for `site` and `pwa`; the bundle's folder for `light` and `lockscreen`, relative to the app's folder and ending in `/` (e.g. `bundle/`); `""` for `shell`.
 - `window`: a desktop's `{ "width", "height", "bare" }`, or `null` for the default.
 - `adapter`: a site's phone layout, with `css` and `js` paths beside this record and `runAt` (`document-idle` or `document-start`), or `null`.
 - `uses`: what it asks carlOS for, e.g. `notifications`, `location`, `files:pictures`. The person allows each at install.
-- `version`: its version, `""` when it has none. Change it whenever the adapter changes: an installed app's adapter is the one fetched at its install.
+- `version`: its version, `""` when it has none. Change it whenever the adapter changes: an installed app's adapter is the one fetched at its install; a `light` or `lockscreen` bundle has a version, and it must match its `files.json`.
+- `lock`: a `lockscreen`'s look, and `null` for every other kind: `{ "themes": [...], "defaultTheme", "mark", "preview" }`. Each theme is `{ "id", "name", "ground", "ink", "inkDim", "accent" }`: the id is `[a-z0-9-]{1,40}`, the name 1 to 40 characters and the four colours `#rrggbb`. `defaultTheme` names one of the themes. `mark` (the shell draws it over the PIN keypad) and `preview` (Settings' picture) are files in the bundle, relative to its folder; either may be `""`.
 - `tested`: at most 10 entries of `date`, `device` and `os`, newest first.
 - `notes`: an extra field for the folder's README; the generator leaves it out of the catalogue.
 - `source`: set to `catalogue` by the generator, so it is not written here.

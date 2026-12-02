@@ -50,6 +50,8 @@ const requestsArg = valueAfter(args, "--requests") || "/var/lib/carlos/requests"
 const updateStateArg = valueAfter(args, "--update-state") || "/run/carlos/update.json";
 const webArg = valueAfter(args, "--web");
 const web = webArg.length > 0 ? webArg : join(dirname(process.execPath), "web");
+const systemAppsArg = valueAfter(args, "--system-apps");
+const systemAppsDir = systemAppsArg.length > 0 ? systemAppsArg : join(dirname(web), "apps");
 const dash = args.indexOf("--");
 // Chromium's flags: those after `--`, then any in CARLOS_CHROMIUM_FLAGS (space-separated), which a
 // development image's drop-in sets to try GPU and rendering options without a rebuild.
@@ -101,12 +103,13 @@ const tasks = new Tasks({
 // person's home, and every change pushes the new list to the page.
 const store = new Store({
   dir: stateDir,
+  systemDir: systemAppsDir,
   cache: join(homedir(), ".cache", "carlos", "catalogue.json"),
   port: iwaPort,
   emitInstalled: (apps) => route("store", "installed", apps),
   clearSiteData: (origin) => app.clearSiteData(origin),
 });
-setLightApps({ dir: stateDir, installed: (id) => store.isLightApp(id) });
+setLightApps({ dir: stateDir, systemDir: systemAppsDir, installed: (id) => store.isLightApp(id) });
 
 // The development environment's agent: over cloud-hypervisor's vsock in a VM, or its own socket
 // in the container (nixos/devvm.nix).

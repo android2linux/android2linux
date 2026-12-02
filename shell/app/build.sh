@@ -15,4 +15,8 @@ latest=$(ls -d .deployed/builds/* | tail -1)
 rm -rf "$dest"
 mkdir -p "$(dirname "$dest")"
 cp -R "$latest" "$dest"
+if [ -d icons ]; then
+  rm -rf "$dest/icons"
+  cp -R icons "$dest/icons"
+fi
 echo "page: $latest -> $dest"
