@@ -274,16 +274,33 @@ export const wireCode = (name, detail) =>
   "window.dispatchEvent(new CustomEvent(" + JSON.stringify(name) + ",{detail:" + JSON.stringify(detail) + "}))";
 
 /**
+ * The answer to a request, as the JSON a `carlos-response` event carries.
+ * @param {number} id
+ * @param {boolean} ok
+ * @param {unknown} value
+ * @returns {string}
+ */
+export const responsePayload = (id, ok, value) => {
+  const payload = ok ? { id, ok: true, value } : { id, ok: false, error: String(value) };
+  return JSON.stringify(payload);
+};
+
+/**
+ * An unrequested event for an app, as the JSON a `carlos-event` event carries.
+ * @param {string} name
+ * @param {unknown} value
+ * @returns {string}
+ */
+export const eventPayload = (name, value) => JSON.stringify({ name, value });
+
+/**
  * The answer to a request, as `executeScript` code.
  * @param {number} id
  * @param {boolean} ok
  * @param {unknown} value
  * @returns {string}
  */
-export const responseCode = (id, ok, value) => {
-  const payload = ok ? { id, ok: true, value } : { id, ok: false, error: String(value) };
-  return wireCode(RESPONSE_EVENT, JSON.stringify(payload));
-};
+export const responseCode = (id, ok, value) => wireCode(RESPONSE_EVENT, responsePayload(id, ok, value));
 
 /**
  * An unrequested event for an app, as `executeScript` code.
@@ -291,4 +308,4 @@ export const responseCode = (id, ok, value) => {
  * @param {unknown} value
  * @returns {string}
  */
-export const eventCode = (name, value) => wireCode(EVENT_EVENT, JSON.stringify({ name, value }));
+export const eventCode = (name, value) => wireCode(EVENT_EVENT, eventPayload(name, value));

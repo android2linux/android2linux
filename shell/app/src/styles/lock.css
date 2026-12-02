@@ -1,447 +1,64 @@
-/* The lock screen (Compact; shell/lock.js, the Lock board): Start, locked. The grid has Start's
-   geometry (four columns, a unit a quarter of the width less the gaps, the same margins and tile
-   gap), its tiles in the top block's places, over the wallpaper: Me, the time, Today, the messages
-   and the projects, each showing only what the page allows. */
+/* The lock screen's host: it covers the display while the shell is locked, in the look's ground
+   and ink, and holds the package's frame or the shell's fallback. The PIN is lock-pin.css. */
 #lock[hidden] {
   display: none;
 }
-[data-size="compact"] .lockscreen {
+.lockscreen {
   position: absolute;
   inset: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   padding-top: var(--status);
-  background: var(--ground) var(--wallpaper) center / cover;
-  color: #fff;
-  touch-action: none;
-  transition: transform 150ms ease-out;
-}
-[data-size="compact"] .lockscreen.dragging {
-  transition: none;
-}
-[data-size="compact"] .lock-face {
-  container-type: inline-size;
-  flex: 1;
-  min-height: 0;
-  padding: 6px var(--margin) 0;
-}
-[data-size="compact"] .lock-grid {
-  --unit: calc((100cqw - 3 * var(--tile-gap)) / 4);
-  display: grid;
-  grid-template-columns: repeat(4, var(--unit));
-  grid-auto-rows: var(--unit);
-  gap: var(--tile-gap);
-  perspective: 800px;
-}
-[data-size="compact"] .lock-tile {
-  position: relative;
+  background: var(--lock-ground);
+  color: var(--lock-ink);
+  font-family: var(--lock-font);
   overflow: hidden;
-  color: #fff;
-  background: var(--tile, var(--steel));
-  text-align: left;
-  transform-origin: left center;
+  touch-action: none;
 }
-[data-size="compact"] .lock-tile[hidden] {
-  display: none;
-}
-[data-size="compact"] .lock-glass {
-  background: rgba(10, 12, 20, 0.5);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-/* Me, 2×2: the picture (or the initial) filling the tile, Start's shade, the name at the foot. */
-[data-size="compact"] .lock-me {
-  grid-column: span 2;
-  grid-row: span 2;
-  background: var(--accent);
-}
-[data-size="compact"] .lock-photo {
+.lock-frame {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-}
-[data-size="compact"] .lock-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
-}
-[data-size="compact"] .lock-initial {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  font-size: 64px;
-  font-weight: 300;
-}
-[data-size="compact"] .lock-photo[hidden],
-[data-size="compact"] .lock-shade[hidden],
-[data-size="compact"] .lock-initial[hidden] {
-  display: none;
-}
-
-/* The time, 2×2 glass: the lock at the top, the time and the date and weather at the foot. */
-[data-size="compact"] .lock-clock {
-  grid-column: span 2;
-  grid-row: span 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 10px;
-}
-[data-size="compact"] .lock-clock-time {
-  font: 200 58px/1 var(--font);
-  letter-spacing: var(--track-display);
-}
-[data-size="compact"] .lock-clock-date {
-  font: var(--type-caption);
-  color: #fff;
-}
-[data-size="compact"] .lock-clock-weather {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  font: var(--type-caption);
-  color: rgba(255, 255, 255, 0.8);
-}
-[data-size="compact"] .lock-clock-weather[hidden] {
-  display: none;
-}
-[data-size="compact"] .lock-weather-icon {
-  display: flex;
-}
-[data-size="compact"] .lock-weather-icon svg {
-  width: 14px;
-  height: 14px;
-}
-[data-size="compact"] .lock-mark {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  display: flex;
-  opacity: 0.8;
-}
-[data-size="compact"] .lock-mark svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* Today, the full width a unit tall, glass: the progress and, when allowed, the next task. */
-[data-size="compact"] .lock-today {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 12px 6px;
-}
-[data-size="compact"] .lock-today-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: var(--type-caption);
-}
-[data-size="compact"] .lock-today-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: #fff;
-}
-[data-size="compact"] .lock-today-bar {
-  flex: 1;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.28);
-}
-[data-size="compact"] .lock-today-bar i {
-  display: block;
+  width: 100%;
   height: 100%;
-  background: var(--crimson);
-}
-[data-size="compact"] .lock-today-done {
-  white-space: nowrap;
-}
-[data-size="compact"] .lock-today-next {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 23px;
-  font: 15px/1 var(--font);
-}
-[data-size="compact"] .lock-today-next[hidden],
-[data-size="compact"] .lock-today-meta[hidden] {
-  display: none;
-}
-[data-size="compact"] .lock-today-next-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-[data-size="compact"] .lock-today-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--type-caption);
-  opacity: 0.9;
-}
-[data-size="compact"] .lock-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
-}
-
-/* The messages hub, full width a unit tall in teal: the eyebrow, how many are new (or that
-   nothing is), and one square per app with unread and its count at the right. */
-[data-size="compact"] .lock-hub {
-  grid-column: span 4;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  background: var(--teal);
-}
-/* Three apps or more fill the strip: the squares say it is messages, so the eyebrow goes. */
-[data-size="compact"] .lock-hub:has(.lock-appct:nth-child(3)) .lock-hub-eyebrow {
-  display: none;
-}
-[data-size="compact"] .lock-hub-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: #fff;
-}
-[data-size="compact"] .lock-hub-big {
-  font: 300 26px/1 var(--font);
-  white-space: nowrap;
-}
-[data-size="compact"] .lock-hub-apps {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-[data-size="compact"] .lock-appct {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding-right: 7px;
-  background: rgba(0, 0, 0, 0.2);
-  font: 600 13px/1 var(--font);
-}
-[data-size="compact"] .lock-appct .sq {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
-[data-size="compact"] .lock-appct .sq svg {
-  width: 16px;
-  height: 16px;
-}
-[data-size="compact"] .lock-tile .lock-name {
-  position: absolute;
-  left: 8px;
-  bottom: 6px;
-  z-index: 3;
-  font: var(--type-caption);
-  white-space: nowrap;
-}
-[data-size="compact"] .lock-live {
-  position: absolute;
-  inset: 10px 10px 24px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-/* A project, 2×1 in its colour: how many are open, the next task when allowed, its name. */
-[data-size="compact"] .lock-project {
-  grid-column: span 2;
-}
-[data-size="compact"] .lock-line {
-  font: var(--type-caption);
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-[data-size="compact"] .lock-dim {
-  opacity: 0.75;
-}
-
-
-/* Under the tiles, near the foot: the words (while a finger is down) and the small lock. */
-[data-size="compact"] .lock-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 18px;
-  font: var(--type-caption);
-}
-/* The face and the hint glide when they settle or go; a finger moves them with no transition. */
-[data-size="compact"] .lock-face,
-[data-size="compact"] .lock-hint {
-  transition:
-    transform var(--motion-enter) var(--motion-ease),
-    opacity var(--motion-enter) var(--motion-ease);
-}
-[data-size="compact"] .lock-hint-text {
-  color: rgba(255, 255, 255, 0.85);
-  opacity: 0;
-  transition: opacity var(--motion-leave) var(--motion-ease);
-}
-[data-size="compact"] .lock-hint.touched .lock-hint-text {
-  opacity: 1;
-  transition-duration: var(--motion-enter);
-}
-[data-size="compact"] .lock-handle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
   border: 0;
-  background: none;
-  color: #fff;
-}
-[data-size="compact"] .lock-handle svg {
-  width: 22px;
-  height: 22px;
-}
-[data-size="compact"] .lock-pin-pad {
-  touch-action: none;
+  background: var(--lock-ground);
 }
 
-/* The turnstile: each tile turns about its left edge, one after another, then the face goes. */
-@media (prefers-reduced-motion: reduce) {
-  [data-size="compact"] .lockscreen,
-  [data-size="compact"] .lock-face,
-  [data-size="compact"] .lock-hint {
-    transition: none;
-  }
-  [data-size="compact"] .lock-pin-dots.wrong {
-    animation: none;
-  }
-}
-
-/* The PIN page (shell/lock.js, the LockPin board): the time small, the dots typed, the keypad. */
-[data-size="compact"] .lock-pin {
-  flex: 1;
+/* The fallback: the time and the date over the ground, and the button that opens the lock. */
+.lock-fallback {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  margin: 24px 26px 40px;
-}
-[data-size="compact"] .lock-pin-time {
-  font: var(--type-title);
-  font-weight: 300;
-}
-[data-size="compact"] .lock-eyebrow {
-  margin-top: 16px;
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--text2);
-}
-[data-size="compact"] .lock-pin-time + .lock-eyebrow {
-  margin-top: 22px;
-  color: #fff;
-  opacity: 0.7;
-}
-[data-size="compact"] .lock-pin-dots {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  height: 16px;
-  margin: 30px 0 34px;
-}
-[data-size="compact"] .lock-pin-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-}
-[data-size="compact"] .lock-pin-dots.wrong {
-  animation: lock-shake 150ms ease-in-out;
-}
-@keyframes lock-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-8px);
-  }
-  75% {
-    transform: translateX(8px);
-  }
-}
-[data-size="compact"] .lock-pin-pad {
-  display: grid;
-  grid-template-columns: repeat(3, 84px);
+  align-items: center;
   justify-content: center;
   gap: 8px;
-}
-[data-size="compact"] .lock-pin-key {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  padding: 0;
-  border: 0;
-  background: var(--raised);
-  color: #fff;
-  font: 300 32px/1 var(--font);
-  cursor: pointer;
-  transition: transform 100ms ease-out;
-}
-[data-size="compact"] .lock-pin-key.blank {
-  background: transparent;
-  pointer-events: none;
-}
-[data-size="compact"] .lock-pin-key svg {
-  width: 28px;
-  height: 28px;
-}
-[data-size="compact"] .lock-pin-key:active {
-  transform: scale(var(--motion-press));
-}
-[data-size="compact"] .lock-pin-key:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-[data-size="compact"] .lock-pin-pad.waiting {
-  opacity: 0.4;
-}
-[data-size="compact"] .lock-pin-error {
-  min-height: 18px;
-  margin-top: 14px;
+  padding: 0 24px;
+  background: var(--lock-ground);
+  color: var(--lock-ink);
+  font-family: var(--lock-font);
   text-align: center;
-  font: var(--type-caption);
-  color: var(--danger);
 }
-[data-size="compact"] .lock-pin-cancel {
-  align-self: center;
+.lock-fallback-time {
+  font: 200 88px/1 var(--lock-font);
+  letter-spacing: -0.03em;
+}
+.lock-fallback-date {
+  font: 400 15px/1.4 var(--lock-font);
+  color: var(--lock-ink-dim);
+}
+.lock-fallback-unlock {
   min-height: 44px;
-  margin-top: 20px;
-  padding: 12px 20px;
+  margin-top: 28px;
+  padding: 12px 28px;
   border: 0;
-  background: transparent;
-  color: #fff;
-  font: var(--type-label);
+  background: var(--lock-accent);
+  color: var(--lock-ground);
+  font: 600 15px/1 var(--lock-font);
   cursor: pointer;
 }
+
 /* Locked, the status bar stays over the lock screen; the navigation bar and the keyboard don't. */
 [data-size="compact"] body.locked .statusbar {
   z-index: 61;

@@ -7,14 +7,18 @@ import { Controller } from "@lightstart/light/controller/class";
 import { effect } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import {
+  EVENT_EVENT,
+  RESPONSE_EVENT,
   argumentError,
-  eventCode,
+  eventPayload,
   newToken,
   readChannelMessage,
   readNotify,
+  readRequest,
   refusal,
-  responseCode,
+  responsePayload,
   hostScripts,
+  wireCode,
 } from "../lib/host-api.js";
 import { backgroundFile } from "../lib/appearance.js";
 import { lockGlance } from "../lib/lock-glance.js";
@@ -44,6 +48,7 @@ import weather from "./weather.js";
  *   battery: boolean,
  *   lines: boolean,
  *   glance: boolean,
+ *   send: (name: string, detail: string) => void,
  * }} HostSession
  */
 
@@ -62,7 +67,7 @@ class HostApi extends Controller {
       if (listening.length === 0) return;
       void backend().call.battery().then(
         (value) => {
-          for (const session of listening) this._run(session, eventCode("system.battery", value));
+          for (const session of listening) this._run(session, EVENT_EVENT, eventPayload("system.battery", value));
         },
         () => undefined,
       );
@@ -81,7 +86,7 @@ class HostApi extends Controller {
       if (json === linesJson) return;
       linesJson = json;
       for (const session of this._lockSessions())
-        if (session.lines) this._run(session, eventCode("lock.lines", value));
+        if (session.lines) this._run(session, EVENT_EVENT, eventPayload("lock.lines", value));
 
     });
     this.$own(() => lineChanges.dispose());
@@ -98,7 +103,7 @@ class HostApi extends Controller {
       if (json === glanceJson) return;
       glanceJson = json;
       for (const session of this._lockSessions())
-        if (session.glance) this._run(session, eventCode("lock.glance", value));
+        if (session.glance) this._run(session, EVENT_EVENT, eventPayload("lock.glance", value));
 
     });
     this.$own(() => glanceChanges.dispose());
@@ -115,21 +120,21 @@ class HostApi extends Controller {
       }
       if (json === themeJson) return;
       themeJson = json;
-      for (const session of this._lockSessions()) this._run(session, eventCode("lock.theme", value));
+      for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.theme", value));
     });
     this.$own(() => themeChanges.dispose());
 
     const pinChanges = effect(() => {
       const event = lock.pinEvent.value;
       if (event === null) return;
-      for (const session of this._lockSessions()) this._run(session, eventCode("lock.pin", event));
+      for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.pin", event));
     });
     this.$own(() => pinChanges.dispose());
 
     let screenLast = power.screenOn.value;
     const wakeChanges = effect(() => {
       const on = power.screenOn.value;
-      if (on && !screenLast) for (const session of this._lockSessions()) this._run(session, eventCode("lock.wake", null));
+      if (on && !screenLast) for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.wake", null));
       screenLast = on;
     });
     this.$own(() => wakeChanges.dispose());
@@ -138,14 +143,23 @@ class HostApi extends Controller {
 
   /**
    * Starts a frame's channel: a new token, its content script, and the session that answers it.
+   * A controlled frame answers through `executeScript`; a browser tab's iframe gives its own send,
+   * which dispatches the event in the page directly.
    * @param {Installed} record
    * @param {FrameElement} frame
    * @param {string} origin
+   * @param {(name: string, detail: string) => void} [send]
    * @returns {{ token: string, scripts: unknown[] }}
    */
-  open(record, frame, origin) {
+  open(record, frame, origin, send) {
     const token = newToken();
-    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false });
+    const deliver = send ?? ((name, detail) => {
+      if (typeof frame.executeScript !== "function") return;
+      try {
+        Promise.resolve(frame.executeScript({ code: wireCode(name, detail) })).catch(() => {});
+      } catch {}
+    });
+    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, send: deliver });
     return { token, scripts: hostScripts(origin, token) };
   }
 
@@ -191,6 +205,19 @@ class HostApi extends Controller {
     const session = this._sessions.get(id);
     if (session === undefined) return;
     const request = readChannelMessage(session.token, message);
+    if (request === null) return;
+    void this._handle(session, request).catch((error) => this._reply(session, request.id, false, "carlOS could not answer: " + String(error)));
+  }
+
+  /**
+   * Reads one request a browser tab's iframe dispatched in its own page, with no token.
+   * @param {string} id
+   * @param {unknown} value
+   */
+  receive(id, value) {
+    const session = this._sessions.get(id);
+    if (session === undefined) return;
+    const request = readRequest(value);
     if (request === null) return;
     void this._handle(session, request).catch((error) => this._reply(session, request.id, false, "carlOS could not answer: " + String(error)));
   }
@@ -276,19 +303,18 @@ class HostApi extends Controller {
    * @param {unknown} value
    */
   _reply(session, id, ok, value) {
-    this._run(session, responseCode(id, ok, value));
+    this._run(session, RESPONSE_EVENT, responsePayload(id, ok, value));
   }
 
   /**
-   * Runs code in the frame's isolated world; a failure is dropped like a closed window's.
+   * Sends one event to the frame; a failure is dropped like a closed window's.
    * @param {HostSession} session
-   * @param {string} code
+   * @param {string} name
+   * @param {string} detail
    */
-  _run(session, code) {
-    const frame = session.frame;
-    if (typeof frame.executeScript !== "function") return;
+  _run(session, name, detail) {
     try {
-      Promise.resolve(frame.executeScript({ code })).catch(() => {});
+      session.send(name, detail);
     } catch {}
   }
 

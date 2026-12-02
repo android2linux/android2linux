@@ -169,6 +169,7 @@ export interface DemoData {
   files: FilesFile;
   music: DemoAlbumSeed[] | null;
   catalogue: DemoCatalogue;
+  locks: App[];
 }
 
 /** A prepared set of photos: real files already turned into URLs, or the gradients when null. */
@@ -1138,7 +1139,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("uninstallApp", (args: unknown[]) => Promise.resolve(uninstallApp(str(args, 0))));
   app.handle("appAdapter", () => Promise.resolve({ css: "", js: "", runAt: "document-idle" })); // The demo carries no adapter code.
   app.handle("appOrigin", () => Promise.resolve("")); // The demo serves no Light apps.
-  app.handle("lockLooks", () => Promise.resolve([])); // The demo's looks come with the page build, in a later change.
+  app.handle("lockLooks", () => Promise.resolve(env.data.locks));
   app.handle("inspectSite", (args: unknown[]) => Promise.resolve(inspectSite(str(args, 0))));
 
   // The demo has no terminal, security or session controls, and nothing to snooze: answer "not

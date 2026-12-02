@@ -9,6 +9,7 @@ import { opensInFrame } from "../lib/browser.js";
 import { FRAME_READY, adapterScripts, handlePermission, hasControlledFrame, newWindowRequest } from "../lib/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { idOfWindow, textOn } from "../lib/installed.js";
+import { attachLightFrame } from "../lib/light-frame.js";
 import { markOf } from "../lib/mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
@@ -113,16 +114,7 @@ class AppSite extends View {
    * @returns {Promise<void>}
    */
   async _mountLight(frame, record, origin) {
-    if (this._mounted.has(frame)) return;
-    this._mounted.add(frame);
-    const session = host.open(record, frame, origin);
-    if (typeof frame.addContentScripts === "function" && session.scripts.length > 0)
-      try {
-        await Promise.resolve(frame.addContentScripts(session.scripts));
-      } catch (error) {
-        this._log("warn", "could not install the host API: " + String(error));
-      }
-    if (frame.isConnected && !frame.hasAttribute("src")) frame.setAttribute("src", origin);
+    await attachLightFrame(frame, record, origin, this._mounted, (level, text) => this._log(level, text));
   }
 
   /** @param {Event} event */

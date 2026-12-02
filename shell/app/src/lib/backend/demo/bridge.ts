@@ -34,6 +34,14 @@ const json = async (path: string): Promise<unknown> => {
   return response.json();
 };
 
+const lockPackage = async (id: string): Promise<DemoData["locks"][number] | null> => {
+  try {
+    return (await json("/locks/" + id + "/app.json")) as DemoData["locks"][number];
+  } catch {
+    return null;
+  }
+};
+
 const photoSet = async (): Promise<DemoPhotoSet | null> => {
   try {
     const manifest = await json("/demo/photos.json");
@@ -78,7 +86,7 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
   page.__desktopEmit = emit;
 
   const load = async (): Promise<Map<string, Handler>> => {
-    const [tasks, conversations, contacts, calls, files, music, catalogue] = await Promise.all([
+    const [tasks, conversations, contacts, calls, files, music, catalogue, mustache, glance] = await Promise.all([
       json("/demo/tasks.json"),
       json("/demo/conversations.json"),
       json("/demo/contacts.json"),
@@ -86,7 +94,10 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
       json("/demo/files.json"),
       json("/demo/music.json"),
       json("/demo/catalogue.json"),
+      lockPackage("lock-mustache"),
+      lockPackage("lock-glance"),
     ]);
+    const locks = [mustache, glance].filter((entry): entry is DemoData["locks"][number] => entry !== null);
     const data = {
       tasks,
       conversations,
@@ -95,6 +106,7 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
       files,
       music: music as DemoAlbumSeed[] | null,
       catalogue: catalogue as DemoCatalogue,
+      locks,
     } as DemoData;
     const handlers = new Map<string, Handler>();
     createDemoHandlers(

@@ -121,6 +121,14 @@ os.trycarlos.dev serves) and in the tests.
   take the app's colour.
 - **One mark rule** (`src/lib/mark.js`, `carlos-app-mark`): an app is drawn by its picture, else its
   glyph from the shell's icon set, else its letter, on its colour.
+- **The lock** (`carlos-lock`, `#lock.lockscreen`) covers the screen while locked and hosts the
+  chosen lockscreen package: in a controlled frame on carlOS (`src/lib/light-frame.js`, shared with
+  Light apps), in a same-origin iframe from `/locks/<id>/` in a browser tab, where the page injects
+  the client and answers on the iframe's window through the same broker. The shell's fallback
+  (`carlos-lock-fallback`: the time, the date, Unlock) shows when there is no look or the package
+  has not called `lock.shown` within 3 s, and the shell's keypad (`carlos-lock-pin`, the package's
+  mark at its top) takes the PIN over either. Settings › Lock screen (`carlos-settings-lock`)
+  chooses the look, its preset, the font and what the lock may show.
 - **Start** is data (`src/lib/home.js`): tiles by kind and size, with places the apps pinned to
   Start fill in order.
 - **Controlled frames** (`src/lib/frame.js`, shared by the Browser and installed apps): permission
@@ -184,10 +192,9 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **Lock screens as packages, the rest** (the plan approved on 2026-12-02): the lock host that
-   shows the chosen package's frame, the shell's fallback lock and themed keypad, the demo's iframe
-   transport, Settings › Lock screen, and the packages Mustache and Glance; then packaging the
-   built-in ones into the `carlos` apk.
+1. **Lock screens as packages, the rest** (the plan approved on 2026-12-02): the packages Mustache
+   and Glance (`apps/lock-mustache`, `apps/lock-glance`), then packaging the built-in ones into the
+   `carlos` apk and the boot handover.
 2. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
    pictures, location; per-request prompts for what was not granted at install.
 3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed
