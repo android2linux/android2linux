@@ -1,0 +1,74 @@
+#!/bin/sh
+# scripts/vm-image amd64|aarch64: a "try carlOS" virtual machine, built with pmbootstrap on a Linux
+# PC: postmarketOS v26.06 for its QEMU device (qemu-amd64 for PCs, qemu-aarch64 for Apple Silicon
+# Macs, built under emulation and slow), with carlOS as its interface. It installs the published,
+# signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
+# the VM runs exactly what a phone runs.
+#
+# Run it in your own terminal: pmbootstrap needs sudo, and asks for the VM user's password. It keeps
+# your own pmbootstrap configuration (your phone's) untouched: the VM's lives in
+# ~/.config/pmbootstrap_carlos-vm.cfg, sharing pmbootstrap's work folder and caches.
+#
+# Output: ~/carlos-vm/carlos-VERSION-ARCH.qcow2 (compressed), to open in virt-manager or GNOME Boxes
+# (UEFI firmware, a virtio disk) or UTM on a Mac.
+set -eu
+case "${1:-}" in
+  amd64) device=qemu-amd64 arch=x86_64 ;;
+  aarch64) device=qemu-aarch64 arch=aarch64 ;;
+  *) echo "usage: scripts/vm-image amd64|aarch64" >&2; exit 2 ;;
+esac
+channel=v26.06
+repo=https://packages.trycarlos.dev
+cfg=$HOME/.config/pmbootstrap_carlos-vm.cfg
+out=$HOME/carlos-vm
+pmb() { pmbootstrap -c "$cfg" "$@"; }
+
+command -v pmbootstrap >/dev/null || { echo "pmbootstrap is not installed" >&2; exit 1; }
+command -v qemu-img >/dev/null || { echo "qemu-img is not installed (qemu-utils)" >&2; exit 1; }
+
+# The VM's configuration: your work folder and pmaports, then the VM's own choices. The UI is
+# carlOS's; pmbootstrap finds its package in the local repository below.
+work=$(pmbootstrap config work | tail -1)
+[ -d "$work" ] || { echo "no pmbootstrap work folder: run pmbootstrap init once" >&2; exit 1; }
+cat > "$cfg" <<EOF
+[pmbootstrap]
+work = $work
+aports = $work/cache_git/pmaports
+device = $device
+ui = carlos
+hostname = carlos
+user = user
+timezone = UTC
+locale = en_US.UTF-8
+systemd = always
+extra_packages = none
+
+[providers]
+
+[mirrors]
+EOF
+branch=$(git -C "$work/cache_git/pmaports" branch --show-current)
+[ "$branch" = "$channel" ] || { echo "pmaports is on $branch, not $channel: git -C $work/cache_git/pmaports checkout $channel" >&2; exit 1; }
+
+# carlOS's packages, signed with its key, in pmbootstrap's local repository for this release, and
+# its public key among those pmbootstrap gives every chroot.
+local=$work/packages/$channel/$arch
+mkdir -p "$local"
+echo "fetching carlOS's packages for $arch"
+index=$(mktemp)
+curl -fsSL "$repo/$channel/carlos/$arch/APKINDEX.tar.gz" -o "$index"
+for name in $(tar -xzOf "$index" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ { print p "-" $2 ".apk" }'); do
+  curl -fsSL "$repo/$channel/carlos/$arch/$name" -o "$local/$name"
+done
+rm -f "$index"
+sudo cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/config_apk_keys/carlos-packages.rsa.pub"
+version=$(ls "$local" | sed -n 's/^carlos-\([0-9][^-]*\)-r[0-9]*\.apk$/\1/p' | sort -V | tail -1)
+[ -n "$version" ] || { echo "no carlos package for $arch at $repo" >&2; exit 1; }
+pmb index
+
+echo "building the image (pmbootstrap asks for the VM user's password)"
+pmb install
+pmb export /tmp/carlos-vm-export
+mkdir -p "$out"
+qemu-img convert -c -p -O qcow2 "/tmp/carlos-vm-export/$device.img" "$out/carlos-$version-$arch.qcow2"
+echo "made $out/carlos-$version-$arch.qcow2"
