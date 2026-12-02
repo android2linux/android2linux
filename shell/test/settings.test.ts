@@ -391,6 +391,17 @@ describe("settings", () => {
     });
   });
 
+  it("takes a packaged carlOS's version from os-release, and no other system's", async () => {
+    await withRoot(async (root) => {
+      const osRelease = join(root, "os-release");
+      const about = () => new Settings({ osRelease, home: root, hostname: () => "carlos", kernel: () => "6.14.7", uptime: () => 1, storage: () => ({ total: 1, free: 1 }) }).about();
+      writeFileSync(osRelease, 'NAME="carlOS"\nPRETTY_NAME="carlOS 0.1.5"\nID=carlos\nVERSION_ID="0.1.5"\n');
+      assert.equal(about().version, "0.1.5");
+      writeFileSync(osRelease, 'NAME="postmarketOS"\nPRETTY_NAME="postmarketOS v26.06"\nID="postmarketos"\nVERSION_ID="v26.06"\n');
+      assert.equal(about().version, "");
+    });
+  });
+
   it("exposes the settings service and reaches the module through it", async () => {
     await withRoot(async (root) => {
       const settings = new Settings({ settingsFile: join(root, "settings.json") });

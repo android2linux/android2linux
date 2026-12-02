@@ -33,7 +33,7 @@ class SettingsAbout extends View {
         item("Storage", "Free of total", valueText(storage)),
       ])}
       ${group(null, [
-        actionItem("Run setup again", "The first-use steps: name, look, home and projects", endBox(html`<lc-icon name="os-right"></lc-icon>`), () => void settings.runSetup()),
+        actionItem("Run setup again", "The first-use steps: your name, picture and look", endBox(html`<lc-icon name="os-right"></lc-icon>`), () => void settings.runSetup()),
       ])}
     `;
   }

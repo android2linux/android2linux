@@ -390,7 +390,8 @@ export class Settings {
     else if (shortName.includes("carlOS")) name = shortName;
     return {
       name,
-      version: release["IMAGE_VERSION"] ?? "",
+      // A sealed image names its build; a packaged carlOS (carlos-release) its version.
+      version: release["IMAGE_VERSION"] ?? (release["ID"] === "carlos" ? release["VERSION_ID"] ?? "" : ""),
       sealed: this.sealed(),
       hostname: this.hostnameFn(),
       kernel: this.kernelFn(),
