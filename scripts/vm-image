@@ -107,6 +107,8 @@ if [ -z "$pin" ]; then
   sudo chmod 440 "$mnt/etc/sudoers.d/carlos-vm"
   sudo grep -q '^user::' "$mnt/etc/shadow" && echo "the VM's user has no password"
   sudo umount "$mnt"
+  # A full check after the mount, or the first boot's resize2fs refuses to grow it.
+  sudo e2fsck -fy "${loop}p2" >/dev/null || [ $? -le 1 ]
   sudo losetup -d "$loop"
   rmdir "$mnt"
 fi

@@ -110,6 +110,9 @@ echo 'user ALL=(ALL) NOPASSWD: ALL' | $as_root tee "$mnt/etc/sudoers.d/carlos-ph
 $as_root chmod 440 "$mnt/etc/sudoers.d/carlos-phone"
 $as_root grep -q '^user::' "$mnt/etc/shadow" && echo "the phone's user has no password"
 $as_root umount "$mnt"
+# A full check after the mount, or the first boot's resize2fs refuses to grow it to the phone's
+# userdata partition ("run e2fsck -f first").
+$as_root e2fsck -fy "$out/root.img" >/dev/null || [ $? -le 1 ]
 rmdir "$mnt"
 
 # U-Boot, which boots the kernel from `cache`: the family's only release, patched so this phone's
