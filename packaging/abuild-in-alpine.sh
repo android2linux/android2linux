@@ -2,7 +2,8 @@
 # Runs in the builder VM (scripts/build-packages pipes it there): builds the packages in
 # /tmp/carlos-apk/carlos/ with abuild, in an Alpine userland of the phone's release, made with
 # bubblewrap in a user namespace (no root needed), and signs them and the index with the key in
-# /tmp/carlos-apk/. The repository lands in /tmp/carlos-apk/repo/carlos/aarch64/.
+# /tmp/carlos-apk/, for aarch64 and x86_64 (a repack: nothing is compiled, so one build machine
+# serves both). The repository lands in /tmp/carlos-apk/repo/carlos/<arch>/.
 set -eu
 alpine=${ALPINE:-3.24}
 root=$HOME/alpine-$alpine
@@ -25,10 +26,14 @@ bw /bin/sh -euc '
   key=$(ls /work/*.rsa)
   cp "$key.pub" /etc/apk/keys/
   export PACKAGER="carlOS <packages@trycarlos.dev>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo SRCDEST=/work/src
-  for pkg in carlos postmarketos-ui-carlos; do
-    cd /work/carlos/$pkg
-    abuild -F checksum
-    abuild -F -d
+  cp "$key.pub" /work/carlos/postmarketos-ui-carlos/
+  for arch in aarch64 x86_64; do
+    [ -f /work/src/carlos-*-$arch.tar.gz ] || { echo "no tarball for $arch" >&2; exit 1; }
+    for pkg in carlos postmarketos-ui-carlos; do
+      cd /work/carlos/$pkg
+      CARCH=$arch abuild -F checksum
+      CARCH=$arch abuild -F -d
+    done
+    ls -l /work/repo/carlos/$arch
   done
-  ls -l /work/repo/carlos/aarch64
 '

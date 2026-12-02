@@ -1,0 +1,6 @@
+#!/bin/sh
+# carlOS's package repository, for the release this postmarketOS is (VERSION_ID, e.g. v26.06).
+. /etc/os-release
+line="https://packages.trycarlos.dev/$VERSION_ID/carlos"
+grep -qxF "$line" /etc/apk/repositories 2>/dev/null || echo "$line" >> /etc/apk/repositories
+exit 0

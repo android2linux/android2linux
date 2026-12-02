@@ -1,0 +1,3 @@
+#!/bin/sh
+sed -i '\#^https://packages.trycarlos.dev/#d' /etc/apk/repositories
+exit 0

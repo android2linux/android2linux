@@ -2,18 +2,21 @@
 # Maintainer: carlOS <packages@trycarlos.dev>
 #
 # carlOS as a postmarketOS interface: what `pmbootstrap init` offers as the UI "carlos", and what
-# carlOS's ready-made images are built with. The phone starts in carlOS; Phrog stays as the
-# login screen behind it.
+# carlOS's ready-made images (phones and virtual machines) are built with. The phone starts in
+# carlOS; Phrog stays as the login screen behind it. It also trusts carlOS's package repository
+# (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
 pkgrel=0
 pkgdesc="carlOS: a phone interface with live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
-arch="aarch64"
+arch="noarch"
 license="MIT"
 depends="carlos carlos-autologin postmarketos-base-ui"
+install="$pkgname.post-install $pkgname.pre-deinstall"
+source="carlos-packages.rsa.pub"
 options="!check pmb:gpu-accel"
 
 package() {
-	mkdir -p "$pkgdir"
+	install -Dm644 "$srcdir"/carlos-packages.rsa.pub "$pkgdir"/etc/apk/keys/carlos-packages.rsa.pub
 }

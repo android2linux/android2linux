@@ -3,14 +3,14 @@
 #
 # carlOS as a session on postmarketOS's login screen. The binaries are built once, outside abuild
 # (phone/build.sh: the backend cross-compiled by scriptc, the page by light, chromium-launch by
-# zig, all static), and released as carlos-$pkgver-aarch64.tar.gz; this package lays them out
+# zig, all static), and released as carlos-$pkgver-$CARCH.tar.gz; this package lays them out
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.0
 pkgrel=0
 pkgdesc="carlOS, a phone interface on Linux: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
-arch="aarch64"
+arch="aarch64 x86_64"
 license="MIT"
 depends="
 	chromium
@@ -27,7 +27,7 @@ depends="
 	"
 subpackages="$pkgname-autologin:autologin:noarch"
 install="$pkgname-autologin.post-install $pkgname-autologin.pre-deinstall"
-source="carlos-$pkgver-aarch64.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-aarch64.tar.gz
+source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-$CARCH.tar.gz
 	session.sh
 	carlos-session
 	carlos.desktop
