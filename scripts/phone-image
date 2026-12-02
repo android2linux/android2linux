@@ -52,7 +52,7 @@ hostname = carlos
 user = user
 timezone = UTC
 locale = en_US.UTF-8
-systemd = always
+systemd = never
 boot_size = 256
 extra_packages = $extra
 ssh_keys = $ssh_keys
@@ -97,7 +97,7 @@ $as_root cp "$here/keys/carlos-packages.rsa.pub" "$work/config_apk_keys/"
 pmb chroot -- true
 pmb index
 
-# pmbootstrap reads the UI's recipe from pmaports (its options choose systemd); the package
+# pmbootstrap reads the UI's recipe from pmaports (its options choose the init system); the package
 # itself comes from the local repository above.
 rm -rf "$work/cache_git/pmaports/main/postmarketos-ui-carlos"
 cp -R "$here/packaging/apk/postmarketos-ui-carlos" "$work/cache_git/pmaports/main/"
