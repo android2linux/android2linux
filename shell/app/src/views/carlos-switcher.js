@@ -3,7 +3,7 @@ import switcher from "../controllers/switcher.js";
 import windows from "../controllers/windows.js";
 import { appById } from "../lib/apps.js";
 import apps from "../controllers/apps.js";
-import { appMark } from "../lib/installed.js";
+import { markOf } from "../lib/mark.js";
 import { attachSwitcher } from "../lib/switcher.js";
 
 class SwitcherView extends View {
@@ -20,10 +20,10 @@ class SwitcherView extends View {
       ordered: () => switcher.ordered(),
       focused: () => windows.focused.value,
       appName: (id) => record(id)?.name ?? appById(id)?.name ?? id,
-      appIcon: (id) => appById(id)?.icon ?? record(id)?.icon.name ?? "apps",
+      appIcon: (id) => appById(id)?.id ?? "apps",
       appIconView: (id) => {
         const found = record(id);
-        return found === null ? null : appMark(found);
+        return found === null ? null : markOf(found);
       },
       focus: (id) => windows.focus(id),
       close: (id) => windows.close(id),

@@ -1,7 +1,8 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import store from "../controllers/store.js";
-import { iconOf, matchApps, shelves, weekPick } from "../lib/store.js";
+import { matchApps, shelves, weekPick } from "../lib/store.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { App } from "../../../contract.ts" */
 
@@ -11,10 +12,10 @@ const tile = (app) => html`<carlos-store-tile .app=${app}></carlos-store-tile>`;
 class StoreDiscover extends View {
   /** @param {App} app */
   _hero(app) {
-    const icon = iconOf(app);
+    const icon = markOf(app);
     return html`<button type="button" class=${"store-hero" + (icon.ink ? " ink" : "")} style=${"background:" + icon.color}
       data-app-id=${app.id} @click=${() => store.openApp(app)}>
-      <span class="store-hero-art"><carlos-store-icon .app=${app}></carlos-store-icon></span>
+      <span class="store-hero-art"><carlos-app-mark .app=${app}></carlos-app-mark></span>
       <span class="store-eyebrow">This week</span>
       <span class="store-hero-name">${app.name}</span>
       <span class="store-hero-caption">${app.description}</span>

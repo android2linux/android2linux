@@ -5,7 +5,7 @@
  * them; test/browser.test.js checks them without a DOM.
  */
 
-import { APPS_AND_SITES } from "./catalog.js";
+/** @import { Installed } from "../../../contract.ts" */
 
 /**
  * @typedef {{
@@ -103,18 +103,18 @@ export const colourFor = (url) => {
 };
 
 /**
- * The pinned site a host belongs to, or null: its hub id (an app id or its name in lower case).
+ * The installed site a host belongs to, or null: its record's id, name and entry.
  * @param {string} host
+ * @param {readonly Installed[]} installed
  * @returns {Site | null}
  */
-export const siteForHost = (host) => {
+export const siteForHost = (host, installed) => {
   if (typeof host !== "string" || host.length === 0) return null;
   const bare = host.replace(/^www\./, "");
-  for (const entry of APPS_AND_SITES) {
-    if (entry.url === undefined) continue;
-    const entryHost = hostOf(entry.url);
+  for (const record of installed) {
+    const entryHost = hostOf(record.entry);
     if (entryHost === host || entryHost.replace(/^www\./, "") === bare)
-      return { id: entry.app !== undefined ? entry.app : entry.name.toLowerCase(), name: entry.name, url: entry.url };
+      return { id: record.id, name: record.name, url: record.entry };
   }
   return null;
 };

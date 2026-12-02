@@ -3,14 +3,15 @@ import { html, nothing } from "@lightstart/light/html";
 import apps from "../controllers/apps.js";
 import search from "../controllers/search.js";
 import store from "../controllers/store.js";
-import { gotText, iconOf } from "../lib/store.js";
+import { gotText } from "../lib/store.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 
 class StoreInstalled extends View {
   /** @param {Installed} entry */
   _row(entry) {
-    const icon = iconOf(entry);
+    const icon = markOf(entry);
     return html`<div class="store-rowitem" data-app-id=${entry.id} role="button" tabindex="0"
       @click=${() => apps.open(entry.id)}
       @contextmenu=${(/** @type {Event} */ event) => {
@@ -18,7 +19,7 @@ class StoreInstalled extends View {
         store.openMenu(entry.id);
       }}>
       <span class="store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}>
-        <carlos-store-icon .app=${entry}></carlos-store-icon>
+        <carlos-app-mark .app=${entry}></carlos-app-mark>
       </span>
       <span class="store-rowtext">
         <span class="store-rowname">${entry.name}</span>

@@ -1,6 +1,7 @@
 import View from "@lightstart/light";
 import backdrop from "../controllers/backdrop.js";
 import { html, nothing } from "@lightstart/light/html";
+import apps from "../controllers/apps.js";
 import clock from "../controllers/clock.js";
 import hub from "../controllers/hub.js";
 import lock from "../controllers/lock.js";
@@ -9,10 +10,11 @@ import tasks from "../controllers/tasks.js";
 import weather from "../controllers/weather.js";
 import { HUB_MESSAGES, hubApp } from "../lib/catalog.js";
 import { lockDate, lockProjects, lockToday } from "../lib/lock.js";
+import { markOf } from "../lib/mark.js";
 import { animate, releaseDecision, stagger } from "../lib/motion.js";
 import { clockText } from "../lib/time.js";
 
-/** @import { CatalogEntry } from "../lib/catalog.js" */
+/** @import { Installed } from "../../../contract.ts" */
 
 const SWIPE = 0.4;
 const PEEK = 24;
@@ -33,14 +35,14 @@ const pinKey = (digit, disabled) => html`
  * @param {{ id: string, count: number }} app
  */
 const hubSquare = (app) => {
-  const entry = hubApp(app.id);
+  const entry = hubApp(app.id, apps.installed.value);
   if (entry === null) return nothing;
-  const message = entry === HUB_MESSAGES;
-  const text = message ? undefined : /** @type {CatalogEntry} */ (entry).text;
-  const color = message ? HUB_MESSAGES.color : /** @type {CatalogEntry} */ (entry).bg ?? "var(--steel)";
-  const glyph = message ? "app-messages" : /** @type {CatalogEntry} */ (entry).glyph ?? /** @type {CatalogEntry} */ (entry).app ?? "apps";
-  const style = "background:" + color + (text !== undefined ? ";font:600 14px 'Noto Sans', sans-serif" : "");
-  return html`<span class="lock-appct"><span class="sq" style=${style}>${text !== undefined ? text : html`<lc-icon name=${"os-" + (glyph)}></lc-icon>`}</span><span class="ct">${app.count}</span></span>`;
+  if (entry === HUB_MESSAGES)
+    return html`<span class="lock-appct"><span class="sq" style=${"background:" + HUB_MESSAGES.color}><lc-icon name="os-app-messages"></lc-icon></span><span class="ct">${app.count}</span></span>`;
+  const mark = markOf(/** @type {Installed} */ (entry));
+  const text = mark.image.length === 0 && mark.glyph.length === 0;
+  const style = "background:" + mark.color + (text ? ";font:600 14px 'Noto Sans', sans-serif" : "");
+  return html`<span class="lock-appct"><span class="sq" style=${style}><carlos-app-mark .app=${/** @type {Installed} */ (entry)}></carlos-app-mark></span><span class="ct">${app.count}</span></span>`;
 };
 
 class LockView extends View {

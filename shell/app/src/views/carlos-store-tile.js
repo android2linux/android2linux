@@ -2,7 +2,7 @@ import View from "@lightstart/light";
 import T from "@lightstart/light/types";
 import { html, nothing } from "@lightstart/light/html";
 import store from "../controllers/store.js";
-import { iconOf } from "../lib/store.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { App } from "../../../contract.ts" */
 
@@ -13,7 +13,7 @@ class StoreTile extends View.props({
   render() {
     const app = this.app;
     if (app === null) return nothing;
-    const icon = iconOf(app);
+    const icon = markOf(app);
     return html`<button type="button" class=${"store-tile" + (icon.ink ? " ink" : "") + (this.interactive ? "" : " static")}
       style=${"background:" + icon.color}
       data-app-id=${app.id}
@@ -21,7 +21,7 @@ class StoreTile extends View.props({
       @click=${() => {
         if (this.interactive) store.openApp(app);
       }}>
-      <span class="store-tile-glyph"><carlos-store-icon .app=${app}></carlos-store-icon></span>
+      <span class="store-tile-glyph"><carlos-app-mark .app=${app}></carlos-app-mark></span>
       <span class="store-tile-name">${app.name}</span>
     </button>`;
   }

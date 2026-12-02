@@ -6,8 +6,7 @@ import desktop from "../controllers/desktop.js";
 import taskbar from "../controllers/taskbar.js";
 import windows from "../controllers/windows.js";
 import apps from "../controllers/apps.js";
-import { APPS } from "../lib/apps.js";
-import { appMark } from "../lib/installed.js";
+import { markOf } from "../lib/mark.js";
 import { clockParts } from "../lib/desktop.js";
 
 /** @param {Event} event */
@@ -19,7 +18,7 @@ class TaskbarView extends View {
     if (this.id.length === 0) this.id = "taskbar";
   }
 
-  /** @param {import("../lib/apps.js").AppEntry} app */
+  /** @param {import("../slots.js").ShellApp} app */
   slotButton(app) {
     const open = windows.list.value.some((win) => win.id === app.id);
     const active = open && windows.focused.value === app.id && !windows.list.value.some((win) => win.id === app.id && win.minimized);
@@ -30,7 +29,7 @@ class TaskbarView extends View {
           else if (active) windows.minimize(app.id);
           else windows.focus(app.id);
         }}>
-        <span class=${"app-icon " + app.icon}><lc-icon name=${"os-app-" + app.icon}></lc-icon></span>
+        <span class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span>
       </button>
     `;
   }
@@ -40,7 +39,7 @@ class TaskbarView extends View {
     const id = apps.windowId(record.id);
     const open = windows.list.value.some((win) => win.id === id);
     const active = open && windows.focused.value === id && !windows.list.value.some((win) => win.id === id && win.minimized);
-    const mark = appMark(record);
+    const mark = markOf(record);
     return html`
       <button type="button" class=${"slot" + (open ? " run" : "") + (active ? " on" : "")} data-app=${id} aria-label=${record.name} title=${record.name}
         @click=${() => {
@@ -48,8 +47,8 @@ class TaskbarView extends View {
           else if (active) windows.minimize(id);
           else windows.focus(id);
         }}>
-        <span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-          ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+        <span class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+          <carlos-app-mark .app=${record}></carlos-app-mark>
         </span>
       </button>
     `;
@@ -81,7 +80,7 @@ class TaskbarView extends View {
             input.value = "";
           }} />
       </label>
-      ${APPS.map((app) => this.slotButton(app))}
+      ${apps.shell.value.map((app) => this.slotButton(app))}
       ${apps.installed.value.filter((record) => windows.list.value.some((win) => win.id === apps.windowId(record.id))).map((record) => this.installedSlot(record))}
       <span class="spacer"></span>
       <div class="tray">

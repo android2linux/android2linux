@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { appList, appMark, appOfWindow, idOfWindow, installedTiles, textOn, windowEntry, windowId, DEFAULT_HEIGHT, DEFAULT_WIDTH } from "../src/lib/installed.js";
+import { appList, appOfWindow, fillStartTiles, idOfWindow, installedTiles, textOn, windowEntry, windowId, DEFAULT_HEIGHT, DEFAULT_WIDTH } from "../src/lib/installed.js";
 
 /** @import { Installed } from "../../contract.ts" */
 
@@ -65,7 +65,12 @@ describe("the window an installed app opens", () => {
 
 describe("the list people see", () => {
   it("holds the shell's apps and the installed ones, by name", () => {
-    const list = appList([record("whatsapp", "WhatsApp"), record("lichess", "Lichess")]);
+    const shell = [
+      { id: "browser", name: "Browser" },
+      { id: "camera", name: "Camera" },
+      { id: "files", name: "Files" },
+    ];
+    const list = appList(shell, [record("whatsapp", "WhatsApp"), record("lichess", "Lichess")]);
     assert.deepEqual(list.slice(0, 3).map((entry) => entry.name), ["Browser", "Camera", "Files"]);
     assert.deepEqual(list.filter((entry) => entry.installed !== undefined).map((entry) => entry.name), ["Lichess", "WhatsApp"]);
     assert.equal(list.find((entry) => entry.name === "Browser")?.app, "browser");
@@ -94,17 +99,29 @@ describe("installed apps on Start", () => {
   });
 });
 
-describe("marks and text", () => {
-  it("reads a record's mark as its picture, its letters, or its first letter", () => {
-    assert.deepEqual(appMark(record("whatsapp", "WhatsApp", { icon: { name: "", url: "https://example.com/i.png", file: "", text: "", ink: false } })), {
-      url: "https://example.com/i.png",
-      text: "",
-      colour: "#128c4a",
-      ink: false,
-    });
-    assert.equal(appMark(record("whatsapp", "WhatsApp")).text, "W");
+describe("Start's pinned doors", () => {
+  it("fills the placeholders in order and leaves a spare one out", () => {
+    const home = [
+      { kind: "person", cols: 2, steps: 4, priority: 9 },
+      { kind: "door", cols: 1, steps: 2, priority: 5, pinned: 0 },
+      { kind: "door", cols: 1, steps: 2, priority: 5, pinned: 1 },
+    ];
+    const tiles = fillStartTiles(home, [record("hacker-news", "Hacker News", { start: true }), record("lichess", "Lichess")]);
+    assert.equal(tiles.length, 2);
+    assert.equal(tiles[1]?.door?.name, "Hacker News");
+    assert.equal(tiles[1]?.door?.installed, "hacker-news");
   });
 
+  it("starts the first app at the first placeholder and appends the rest", () => {
+    const home = [{ kind: "door", cols: 1, steps: 2, priority: 5, pinned: 0 }];
+    const tiles = fillStartTiles(home, [record("hacker-news", "Hacker News", { start: true }), record("github", "GitHub", { start: true })]);
+    assert.deepEqual(tiles.map((tile) => tile.door?.name), ["Hacker News", "GitHub"]);
+    assert.equal(tiles[0]?.priority, 5);
+    assert.equal(tiles[1]?.priority, 6);
+  });
+});
+
+describe("text on a tile", () => {
   it("turns white text dark and dark text light", () => {
     assert.equal(textOn("#ffffff"), "#14161c");
     assert.equal(textOn("#000000"), "#ffffff");

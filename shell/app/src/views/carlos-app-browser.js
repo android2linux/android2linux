@@ -1,11 +1,12 @@
 import View from "@lightstart/light";
 import { element, html, key, nothing } from "@lightstart/light/html";
 import browser from "../controllers/browser.js";
+import apps from "../controllers/apps.js";
 import system from "../controllers/system.js";
 import { splitAddress } from "../lib/address.js";
 import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
-import { APPS_AND_SITES } from "../lib/catalog.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
+import { markOf } from "../lib/mark.js";
 import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest } from "../lib/frame.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
@@ -21,27 +22,6 @@ import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest } f
  *   request?: { createWebRequestInterceptor?: (options: unknown) => { addEventListener: (name: string, fn: (event: unknown) => void) => void } },
  * }} FrameElement
  */
-
-/**
- * @typedef {{
- *   name: string,
- *   url: string,
- *   colour: string,
- *   text?: string,
- *   glyph?: string,
- *   font?: string,
- *   glyphColour?: string,
- *   nameColour?: string,
- * }} PinnedSite
- */
-
-/** @type {ReadonlyArray<PinnedSite>} */
-const PINNED = [
-  { name: "Wikipedia", url: "https://en.wikipedia.org", colour: "#f4f4f2", text: "W", font: "400 34px Georgia, serif", glyphColour: "#000", nameColour: "#222" },
-  { name: "GitHub", url: "https://github.com", colour: "#24292f", glyph: "github" },
-  { name: "Hacker News", url: "https://news.ycombinator.com", colour: "#ff6600", text: "Y", font: "600 30px 'Noto Sans', sans-serif" },
-  { name: "Lobsters", url: "https://lobste.rs", colour: "#9a1b1b", text: "L", font: "600 30px 'Noto Sans', sans-serif" },
-];
 
 const META_CODE = `(() => {
   const links = document.querySelectorAll('link[rel~="icon"]');
@@ -228,19 +208,21 @@ class BrowserApp extends View {
               browser.openUrl(value);
             }} />
         </div>
-        <div class="nt-tiles">${PINNED.map((site) => this.tile(site))}</div>
+        <div class="nt-tiles">${apps.installed.value.map((record) => this.tile(record))}</div>
       </div>
     `;
   }
 
-  /** @param {PinnedSite} site */
-  tile(site) {
+  /** @param {import("../../../contract.ts").Installed} record */
+  tile(record) {
+    const mark = markOf(record);
+    const text = mark.image.length === 0 && mark.glyph.length === 0;
     return html`
-      <button type="button" class="nt-tile" style=${"--tile:" + site.colour} title=${site.url} @click=${() => browser.openUrl(site.url)}>
-        <span class="glyph" style=${(site.font !== undefined ? "font:" + site.font + ";" : "") + (site.glyphColour !== undefined ? "color:" + site.glyphColour : "")}>
-          ${site.glyph !== undefined ? html`<lc-icon name=${"os-" + (site.glyph)}></lc-icon>` : site.text}
+      <button type="button" class="nt-tile" style=${"--tile:" + mark.color} title=${record.entry} @click=${() => browser.openUrl(record.entry)}>
+        <span class="glyph" style=${text ? "font:600 30px 'Noto Sans', sans-serif;color:" + (mark.ink ? "#15171c" : "#fff") : ""}>
+          <carlos-app-mark .app=${record}></carlos-app-mark>
         </span>
-        <span class="name" style=${site.nameColour !== undefined ? "color:" + site.nameColour : ""}>${site.name}</span>
+        <span class="name">${record.name}</span>
       </button>
     `;
   }
@@ -253,14 +235,15 @@ class BrowserApp extends View {
   /** @param {BrowserTab} tab @param {string} style */
   outside(tab, style) {
     const host = hostOf(tab.url).replace(/^www\./, "");
-    const site = siteForHost(hostOf(tab.url));
-    const entry = site === null ? undefined : APPS_AND_SITES.find((item) => item.url === site.url);
+    const site = siteForHost(hostOf(tab.url), apps.installed.value);
+    const entry = site === null ? null : apps.byId(site.id);
     const name = site?.name ?? host;
+    const mark = entry === null ? null : markOf(entry);
     return html`
       <div class="view outside" data-outside=${tab.id} style=${style}>
         <div class="outside-card">
-          <span class="outside-mark" style=${"background:" + (entry?.bg ?? colourFor(tab.url))}>
-            ${entry?.glyph !== undefined ? html`<lc-icon name=${"os-" + entry.glyph}></lc-icon>` : html`<b>${entry?.text ?? letterFor(tab.url)}</b>`}
+          <span class="outside-mark" style=${"background:" + (mark?.color ?? colourFor(tab.url)) + ";color:" + (mark?.ink === true ? "#15171c" : "#fff")}>
+            ${entry === null ? html`<b>${letterFor(tab.url)}</b>` : html`<carlos-app-mark .app=${entry}></carlos-app-mark>`}
           </span>
           <h2>${name} opens in a new tab</h2>
           <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>

@@ -1,6 +1,7 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
+import apps from "./apps.js";
 import hub from "./hub.js";
 import notifications from "./notifications.js";
 import { backend } from "../lib/backend/index.js";
@@ -181,7 +182,7 @@ class Browser extends Controller {
   /** @param {SiteNotificationEvent} value */
   _noteSiteNotification(value) {
     if (typeof value !== "object" || value === null) return;
-    const site = siteForHost(hostOf(value.origin));
+    const site = siteForHost(hostOf(value.origin), apps.installed.value);
     if (site === null) return;
     const title = typeof value.title === "string" ? value.title : "";
     const text = typeof value.body === "string" ? value.body : "";
@@ -192,7 +193,7 @@ class Browser extends Controller {
 
   /** @param {string} url @param {string} title */
   _noteSiteTitle(url, title) {
-    const site = siteForHost(hostOf(url));
+    const site = siteForHost(hostOf(url), apps.installed.value);
     if (site === null) return;
     const before = this._siteState(site.id);
     const unread = parseUnread(title);

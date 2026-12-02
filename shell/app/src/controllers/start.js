@@ -4,13 +4,10 @@ import navigation, { LAYER } from "./navigation.js";
 import windows from "./windows.js";
 import apps from "./apps.js";
 import { backend } from "../lib/backend/index.js";
-import { APPS_AND_SITES } from "../lib/catalog.js";
 import { HOME } from "../lib/home.js";
-import { installedTiles } from "../lib/installed.js";
+import { fillStartTiles } from "../lib/installed.js";
 
-/** @import { CatalogEntry } from "../lib/catalog.js" */
 /** @import { Installed } from "../../../contract.ts" */
-/** @import { AppListEntry } from "../lib/installed.js" */
 
 /**
  * What the backend tells Start's live tiles beside the apps' own controllers: the suggestion, the
@@ -19,7 +16,7 @@ import { installedTiles } from "../lib/installed.js";
  * @typedef {{ distance: number, unit?: string, period?: string } | null} Runs
  */
 
-/** An entry in All apps: an app, an installed app, or a site kept off the tiles. @typedef {{ name: string, app?: string, installed?: Installed, site?: CatalogEntry }} ListEntry */
+/** An entry in All apps: an app or an installed app. @typedef {{ name: string, app?: string, installed?: Installed }} ListEntry */
 
 class Start extends Controller {
   listShown = signal(false);
@@ -33,7 +30,7 @@ class Start extends Controller {
   latestPhoto = signal("");
   /** @type {import("@lightstart/light/signals").Signal<{ unit: number, step: number, out: number }>} */
   grid = signal({ unit: 0, step: 0, out: 0 });
-  tiles = computed(() => [...HOME, ...installedTiles(apps.installed.value)]);
+  tiles = computed(() => fillStartTiles(HOME, apps.installed.value));
 
   constructor() {
     super("start");
@@ -89,12 +86,7 @@ class Start extends Controller {
   }
 
   listEntries() {
-    /** @type {ListEntry[]} */
-    const entries = [
-      .../** @type {AppListEntry[]} */ (apps.list.value),
-      ...APPS_AND_SITES.filter((entry) => entry.url !== undefined && entry.start === false).map((entry) => ({ name: entry.name, site: entry })),
-    ];
-    return entries.sort((a, b) => a.name.localeCompare(b.name));
+    return /** @type {ListEntry[]} */ (apps.list.value);
   }
 
   showList() {

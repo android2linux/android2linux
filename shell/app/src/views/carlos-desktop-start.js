@@ -7,16 +7,18 @@ import hub from "../controllers/hub.js";
 import start from "../controllers/start.js";
 import apps from "../controllers/apps.js";
 import system from "../controllers/system.js";
-import { APPS } from "../lib/apps.js";
-import { TILES } from "../lib/catalog.js";
+import { appById } from "../lib/apps.js";
 import { dateParts, filterEntries, groupByLetter, tabLabel } from "../lib/desktop.js";
-import { appMark } from "../lib/installed.js";
+import { markOf } from "../lib/mark.js";
 
-/** @import { CatalogEntry } from "../lib/catalog.js" */
+/** @import { Installed } from "../../../contract.ts" */
+/** @import { ShellApp } from "../slots.js" */
 
 /** @typedef {{ text: string, big?: boolean, dim?: boolean, size?: string, color?: string }} LiveLine */
-/** @typedef {{ wide?: boolean, tall?: boolean, ink?: boolean, color?: string, mark?: string, role?: string, glyph?: string, glyphText?: string, glyphFont?: string, glyphColor?: string, name?: string, nameColor?: string, live?: LiveLine[], count?: string, label?: string, onClick?: () => void }} TileOptions */
-/** @typedef {{ name: string, app?: string, installed?: import("../../../contract.ts").Installed, site?: CatalogEntry }} ListEntry */
+/** @typedef {{ wide?: boolean, tall?: boolean, ink?: boolean, color?: string, mark?: string, role?: string, glyph?: string, glyphText?: string, glyphFont?: string, glyphColor?: string, image?: string, name?: string, nameColor?: string, live?: LiveLine[], count?: string, label?: string, onClick?: () => void }} TileOptions */
+/** @typedef {{ name: string, app?: string, installed?: Installed }} ListEntry */
+
+const EVERYDAY = Object.freeze(["browser", "files", "settings", "messages"]);
 
 class DesktopStartView extends View {
   connected() {
@@ -70,17 +72,19 @@ class DesktopStartView extends View {
       + (options.wide === true ? " w" : "")
       + (options.tall === true ? " tall" : "")
       + (options.ink === true ? " ink" : "")
-      + (options.glyph !== undefined || options.glyphText !== undefined ? " has-glyph" : "");
+      + (options.glyph !== undefined || options.glyphText !== undefined || options.image !== undefined ? " has-glyph" : "");
     const style = [options.color !== undefined ? "--tile:" + options.color : "", options.mark !== undefined ? "--mark:" + options.mark : ""].filter((part) => part.length > 0).join(";");
     const glyphStyle = [options.glyphFont !== undefined ? "font:" + options.glyphFont : "", options.glyphColor !== undefined ? "color:" + options.glyphColor : ""].filter((part) => part.length > 0).join(";");
     return html`
       <button type="button" class=${classes} data-role=${options.role ?? nothing} style=${style} aria-label=${options.label ?? options.name ?? nothing}
         @click=${options.onClick ?? (() => undefined)}>
-        ${options.glyphText !== undefined
-          ? html`<span class="glyph" style=${glyphStyle}>${options.glyphText}</span>`
-          : options.glyph !== undefined
-            ? html`<span class="glyph" style=${glyphStyle}><lc-icon name=${"os-" + options.glyph}></lc-icon></span>`
-            : nothing}
+        ${options.image !== undefined
+          ? html`<span class="glyph"><img src=${options.image} alt="" /></span>`
+          : options.glyphText !== undefined
+            ? html`<span class="glyph" style=${glyphStyle}>${options.glyphText}</span>`
+            : options.glyph !== undefined
+              ? html`<span class="glyph" style=${glyphStyle}><lc-icon name=${"os-" + options.glyph}></lc-icon></span>`
+              : nothing}
         ${options.live === undefined ? nothing : html`<div class="live">${options.live.map((line) => html`<span class=${line.big === true ? "big" : "line" + (line.dim === true ? " dim" : "")} style=${[line.size !== undefined ? "font-size:" + line.size : "", line.color !== undefined ? "color:" + line.color : ""].filter((part) => part.length > 0).join(";")}>${line.text}</span>`)}</div>`}
         ${options.name === undefined ? nothing : html`<span class="name" style=${options.nameColor !== undefined ? "color:" + options.nameColor : ""}>${options.name}</span>`}
         ${options.count === undefined ? nothing : html`<span class="count">${options.count}</span>`}
@@ -88,52 +92,59 @@ class DesktopStartView extends View {
     `;
   }
 
-  everyday() {
+  /** @param {ShellApp} app */
+  appTile(app) {
+    const mark = markOf(app);
     const downloads = desktop.downloads.value;
-    const summary = hub.summary.value;
-    const messages = summary.apps.find((app) => app.id === "messages")?.count ?? 0;
+    const messages = hub.summary.value.apps.find((entry) => entry.id === "messages")?.count ?? 0;
+    if (app.id === "browser")
+      return this.tile({
+        wide: true,
+        color: mark.color,
+        role: "live",
+        glyph: mark.glyph,
+        live: [{ big: true, text: tabLabel(browser.tabCount.value) }, { dim: true, text: browser.activeTitle.value }],
+        name: app.name,
+        onClick: () => desktop.launch(app.id),
+      });
+    if (app.id === "files")
+      return this.tile({
+        color: mark.color,
+        role: "door",
+        glyph: mark.glyph,
+        name: app.name,
+        count: downloads === null ? "" : String(downloads),
+        onClick: () => desktop.launch(app.id),
+      });
+    if (app.id === "messages")
+      return this.tile({
+        color: mark.color,
+        role: "live",
+        glyph: mark.glyph,
+        name: app.name,
+        count: messages > 0 ? String(messages) : "",
+        onClick: () => desktop.launch(app.id),
+      });
+    return this.tile({
+      color: mark.color,
+      ink: mark.ink,
+      role: "door",
+      glyph: mark.glyph,
+      name: app.name,
+      onClick: () => desktop.launch(app.id),
+    });
+  }
+
+  everyday() {
     const date = dateParts(clock.now.value);
-    const hasMessages = APPS.some((app) => app.id === "messages");
     return html`
       <div class="desktop-group">
         <h2>Everyday</h2>
         <div class="tiles">
+          ${EVERYDAY.map((id) => appById(id)).map((app) => (app === null ? nothing : this.appTile(app)))}
           ${this.tile({
             wide: true,
-            color: TILES.cobalt,
-            role: "live",
-            glyph: "globe",
-            live: [{ big: true, text: tabLabel(browser.tabCount.value) }, { dim: true, text: browser.activeTitle.value }],
-            name: "Browser",
-            onClick: () => desktop.launch("browser"),
-          })}
-          ${this.tile({
-            color: TILES.files,
-            role: "door",
-            glyph: "folder",
-            name: "Files",
-            count: downloads === null ? "" : String(downloads),
-            onClick: () => desktop.launch("files"),
-          })}
-          ${this.tile({
-            color: TILES.steel,
-            role: "door",
-            mark: "#c8d1de",
-            glyph: "settings",
-            name: "Settings",
-            onClick: () => desktop.launch("settings"),
-          })}
-          ${hasMessages ? this.tile({
-            color: TILES.teal,
-            role: "live",
-            glyph: "message",
-            name: "Messages",
-            count: messages > 0 ? String(messages) : "",
-            onClick: () => desktop.launch("messages"),
-          }) : nothing}
-          ${this.tile({
-            wide: true,
-            color: TILES.crimson,
+            color: "var(--app-calendar)",
             role: "live",
             live: [{ big: true, text: date.day, size: "30px" }, { text: date.weekday }],
             name: date.month,
@@ -144,49 +155,27 @@ class DesktopStartView extends View {
     `;
   }
 
+  /** @param {Installed} record */
+  pinnedTile(record) {
+    const mark = markOf(record);
+    return this.tile({
+      color: mark.color,
+      ink: mark.ink,
+      role: "door",
+      image: mark.image.length > 0 ? mark.image : undefined,
+      glyph: mark.image.length === 0 && mark.glyph.length > 0 ? mark.glyph : undefined,
+      glyphText: mark.image.length === 0 && mark.glyph.length === 0 ? mark.text : undefined,
+      glyphFont: "600 40px 'Noto Sans', sans-serif",
+      name: record.name,
+      onClick: () => void apps.open(record.id),
+    });
+  }
+
   pinned() {
     return html`
       <div class="desktop-group">
         <h2>Pinned sites</h2>
-        <div class="tiles">
-          ${this.tile({
-            wide: true,
-            color: "#f4f4f2",
-            role: "door",
-            mark: "#d8d8d8",
-            glyphText: "W",
-            glyphFont: "400 44px Georgia, serif",
-            glyphColor: "#000",
-            live: [{ text: "Wikipedia", color: "#222" }, { text: "The free encyclopedia", color: "#666" }],
-            onClick: () => desktop.openUrl("https://en.wikipedia.org"),
-          })}
-          ${this.tile({
-            color: "#24292f",
-            role: "door",
-            mark: "#fff",
-            glyph: "github",
-            name: "GitHub",
-            onClick: () => desktop.openUrl("https://github.com"),
-          })}
-          ${this.tile({
-            color: "#ff6600",
-            role: "door",
-            mark: "#ff8a3d",
-            glyphText: "Y",
-            glyphFont: "600 40px 'Noto Sans', sans-serif",
-            name: "Hacker News",
-            onClick: () => desktop.openUrl("https://news.ycombinator.com"),
-          })}
-          ${this.tile({
-            wide: true,
-            color: "#b80000",
-            role: "door",
-            mark: "#e45b5b",
-            live: [{ dim: true, text: "Top stories" }, { text: "The morning's headlines" }],
-            name: "BBC News",
-            onClick: () => desktop.openUrl("https://www.bbc.com/news"),
-          })}
-        </div>
+        <div class="tiles">${apps.installed.value.filter((record) => record.start === true).map((record) => this.pinnedTile(record))}</div>
       </div>
     `;
   }
@@ -196,34 +185,27 @@ class DesktopStartView extends View {
     const open = () => {
       if (entry.app !== undefined) desktop.launch(entry.app);
       else if (entry.installed !== undefined) void apps.open(entry.installed.id);
-      else if (entry.site !== undefined && entry.site.url !== undefined) desktop.openUrl(entry.site.url);
     };
-    const site = entry.site;
+    const app = entry.installed === undefined && entry.app !== undefined ? appById(entry.app) : null;
+    const record = entry.installed ?? app;
+    const mark = record === null ? null : markOf(record);
     return html`
-      <button type="button" class=${"app" + (site !== undefined ? " site-app" : "")} @click=${open}>
-        ${site !== undefined
-          ? html`<span class="app-icon" style=${"background:" + (site.bg ?? "var(--steel)") + ";color:" + (site.ink === true ? "#15171c" : "#fff")}>${site.text !== undefined ? html`<span style=${"font:" + (site.glyphFont ?? "600 20px 'Noto Sans', sans-serif")}>${site.text}</span>` : html`<lc-icon name=${"os-" + (site.glyph ?? "globe")}></lc-icon>`}</span>`
+      <button type="button" class="app" @click=${open}>
+        ${mark === null
+          ? html`<span class="app-icon"><lc-icon name="os-apps"></lc-icon></span>`
           : entry.installed !== undefined
-            ? this.installedMark(entry.installed)
-            : html`<span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-app-" + (entry.app ?? "")}></lc-icon></span>`}
+            ? html`<span class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${entry.installed}></carlos-app-mark></span>`
+            : html`<span class=${"app-icon " + (entry.app ?? "")}><carlos-app-mark .app=${record}></carlos-app-mark></span>`}
         <span>${entry.name}</span>
       </button>
     `;
-  }
-
-  /** @param {import("../../../contract.ts").Installed} record */
-  installedMark(record) {
-    const mark = appMark(record);
-    return html`<span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-      ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
-    </span>`;
   }
 
   list() {
     const groups = groupByLetter(filterEntries(start.listEntries(), desktop.filter.value));
     return html`<div class="list">
       <div class="head">All apps</div>
-      ${groups.map((group) => html`<div class=${"letter" + (group.entries.every((entry) => entry.site !== undefined) ? " site-letter" : "")}>${group.letter}</div>${group.entries.map((entry) => key(entry.name, this.row(entry)))}`)}
+      ${groups.map((group) => html`<div class="letter">${group.letter}</div>${group.entries.map((entry) => key(entry.name, this.row(entry)))}`)}
     </div>`;
   }
 

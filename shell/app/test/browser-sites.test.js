@@ -2,15 +2,63 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { clampZoom, parseUnread, resolveIcon, siteForHost } from "../src/lib/browser.js";
 
+/** @type {import("../../contract.ts").Installed[]} */
+const installed = [
+  {
+    id: "whatsapp",
+    kind: "site",
+    name: "WhatsApp",
+    description: "",
+    icon: { name: "app-whatsapp", url: "", file: "", text: "", ink: false },
+    color: "#128c4a",
+    categories: [],
+    layouts: ["phone", "desktop"],
+    entry: "https://web.whatsapp.com",
+    window: null,
+    adapter: null,
+    uses: [],
+    version: "",
+    source: "catalogue",
+    tested: [],
+    granted: [],
+    start: false,
+    notifications: false,
+    addedAt: 1,
+    updatedAt: 1,
+  },
+  {
+    id: "instagram",
+    kind: "site",
+    name: "Instagram",
+    description: "",
+    icon: { name: "app-instagram", url: "", file: "", text: "", ink: false },
+    color: "#c13584",
+    categories: [],
+    layouts: ["phone", "desktop"],
+    entry: "https://www.instagram.com",
+    window: null,
+    adapter: null,
+    uses: [],
+    version: "",
+    source: "catalogue",
+    tested: [],
+    granted: [],
+    start: false,
+    notifications: false,
+    addedAt: 2,
+    updatedAt: 2,
+  },
+];
+
 describe("siteForHost", () => {
-  it("finds the pinned site for a host and its www name", () => {
-    assert.deepEqual(siteForHost("web.whatsapp.com"), { id: "whatsapp", name: "WhatsApp", url: "https://web.whatsapp.com" });
-    assert.deepEqual(siteForHost("www.instagram.com"), { id: "instagram", name: "Instagram", url: "https://www.instagram.com" });
+  it("finds the installed site for a host and its www name", () => {
+    assert.deepEqual(siteForHost("web.whatsapp.com", installed), { id: "whatsapp", name: "WhatsApp", url: "https://web.whatsapp.com" });
+    assert.deepEqual(siteForHost("www.instagram.com", installed), { id: "instagram", name: "Instagram", url: "https://www.instagram.com" });
   });
 
-  it("is null for a site that is not pinned", () => {
-    assert.equal(siteForHost("example.com"), null);
-    assert.equal(siteForHost(""), null);
+  it("is null for a site that is not installed", () => {
+    assert.equal(siteForHost("example.com", installed), null);
+    assert.equal(siteForHost("", installed), null);
   });
 });
 

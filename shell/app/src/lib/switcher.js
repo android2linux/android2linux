@@ -25,7 +25,7 @@ const px = (value) => Math.round(value * 100) / 100 + "px";
  *   focused: () => string | null,
  *   appName: (id: string) => string,
  *   appIcon: (id: string) => string,
- *   appIconView?: (id: string) => { url: string, text: string, colour: string, ink: boolean } | null,
+ *   appIconView?: (id: string) => { image: string, glyph: string, text: string, color: string, ink: boolean } | null,
  *   focus: (id: string) => void,
  *   close: (id: string) => void,
  *   openCount: () => number,
@@ -89,14 +89,18 @@ export const attachSwitcher = (deps) => {
     const icon = document.createElement("span");
     icon.className = "app-icon small " + deps.appIcon(id);
     const view = deps.appIconView?.(id) ?? null;
-    if (view !== null && (view.url.length > 0 || view.text.length > 0)) {
-      if (view.colour.length > 0) icon.style.background = view.colour;
+    if (view !== null && (view.image.length > 0 || view.glyph.length > 0 || view.text.length > 0)) {
+      if (view.color.length > 0) icon.style.background = view.color;
       icon.style.color = view.ink ? "#15171c" : "#fff";
-      if (view.url.length > 0) {
+      if (view.image.length > 0) {
         const image = document.createElement("img");
-        image.src = view.url;
+        image.src = view.image;
         image.alt = "";
         icon.append(image);
+      } else if (view.glyph.length > 0) {
+        const glyph = document.createElement("lc-icon");
+        glyph.setAttribute("name", "os-" + view.glyph);
+        icon.append(glyph);
       } else icon.textContent = view.text;
     } else {
       const glyph = document.createElement("lc-icon");

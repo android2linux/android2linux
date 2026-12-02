@@ -2,7 +2,8 @@ import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import store from "../controllers/store.js";
 import { hostOf } from "../lib/catalog.js";
-import { categoryOf, iconOf, testedLine } from "../lib/store.js";
+import { categoryOf, testedLine } from "../lib/store.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { App } from "../../../contract.ts" */
 
@@ -45,13 +46,13 @@ class StoreAppPage extends View {
     const app = store.app.value;
     if (app === null) return nothing;
     const installed = store.installedFor(app.id) !== null;
-    const icon = iconOf(app);
+    const icon = markOf(app);
     const host = hostOf(app.entry);
     const tested = testedLine(app);
     const category = categoryOf(app);
     return html`<div class="store-app-page">
       <div class=${"store-apphead" + (icon.ink ? " ink" : "")} style=${"background:" + icon.color}>
-        <span class="store-apphead-glyph"><carlos-store-icon .app=${app}></carlos-store-icon></span>
+        <span class="store-apphead-glyph"><carlos-app-mark .app=${app}></carlos-app-mark></span>
         <div class="store-apphead-name">${app.name}</div>
         <div class="store-apphead-cap">${[host, category].filter((part) => part.length > 0).join(" · ")}</div>
         ${this._action(app, installed)}

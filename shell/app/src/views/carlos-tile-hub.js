@@ -1,34 +1,36 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import T from "@lightstart/light/types";
+import appCtl from "../controllers/apps.js";
 import clock from "../controllers/clock.js";
 import hub from "../controllers/hub.js";
 import start from "../controllers/start.js";
 import { HUB_MESSAGES, hubApp } from "../lib/catalog.js";
 import { ago } from "../lib/hub.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { HomeTile } from "../lib/home.js" */
-/** @import { CatalogEntry } from "../lib/catalog.js" */
+/** @import { Installed } from "../../../contract.ts" */
 
 /**
- * A source's square: its colour and glyph or letter.
- * @param {CatalogEntry | typeof HUB_MESSAGES} entry
+ * A source's square: its colour and mark.
+ * @param {Installed | typeof HUB_MESSAGES} entry
  * @param {string} className
  * @param {string} font
  */
 const square = (entry, className, font) => {
-  const color = entry === HUB_MESSAGES ? HUB_MESSAGES.color : /** @type {CatalogEntry} */ (entry).bg ?? "var(--steel)";
-  const text = entry === HUB_MESSAGES ? undefined : /** @type {CatalogEntry} */ (entry).text;
-  const glyph = entry === HUB_MESSAGES ? HUB_MESSAGES.glyph : /** @type {CatalogEntry} */ (entry).glyph ?? /** @type {CatalogEntry} */ (entry).app ?? "apps";
-  return html`<span class=${className} style=${"background:" + color + (text !== undefined ? ";font:" + font : "")}>${text !== undefined ? text : html`<lc-icon name=${"os-" + (glyph === "messages" ? "app-messages" : glyph)}></lc-icon>`}</span>`;
+  if (entry === HUB_MESSAGES) return html`<span class=${className} style=${"background:" + HUB_MESSAGES.color}><lc-icon name="os-app-messages"></lc-icon></span>`;
+  const mark = markOf(/** @type {Installed} */ (entry));
+  const text = mark.image.length === 0 && mark.glyph.length === 0;
+  return html`<span class=${className} style=${"background:" + mark.color + (text ? ";font:" + font : "")}><carlos-app-mark .app=${/** @type {Installed} */ (entry)}></carlos-app-mark></span>`;
 };
 
 /** @param {string} id */
 const openSource = (id) => {
-  const entry = hubApp(id);
+  const entry = hubApp(id, appCtl.installed.value);
   if (entry === null) return;
   if (entry === HUB_MESSAGES) start.launch("messages");
-  else if (/** @type {CatalogEntry} */ (entry).url !== undefined) void start.openUrl(/** @type {string} */ (/** @type {CatalogEntry} */ (entry).url));
+  else void start.openUrl(/** @type {Installed} */ (entry).entry);
 };
 
 class HubTile extends View.props({
@@ -42,23 +44,23 @@ class HubTile extends View.props({
     this.setAttribute("aria-label", "Messages");
     this.addEventListener("click", () => {
       const latest = hub.summary.value.latest;
-      if (latest !== null && hubApp(latest.app) !== null) openSource(latest.app);
+      if (latest !== null && hubApp(latest.app, appCtl.installed.value) !== null) openSource(latest.app);
       else start.launch("messages");
     });
   }
 
   render() {
-    const { total, latest, apps, senders } = hub.summary.value;
+    const { total, latest, apps: sources, senders } = hub.summary.value;
     const counting = total > 0;
-    const source = latest === null ? null : hubApp(latest.app);
+    const source = latest === null ? null : hubApp(latest.app, appCtl.installed.value);
     const message = counting ? "" : source === null ? "No messages" : latest?.text ?? "";
     return html`
       <span class="hub-eyebrow">Messages</span>
       ${counting || source === null || latest === null ? nothing : html`<div class="hub-from">${square(source, "hub-app", "600 12px 'Noto Sans', sans-serif")}<span class="hub-who">${latest.from}</span><span class="hub-ago">${ago(latest.at, clock.now.value.getTime())}</span></div>`}
       <div class=${"hubmsg" + (!counting && source === null ? " empty" : "")}>${message}</div>
       ${counting ? html`<div class="hub-big">${total} new</div><div class="hub-senders">${senders.slice(0, 3).join(", ")}</div>` : nothing}
-      <div class="hub-apps">${counting ? apps.map((app) => {
-        const entry = hubApp(app.id);
+      <div class="hub-apps">${counting ? sources.map((app) => {
+        const entry = hubApp(app.id, appCtl.installed.value);
         if (entry === null) return nothing;
         return html`<button type="button" class="appct" aria-label=${entry.name + ", " + app.count + " new"} @click=${(/** @type {Event} */ e) => { e.stopPropagation(); openSource(app.id); }}>
           ${square(entry, "sq", "600 16px 'Noto Sans', sans-serif")}<span class="ct">${app.count}</span>

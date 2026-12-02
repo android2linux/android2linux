@@ -4,7 +4,7 @@
  * the door tiles a start app adds, and the text colour for an app's colour.
  */
 import { textFor } from "./blend.js";
-import { APPS } from "./apps.js";
+import { markOf } from "./mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { HomeTile } from "./home.js" */
@@ -23,6 +23,10 @@ export const DEFAULT_HEIGHT = 860;
 
 /**
  * @typedef {{ name: string, app?: string, installed?: Installed }} AppListEntry
+ */
+
+/**
+ * @typedef {{ id: string, name: string }} NamedApp
  */
 
 /**
@@ -61,51 +65,70 @@ export const windowEntry = (record) => ({
 
 /**
  * Every app people see in a list: the shell's own, then the installed ones, by name.
+ * @param {readonly NamedApp[]} shell
  * @param {readonly Installed[]} installed
  * @returns {AppListEntry[]}
  */
-export const appList = (installed) =>
+export const appList = (shell, installed) =>
   [
-    ...APPS.map((app) => ({ name: app.name, app: app.id })),
+    ...shell.map((app) => ({ name: app.name, app: app.id })),
     ...installed.map((record) => ({ name: record.name, installed: record })),
   ].sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * A door for an installed app that asked for a tile on Start.
+ * @param {Installed} record
+ * @returns {HomeTile}
+ */
+const installedDoor = (record) => {
+  const mark = markOf(record);
+  return {
+    kind: "door",
+    cols: 1,
+    steps: 2,
+    priority: 6,
+    door: {
+      name: record.name,
+      color: mark.color,
+      mark: mark.ink ? "#15171c" : "#ffffff",
+      image: mark.image.length > 0 ? mark.image : undefined,
+      glyph: mark.glyph.length > 0 ? mark.glyph : undefined,
+      text: mark.image.length === 0 && mark.glyph.length === 0 ? mark.text : undefined,
+      ink: mark.ink,
+      installed: record.id,
+    },
+  };
+};
 
 /**
  * A door for every installed app that asked for a tile on Start, in the order they were installed.
  * @param {readonly Installed[]} installed
  * @returns {HomeTile[]}
  */
-export const installedTiles = (installed) =>
-  installed
-    .filter((record) => record.start === true)
-    .map((record) => ({
-      kind: "door",
-      cols: 1,
-      steps: 2,
-      priority: 6,
-      door: {
-        name: record.name,
-        color: record.color.length > 0 ? record.color : "#4b5563",
-        mark: record.icon.ink === true ? "#15171c" : "#ffffff",
-        image: record.icon.url.length > 0 ? record.icon.url : undefined,
-        text: record.icon.text.length > 0 ? record.icon.text : record.icon.url.length === 0 ? record.name.charAt(0).toUpperCase() : undefined,
-        ink: record.icon.ink,
-        installed: record.id,
-      },
-    }));
+export const installedTiles = (installed) => installed.filter((record) => record.start === true).map(installedDoor);
 
 /**
- * The mark for a row or a title bar: the record's picture, its letters, else its first letter.
- * @typedef {{ url: string, text: string, colour: string, ink: boolean }} AppMark
- * @param {Installed} record
- * @returns {AppMark}
+ * Start's grid with its pinned placeholders filled by the installed apps that asked for a tile, in
+ * order; extra apps are added after the grid, and a placeholder with no app is left out.
+ * @param {readonly HomeTile[]} home
+ * @param {readonly Installed[]} installed
+ * @returns {HomeTile[]}
  */
-export const appMark = (record) => ({
-  url: record.icon.url,
-  text: record.icon.text.length > 0 ? record.icon.text : record.icon.url.length === 0 ? record.name.charAt(0).toUpperCase() : "",
-  colour: record.color,
-  ink: record.icon.ink,
-});
+export const fillStartTiles = (home, installed) => {
+  const placed = installed.filter((record) => record.start === true);
+  const out = [];
+  let at = 0;
+  for (const tile of home)
+    if (tile.kind === "door" && typeof tile.pinned === "number") {
+      const record = placed[at];
+      if (record === undefined) continue;
+      at += 1;
+      out.push({ ...tile, door: installedDoor(record).door });
+    } else out.push(tile);
+
+  for (const record of placed.slice(at)) out.push(installedDoor(record));
+  return out;
+};
 
 /**
  * Dark or light text that reads on an app's colour.

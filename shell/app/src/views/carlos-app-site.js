@@ -7,7 +7,8 @@ import { backend } from "../lib/backend/index.js";
 import { opensInFrame } from "../lib/browser.js";
 import { FRAME_READY, adapterScripts, handlePermission, hasControlledFrame, newWindowRequest } from "../lib/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
-import { appMark, idOfWindow, textOn } from "../lib/installed.js";
+import { idOfWindow, textOn } from "../lib/installed.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
@@ -87,7 +88,7 @@ class AppSite extends View {
 
   /** @param {Installed} record */
   outside(record) {
-    const mark = appMark(record);
+    const mark = markOf(record);
     const host = (() => {
       try {
         return new URL(record.entry).hostname.replace(/^www\./, "");
@@ -98,8 +99,8 @@ class AppSite extends View {
     return html`
       <div class="view outside">
         <div class="outside-card">
-          <span class="outside-mark" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-            ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+          <span class="outside-mark" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+            <carlos-app-mark .app=${record}></carlos-app-mark>
           </span>
           <h2>${record.name} opens in a new tab</h2>
           <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>

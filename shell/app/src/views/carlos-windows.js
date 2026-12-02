@@ -7,7 +7,8 @@ import { attachBlend } from "../lib/blend.js";
 import { attachLaunchMotion } from "../lib/launch-motion.js";
 import { attachWindowDrag } from "../lib/window-drag.js";
 import { appById, appTag } from "../lib/apps.js";
-import { appMark, textOn } from "../lib/installed.js";
+import { textOn } from "../lib/installed.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { Win } from "../controllers/windows.js" */
 
@@ -96,9 +97,9 @@ class WindowsView extends View {
 
   /** @param {import("../../../contract.ts").Installed} record */
   installedIcon(record) {
-    const mark = appMark(record);
-    return html`<span class="app-icon small" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--surface)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-      ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+    const mark = markOf(record);
+    return html`<span class="app-icon small" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+      <carlos-app-mark .app=${record}></carlos-app-mark>
     </span>`;
   }
 
@@ -116,9 +117,11 @@ class WindowsView extends View {
         <header class=${"titlebar" + (app?.titleClass ? " " + app.titleClass : "")} @dblclick=${() => windows.toggleMaximize(win.id)}>
           ${record !== null
             ? html`${this.installedIcon(record)}<span class="titlebar-title">${win.title}</span>`
-            : app?.bare === true
+            : app?.window?.bare === true
               ? nothing
-              : html`<span class=${"app-icon " + win.id + " small"}><lc-icon name=${"os-" + ("app-" + (app?.icon ?? win.id))}></lc-icon></span><span class="titlebar-title">${win.title}</span>`}
+              : app === null
+                ? html`<span class=${"app-icon " + win.id + " small"}><lc-icon name=${"os-app-" + win.id}></lc-icon></span><span class="titlebar-title">${win.title}</span>`
+                : html`<span class=${"app-icon " + win.id + " small"}><carlos-app-mark .app=${app}></carlos-app-mark></span><span class="titlebar-title">${win.title}</span>`}
           <div class="titlebar-extra"></div>
           <span class="titlebar-spacer"></span>
           <div class="caption">

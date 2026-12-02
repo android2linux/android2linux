@@ -3,13 +3,13 @@ import backdrop from "../controllers/backdrop.js";
 import { element, html, key, nothing } from "@lightstart/light/html";
 import start from "../controllers/start.js";
 import apps from "../controllers/apps.js";
-import { appMark } from "../lib/installed.js";
+import { appById } from "../lib/apps.js";
+import { markOf } from "../lib/mark.js";
 
 /** @import { HomeTile } from "../lib/home.js" */
-/** @import { CatalogEntry } from "../lib/catalog.js" */
 /** @import { Installed } from "../../../contract.ts" */
 
-/** @typedef {{ name: string, app?: string, installed?: Installed, site?: CatalogEntry }} ListEntry */
+/** @typedef {{ name: string, app?: string, installed?: Installed }} ListEntry */
 
 /** @param {Event} event */
 const keepFocus = (event) => event.preventDefault();
@@ -49,11 +49,15 @@ class StartView extends View {
 
   /** @param {ListEntry} entry */
   mark(entry) {
-    if (entry.installed === undefined) return html`<span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-" + (entry.app !== undefined ? "app-" + entry.app : "globe")}></lc-icon></span>`;
-    const mark = appMark(entry.installed);
-    return html`<span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-      ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
-    </span>`;
+    if (entry.installed !== undefined) {
+      const mark = markOf(entry.installed);
+      return html`<span class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+        <carlos-app-mark .app=${entry.installed}></carlos-app-mark>
+      </span>`;
+    }
+    const app = entry.app === undefined ? null : appById(entry.app);
+    if (app === null) return html`<span class="app-icon"><lc-icon name="os-globe"></lc-icon></span>`;
+    return html`<span class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span>`;
   }
 
   list() {
@@ -66,9 +70,8 @@ class StartView extends View {
         start.showTiles();
         if (entry.app !== undefined) start.launch(entry.app);
         else if (entry.installed !== undefined) void apps.open(entry.installed.id);
-        else if (entry.site?.url !== undefined) void start.openUrl(entry.site.url);
       };
-      return html`${heading}<button type="button" class=${"app" + (entry.site !== undefined ? " site-app" : "")} @click=${open}>
+      return html`${heading}<button type="button" class="app" @click=${open}>
         ${this.mark(entry)}<span>${entry.name}</span>
       </button>`;
     });

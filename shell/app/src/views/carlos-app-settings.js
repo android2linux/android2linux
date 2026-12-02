@@ -1,9 +1,12 @@
 import View from "@lightstart/light";
-import { html, key, nothing } from "@lightstart/light/html";
+import { element, html, key, nothing } from "@lightstart/light/html";
 import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
-import { PAGES, summaryFor, visiblePages } from "../lib/settings.js";
+import { summaryFor, visiblePages } from "../lib/settings.js";
+import { settingsPages } from "../slots.js";
 import { pageIcon } from "./carlos-settings-parts.js";
+
+/** @import { SettingsPage } from "../slots.js" */
 
 class SettingsApp extends View {
   connected() {
@@ -15,22 +18,16 @@ class SettingsApp extends View {
     settings.stop();
   }
 
-  /** @param {string} id */
-  body(id) {
-    if (id === "network") return html`<carlos-settings-network></carlos-settings-network>`;
-    if (id === "display") return html`<carlos-settings-display></carlos-settings-display>`;
-    if (id === "look") return html`<carlos-settings-look></carlos-settings-look>`;
-    if (id === "sound") return html`<carlos-settings-sound></carlos-settings-sound>`;
-    if (id === "privacy") return html`<carlos-settings-privacy></carlos-settings-privacy>`;
-    if (id === "security") return html`<carlos-settings-security></carlos-settings-security>`;
-    if (id === "updates") return html`<carlos-settings-updates></carlos-settings-updates>`;
-    return html`<carlos-settings-about></carlos-settings-about>`;
+  /** @param {SettingsPage} page */
+  body(page) {
+    return element(page.view);
   }
 
   render() {
     const sound = settings.sound.value;
-    const pages = visiblePages(sound);
-    const chosen = PAGES.find((entry) => entry.id === settings.page.value) ?? PAGES[PAGES.length - 1];
+    const all = settingsPages.items.value;
+    const pages = visiblePages(sound, all);
+    const chosen = all.find((entry) => entry.id === settings.page.value) ?? all[all.length - 1];
     const compact = system.size.value === "compact";
     const listing = compact && settings.listView.value;
     const state = {
@@ -79,7 +76,7 @@ class SettingsApp extends View {
           ` : nothing}
           <h1>${chosen.name.toLowerCase()}</h1>
           <p class="settings-sub">${chosen.caption}</p>
-          ${listing ? nothing : this.body(chosen.id)}
+          ${listing ? nothing : this.body(chosen)}
         </main>
         <carlos-settings-sheet style="display:contents"></carlos-settings-sheet>
       </div>

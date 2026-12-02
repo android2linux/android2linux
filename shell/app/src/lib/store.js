@@ -1,8 +1,7 @@
 /**
  * @file The Store's pure parts: its places, how a catalogue's apps make shelves, the week's pick,
- * the switches an app's `uses` become, the line an installed app shows for what it got, the tile
- * an app draws (a picture, its letter, or its name's first letter), the line its tested entry
- * makes, and matching what a person types.
+ * the switches an app's `uses` become, the line an installed app shows for what it got, the line
+ * its tested entry makes, and matching what a person types.
  */
 
 /** @import { App, Installed } from "../../../contract.ts" */
@@ -147,37 +146,6 @@ export const gotText = (app) => {
     return "A site";
   }
   return parts.join(" · ");
-};
-
-/** Relative luminance of a #rrggbb colour, 0 to 1. @param {string} colour */
-const hexLuminance = (colour) => {
-  const match = /^#([0-9a-f]{6})$/i.exec(colour);
-  if (match === null) return 0;
-  const value = parseInt(match[1], 16);
-  const channel = (/** @type {number} */ c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel((value >> 16) & 255) + 0.7152 * channel((value >> 8) & 255) + 0.0722 * channel(value & 255);
-};
-
-/** @typedef {{ url: string, text: string, ink: boolean, color: string }} StoreIcon */
-
-/**
- * The tile an app draws: its picture when it has one, else its own letter, else its name's first
- * letter, on its colour (a light colour draws the letter dark).
- * @param {App} app
- * @returns {StoreIcon}
- */
-export const iconOf = (app) => {
-  const color = typeof app.color === "string" && app.color.length > 0 ? app.color : "#4d5b70";
-  const text = typeof app.icon.text === "string" && app.icon.text.length > 0 ? app.icon.text : (app.name.trim().charAt(0) || "?").toUpperCase();
-  return {
-    url: typeof app.icon.url === "string" ? app.icon.url : "",
-    text,
-    ink: app.icon.ink === true || hexLuminance(color) > 0.45,
-    color,
-  };
 };
 
 const MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);

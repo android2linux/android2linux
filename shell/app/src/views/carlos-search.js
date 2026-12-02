@@ -4,8 +4,9 @@ import apps from "../controllers/apps.js";
 import search from "../controllers/search.js";
 import store from "../controllers/store.js";
 import { appById } from "../lib/apps.js";
+import { markOf } from "../lib/mark.js";
 import { looksLikeAddress, readTask } from "../lib/search.js";
-import { iconOf, matchApps } from "../lib/store.js";
+import { matchApps } from "../lib/store.js";
 
 /** @import { App } from "../../../contract.ts" */
 /** @import { AppListEntry } from "../lib/installed.js" */
@@ -38,15 +39,15 @@ class SearchView extends View {
     return html`<div class="search-apps">${entries.map((entry) => {
       const installed = entry.installed;
       if (installed !== undefined) {
-        const icon = iconOf(installed);
+        const icon = markOf(installed);
         return html`<button type="button" class="search-cell" @click=${() => apps.open(installed.id)}>
-          <span class="app-icon" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-store-icon .app=${installed}></carlos-store-icon></span><span>${entry.name}</span>
+          <span class="app-icon" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${installed}></carlos-app-mark></span><span>${entry.name}</span>
         </button>`;
       }
       const app = entry.app === undefined ? null : appById(entry.app);
       if (app === null) return nothing;
       return html`<button type="button" class="search-cell" @click=${() => search.launch(app.id)}>
-        <span class=${"app-icon " + app.icon}><lc-icon name=${"os-" + ("app-" + app.icon)}></lc-icon></span><span>${app.name}</span>
+        <span class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span><span>${app.name}</span>
       </button>`;
     })}</div>`;
   }
@@ -60,9 +61,9 @@ class SearchView extends View {
 
   /** @param {App} app */
   _storeRow(app) {
-    const icon = iconOf(app);
+    const icon = markOf(app);
     return html`<button type="button" class="lrow rich search-row search-store-row" @click=${() => search.showInStore(app)}>
-      <span class="kind store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-store-icon .app=${app}></carlos-store-icon></span>
+      <span class="kind store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${app}></carlos-app-mark></span>
       <div class="search-row-text"><div>${app.name}</div><div class="caption">${this._storeCaption(app)}</div></div>
       <span class="store-btn primary small">Install</span>
     </button>`;

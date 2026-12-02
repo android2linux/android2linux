@@ -34,7 +34,7 @@ class DoorTile extends View.props({
     this.classList.toggle("ink", door.ink === true);
     this.setAttribute("aria-label", door.name);
     return html`
-      <span class="glyph">${door.image !== undefined ? html`<img src=${door.image} alt="" />` : door.text !== undefined ? html`<span style="font:600 40px 'Noto Sans', sans-serif">${door.text}</span>` : html`<lc-icon name=${"os-" + (door.glyph ?? "apps")}></lc-icon>`}</span>
+      <span class="glyph">${door.image !== undefined ? html`<img src=${door.image} alt="" />` : door.glyph !== undefined ? html`<lc-icon name=${"os-" + door.glyph}></lc-icon>` : door.text !== undefined ? html`<span style="font:600 40px 'Noto Sans', sans-serif">${door.text}</span>` : html`<lc-icon name="os-apps"></lc-icon>`}</span>
       <span class="name">${door.name}</span>
     `;
   }

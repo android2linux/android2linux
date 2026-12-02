@@ -7,21 +7,21 @@
 /** @import { About, Brightness, Display, Network, Privacy, SecurityState, Updates, Volume } from "../../../contract.ts" */
 
 /**
- * @typedef {{ id: string, name: string, icon: string, tint: string, caption: string, hidden?: boolean }} Page
+ * @typedef {{ id: string, name: string, icon: string, tint: string, caption: string, view: string, order: number, hidden?: boolean }} Page
  * @typedef {{ network: Network | null, display: Display | null, brightness: Brightness | null, sound: Volume | null, privacy: Privacy | null, security: Pick<SecurityState, "encrypted" | "unlock"> | null, updates: Updates | null, about: About | null }} SummaryState
  * @typedef {ReadonlyArray<readonly [number | string, string]>} Choices
  */
 
 /** @type {ReadonlyArray<Page>} */
 export const PAGES = Object.freeze([
-  { id: "network", name: "Network", icon: "globe", tint: "cobalt", caption: "What this machine is connected to, and how." },
-  { id: "display", name: "Display", icon: "gridview", tint: "violet", caption: "The screens and how they are laid out." },
-  { id: "look", name: "Look", icon: "gridview", tint: "violet", caption: "The background, theme and typeface of the phone.", hidden: true },
-  { id: "sound", name: "Sound", icon: "volume", tint: "amber", caption: "The speaker and how loud it is." },
-  { id: "privacy", name: "Privacy", icon: "shield", tint: "magenta", caption: "What sites may ask for, and what the system blocks before they load." },
-  { id: "security", name: "Security", icon: "lock", tint: "emerald", caption: "How your data is kept unreadable off this machine, and starting again." },
-  { id: "updates", name: "Updates", icon: "download", tint: "teal", caption: "The system's version and what the update server offers." },
-  { id: "about", name: "About", icon: "settings", tint: "crimson", caption: "This machine and the system it runs." },
+  { id: "network", name: "Network", icon: "globe", tint: "cobalt", caption: "What this machine is connected to, and how.", view: "carlos-settings-network", order: 1 },
+  { id: "display", name: "Display", icon: "gridview", tint: "violet", caption: "The screens and how they are laid out.", view: "carlos-settings-display", order: 2 },
+  { id: "look", name: "Look", icon: "gridview", tint: "violet", caption: "The background, theme and typeface of the phone.", view: "carlos-settings-look", order: 3, hidden: true },
+  { id: "sound", name: "Sound", icon: "volume", tint: "amber", caption: "The speaker and how loud it is.", view: "carlos-settings-sound", order: 4 },
+  { id: "privacy", name: "Privacy", icon: "shield", tint: "magenta", caption: "What sites may ask for, and what the system blocks before they load.", view: "carlos-settings-privacy", order: 5 },
+  { id: "security", name: "Security", icon: "lock", tint: "emerald", caption: "How your data is kept unreadable off this machine, and starting again.", view: "carlos-settings-security", order: 6 },
+  { id: "updates", name: "Updates", icon: "download", tint: "teal", caption: "The system's version and what the update server offers.", view: "carlos-settings-updates", order: 7 },
+  { id: "about", name: "About", icon: "settings", tint: "crimson", caption: "This machine and the system it runs.", view: "carlos-settings-about", order: 8 },
 ]);
 
 export const SCALES = Object.freeze([1, 1.25, 1.5, 1.75, 2]);
@@ -128,9 +128,10 @@ export const pageAvailable = (id, sound) => id !== "sound" || (sound !== null &&
 /**
  * The pages the nav and the list show, in their order.
  * @param {Volume | null} sound
+ * @param {readonly Page[]} [pages]
  * @returns {Page[]}
  */
-export const visiblePages = (sound) => PAGES.filter((entry) => entry.hidden !== true && pageAvailable(entry.id, sound));
+export const visiblePages = (sound, pages = PAGES) => pages.filter((entry) => entry.hidden !== true && pageAvailable(entry.id, sound));
 
 /**
  * @param {Updates} updates

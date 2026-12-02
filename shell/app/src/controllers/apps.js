@@ -7,15 +7,19 @@ import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import { appList, appOfWindow, windowEntry, windowId } from "../lib/installed.js";
+import { apps as appsSlot } from "../slots.js";
 import windows from "./windows.js";
 
 /** @import { Installed } from "../../../contract.ts" */
+/** @import { ShellApp } from "../slots.js" */
 
 class Apps extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<Installed[]>} */
   installed = signal(/** @type {Installed[]} */ ([]));
+  /** The shell's own apps, in the slot's order. @type {import("@lightstart/light/signals").Computed<readonly ShellApp[]>} */
+  shell = computed(() => appsSlot.items.value);
   /** @type {import("@lightstart/light/signals").Computed<import("../lib/installed.js").AppListEntry[]>} */
-  list = computed(() => appList(this.installed.value));
+  list = computed(() => appList(this.shell.value, this.installed.value));
 
   constructor() {
     super("apps");

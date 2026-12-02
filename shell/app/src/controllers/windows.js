@@ -86,7 +86,13 @@ class Windows extends Controller {
    * @returns {boolean} whether there is such an app
    */
   open(id, entry) {
-    const app = entry ?? appById(id);
+    const shell = entry === undefined ? appById(id) : null;
+    const app = entry ?? (shell === null ? null : {
+      name: shell.name,
+      width: shell.window?.width ?? 1200,
+      height: shell.window?.height ?? 860,
+      maximized: shell.maximized === true,
+    });
     if (app === null || app === undefined) return false;
     if (this.list.value.some((win) => win.id === id)) {
       this.focus(id);

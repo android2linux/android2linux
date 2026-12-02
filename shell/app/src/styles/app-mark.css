@@ -1,0 +1,10 @@
+/* A mark draws inside the wrapper that already sizes and colours it, so the element itself adds
+   no box; only the browser's new-tab tile needs a picture sized like its glyph. */
+carlos-app-mark {
+  display: contents;
+}
+.nt-tile .glyph carlos-app-mark img.store-glyph-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}

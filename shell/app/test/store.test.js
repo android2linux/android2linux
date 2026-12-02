@@ -4,7 +4,6 @@ import {
   categoryLabel,
   categoryOf,
   gotText,
-  iconOf,
   matchApps,
   shelves,
   testedLine,
@@ -101,15 +100,6 @@ test("matching searches names, ids and categories without case", () => {
   assert.deepEqual(matchApps("MESSAGING", [whatsapp, lichess]).map((entry) => entry.id), ["whatsapp"]);
   assert.deepEqual(matchApps("  ", [whatsapp, lichess]), []);
   assert.deepEqual(matchApps("puzzle", [whatsapp, lichess]), []);
-});
-
-test("a tile is its picture, its letter, else its name's first letter on its colour", () => {
-  assert.equal(iconOf(lichess).url, "https://lichess.example/icon.png");
-  assert.equal(iconOf(whatsapp).text, "W");
-  assert.equal(iconOf(app({ name: "Element", icon: { name: "", url: "", file: "", text: "", ink: false } })).text, "E");
-  const light = iconOf(app({ color: "#f4f4f2", icon: { name: "", url: "", file: "", text: "L", ink: false } }));
-  assert.equal(light.ink, true);
-  assert.equal(iconOf(app({ color: "" })).color, "#4d5b70");
 });
 
 test("the tested line names the device, the day and that it works", () => {
