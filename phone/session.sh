@@ -56,12 +56,13 @@ cat > "$fit" <<'FIT'
 #!/bin/sh
 fit() {
   set -- $(swaymsg -r -t get_outputs 2>/dev/null | awk '/"rect": \{/ { r = 1 } r && /"width":/ { gsub(/[^0-9]/, "", $2); w = $2 } r && /"height":/ { gsub(/[^0-9]/, "", $2); print w, $2; exit }')
-  [ $# -eq 2 ] || return 0
+  [ $# -eq 2 ] && [ "$1" -gt 0 ] || return 1
   rule="floating enable, border none, resize set $1 px $(($2 + 25)) px, move absolute position 0 -25"
   swaymsg "for_window [app_id=\"^chrome-\"] $rule" >/dev/null
   swaymsg "[app_id=\"^chrome-\"] $rule" >/dev/null 2>&1
 }
-fit
+# sway may not have its outputs yet when it runs this: try for half a minute.
+for _ in $(seq 60); do fit && break; sleep 0.5; done
 swaymsg -t subscribe -m '["output"]' 2>/dev/null | while read -r _; do fit; done
 FIT
 chmod +x "$fit"
