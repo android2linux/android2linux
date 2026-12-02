@@ -6,6 +6,7 @@ import { splitAddress } from "../lib/address.js";
 import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
 import { APPS_AND_SITES } from "../lib/catalog.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
+import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest } from "../lib/frame.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
 /** @import { DownloadItem } from "../lib/browser.js" */
@@ -41,8 +42,6 @@ const PINNED = [
   { name: "Hacker News", url: "https://news.ycombinator.com", colour: "#ff6600", text: "Y", font: "600 30px 'Noto Sans', sans-serif" },
   { name: "Lobsters", url: "https://lobste.rs", colour: "#9a1b1b", text: "L", font: "600 30px 'Noto Sans', sans-serif" },
 ];
-
-const FRAME_READY = "__carlos_frame_ready__";
 
 const META_CODE = `(() => {
   const links = document.querySelectorAll('link[rel~="icon"]');
@@ -97,17 +96,6 @@ const shortcutScript = (token) => `(() => {
  * @returns {number}
  */
 const pageZoom = () => Number(document.documentElement.style.zoom) || 1;
-
-/** @returns {boolean} */
-const hasControlledFrame = () => {
-  const globals = /** @type {{ HTMLControlledFrameElement?: unknown }} */ (globalThis);
-  if (typeof globals.HTMLControlledFrameElement === "function") return true;
-  try {
-    return "src" in document.createElement("controlledframe");
-  } catch {
-    return false;
-  }
-};
 
 class BrowserApp extends View {
   _addressFocused = false;
@@ -551,10 +539,8 @@ class BrowserApp extends View {
 
   /** @param {Event} event */
   async _newWindow(event) {
-    const ev = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (event));
-    const popup = typeof ev.window === "object" && ev.window !== null ? /** @type {Record<string, unknown>} */ (ev.window) : null;
-    const winner = popup !== null && typeof popup.targetUrl === "string" ? popup.targetUrl : typeof ev.targetUrl === "string" ? ev.targetUrl : "";
-    if (popup !== null && typeof popup.attach === "function") {
+    const { url: winner, attach } = newWindowRequest(event);
+    if (attach !== null) {
       const popupTab = browser.createAttachedTab();
       await this.$requestUpdate();
       const frame = this._frameFor(popupTab.id);
@@ -564,7 +550,7 @@ class BrowserApp extends View {
         if (winner.length > 0) browser.navigateTo(popupTab.id, winner);
       };
       try {
-        const attached = /** @type {(frame: Element) => unknown} */ (popup.attach)(/** @type {Element} */ (/** @type {unknown} */ (frame)));
+        const attached = attach(/** @type {Element} */ (/** @type {unknown} */ (frame)));
         Promise.resolve(attached).catch((error) => fallback(String(error)));
         if (winner.length > 0) browser.adoptWindow(popupTab.id, winner);
         return;
@@ -579,28 +565,7 @@ class BrowserApp extends View {
 
   /** @param {Event} event */
   _permission(event) {
-    const ev = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (event));
-    const nested = typeof ev.permissionRequest === "object" && ev.permissionRequest !== null ? /** @type {Record<string, unknown>} */ (ev.permissionRequest) : {};
-    const permission = typeof ev.permission === "string" ? ev.permission : typeof nested.permission === "string" ? nested.permission : "";
-    const raw = ev.request ?? nested.request;
-    const request = typeof raw === "object" && raw !== null ? /** @type {Record<string, unknown>} */ (raw) : null;
-    const url = request !== null && typeof request.url === "string" ? request.url : typeof ev.url === "string" ? ev.url : "";
-    if (permission === "download" && request !== null && typeof request.allow === "function")
-      try {
-        /** @type {() => void} */ (request.allow)();
-        browser.log("info", "permission allowed download " + url);
-        return;
-      } catch (error) {
-        browser.log("warn", "could not allow download: " + String(error));
-      }
-    try {
-      if (request !== null && typeof request.deny === "function") /** @type {() => void} */ (request.deny)();
-      else if (request !== null && typeof request.cancel === "function") /** @type {() => void} */ (request.cancel)();
-      else if (typeof ev.preventDefault === "function") /** @type {() => void} */ (ev.preventDefault)();
-    } catch (error) {
-      browser.log("warn", "could not deny " + permission + ": " + String(error));
-    }
-    browser.log("info", "permission denied " + permission + " " + url);
+    handlePermission(event, (level, text) => browser.log(level, text));
   }
 
   connected() {

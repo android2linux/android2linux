@@ -1,12 +1,16 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { computed, signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import windows from "./windows.js";
+import apps from "./apps.js";
 import { backend } from "../lib/backend/index.js";
 import { APPS_AND_SITES } from "../lib/catalog.js";
-import { APPS } from "../lib/apps.js";
+import { HOME } from "../lib/home.js";
+import { installedTiles } from "../lib/installed.js";
 
 /** @import { CatalogEntry } from "../lib/catalog.js" */
+/** @import { Installed } from "../../../contract.ts" */
+/** @import { AppListEntry } from "../lib/installed.js" */
 
 /**
  * What the backend tells Start's live tiles beside the apps' own controllers: the suggestion, the
@@ -15,7 +19,7 @@ import { APPS } from "../lib/apps.js";
  * @typedef {{ distance: number, unit?: string, period?: string } | null} Runs
  */
 
-/** An entry in All apps: an app, or a site kept off the tiles. @typedef {{ name: string, app?: string, site?: CatalogEntry }} ListEntry */
+/** An entry in All apps: an app, an installed app, or a site kept off the tiles. @typedef {{ name: string, app?: string, installed?: Installed, site?: CatalogEntry }} ListEntry */
 
 class Start extends Controller {
   listShown = signal(false);
@@ -29,6 +33,7 @@ class Start extends Controller {
   latestPhoto = signal("");
   /** @type {import("@lightstart/light/signals").Signal<{ unit: number, step: number, out: number }>} */
   grid = signal({ unit: 0, step: 0, out: 0 });
+  tiles = computed(() => [...HOME, ...installedTiles(apps.installed.value)]);
 
   constructor() {
     super("start");
@@ -86,7 +91,7 @@ class Start extends Controller {
   listEntries() {
     /** @type {ListEntry[]} */
     const entries = [
-      ...APPS.map((app) => ({ name: app.name, app: app.id })),
+      .../** @type {AppListEntry[]} */ (apps.list.value),
       ...APPS_AND_SITES.filter((entry) => entry.url !== undefined && entry.start === false).map((entry) => ({ name: entry.name, site: entry })),
     ];
     return entries.sort((a, b) => a.name.localeCompare(b.name));

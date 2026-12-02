@@ -1,0 +1,315 @@
+/**
+ * @file The Store's state and behaviour: the catalogue (loaded when the Store opens, refreshed on
+ * request), the place it shows, the app whose page is open, the install sheet (and Add a site's
+ * field), and the installed list's menu. Its actions call the backend and keep the message a
+ * failed install gives, without dressing it up.
+ */
+import { Controller } from "@lightstart/light/controller/class";
+import { signal } from "@lightstart/light/signals";
+import navigation, { LAYER } from "./navigation.js";
+import apps from "./apps.js";
+import { backend } from "../lib/backend/index.js";
+
+/** @import { App, Catalogue, InstallChoice, Installed } from "../../../contract.ts" */
+
+/** @typedef {"discover" | "categories" | "installed"} StorePlace */
+
+/**
+ * The install sheet's state: the app, the installed app it replaces (when updating), what the
+ * person chose, and the message a refused install gave.
+ * @typedef {{ app: App, existing: Installed | null, granted: string[], start: boolean, notifications: boolean, phone: boolean, error: string }} StoreSheet
+ */
+
+/** @param {unknown} error @returns {string} */
+const messageOf = (error) => {
+  if (error instanceof Error && error.message.length > 0) return error.message;
+  const text = String(error);
+  return text === "[object Object]" ? "The Store could not do that." : text;
+};
+
+class Store extends Controller {
+  /** @type {import("@lightstart/light/signals").Signal<Catalogue | null>} */
+  catalogue = signal(/** @type {Catalogue | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Signal<StorePlace>} */
+  place = signal(/** @type {StorePlace} */ ("discover"));
+  /** @type {import("@lightstart/light/signals").Signal<string | null>} */
+  category = signal(/** @type {string | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Signal<string>} */
+  query = signal("");
+  /** @type {import("@lightstart/light/signals").Signal<App | null>} */
+  app = signal(/** @type {App | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Signal<StoreSheet | null>} */
+  sheet = signal(/** @type {StoreSheet | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Signal<Installed | null>} */
+  menu = signal(/** @type {Installed | null} */ (null));
+  addSiteOpen = signal(false);
+  addSiteText = signal("");
+  error = signal("");
+  loading = signal(false);
+
+  _loading = false;
+
+  constructor() {
+    super("store");
+  }
+
+  connected() {
+    this.$own(navigation.layer({
+      priority: LAYER.sheet,
+      back: () => {
+        if (this.sheet.value !== null) {
+          this.closeSheet();
+          return true;
+        }
+        if (this.addSiteOpen.value) {
+          this.closeAddSite();
+          return true;
+        }
+        if (this.menu.value !== null) {
+          this.closeMenu();
+          return true;
+        }
+        return false;
+      },
+      home: () => {
+        this.sheet.value = null;
+        this.addSiteOpen.value = false;
+        this.menu.value = null;
+      },
+    }));
+    return null;
+  }
+
+  async enter() {
+    if (this.catalogue.value === null) await this.loadCatalogue(false);
+  }
+
+  /** @param {boolean} refresh */
+  async loadCatalogue(refresh) {
+    if (this._loading) return;
+    this._loading = true;
+    this.loading.value = true;
+    this.error.value = "";
+    try {
+      this.catalogue.value = await backend().call.storeCatalogue(refresh);
+    } catch (error) {
+      this.error.value = messageOf(error);
+    } finally {
+      this._loading = false;
+      this.loading.value = false;
+    }
+  }
+
+  async refresh() {
+    await this.loadCatalogue(true);
+  }
+
+  /** @param {StorePlace} place */
+  setPlace(place) {
+    this.place.value = place;
+    this.category.value = null;
+    this.query.value = "";
+    this.app.value = null;
+    this.menu.value = null;
+  }
+
+  /** @param {string | null} category */
+  setCategory(category) {
+    this.place.value = "categories";
+    this.category.value = category;
+    this.app.value = null;
+  }
+
+  /** @param {string} query */
+  setQuery(query) {
+    this.query.value = query;
+    if (query.trim().length > 0) this.place.value = "discover";
+  }
+
+  /** @param {App} app */
+  openApp(app) {
+    this.app.value = app;
+    this.menu.value = null;
+    this.error.value = "";
+  }
+
+  closeApp() {
+    this.app.value = null;
+  }
+
+  /** Back inside the Store: the sheet, then the app page, then discover. @returns {boolean} */
+  back() {
+    if (this.sheet.value !== null) {
+      this.closeSheet();
+      return true;
+    }
+    if (this.addSiteOpen.value) {
+      this.closeAddSite();
+      return true;
+    }
+    if (this.menu.value !== null) {
+      this.closeMenu();
+      return true;
+    }
+    if (this.app.value !== null) {
+      this.closeApp();
+      return true;
+    }
+    if (this.place.value !== "discover") {
+      this.setPlace("discover");
+      return true;
+    }
+    return false;
+  }
+
+  /** @param {string} id @returns {Installed | null} */
+  installedFor(id) {
+    return apps.installed.value.find((entry) => entry.id === id) ?? null;
+  }
+
+  /**
+   * The install sheet for a catalogue app, or for an installed one (an update).
+   * @param {App} app
+   * @param {Installed | null} [existing]
+   */
+  openSheet(app, existing = null) {
+    const granted = existing === null ? [...app.uses] : [...existing.granted];
+    this.error.value = "";
+    this.sheet.value = {
+      app,
+      existing,
+      granted,
+      start: existing === null ? true : existing.start,
+      notifications: existing === null ? app.uses.includes("notifications") : existing.notifications,
+      phone: app.adapter !== null,
+      error: "",
+    };
+  }
+
+  closeSheet() {
+    this.sheet.value = null;
+  }
+
+  /** @param {"start" | "notifications" | "phone"} field @param {boolean} on */
+  setSheetToggle(field, on) {
+    const sheet = this.sheet.value;
+    if (sheet === null) return;
+    this.sheet.value = { ...sheet, [field]: on };
+  }
+
+  /** @param {string} use @param {boolean} on */
+  setSheetUse(use, on) {
+    const sheet = this.sheet.value;
+    if (sheet === null) return;
+    const granted = new Set(sheet.granted);
+    if (on) granted.add(use);
+    else granted.delete(use);
+    this.sheet.value = { ...sheet, granted: [...granted] };
+  }
+
+  /** @param {StoreSheet} sheet @returns {InstallChoice} */
+  _choice(sheet) {
+    const granted = new Set(sheet.granted);
+    if (sheet.notifications) granted.add("notifications");
+    else granted.delete("notifications");
+    return { granted: [...granted], start: sheet.start, notifications: sheet.notifications };
+  }
+
+  async confirmSheet() {
+    const sheet = this.sheet.value;
+    if (sheet === null) return;
+    const app = sheet.phone ? sheet.app : { ...sheet.app, adapter: null };
+    const choice = this._choice(sheet);
+    if (sheet.existing !== null) await this.update(sheet.existing.id, choice);
+    else await this.install(app, choice);
+  }
+
+  /** @param {App} app @param {InstallChoice} choice */
+  async install(app, choice) {
+    try {
+      await backend().call.installApp(app, choice);
+      this.sheet.value = null;
+    } catch (error) {
+      const message = messageOf(error);
+      this.error.value = message;
+      const sheet = this.sheet.value;
+      if (sheet !== null) this.sheet.value = { ...sheet, error: message };
+      void backend().log("warn", "store: " + message);
+    }
+  }
+
+  /** @param {string} id @param {InstallChoice} choice */
+  async update(id, choice) {
+    try {
+      await backend().call.updateInstalled(id, choice);
+    } catch (error) {
+      const message = messageOf(error);
+      this.error.value = message;
+      void backend().log("warn", "store: " + message);
+    }
+  }
+
+  /** @param {string} id */
+  async uninstall(id) {
+    try {
+      await backend().call.uninstallApp(id);
+      this.menu.value = null;
+    } catch (error) {
+      const message = messageOf(error);
+      this.error.value = message;
+      void backend().log("warn", "store: " + message);
+    }
+  }
+
+  /** @param {Installed} entry */
+  async toggleNotifications(entry) {
+    await this.update(entry.id, { granted: entry.granted, start: entry.start, notifications: !entry.notifications });
+  }
+
+  /** @param {string} id */
+  openMenu(id) {
+    this.menu.value = this.installedFor(id);
+  }
+
+  closeMenu() {
+    this.menu.value = null;
+  }
+
+  /** @param {string} id */
+  openInstalled(id) {
+    this.menu.value = null;
+    apps.open(id);
+  }
+
+  openAddSite() {
+    this.addSiteText.value = "";
+    this.error.value = "";
+    this.addSiteOpen.value = true;
+  }
+
+  closeAddSite() {
+    this.addSiteOpen.value = false;
+  }
+
+  /** @param {string} text */
+  setAddSiteText(text) {
+    this.addSiteText.value = text;
+  }
+
+  /** @param {string} url */
+  async addSite(url) {
+    const value = url.trim();
+    if (value.length === 0) return;
+    this.error.value = "";
+    try {
+      const app = await backend().call.inspectSite(value);
+      this.addSiteOpen.value = false;
+      this.openApp(app);
+      this.openSheet(app);
+    } catch (error) {
+      this.error.value = messageOf(error);
+    }
+  }
+}
+
+export default new Store();

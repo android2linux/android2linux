@@ -5,16 +5,18 @@ import clock from "../controllers/clock.js";
 import desktop from "../controllers/desktop.js";
 import hub from "../controllers/hub.js";
 import start from "../controllers/start.js";
+import apps from "../controllers/apps.js";
 import system from "../controllers/system.js";
 import { APPS } from "../lib/apps.js";
 import { TILES } from "../lib/catalog.js";
 import { dateParts, filterEntries, groupByLetter, tabLabel } from "../lib/desktop.js";
+import { appMark } from "../lib/installed.js";
 
 /** @import { CatalogEntry } from "../lib/catalog.js" */
 
 /** @typedef {{ text: string, big?: boolean, dim?: boolean, size?: string, color?: string }} LiveLine */
 /** @typedef {{ wide?: boolean, tall?: boolean, ink?: boolean, color?: string, mark?: string, role?: string, glyph?: string, glyphText?: string, glyphFont?: string, glyphColor?: string, name?: string, nameColor?: string, live?: LiveLine[], count?: string, label?: string, onClick?: () => void }} TileOptions */
-/** @typedef {{ name: string, app?: string, site?: CatalogEntry }} ListEntry */
+/** @typedef {{ name: string, app?: string, installed?: import("../../../contract.ts").Installed, site?: CatalogEntry }} ListEntry */
 
 class DesktopStartView extends View {
   connected() {
@@ -193,17 +195,28 @@ class DesktopStartView extends View {
   row(entry) {
     const open = () => {
       if (entry.app !== undefined) desktop.launch(entry.app);
+      else if (entry.installed !== undefined) void apps.open(entry.installed.id);
       else if (entry.site !== undefined && entry.site.url !== undefined) desktop.openUrl(entry.site.url);
     };
     const site = entry.site;
     return html`
       <button type="button" class=${"app" + (site !== undefined ? " site-app" : "")} @click=${open}>
-        ${site === undefined
-          ? html`<span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-app-" + (entry.app ?? "")}></lc-icon></span>`
-          : html`<span class="app-icon" style=${"background:" + (site.bg ?? "var(--steel)") + ";color:" + (site.ink === true ? "#15171c" : "#fff")}>${site.text !== undefined ? html`<span style=${"font:" + (site.glyphFont ?? "600 20px 'Noto Sans', sans-serif")}>${site.text}</span>` : html`<lc-icon name=${"os-" + (site.glyph ?? "globe")}></lc-icon>`}</span>`}
+        ${site !== undefined
+          ? html`<span class="app-icon" style=${"background:" + (site.bg ?? "var(--steel)") + ";color:" + (site.ink === true ? "#15171c" : "#fff")}>${site.text !== undefined ? html`<span style=${"font:" + (site.glyphFont ?? "600 20px 'Noto Sans', sans-serif")}>${site.text}</span>` : html`<lc-icon name=${"os-" + (site.glyph ?? "globe")}></lc-icon>`}</span>`
+          : entry.installed !== undefined
+            ? this.installedMark(entry.installed)
+            : html`<span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-app-" + (entry.app ?? "")}></lc-icon></span>`}
         <span>${entry.name}</span>
       </button>
     `;
+  }
+
+  /** @param {import("../../../contract.ts").Installed} record */
+  installedMark(record) {
+    const mark = appMark(record);
+    return html`<span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+      ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+    </span>`;
   }
 
   list() {

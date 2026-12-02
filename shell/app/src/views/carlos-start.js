@@ -2,9 +2,14 @@ import View from "@lightstart/light";
 import backdrop from "../controllers/backdrop.js";
 import { element, html, key, nothing } from "@lightstart/light/html";
 import start from "../controllers/start.js";
-import { HOME } from "../lib/home.js";
+import apps from "../controllers/apps.js";
+import { appMark } from "../lib/installed.js";
 
 /** @import { HomeTile } from "../lib/home.js" */
+/** @import { CatalogEntry } from "../lib/catalog.js" */
+/** @import { Installed } from "../../../contract.ts" */
+
+/** @typedef {{ name: string, app?: string, installed?: Installed, site?: CatalogEntry }} ListEntry */
 
 /** @param {Event} event */
 const keepFocus = (event) => event.preventDefault();
@@ -12,9 +17,6 @@ const keepFocus = (event) => event.preventDefault();
 class StartView extends View {
   /** @type {{ x: number, y: number } | null} */
   _drag = null;
-  /** The home's tiles whose kind has a view. @type {{ entry: HomeTile, index: number }[]} */
-  _home = [];
-
   /** @param {PointerEvent} event */
   _down(event) {
     this._drag = { x: event.clientX, y: event.clientY };
@@ -45,6 +47,15 @@ class StartView extends View {
     }));
   }
 
+  /** @param {ListEntry} entry */
+  mark(entry) {
+    if (entry.installed === undefined) return html`<span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-" + (entry.app !== undefined ? "app-" + entry.app : "globe")}></lc-icon></span>`;
+    const mark = appMark(entry.installed);
+    return html`<span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+      ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+    </span>`;
+  }
+
   list() {
     let last = "";
     return start.listEntries().map((entry) => {
@@ -54,10 +65,11 @@ class StartView extends View {
       const open = () => {
         start.showTiles();
         if (entry.app !== undefined) start.launch(entry.app);
+        else if (entry.installed !== undefined) void apps.open(entry.installed.id);
         else if (entry.site?.url !== undefined) void start.openUrl(entry.site.url);
       };
       return html`${heading}<button type="button" class=${"app" + (entry.site !== undefined ? " site-app" : "")} @click=${open}>
-        <span class=${"app-icon " + (entry.app ?? "")}><lc-icon name=${"os-" + (entry.app !== undefined ? "app-" + entry.app : "globe")}></lc-icon></span><span>${entry.name}</span>
+        ${this.mark(entry)}<span>${entry.name}</span>
       </button>`;
     });
   }
@@ -89,7 +101,7 @@ class StartView extends View {
         <div class="start-page start-page-list"><div class="list"><div class="head">All apps</div>${this.list()}</div></div>
         <div class="start-page start-page-tiles">
           <lc-tile-grid class="home-grid" fit columns="4" gap="6" @grid-layout=${(/** @type {CustomEvent<{ unit: number, step: number, out: number }>} */ e) => this._layout(e)}>
-            ${this._home.map(({ entry, index }) => this.tile(entry, index))}
+            ${start.tiles.value.map((entry, index) => this.tile(entry, index))}
             ${this.dock()}
           </lc-tile-grid>
         </div>
@@ -100,7 +112,6 @@ class StartView extends View {
   connected() {
     this.classList.add("menu", "metro");
     this.$own(backdrop.watch(this));
-    this._home = HOME.map((entry, index) => ({ entry, index })).filter(({ entry }) => customElements.get("carlos-tile-" + entry.kind) !== undefined);
   }
 
   updated() {

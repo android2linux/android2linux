@@ -25,6 +25,7 @@ const px = (value) => Math.round(value * 100) / 100 + "px";
  *   focused: () => string | null,
  *   appName: (id: string) => string,
  *   appIcon: (id: string) => string,
+ *   appIconView?: (id: string) => { url: string, text: string, colour: string, ink: boolean } | null,
  *   focus: (id: string) => void,
  *   close: (id: string) => void,
  *   openCount: () => number,
@@ -87,9 +88,21 @@ export const attachSwitcher = (deps) => {
     head.className = "switcher-card-head";
     const icon = document.createElement("span");
     icon.className = "app-icon small " + deps.appIcon(id);
-    const glyph = document.createElement("lc-icon");
-    glyph.setAttribute("name", "os-app-" + deps.appIcon(id));
-    icon.append(glyph);
+    const view = deps.appIconView?.(id) ?? null;
+    if (view !== null && (view.url.length > 0 || view.text.length > 0)) {
+      if (view.colour.length > 0) icon.style.background = view.colour;
+      icon.style.color = view.ink ? "#15171c" : "#fff";
+      if (view.url.length > 0) {
+        const image = document.createElement("img");
+        image.src = view.url;
+        image.alt = "";
+        icon.append(image);
+      } else icon.textContent = view.text;
+    } else {
+      const glyph = document.createElement("lc-icon");
+      glyph.setAttribute("name", "os-app-" + deps.appIcon(id));
+      icon.append(glyph);
+    }
     const label = document.createElement("span");
     label.className = "switcher-card-name";
     label.textContent = name;

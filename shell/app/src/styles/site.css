@@ -1,0 +1,36 @@
+/* An installed site in its own window: its frame, its bars in the app's colour. */
+
+/* The title bar is the app's colour, with text that reads on it. */
+.fwin[data-app^="app:"] .titlebar {
+  background: var(--app-color, var(--chrome));
+  color: var(--app-fg, var(--text));
+}
+.fwin[data-app^="app:"] .titlebar .cap-btn {
+  color: var(--app-fg, var(--text2));
+}
+
+/* A record's icon, wherever a list, the taskbar, the switcher or a title bar draws it. */
+.app-icon img,
+.outside-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fwin[data-app^="app:"] .titlebar .app-icon {
+  overflow: hidden;
+}
+
+/* On a phone the status bar takes the app's colour too, unless the switcher, quick settings or
+   Start are over it. */
+body:not(.home):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))):has(#windows .fwin[data-app^="app:"].focused) .statusbar {
+  background: var(--app-color, var(--bar));
+  color: var(--app-fg, var(--text));
+}
+
+/* An installed app's door on Start. */
+.menu .tile .glyph img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 6px;
+}

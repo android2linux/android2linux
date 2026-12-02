@@ -1,0 +1,118 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  categoryLabel,
+  categoryOf,
+  gotText,
+  iconOf,
+  matchApps,
+  shelves,
+  testedLine,
+  useSwitches,
+  weekPick,
+} from "../src/lib/store.js";
+
+/** @typedef {import("../../contract.ts").App} App */
+
+/** @param {Partial<App>} changes @returns {App} */
+const app = (changes) => ({
+  id: "app",
+  kind: "site",
+  name: "App",
+  description: "",
+  icon: { name: "", url: "", file: "", text: "", ink: false },
+  color: "#128c4a",
+  categories: [],
+  layouts: ["phone", "desktop"],
+  entry: "https://example.com/",
+  window: null,
+  adapter: null,
+  uses: [],
+  version: "",
+  source: "catalogue",
+  tested: [],
+  ...changes,
+});
+
+const lichess = app({
+  id: "lichess",
+  name: "Lichess",
+  color: "#f4f4f2",
+  categories: ["Game", "BoardGame"],
+  icon: { name: "", url: "https://lichess.example/icon.png", file: "", text: "", ink: false },
+  tested: [{ date: "2026-11-21", device: "Xiaomi Redmi Note 9 Pro Max (excalibur)", os: "postmarketOS" }],
+});
+
+const whatsapp = app({
+  id: "whatsapp",
+  name: "WhatsApp",
+  categories: ["Network", "InstantMessaging"],
+  icon: { name: "", url: "", file: "", text: "W", ink: false },
+  adapter: { css: "adapter.css", js: "adapter.js", runAt: "document-idle" },
+  uses: ["notifications", "location"],
+  tested: [{ date: "2026-11-20", device: "Xiaomi Redmi Note 9 Pro Max", os: "postmarketOS" }],
+});
+
+test("categories read as the Store's words", () => {
+  assert.equal(categoryLabel("InstantMessaging"), "Messaging");
+  assert.equal(categoryLabel("BoardGame"), "Play");
+  assert.equal(categoryLabel("WeatherThing"), "Weather Thing");
+  assert.equal(categoryOf(whatsapp), "Messaging");
+  assert.equal(categoryOf(lichess), "Play");
+  assert.equal(categoryOf(app({ categories: [] })), "Other");
+});
+
+test("shelves group apps under their last, most specific category", () => {
+  const groups = shelves([whatsapp, lichess]);
+  assert.deepEqual(groups.map((group) => group.label), ["Messaging", "Play"]);
+  assert.deepEqual(groups[0]?.apps.map((entry) => entry.id), ["whatsapp"]);
+  assert.deepEqual(groups[1]?.apps.map((entry) => entry.id), ["lichess"]);
+});
+
+test("the week's pick is the most recently tested app, its name breaking a tie", () => {
+  assert.equal(weekPick([whatsapp, lichess])?.id, "lichess");
+  const older = app({ id: "older", name: "Older", tested: [{ date: "2026-01-01", device: "", os: "" }] });
+  assert.equal(weekPick([older, lichess])?.id, "lichess");
+  assert.equal(weekPick([]), null);
+});
+
+test("uses become switches, except notifications and the phone layout", () => {
+  const switches = useSwitches(whatsapp);
+  assert.deepEqual(switches.map((entry) => entry.use), ["location"]);
+  assert.equal(switches[0]?.label, "Location");
+  assert.deepEqual(useSwitches(app({ uses: ["files:pictures"] }))[0], {
+    use: "files:pictures",
+    label: "Your pictures",
+    caption: "The app asks when it needs it",
+  });
+});
+
+test("what an installed app got reads as its layout, notifications and grants", () => {
+  const installed = { ...whatsapp, granted: ["notifications", "location"], start: true, notifications: true, addedAt: 0, updatedAt: 0 };
+  assert.equal(gotText(installed), "Phone layout · notifications · location");
+  const simple = { ...lichess, granted: [], start: true, notifications: false, addedAt: 0, updatedAt: 0 };
+  assert.equal(gotText(simple), "A site");
+  const pwa = { ...simple, kind: /** @type {const} */ ("pwa") };
+  assert.equal(gotText(pwa), "Works offline");
+});
+
+test("matching searches names, ids and categories without case", () => {
+  assert.deepEqual(matchApps("lich", [whatsapp, lichess]).map((entry) => entry.id), ["lichess"]);
+  assert.deepEqual(matchApps("MESSAGING", [whatsapp, lichess]).map((entry) => entry.id), ["whatsapp"]);
+  assert.deepEqual(matchApps("  ", [whatsapp, lichess]), []);
+  assert.deepEqual(matchApps("puzzle", [whatsapp, lichess]), []);
+});
+
+test("a tile is its picture, its letter, else its name's first letter on its colour", () => {
+  assert.equal(iconOf(lichess).url, "https://lichess.example/icon.png");
+  assert.equal(iconOf(whatsapp).text, "W");
+  assert.equal(iconOf(app({ name: "Element", icon: { name: "", url: "", file: "", text: "", ink: false } })).text, "E");
+  const light = iconOf(app({ color: "#f4f4f2", icon: { name: "", url: "", file: "", text: "L", ink: false } }));
+  assert.equal(light.ink, true);
+  assert.equal(iconOf(app({ color: "" })).color, "#4d5b70");
+});
+
+test("the tested line names the device, the day and that it works", () => {
+  assert.equal(testedLine(lichess), "Redmi Note 9 Pro Max · 21 November · works");
+  assert.equal(testedLine(app({ tested: [] })), "");
+});

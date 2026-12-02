@@ -3,9 +3,13 @@ import { signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import notifications from "./notifications.js";
 import start from "./start.js";
+import store from "./store.js";
 import system from "./system.js";
+import windows from "./windows.js";
 import { backend } from "../lib/backend/index.js";
 import { readTask } from "../lib/search.js";
+
+/** @import { App } from "../../../contract.ts" */
 
 /** @typedef {{ id: string, name: string, color: string }} SearchProject */
 
@@ -45,6 +49,7 @@ class Search extends Controller {
       home: () => this.close(),
     });
     void this.loadProjects();
+    void store.enter();
   }
 
   close() {
@@ -76,6 +81,17 @@ class Search extends Controller {
   launch(id) {
     this.close();
     start.launch(id);
+  }
+
+  /**
+   * A catalogue app found by search: open the Store on its page with the install sheet raised.
+   * @param {App} app
+   */
+  showInStore(app) {
+    this.close();
+    windows.open("store");
+    store.openApp(app);
+    store.openSheet(app);
   }
 
   /**

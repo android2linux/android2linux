@@ -1,0 +1,57 @@
+import View from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import store from "../controllers/store.js";
+import { iconOf, matchApps, shelves, weekPick } from "../lib/store.js";
+
+/** @import { App } from "../../../contract.ts" */
+
+/** @param {App} app */
+const tile = (app) => html`<carlos-store-tile .app=${app}></carlos-store-tile>`;
+
+class StoreDiscover extends View {
+  /** @param {App} app */
+  _hero(app) {
+    const icon = iconOf(app);
+    return html`<button type="button" class=${"store-hero" + (icon.ink ? " ink" : "")} style=${"background:" + icon.color}
+      data-app-id=${app.id} @click=${() => store.openApp(app)}>
+      <span class="store-hero-art"><carlos-store-icon .app=${app}></carlos-store-icon></span>
+      <span class="store-eyebrow">This week</span>
+      <span class="store-hero-name">${app.name}</span>
+      <span class="store-hero-caption">${app.description}</span>
+    </button>`;
+  }
+
+  render() {
+    const catalogue = store.catalogue.value;
+    const apps = catalogue?.apps ?? [];
+    const query = store.query.value.trim();
+    if (query.length > 0) {
+      const found = matchApps(query, apps);
+      return html`<div class="store-page">
+        <div class="store-eyebrow">Results</div>
+        ${found.length === 0
+          ? html`<div class="store-empty">No apps match "${query}".</div>`
+          : html`<div class="store-row">${found.map(tile)}</div>`}
+      </div>`;
+    }
+    if (catalogue === null)
+      return html`<div class="store-page"><div class="store-empty">${store.loading.value ? "Looking in the catalogue…" : store.error.value}</div></div>`;
+    if (apps.length === 0) return html`<div class="store-page"><div class="store-empty">The catalogue is empty.</div></div>`;
+    const pick = weekPick(apps);
+    return html`<div class="store-page">
+      ${catalogue.offline ? html`<div class="store-offline">
+        <span>Offline: showing the last catalogue.</span>
+        <button type="button" class="store-btn small" @click=${() => void store.refresh()}>Refresh</button>
+      </div>` : nothing}
+      ${pick === null ? nothing : this._hero(pick)}
+      <div class="store-shelves">
+        ${shelves(apps).map((shelf) => html`<section class="store-shelf">
+          <div class="store-eyebrow">${shelf.label}</div>
+          <div class="store-row">${shelf.apps.map(tile)}</div>
+        </section>`)}
+      </div>
+    </div>`;
+  }
+}
+
+View.register("carlos-store-discover", StoreDiscover);

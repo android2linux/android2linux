@@ -12,6 +12,8 @@ import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import { appById } from "../lib/apps.js";
 
+/** @import { WindowEntry } from "../lib/installed.js" */
+
 /**
  * An open window. On a phone each is the whole screen and only the one in front shows; on a
  * desktop it is placed, sized, maximised or minimised.
@@ -77,13 +79,15 @@ class Windows extends Controller {
   }
 
   /**
-   * Opens an app's window, or brings it to the front when it is open.
+   * Opens an app's window, or brings it to the front when it is open. A shell app is looked up by
+   * its id; an installed app is handed its window entry and keeps its `app:<id>` id.
    * @param {string} id
+   * @param {WindowEntry} [entry]
    * @returns {boolean} whether there is such an app
    */
-  open(id) {
-    const app = appById(id);
-    if (app === null) return false;
+  open(id, entry) {
+    const app = entry ?? appById(id);
+    if (app === null || app === undefined) return false;
     if (this.list.value.some((win) => win.id === id)) {
       this.focus(id);
       return true;

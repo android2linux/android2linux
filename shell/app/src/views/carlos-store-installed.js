@@ -1,0 +1,64 @@
+import View from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import apps from "../controllers/apps.js";
+import search from "../controllers/search.js";
+import store from "../controllers/store.js";
+import { gotText, iconOf } from "../lib/store.js";
+
+/** @import { Installed } from "../../../contract.ts" */
+
+class StoreInstalled extends View {
+  /** @param {Installed} entry */
+  _row(entry) {
+    const icon = iconOf(entry);
+    return html`<div class="store-rowitem" data-app-id=${entry.id} role="button" tabindex="0"
+      @click=${() => apps.open(entry.id)}
+      @contextmenu=${(/** @type {Event} */ event) => {
+        event.preventDefault();
+        store.openMenu(entry.id);
+      }}>
+      <span class="store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}>
+        <carlos-store-icon .app=${entry}></carlos-store-icon>
+      </span>
+      <span class="store-rowtext">
+        <span class="store-rowname">${entry.name}</span>
+        <span class="store-rowcap">${gotText(entry)}</span>
+      </span>
+      <button type="button" class="store-more" aria-label=${"More for " + entry.name} @click=${(/** @type {Event} */ event) => {
+        event.stopPropagation();
+        store.openMenu(entry.id);
+      }}><lc-icon name="os-more" size="20"></lc-icon></button>
+    </div>`;
+  }
+
+  /** @param {Installed} entry */
+  _menu(entry) {
+    return html`<div class="store-menu-scrim" @click=${() => store.closeMenu()}></div>
+      <div class="store-menu" role="menu" aria-label=${entry.name}>
+        <button type="button" role="menuitem" @click=${() => store.openInstalled(entry.id)}>Open</button>
+        <button type="button" role="menuitem" @click=${() => void store.toggleNotifications(entry)}>Notifications ${entry.notifications ? "off" : "on"}</button>
+        <button type="button" role="menuitem" class="danger" @click=${() => void store.uninstall(entry.id)}>Remove</button>
+      </div>`;
+  }
+
+  render() {
+    const installed = apps.installed.value;
+    const menu = store.menu.value;
+    return html`<div class="store-page store-installed">
+      ${installed.length === 0
+        ? html`<div class="store-empty">Nothing installed yet. Add a site, or pick one in the catalogue.</div>`
+        : html`<div class="store-rows">${installed.map((entry) => this._row(entry))}</div>`}
+      <div class="store-cmdbar">
+        <button type="button" class="store-cmd" @click=${() => store.openAddSite()}>
+          <span class="store-cmd-ring"><lc-icon name="os-plus" size="17"></lc-icon></span>add a site
+        </button>
+        <button type="button" class="store-cmd" @click=${() => search.open()}>
+          <span class="store-cmd-ring"><lc-icon name="os-search" size="17"></lc-icon></span>search
+        </button>
+      </div>
+      ${menu === null ? nothing : this._menu(menu)}
+    </div>`;
+  }
+}
+
+View.register("carlos-store-installed", StoreInstalled);

@@ -2,6 +2,7 @@ import View from "@lightstart/light";
 import T from "@lightstart/light/types";
 import { html, nothing } from "@lightstart/light/html";
 import start from "../controllers/start.js";
+import apps from "../controllers/apps.js";
 
 /** @import { HomeTile } from "../lib/home.js" */
 
@@ -20,7 +21,8 @@ class DoorTile extends View.props({
   open() {
     const door = this.entry?.door;
     if (door === undefined) return;
-    if (door.app !== undefined) start.launch(door.app);
+    if (door.installed !== undefined) void apps.open(door.installed);
+    else if (door.app !== undefined) start.launch(door.app);
     else if (door.url !== undefined) void start.openUrl(door.url);
   }
 
@@ -32,7 +34,7 @@ class DoorTile extends View.props({
     this.classList.toggle("ink", door.ink === true);
     this.setAttribute("aria-label", door.name);
     return html`
-      <span class="glyph">${door.text !== undefined ? html`<span style="font:600 40px 'Noto Sans', sans-serif">${door.text}</span>` : html`<lc-icon name=${"os-" + (door.glyph ?? "apps")}></lc-icon>`}</span>
+      <span class="glyph">${door.image !== undefined ? html`<img src=${door.image} alt="" />` : door.text !== undefined ? html`<span style="font:600 40px 'Noto Sans', sans-serif">${door.text}</span>` : html`<lc-icon name=${"os-" + (door.glyph ?? "apps")}></lc-icon>`}</span>
       <span class="name">${door.name}</span>
     `;
   }

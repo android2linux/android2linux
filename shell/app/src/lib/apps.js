@@ -29,6 +29,7 @@ export const APPS = Object.freeze([
   { id: "camera", name: "Camera", icon: "camera", width: 520, height: 820 },
   { id: "photos", name: "Photos", icon: "photos", width: 520, height: 820 },
   { id: "music", name: "Music", icon: "music", width: 1060, height: 760 },
+  { id: "store", name: "Store", icon: "store", width: 1200, height: 860 },
 ]);
 
 /**

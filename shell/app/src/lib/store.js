@@ -1,0 +1,214 @@
+/**
+ * @file The Store's pure parts: its places, how a catalogue's apps make shelves, the week's pick,
+ * the switches an app's `uses` become, the line an installed app shows for what it got, the tile
+ * an app draws (a picture, its letter, or its name's first letter), the line its tested entry
+ * makes, and matching what a person types.
+ */
+
+/** @import { App, Installed } from "../../../contract.ts" */
+
+/** The Store's places, in the order their pivots sit. */
+export const STORE_PLACES = Object.freeze([
+  { id: "discover", label: "discover", title: "Discover", icon: "app-store" },
+  { id: "categories", label: "categories", title: "Categories", icon: "gridview" },
+  { id: "installed", label: "installed", title: "Installed", icon: "download" },
+]);
+
+const CATEGORY_LABELS = Object.freeze({
+  InstantMessaging: "Messaging",
+  Messaging: "Messaging",
+  Network: "Network",
+  Game: "Play",
+  BoardGame: "Play",
+  Play: "Play",
+  AI: "AI",
+  ArtificialIntelligence: "AI",
+  News: "Read",
+  Read: "Read",
+  Books: "Read",
+  Development: "Make",
+  Make: "Make",
+  Productivity: "Make",
+  Utility: "Tools",
+  Tools: "Tools",
+  Social: "Social",
+  Music: "Music",
+  Video: "Video",
+  Photo: "Photos",
+  Photos: "Photos",
+});
+
+/**
+ * The words a category reads as.
+ * @param {string} category
+ * @returns {string}
+ */
+export const categoryLabel = (category) => CATEGORY_LABELS[/** @type {keyof typeof CATEGORY_LABELS} */ (category)] ?? category.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+
+/**
+ * The shelf an app belongs on: its last category, which is its most specific one, in the Store's
+ * words (WhatsApp's InstantMessaging is Messaging, Lichess's BoardGame is Play).
+ * @param {App} app
+ * @returns {string}
+ */
+export const categoryOf = (app) => {
+  const last = app.categories[app.categories.length - 1];
+  return typeof last === "string" && last.length > 0 ? categoryLabel(last) : "Other";
+};
+
+/** @typedef {{ label: string, apps: App[] }} Shelf */
+
+/**
+ * The catalogue's apps in shelves by category, each shelf in the gallery's order of first
+ * appearance and its apps in the catalogue's order.
+ * @param {ReadonlyArray<App>} apps
+ * @returns {Shelf[]}
+ */
+export const shelves = (apps) => {
+  /** @type {Map<string, App[]>} */
+  const groups = new Map();
+  for (const app of apps) {
+    const label = categoryOf(app);
+    const group = groups.get(label);
+    if (group === undefined) groups.set(label, [app]);
+    else group.push(app);
+  }
+  return [...groups].map(([label, entries]) => ({ label, apps: entries }));
+};
+
+/**
+ * The week's pick: the catalogue's most recently tested app, its name breaking a tie.
+ * @param {ReadonlyArray<App>} apps
+ * @returns {App | null}
+ */
+export const weekPick = (apps) => {
+  let best = /** @type {App | null} */ (null);
+  let bestAt = -1;
+  for (const app of apps) {
+    const at = app.tested.reduce((newest, test) => {
+      const time = Date.parse(test.date);
+      return Number.isFinite(time) && time > newest ? time : newest;
+    }, -1);
+    if (best === null || at > bestAt || (at === bestAt && app.name.localeCompare(best.name) < 0)) {
+      best = app;
+      bestAt = at;
+    }
+  }
+  return best;
+};
+
+const USE_LABELS = Object.freeze({
+  notifications: "Notifications",
+  location: "Location",
+  camera: "Camera",
+  microphone: "Microphone",
+  "files:pictures": "Your pictures",
+  "files:downloads": "Your downloads",
+  "contacts:read": "Your contacts",
+  "contacts:write": "Your contacts",
+  clipboard: "The clipboard",
+});
+
+/** @typedef {{ use: string, label: string, caption: string }} UseSwitch */
+
+/**
+ * The `uses` entries that become their own switches: everything but Notifications and the phone
+ * layout, which have their own rows on the install sheet.
+ * @param {App} app
+ * @returns {UseSwitch[]}
+ */
+export const useSwitches = (app) =>
+  app.uses
+    .filter((use) => use !== "notifications")
+    .map((use) => ({
+      use,
+      label: USE_LABELS[/** @type {keyof typeof USE_LABELS} */ (use)] ?? use.replace(/[:_-]+/g, " "),
+      caption: "The app asks when it needs it",
+    }));
+
+/**
+ * What an installed app got, in the installed list's words: its phone layout, its notifications
+ * and the other permissions it was granted; a site with none says so, and a PWA says it works
+ * offline.
+ * @param {Installed} app
+ * @returns {string}
+ */
+export const gotText = (app) => {
+  const parts = [];
+  if (app.adapter !== null) parts.push("Phone layout");
+  if (app.notifications) parts.push("notifications");
+  for (const use of app.granted) {
+    if (use === "notifications") continue;
+    parts.push((USE_LABELS[/** @type {keyof typeof USE_LABELS} */ (use)] ?? use.replace(/[:_-]+/g, " ")).toLowerCase());
+  }
+  if (parts.length === 0) {
+    if (app.kind === "pwa") return "Works offline";
+    if (app.kind === "shell") return "A carlOS app";
+    return "A site";
+  }
+  return parts.join(" · ");
+};
+
+/** Relative luminance of a #rrggbb colour, 0 to 1. @param {string} colour */
+const hexLuminance = (colour) => {
+  const match = /^#([0-9a-f]{6})$/i.exec(colour);
+  if (match === null) return 0;
+  const value = parseInt(match[1], 16);
+  const channel = (/** @type {number} */ c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel((value >> 16) & 255) + 0.7152 * channel((value >> 8) & 255) + 0.0722 * channel(value & 255);
+};
+
+/** @typedef {{ url: string, text: string, ink: boolean, color: string }} StoreIcon */
+
+/**
+ * The tile an app draws: its picture when it has one, else its own letter, else its name's first
+ * letter, on its colour (a light colour draws the letter dark).
+ * @param {App} app
+ * @returns {StoreIcon}
+ */
+export const iconOf = (app) => {
+  const color = typeof app.color === "string" && app.color.length > 0 ? app.color : "#4d5b70";
+  const text = typeof app.icon.text === "string" && app.icon.text.length > 0 ? app.icon.text : (app.name.trim().charAt(0) || "?").toUpperCase();
+  return {
+    url: typeof app.icon.url === "string" ? app.icon.url : "",
+    text,
+    ink: app.icon.ink === true || hexLuminance(color) > 0.45,
+    color,
+  };
+};
+
+const MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
+
+/**
+ * Where an app was last tested, in the page's words: the device, the day and month, and "works".
+ * @param {App} app
+ * @returns {string}
+ */
+export const testedLine = (app) => {
+  const test = app.tested[0];
+  if (test === undefined) return "";
+  const device = test.device.replace(/\s*\([^)]*\)/g, "").replace(/^Xiaomi\s+/i, "").trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(test.date);
+  const day = match === null ? "" : String(Number(match[3]));
+  const month = match === null ? "" : MONTHS[Number(match[2]) - 1] ?? "";
+  const when = day.length > 0 && month.length > 0 ? day + " " + month : test.date;
+  return [device, when, "works"].filter((part) => part.length > 0).join(" · ");
+};
+
+/**
+ * The catalogue's apps that match what was typed, by name, id or category.
+ * @param {string} query
+ * @param {ReadonlyArray<App>} apps
+ * @returns {App[]}
+ */
+export const matchApps = (query, apps) => {
+  const value = query.trim().toLowerCase();
+  if (value.length === 0) return [];
+  return apps.filter((app) => {
+    const haystack = [app.name, app.id, ...app.categories].join(" ").toLowerCase();
+    return haystack.includes(value);
+  });
+};

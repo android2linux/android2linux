@@ -5,7 +5,9 @@ import clock from "../controllers/clock.js";
 import desktop from "../controllers/desktop.js";
 import taskbar from "../controllers/taskbar.js";
 import windows from "../controllers/windows.js";
+import apps from "../controllers/apps.js";
 import { APPS } from "../lib/apps.js";
+import { appMark } from "../lib/installed.js";
 import { clockParts } from "../lib/desktop.js";
 
 /** @param {Event} event */
@@ -29,6 +31,26 @@ class TaskbarView extends View {
           else windows.focus(app.id);
         }}>
         <span class=${"app-icon " + app.icon}><lc-icon name=${"os-app-" + app.icon}></lc-icon></span>
+      </button>
+    `;
+  }
+
+  /** @param {import("../../../contract.ts").Installed} record */
+  installedSlot(record) {
+    const id = apps.windowId(record.id);
+    const open = windows.list.value.some((win) => win.id === id);
+    const active = open && windows.focused.value === id && !windows.list.value.some((win) => win.id === id && win.minimized);
+    const mark = appMark(record);
+    return html`
+      <button type="button" class=${"slot" + (open ? " run" : "") + (active ? " on" : "")} data-app=${id} aria-label=${record.name} title=${record.name}
+        @click=${() => {
+          if (!open) void apps.open(record.id);
+          else if (active) windows.minimize(id);
+          else windows.focus(id);
+        }}>
+        <span class="app-icon" style=${"background:" + (mark.colour.length > 0 ? mark.colour : "var(--steel)") + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
+          ${mark.url.length > 0 ? html`<img src=${mark.url} alt="" />` : mark.text}
+        </span>
       </button>
     `;
   }
@@ -60,6 +82,7 @@ class TaskbarView extends View {
           }} />
       </label>
       ${APPS.map((app) => this.slotButton(app))}
+      ${apps.installed.value.filter((record) => windows.list.value.some((win) => win.id === apps.windowId(record.id))).map((record) => this.installedSlot(record))}
       <span class="spacer"></span>
       <div class="tray">
         <span class="blocked" title="Blocked requests in the active tab" ?hidden=${blocked === 0}>
