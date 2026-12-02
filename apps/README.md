@@ -1,8 +1,20 @@
-# Apps for your Linux phone
+# Apps
 
-Many services have no Linux app, only a web app designed for a desktop screen. Each folder here turns one of them into a phone app: the site in a Chromium app window that fits the screen, with a small extension that reworks the layout for a phone where it's needed, and an icon in your app grid.
+carlOS's apps, and how to make one. Every app, whatever its kind, is one record (`app.json`
+here, `App` in [`shell/contract.ts`](../shell/contract.ts)); this folder is the catalogue the
+Store installs from. [`ARCHITECTURE.md`](../ARCHITECTURE.md) has the design behind it.
 
-## Catalogue
+## Contents
+
+- [The catalogue](#the-catalogue)
+- [Kinds of app](#kinds-of-app)
+- [Add a site to the catalogue](#add-a-site-to-the-catalogue)
+- [The record](#the-record)
+- [Adapters](#adapters)
+- [What happens at install](#what-happens-at-install)
+- [On Phosh](#on-phosh)
+
+## The catalogue
 
 <!-- CATALOGUE:START -->
 | App | What it is | Kind | Layouts | Last tested on |
@@ -11,28 +23,29 @@ Many services have no Linux app, only a web app designed for a desktop screen. E
 | [WhatsApp](whatsapp/) | WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
 <!-- CATALOGUE:END -->
 
-## Install an app
+`python3 apps/catalogue.py` writes the table above and [`catalogue.json`](catalogue.json) from
+every `apps/<id>/app.json`. The Store fetches `catalogue.json` from this repository's `main`
+branch and keeps it for an hour.
 
-On the phone (postmarketOS with Phosh, or similar, with Chromium installed), from a clone of this repository:
+## Kinds of app
 
-```sh
-sh apps/install whatsapp --copy-profile --hide-web-app
-```
+| Kind | What it is | Where it comes from | Status |
+|---|---|---|---|
+| `shell` | A view of carlOS's own page: Files, Music, Settings | [`shell/app/`](../shell/app/), versioned with carlOS | Built |
+| `site` | A website as an app, with an adapter when it needs a phone layout | This catalogue, or Add a site | Record, install and adapter in the backend; the Store's screens and the app's own window are next |
+| `pwa` | A site with a web manifest: its own name, icon and colour | This catalogue, or Add a site | As `site` |
+| `light` | A Light app as a bundle of files, in a frame of its own | This catalogue, or made by the Workshop | Designed ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §5), not built |
 
-`--copy-profile` copies your Chromium profile so you stay logged in to the site (close Chromium first); without it, you log in once in the new app. `--hide-web-app` hides an older web-app icon for the same site. `sh apps/install whatsapp --uninstall` removes it. The installer's header explains what it creates and why.
+## Add a site to the catalogue
 
-## How an app is made
+1. Make `apps/<id>/` with an `app.json` (below) and a `README.md`: what the app is, how it works,
+   its limits and risks, the service's terms.
+2. If the site needs a phone layout, write an [adapter](#adapters) beside it.
+3. Run `python3 apps/catalogue.py`. It refuses a record it cannot use and names the field.
+4. Check the site on a phone and add a `tested` entry: the date, the device and the system.
+5. Open a pull request with the folder and the regenerated `catalogue.json` and `README.md`.
 
-```
-apps/<id>/
-  app.json        the app's record: name, kind, URL, description, icon, categories, where it was tested
-  extension/      a Chromium extension (Manifest V3) that adapts the layout, if the site needs one;
-                  its folder is the one adapter.js is in, and it must hold manifest.json
-  icon.png        optional, 512×512, named by icon.file; or icon.url, fetched at install time
-  README.md       what it does, how it works, its limits and risks, credit
-```
-
-`app.json`:
+## The record
 
 ```json
 {
@@ -65,23 +78,51 @@ apps/<id>/
 - `entry`: the site's https URL for `site` and `pwa`; the bundle's index (an https URL or a path relative to the catalogue's base) for `light`; `""` for `shell`.
 - `window`: a desktop's `{ "width", "height", "bare" }`, or `null` for the default.
 - `adapter`: a site's phone layout, with `css` and `js` paths beside this record and `runAt` (`document-idle` or `document-start`), or `null`.
-- `uses`: what it asks carlOS for, e.g. `notifications`, `location`, `files:pictures`.
-- `version`: its version, `""` when it has none.
+- `uses`: what it asks carlOS for, e.g. `notifications`, `location`, `files:pictures`. The person allows each at install.
+- `version`: its version, `""` when it has none. Change it whenever the adapter changes: an installed app's adapter is the one fetched at its install.
 - `tested`: at most 10 entries of `date`, `device` and `os`, newest first.
 - `notes`: an extra field for the folder's README; the generator leaves it out of the catalogue.
 - `source`: set to `catalogue` by the generator, so it is not written here.
 
-WhatsApp's `extension/manifest.json` stays for the Phosh installer, which loads the extension into Chromium; carlOS injects `adapter.css` and `adapter.js` into the app's own frame and does not need it.
+The backend reads the same record and checks it the same way
+([`shell/src/store.ts`](../shell/src/store.ts)): a bad `id`, `kind`, `name` or `entry` refuses
+the app, and anything else that does not fit falls back to its empty value.
 
-After adding or changing an app, run `python3 apps/catalogue.py`. It regenerates the table above, and [`catalogue.json`](catalogue.json), the same apps for programs: an app store (LightOS's Store) or an installer reads it instead of every folder.
+## Adapters
 
-## Build a new one
-
-The method is in [dev/](dev/): run the site on the phone with DevTools, map its layout with the structure probe (it never reads content), and change CSS live while you look at the phone. Rules for an adapter:
+An adapter is CSS and JavaScript that lay a desktop site out for a phone screen. The method is in
+[dev/](dev/): run the site on the phone with DevTools, map its layout with the structure probe (it
+never reads content), and change CSS live while you look at the phone. The rules:
 
 - Select by ids, roles and `data-testid` attributes, never by generated class names.
 - If an anchor is missing, switch the whole adapter off: the stock site is better than a broken one.
-- Only change layout. Never read, store or send the user's content.
+- Only change layout. Never read, store or send the person's content.
 - Check the service's terms, and say plainly in the app's README what they are.
 
-With the carlOS skill installed, ask your assistant to "build a phone app for <site>" and it will follow this method with you.
+With the carlOS skill installed, ask your assistant to "build a phone app for <site>" and it
+follows this method with you.
+
+## What happens at install
+
+- The Store installs the record with what the person chose: what it may use of `uses`, a tile on
+  Start, notifications.
+- An adapter is fetched from this catalogue at install, `<base><id>/<path>`, and kept with the
+  installed app, so the app keeps working offline and changes only when it is installed again.
+- Uninstalling removes the record, the adapter and the site's stored data.
+
+## On Phosh
+
+Before carlOS had its own interface, these folders made phone apps for postmarketOS's Phosh: the
+site in a Chromium app window with the adapter loaded as an extension. That installer still works,
+on a phone with Phosh and Chromium, from a clone of this repository:
+
+```sh
+sh apps/install whatsapp --copy-profile --hide-web-app
+```
+
+`--copy-profile` copies your Chromium profile so you stay logged in to the site (close Chromium
+first); without it, you log in once in the new app. `--hide-web-app` hides an older web-app icon
+for the same site. `sh apps/install whatsapp --uninstall` removes it. The installer's header
+explains what it creates and why. It needs the adapter's folder to hold a Manifest V3
+`manifest.json`, which is why WhatsApp's adapter lives in `extension/`; carlOS itself injects
+`adapter.css` and `adapter.js` and ignores the manifest.

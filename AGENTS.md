@@ -22,7 +22,9 @@ commit.
 | The design | `design/` | `light design:build` from the root renders the canvases |
 | Guides, phones, apps, the skill | `skills/carlos/`, `phones/`, `apps/` | `CONTRIBUTING.md` |
 
-`DEVELOPMENT.md` has the commands for each area. `shell/app/PORTING.md` holds the interface's rules: logic in `src/lib/` with node tests, state and
+`DEVELOPMENT.md` has the commands for each area, and how the backend's services are built;
+`ARCHITECTURE.md` how the shell, the backend, the apps and the system fit together;
+`apps/README.md` the app record and how to add an app. `shell/app/PORTING.md` holds the interface's rules: logic in `src/lib/` with node tests, state and
 behaviour in controllers, drawing in views with `html` templates, `lc-*` components where one fits.
 
 ## Building

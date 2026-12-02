@@ -51,6 +51,54 @@ pnpm test              # includes end-to-end tests in headless Chromium (~70 s)
 
 The tools in `shell/tools/` (`shot.ts` for screenshots, `memdump.ts` for memory) serve the newest page build; `CARLOS_WEB=DIR` points them at another.
 
+### How the backend is built
+
+The backend is a set of services on one host. A service is one module in `shell/src/` that
+exports a factory declaring the methods the page may call and the events it may push:
+
+```ts
+export const musicService = (music: Music): Service =>
+  defineService({
+    name: "music",
+    methods: [
+      asyncMethod("musicLibrary", [], () => music.library()),
+      asyncMethod("musicCovers", ["strings"], (args) => music.covers(args.strings(0))),
+    ],
+    events: [],
+  });
+```
+
+- `shell/host/` is what every service shares: `run` and `runSync` for a command (a timeout that
+  kills it, a secret on stdin and never in the arguments, never a rejection), the validation
+  helpers in `check.ts`, `readJson` and `writeJson` (atomic) for a state file, the service model
+  and `ServiceHost`, and `platform.ts`, what the system is (init, logind, network, audio, modem,
+  root runner), read once at start and written to the journal.
+- A method's arguments are checked against their kinds (`string`, `number`, `boolean`, `strings`,
+  `value`) before the module runs; `method` wraps a synchronous function, `asyncMethod` one that
+  answers a promise.
+- `shell/services.ts` lists every service; `backend.ts` constructs the modules, and `ServiceHost`
+  registers them on the bridge, refusing a method name declared twice. A service's events go
+  through `host.emitter`, which drops one the service did not declare.
+- Everything carlOS keeps is in one state folder, `--state`, by default the browser profile's
+  parent: `/var/lib/carlos` on the image, `~/.local/share/carlos` on a phone.
+- `writeJson` is for state files, never for a folder something watches: its temporary file sits
+  beside the target. The root runner fires on any file in `requests/`, so `security.ts` writes a
+  request (a PIN, maybe) one folder up and renames it in.
+
+To add a method: declare it in `shell/contract.ts` (the page reads its types there), add it to its
+module's service, answer it in the demo backend (`shell/app/src/lib/backend/demo/handlers.ts`), and
+test it in the module's test file. `test/parity.test.ts` fails, naming the difference, until the
+services, the contract and the demo list the same methods and events. A new module is a new file
+in `shell/src/` with its factory, a line in `services.ts` and its construction in `backend.ts`.
+
+The backend is compiled by scriptc, which refuses some forms node accepts. `pnpm build` compiles it
+for this machine; build it after a change to see them. The rules are in Light's
+`packages/light/native/probes/README.md`; the ones met most here: values from outside are `unknown`
+and narrowed with `typeof`, `instanceof` or `Array.isArray`; functions live in fields of class
+instances, never in a `Map` of constructors; a class instance is copied into a plain record before
+`JSON.stringify`; a long-running child (a camera pipeline, a monitor) keeps its own `spawn`, typed
+listeners in TypeScript.
+
 ## On a phone
 
 The phone build is tried on a phone that runs [postmarketOS](https://postmarketos.org) with Phosh kept beside carlOS, so a log out leads back to a working phone while carlOS is in progress. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
