@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>hello-light</title></head>
+<body>
+<p>hello-light</p>
+<script>
+(async () => {
+  const parts = [];
+  try {
+    const info = await window.carlos.ready;
+    parts.push("ready:" + info.name);
+    parts.push("caps:" + (Array.isArray(info.capabilities) && info.capabilities.length > 0 ? info.capabilities.join(",") : "none"));
+  } catch (error) {
+    parts.push("ready-error:" + String(error && error.message));
+    document.title = parts.join(" ");
+    return;
+  }
+  try {
+    const battery = await window.carlos.request("system.battery");
+    parts.push("battery:" + (battery === null ? "null" : JSON.stringify(battery)));
+  } catch (error) {
+    parts.push("battery-error:" + String(error && error.message));
+  }
+  try {
+    await window.carlos.request("system.network");
+    parts.push("network:granted");
+  } catch (error) {
+    parts.push("network:" + String(error && error.message));
+  }
+  document.title = parts.join(" ");
+})();
+</script>
+</body>
+</html>

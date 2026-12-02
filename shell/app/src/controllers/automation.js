@@ -5,6 +5,7 @@
  * controllers connect and removes them when it stops.
  */
 import { Controller } from "@lightstart/light/controller/class";
+import apps from "./apps.js";
 import browser from "./browser.js";
 import desktop from "./desktop.js";
 import keyboard from "./keyboard.js";
@@ -78,7 +79,11 @@ class Automation extends Controller {
       blocked: () => browser.blockedCount.value,
     };
     hooks.__shell = {
-      open: (app) => windows.open(app),
+      open: (app) => {
+        if (apps.byId(app) === null) return windows.open(app);
+        void apps.open(app);
+        return true;
+      },
       toggleStart: () => desktop.toggle(),
       search: () => search.open(),
       setWeather: (value) => {

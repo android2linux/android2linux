@@ -1,7 +1,7 @@
 /**
  * @file The live half of the host API: each open Light app's frame has a token from
  * `lib/host-api.js`, a console handler that accepts only that token's requests, and the answers
- * the app was granted. The battery is pushed to apps that subscribed through `carlos.on`.
+ * the app was granted. The battery, as the backend shapes it ({ present, level, charging }), is pushed to apps that subscribed through `carlos.on`.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { effect } from "@lightstart/light/signals";
@@ -42,11 +42,15 @@ class HostApi extends Controller {
 
   connected() {
     const follow = effect(() => {
-      const value = device.battery.value;
-      for (const session of this._sessions.values()) {
-        if (!session.battery) continue;
-        this._run(session, eventCode("system.battery", value));
-      }
+      if (device.battery.value === null) return;
+      const listening = [...this._sessions.values()].filter((session) => session.battery);
+      if (listening.length === 0) return;
+      void backend().call.battery().then(
+        (value) => {
+          for (const session of listening) this._run(session, eventCode("system.battery", value));
+        },
+        () => undefined,
+      );
     });
     this.$own(() => follow.dispose());
     return null;
@@ -80,14 +84,15 @@ class HostApi extends Controller {
     if (session === undefined) return;
     const request = readChannelMessage(session.token, message);
     if (request === null) return;
-    this._handle(session, request);
+    void this._handle(session, request).catch((error) => this._reply(session, request.id, false, "carlOS could not answer: " + String(error)));
   }
 
   /**
    * @param {HostSession} session
    * @param {Request} request
+   * @returns {Promise<void>}
    */
-  _handle(session, request) {
+  async _handle(session, request) {
     const reason = refusal(session.record, request.method);
     if (reason !== null) {
       this._log(session, request.method, reason);
@@ -129,8 +134,8 @@ class HostApi extends Controller {
       };
     else if (request.method === "system.battery") {
       session.battery = true;
-      value = device.battery.value;
-    }     else if (request.method === "system.network")
+      value = await backend().call.battery();
+    } else if (request.method === "system.network")
       value = { online: device.online.value, wifi: device.wifi.value, cell: device.cell.value };
     this._log(session, request.method, "");
     this._reply(session, request.id, true, value);

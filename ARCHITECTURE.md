@@ -89,8 +89,10 @@ content never reaches it: only the page's own context at the page's origin may c
   `gdbus`) for the modem, SMS and calls, PipeWire or PulseAudio for sound, logind or elogind for
   power and brightness, sway's IPC for the screen, GStreamer and libcamera for the camera and
   thumbnails, sysfs for the battery. A missing tool makes its feature answer `present: false`.
-- **The loopback server** (`shell/src/iwa.ts`, 127.0.0.1:8471) serves the page for the IWA install,
-  and the camera's and music's streams behind a per-run key.
+- **The loopback server** (`shell/src/iwa.ts`, port 8471) serves the page for the IWA install on
+  Host `127.0.0.1`, the camera's and music's streams behind a per-run key, and each installed Light
+  app's current bundle on Host `<id>.apps.localhost` (a route without an extension is
+  `index.html`; every path is held inside the bundle's folder).
 - **Privilege**: the backend runs as the person. Power and brightness go through logind. Updates
   and the disk's encryption expected a root runner that only the NixOS images had: on Alpine, the
   Updates and Security pages have nothing behind them yet ([Next](#next)).
@@ -132,7 +134,7 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 | `shell` | A view of the page | `src/extensions/<id>.js`; versioned with carlOS |
 | `site` | A website as an app, with an adapter when it needs a phone layout | the catalogue, or Add a site |
 | `pwa` | A site with a web manifest | the catalogue, or Add a site |
-| `light` | A Light app as a bundle of files | not built ([Next](#next)) |
+| `light` | A Light app as a bundle of files, on an origin of its own | the catalogue (Notes, `apps/notes/`) |
 
 - **The catalogue** is `apps/<id>/app.json`, gathered by `apps/catalogue.py` into
   `apps/catalogue.json`. The backend fetches it from GitHub's `main` and keeps it for an hour;
@@ -145,6 +147,21 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 - **An installed site** opens in its own window, in a controlled frame with a partition of its own
   (`persist:app-<id>`): its own storage and sign-in, apart from the Browser's and every other
   app's. Its adapter is injected as content scripts on its origin.
+- **A Light app** is a bundle: a folder in the catalogue with the built app and `files.json`
+  (every file and its size, the version). Installing fetches every file into
+  `apps/<id>/<version>/` in the state folder and points `apps/<id>/current` at it, keeping the
+  previous version; the backend serves it at `http://<id>.apps.localhost:8471/`, and the page opens
+  it in its own window and partition like a site. `apps/README.md` has how to make one.
+- **The host API.** A Light app asks carlOS through `window.carlos`: `present`, `ready` (its name,
+  version and granted capabilities), `can`, `request(method, args)` and `on(name, fn)`. The page
+  (`src/lib/host-api.js`, the `host-api` controller) injects the client and a content script that
+  holds a per-frame token the app cannot read; the app's request travels as a DOM event to the
+  content script, through the console to the page, which checks it against the app's `granted`
+  list, answers, and replies through `executeScript` as another DOM event. The methods: `app.info`
+  (always), `system.battery` (`system:battery`; the contract's `{ present, level, charging }`, and
+  an event when it changes), `system.network` (`system:network`; `{ online, wifi, cell }`),
+  `notify` (`notifications`; a title and a body shown as the app's notification). Anything else is
+  refused with a plain reason. `shell/test/light-app.e2e.test.ts` runs the whole chain in Chromium.
 - **The Store** (`carlos-app-store` and its parts, the `store` controller) follows its boards:
   discover, categories, installed, an app's page, the install sheet. Search finds catalogue apps.
 
@@ -153,28 +170,17 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **Light apps at run time.** A bundle is `light build`'s output with its `app.json` and checksums,
-   installed per version under the state folder (`apps/<id>/<version>/`, `current` pointing at
-   one, so the previous stays for a rollback) and served by the backend at an origin of its own,
-   `http://<id>.apps.localhost:8471/`, in a frame with its own partition. The spike
-   (`shell/test/spike-light-app.md`) showed Chromium loads such an origin without DNS, as a secure
-   top-level context, with storage apart per origin and partition, and refuses a second frame on
-   an origin another frame holds.
-2. **The host API.** An app asks carlOS through `carlos.present`, `carlos.ready` (its capabilities),
-   `carlos.can`, `carlos.request` and `carlos.on`, the shape of Light's `@lightstart/mobile/page`.
-   The page brokers each request against what the app was granted and makes one backend call. The
-   channel, from the spike: the app dispatches a DOM event; a content script in an isolated world,
-   holding a per-frame token the app cannot read, relays it through the console; the page answers
-   with `executeScript` into that world, which dispatches the answer or an event back as a DOM
-   event carrying JSON. A round trip took 0.9 ms (median of 100).
-3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed
-   with the package key; Update per app in the Store.
-4. **The system's gaps.** A root runner in the `carlos` package (OpenRC and systemd), so Updates
+1. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
+   pictures, location; per-request prompts for what was not granted at install.
+2. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed
+   with the package key and a bundle's files checked against it; Update per app in the Store; a
+   rollback to the previous version, which is already kept.
+3. **The system's gaps.** A root runner in the `carlos` package (OpenRC and systemd), so Updates
    runs `apk upgrade`; the Security page out until Alpine has an encryption story; Chromium's
    managed policies in the package; host blocking for installed sites (it runs in the Browser's
    frames only); uninstalling an app clears its own partition; downloads and permissions checked
    in an app's own partition on the phone.
-5. **Later.** What the NixOS track had that Alpine could grow (`ROADMAP.md`, "Later, on Alpine").
+4. **Later.** What the NixOS track had that Alpine could grow (`ROADMAP.md`, "Later, on Alpine").
 
 ## Decisions
 
