@@ -5,7 +5,10 @@
 # signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
 # the VM runs exactly what a phone runs.
 #
-# Run it in your own terminal: pmbootstrap needs sudo, and asks for the VM user's password. It keeps
+# The VM's user is `user`, with a numeric password that is also carlOS's lock-screen PIN: 147147 by
+# default, postmarketOS's own for its ready-made images (CARLOS_VM_PIN sets another).
+#
+# Run it in your own terminal: pmbootstrap needs sudo. It keeps
 # your own pmbootstrap configuration (your phone's) untouched: the VM's lives in
 # ~/.config/pmbootstrap_carlos-vm.cfg, sharing pmbootstrap's work folder and caches.
 #
@@ -82,11 +85,13 @@ rm -rf "$work/cache_git/pmaports/main/postmarketos-ui-carlos"
 cp -R "$(dirname "$0")/../packaging/apk/postmarketos-ui-carlos" "$work/cache_git/pmaports/main/"
 cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarketos-ui-carlos/"
 
-echo "building the image (pmbootstrap asks for the VM user's password)"
+pin=${CARLOS_VM_PIN:-147147}
+case $pin in *[!0-9]*|"") echo "CARLOS_VM_PIN must be digits: it is the lock screen's PIN" >&2; exit 2 ;; esac
+echo "building the image (user: user, PIN: $pin)"
 # A fresh rootfs each time, so the packages are the newest published (the caches stay).
 pmb -y zap
 pmb chroot -- true
-pmb install
+pmb install --password "$pin"
 pmb export /tmp/carlos-vm-export
 mkdir -p "$out"
 qemu-img convert -c -p -O qcow2 "/tmp/carlos-vm-export/$device.img" "$out/carlos-$version-$arch$suffix.qcow2"
