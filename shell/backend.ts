@@ -149,10 +149,25 @@ app.on("shown", (value) => {
   if (typeof value === "string") process.stderr.write("carlos-shell: shown " + value + "\n");
 });
 
+// --prepare: install the shell into the profile and stop, so an image is built with it in place
+// (scripts/phone-image) and its first boot opens it as any later boot does. The page's first
+// connection says the install is whole; Chromium is then closed cleanly, which writes it to disk.
+const prepare = args.includes("--prepare");
+if (prepare) {
+  setTimeout(() => {
+    process.stderr.write("carlos-shell: the shell was not installed within 4 minutes\n");
+    process.exit(1);
+  }, 240000).unref();
+}
+
 // The journal wants one GPU line, however many times the page reconnects.
 let gpuReported = false;
 app.onConnect = () => {
   process.stderr.write("carlos-shell: page ready\n");
+  if (prepare) {
+    setTimeout(() => shutdown("prepared"), 3000);
+    return;
+  }
   if (!gpuReported) {
     gpuReported = true;
     app.gpuInfo().then(
