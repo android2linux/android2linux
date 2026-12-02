@@ -25,6 +25,12 @@ export const CAPABILITIES = Object.freeze({
   "system.battery": "system:battery",
   "system.network": "system:network",
   "notify": "notifications",
+  "lock.info": null,
+  "lock.lines": null,
+  "lock.glance": null,
+  "lock.unlock": null,
+  "lock.opened": null,
+  "lock.shown": null,
 });
 
 /** @typedef {{ id: number, method: string, args: unknown[] }} Request */
@@ -90,14 +96,25 @@ export const readRequest = (value) => {
 };
 
 /**
- * Why the app may not call this method, or null when it may: carlos must offer it and the app must
- * have been granted its capability.
- * @param {{ name: string, granted: string[] }} app
+ * Whether the method belongs to the lock screen's API.
+ * @param {string} method
+ * @returns {boolean}
+ */
+export const isLockMethod = (method) => method.startsWith("lock.");
+
+/**
+ * Why the app may not call this method, or null when it may: carlos must offer it, a lockscreen
+ * may use only the lock's methods and its info, every other app none of the lock's, and the app must
+ * have been granted the method's capability.
+ * @param {{ name: string, granted: string[], kind?: string }} app
  * @param {string} method
  * @returns {string | null}
  */
 export const refusal = (app, method) => {
   if (!isMethod(method)) return "carlos does not offer " + method;
+  if (app.kind === "lockscreen")
+    return method === "app.info" || isLockMethod(method) ? null : app.name + " may only use the lock screen's methods";
+  if (isLockMethod(method)) return app.name + " is not a lock screen";
   const capability = capabilityOf(method);
   if (capability !== null && !app.granted.includes(capability)) return app.name + " may not use " + capability;
   return null;
@@ -186,7 +203,7 @@ export const CLIENT_CODE = `(() => {
       const set = listeners.get(name) === undefined ? new Set() : listeners.get(name);
       listeners.set(name, set);
       set.add(fn);
-      if (name === "system.battery") send("system.battery", []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
+      if (name === "system.battery" || name === "lock.lines" || name === "lock.glance") send(name, []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
       return () => {
         set.delete(fn);
         if (set.size === 0) listeners.delete(name);

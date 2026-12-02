@@ -116,12 +116,20 @@ describe("the host API's methods and capabilities", () => {
     assert.equal(isMethod("system.battery"), true);
     assert.equal(isMethod("system.network"), true);
     assert.equal(isMethod("notify"), true);
+    assert.equal(isMethod("lock.info"), true);
+    assert.equal(isMethod("lock.lines"), true);
+    assert.equal(isMethod("lock.glance"), true);
+    assert.equal(isMethod("lock.unlock"), true);
+    assert.equal(isMethod("lock.opened"), true);
+    assert.equal(isMethod("lock.shown"), true);
     assert.equal(isMethod("files.read"), false);
     assert.equal(capabilityOf("app.info"), null);
     assert.equal(capabilityOf("system:battery"), null);
     assert.equal(capabilityOf("system.battery"), "system:battery");
     assert.equal(capabilityOf("system.network"), "system:network");
     assert.equal(capabilityOf("notify"), "notifications");
+    assert.equal(capabilityOf("lock.info"), null);
+    assert.equal(capabilityOf("lock.lines"), null);
   });
 
   it("refuses an ungranted capability and an unknown method in plain words", () => {
@@ -129,6 +137,19 @@ describe("the host API's methods and capabilities", () => {
     assert.equal(refusal({ name: "Notes", granted: ["system:battery"] }, "system.battery"), null);
     assert.equal(refusal({ name: "Notes", granted: [] }, "app.info"), null);
     assert.equal(refusal({ name: "Notes", granted: [] }, "steal"), "carlos does not offer steal");
+  });
+
+  it("keeps the lock's methods for a lockscreen and everything else for apps", () => {
+    const notes = { name: "Notes", granted: [], kind: "light" };
+    const mustache = { name: "Mustache", granted: [], kind: "lockscreen" };
+    assert.equal(refusal(notes, "lock.lines"), "Notes is not a lock screen");
+    assert.equal(refusal(notes, "lock.unlock"), "Notes is not a lock screen");
+    assert.equal(refusal(mustache, "system.battery"), "Mustache may only use the lock screen's methods");
+    assert.equal(refusal(mustache, "notify"), "Mustache may only use the lock screen's methods");
+    assert.equal(refusal(mustache, "app.info"), null);
+    assert.equal(refusal(mustache, "lock.info"), null);
+    assert.equal(refusal(mustache, "lock.glance"), null);
+    assert.equal(refusal(mustache, "steal"), "carlos does not offer steal");
   });
 
   it("checks notify's one object, its title and its body", () => {
@@ -149,6 +170,8 @@ describe("the host API's methods and capabilities", () => {
     assert.equal(argumentError("system.battery", [1]), "system.battery takes no arguments");
     assert.equal(argumentError("notify", [{ title: "Hello" }]), null);
     assert.equal(argumentError("notify", []), "notify takes one object");
+    assert.equal(argumentError("lock.info", []), null);
+    assert.equal(argumentError("lock.unlock", [1]), "lock.unlock takes no arguments");
   });
 });
 
@@ -229,5 +252,21 @@ describe("the client in the app's main world", () => {
     off();
     window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "system.battery", value: { level: 70 } }) }));
     assert.deepEqual(seen, [{ level: 50 }, { level: 60 }]);
+  });
+
+  it("asks for the lock's lines once and hears them change", async () => {
+    const { window, sent, client } = runClient();
+    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    await client.ready;
+    /** @type {unknown[]} */
+    const seen = [];
+    const off = client.on("lock.lines", (value) => seen.push(value));
+    assert.equal(sent[1].method, "lock.lines");
+    respond(window, { id: sent[1].id, ok: true, value: [{ kind: "messages", label: "Messages", text: "2 new", detail: "" }] });
+    await tick();
+    assert.equal(seen.length, 1);
+    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "lock.lines", value: [] }) }));
+    assert.deepEqual(seen, [[{ kind: "messages", label: "Messages", text: "2 new", detail: "" }], []]);
+    off();
   });
 });

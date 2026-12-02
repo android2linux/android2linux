@@ -19,6 +19,9 @@ class Lock extends Controller {
   pinWaiting = signal(false);
   pinWrong = signal(false);
   pinError = signal("");
+  packageShown = signal(false);
+  /** @type {import("@lightstart/light/signals").Signal<{ state: "shown" | "wrong" | "cancelled" | "done" } | null>} */
+  pinEvent = signal(/** @type {{ state: "shown" | "wrong" | "cancelled" | "done" } | null} */ (null));
 
   /** @type {(() => void) | null} */
   _layer = null;
@@ -28,6 +31,8 @@ class Lock extends Controller {
   _shake = null;
   /** @type {ReturnType<typeof setInterval> | null} */
   _countdown = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _open = null;
   _lockedAtStart = false;
 
   constructor() {
@@ -80,6 +85,7 @@ class Lock extends Controller {
 
   lock() {
     this._showFace();
+    this.packageShown.value = false;
     this.locked.value = true;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
@@ -93,10 +99,61 @@ class Lock extends Controller {
   askPin() {
     this._showFace();
     this.pinShown.value = true;
+    this._emitPin("shown");
   }
 
   cancelPin() {
     this._showFace();
+    this._emitPin("cancelled");
+  }
+
+  /**
+   * The lock screen's face asked to open: in when there is no PIN, else the keypad. Answers which.
+   * @returns {Promise<"open" | "pin">}
+   */
+  async go() {
+    const answer = await this.proceed();
+    if (answer === "unlock") {
+      this._waitOpened();
+      return "open";
+    }
+    this.askPin();
+    return "pin";
+  }
+
+  /**
+   * A package finished leaving after `go()` answered "open". Nothing else unlocks: a package that
+   * calls this without that answer (a PIN still wanted, or no unlock asked) changes nothing.
+   * @returns {boolean} whether it unlocked
+   */
+  opened() {
+    if (this._open === null) return false;
+    this._clearOpen();
+    this.unlock();
+    return true;
+  }
+
+  shown() {
+    this.packageShown.value = true;
+  }
+
+  /** @param {"shown" | "wrong" | "cancelled" | "done"} state */
+  _emitPin(state) {
+    this.pinEvent.value = { state };
+  }
+
+  _waitOpened() {
+    this._clearOpen();
+    this._open = setTimeout(() => {
+      this._open = null;
+      this.unlock();
+    }, 1000);
+  }
+
+  _clearOpen() {
+    if (this._open === null) return;
+    clearTimeout(this._open);
+    this._open = null;
   }
 
   /**
@@ -147,6 +204,7 @@ class Lock extends Controller {
     this.pinBusy.value = false;
     if (result !== null && result.ok === true) {
       this.pinDigits.value = "";
+      this._emitPin("done");
       this.unlock();
       return;
     }
@@ -180,6 +238,7 @@ class Lock extends Controller {
   _wrong() {
     this.pinError.value = "Wrong PIN";
     this.pinWrong.value = true;
+    this._emitPin("wrong");
     this._shake = setTimeout(() => {
       this._shake = null;
       this.pinWrong.value = false;
@@ -206,6 +265,7 @@ class Lock extends Controller {
   _clearTimers() {
     if (this._typing !== null) clearTimeout(this._typing);
     if (this._shake !== null) clearTimeout(this._shake);
+    this._clearOpen();
     this._clearCountdown();
     this._typing = null;
     this._shake = null;

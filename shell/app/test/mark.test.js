@@ -22,6 +22,7 @@ const app = (changes) => ({
   adapter: null,
   uses: [],
   version: "",
+  lock: null,
   source: "catalogue",
   tested: [],
   ...changes,

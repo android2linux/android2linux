@@ -1,5 +1,5 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import { randomIndex, stepIndex } from "../lib/music.js";
 
@@ -26,6 +26,8 @@ class Music extends Controller {
   duration = signal(0);
   shuffle = signal(false);
   repeat = signal(false);
+  /** @type {import("@lightstart/light/signals").Computed<{ title: string, artist: string } | null>} */
+  nowPlaying = computed(() => (this.playing.value && this.hasTrack.value ? { title: this.title.value, artist: this.artist.value } : null));
 
   /** @type {QueueEntry | null} */
   _current = null;

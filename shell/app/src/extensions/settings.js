@@ -19,6 +19,7 @@ export default defineExtension({
       adapter: null,
       uses: [],
       version: "",
+      lock: null,
       source: "shell",
       tested: [],
       order: 3,

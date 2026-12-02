@@ -24,6 +24,7 @@ const record = (id, name, changes = {}) => ({
   adapter: null,
   uses: [],
   version: "",
+  lock: null,
   source: "catalogue",
   tested: [],
   granted: [],

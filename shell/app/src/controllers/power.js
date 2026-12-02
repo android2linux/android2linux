@@ -14,6 +14,8 @@ const ACTIVITY = ["pointerdown", "keydown", "wheel"];
 class Power extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<boolean>} */
   sheet = signal(false);
+  /** @type {import("@lightstart/light/signals").Signal<boolean>} */
+  screenOn = signal(true);
 
   _screenOn = true;
   _screenOffSeconds = 60;
@@ -83,6 +85,7 @@ class Power extends Controller {
   /** @param {boolean} on */
   _touchScreen(on) {
     this._screenOn = on;
+    this.screenOn.value = on;
     return this._setScreen(on);
   }
 
@@ -131,6 +134,7 @@ class Power extends Controller {
   /** @param {boolean} on */
   _screen(on) {
     this._screenOn = on;
+    this.screenOn.value = on;
     if (!on) {
       const byIdle = this._askedOff;
       this._askedOff = false;
