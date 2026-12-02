@@ -1,6 +1,6 @@
 #!/bin/sh
 sed -i -e 's#^cfgfile="/etc/greetd/carlos.toml"#\#cfgfile="/etc/greetd/config.toml"#' \
-  -e '/^supervisor=supervise-daemon$/d' -e '/^respawn_delay=1$/d' -e '/^respawn_max=0$/d' /etc/conf.d/greetd 2>/dev/null
+  -e '/^supervisor=supervise-daemon$/d' -e '/^respawn_delay=1$/d' -e '/^respawn_max=5$/d' -e '/^respawn_period=30$/d' /etc/conf.d/greetd 2>/dev/null
 rc-update del carlos-autologin default >/dev/null 2>&1
 rm -f /etc/greetd/carlos.toml
 exit 0
