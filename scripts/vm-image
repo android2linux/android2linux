@@ -52,6 +52,8 @@ systemd = always
 extra_packages = $extra
 
 [providers]
+# carlOS's sound is PipeWire (its PulseAudio layer); postmarketOS v26.06 defaults to PulseAudio.
+postmarketos-base-ui-audio-backend = postmarketos-base-ui-audio-backend-pipewire
 
 [mirrors]
 EOF

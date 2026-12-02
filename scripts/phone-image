@@ -57,6 +57,8 @@ ssh_keys = $ssh_keys
 ssh_key_glob = ${keys:-~/.ssh/id_*.pub}
 
 [providers]
+# carlOS's sound is PipeWire (its PulseAudio layer); postmarketOS v26.06 defaults to PulseAudio.
+postmarketos-base-ui-audio-backend = postmarketos-base-ui-audio-backend-pipewire
 
 [mirrors]
 EOF
