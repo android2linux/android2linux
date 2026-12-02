@@ -88,6 +88,11 @@ exec "systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_D
 # One feature per flag: a comma ends a command in sway's config (the backend merges the flags).
 exec $prefix/bin/carlos-shell --launcher $prefix/bin/chromium-launch --chromium /usr/lib/chromium/chromium --user-data-dir $state/profile --home $home --downloads $home/Downloads --web $prefix/share/carlos-shell/web --light $prefix/share/carlos-shell/light --windowed -- --ozone-platform=wayland --no-startup-window --password-store=basic --enable-features=OverlayScrollbar --enable-features=WebRtcPipeWireCamera $extra
 CONF
+# Settings of the system's own for sway, from packages (carlos-phone-screen: a phone's screen in a
+# virtual machine); only the files that exist, so sway never reports a missing one.
+for extra_conf in /etc/carlos/sway.d/*.conf; do
+  [ -f "$extra_conf" ] && echo "include $extra_conf" >> "$config"
+done
 
 if [ "$nested" -eq 0 ]; then
   # On the phone's own seat (from the login screen): touch on the panel; the power key turns the

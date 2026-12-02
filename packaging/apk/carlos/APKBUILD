@@ -7,7 +7,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.1
-pkgrel=2
+pkgrel=3
 pkgdesc="carlOS, a phone interface on Linux: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -26,7 +26,7 @@ depends="
 	xdg-desktop-portal
 	xdg-desktop-portal-wlr
 	"
-subpackages="$pkgname-autologin:autologin:noarch"
+subpackages="$pkgname-autologin:autologin:noarch $pkgname-phone-screen:phone_screen:noarch"
 install="$pkgname-autologin.post-install $pkgname-autologin.pre-deinstall"
 source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-$CARCH.tar.gz
 	session.sh
@@ -34,6 +34,7 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	carlos.desktop
 	autologin
 	zz-carlos-autologin.conf
+	phone-screen.conf
 	"
 # Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
 options="!check !strip !tracedeps"
@@ -53,4 +54,10 @@ autologin() {
 	depends="$pkgname=$pkgver-r$pkgrel greetd-phrog"
 	install -Dm644 "$srcdir"/zz-carlos-autologin.conf \
 		"$subpkgdir"/etc/systemd/system/greetd.service.d/zz-carlos-autologin.conf
+}
+
+phone_screen() {
+	pkgdesc="A phone's screen for carlOS in a virtual machine (QEMU's display at 540x1200)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+	install -Dm644 "$srcdir"/phone-screen.conf "$subpkgdir"/etc/carlos/sway.d/phone-screen.conf
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# scripts/vm-image amd64|aarch64: a "try carlOS" virtual machine, built with pmbootstrap on a Linux
+# scripts/vm-image amd64|aarch64 [--phone]: a "try carlOS" virtual machine, built with pmbootstrap on a Linux
 # PC: postmarketOS v26.06 for its QEMU device (qemu-amd64 for PCs, qemu-aarch64 for Apple Silicon
 # Macs, built under emulation and slow), with carlOS as its interface. It installs the published,
 # signed packages from packages.trycarlos.dev (the same a phone gets, and later updates from), so
@@ -15,8 +15,12 @@ set -eu
 case "${1:-}" in
   amd64) device=qemu-amd64 arch=x86_64 ;;
   aarch64) device=qemu-aarch64 arch=aarch64 ;;
-  *) echo "usage: scripts/vm-image amd64|aarch64" >&2; exit 2 ;;
+  *) echo "usage: scripts/vm-image amd64|aarch64 [--phone]" >&2; exit 2 ;;
 esac
+# --phone: the VM's display is a phone's screen (carlos-phone-screen), so carlOS shows its phone layout.
+extra=none
+suffix=""
+if [ "${2:-}" = --phone ]; then extra=carlos-phone-screen; suffix=-phone; fi
 channel=v26.06
 repo=https://packages.trycarlos.dev
 cfg=$HOME/.config/pmbootstrap_carlos-vm.cfg
@@ -41,7 +45,7 @@ user = user
 timezone = UTC
 locale = en_US.UTF-8
 systemd = always
-extra_packages = none
+extra_packages = $extra
 
 [providers]
 
@@ -85,5 +89,5 @@ pmb chroot -- true
 pmb install
 pmb export /tmp/carlos-vm-export
 mkdir -p "$out"
-qemu-img convert -c -p -O qcow2 "/tmp/carlos-vm-export/$device.img" "$out/carlos-$version-$arch.qcow2"
-echo "made $out/carlos-$version-$arch.qcow2"
+qemu-img convert -c -p -O qcow2 "/tmp/carlos-vm-export/$device.img" "$out/carlos-$version-$arch$suffix.qcow2"
+echo "made $out/carlos-$version-$arch$suffix.qcow2"
