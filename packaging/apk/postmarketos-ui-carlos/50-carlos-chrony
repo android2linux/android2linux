@@ -1,0 +1,11 @@
+#!/bin/sh
+# carlOS: when a connection comes up, chrony looks its time servers up again and sets the clock. A
+# phone often starts offline, and chrony looks them up once at boot and then not again, so the clock
+# would stay wrong, and every HTTPS request (apk's included) fail, until the next boot.
+case "$2" in
+  up|connectivity-change)
+    chronyc refresh >/dev/null 2>&1
+    chronyc burst 4/4 >/dev/null 2>&1
+    ;;
+esac
+exit 0

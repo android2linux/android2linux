@@ -125,6 +125,9 @@ $as_root sed -i 's/^user:[^:]*:/user::/' "$mnt/etc/shadow"
 echo 'user ALL=(ALL) NOPASSWD: ALL' | $as_root tee "$mnt/etc/sudoers.d/carlos-phone" >/dev/null
 $as_root chmod 440 "$mnt/etc/sudoers.d/carlos-phone"
 $as_root grep -q '^user::' "$mnt/etc/shadow" && echo "the phone's user has no password"
+# The image's build time: the earliest its clock starts at (carlos-clock), not 1970.
+$as_root mkdir -p "$mnt/etc/carlos"
+date +%s | $as_root tee "$mnt/etc/carlos/build-time" >/dev/null
 # carlOS's page installed into Chromium's profile now, so a first boot opens it as later boots do.
 $as_root sh "$here/scripts/prepare-profile" "$mnt" || true
 $as_root umount "$mnt"

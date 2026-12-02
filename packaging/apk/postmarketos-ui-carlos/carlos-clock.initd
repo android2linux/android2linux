@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+# The clock no earlier than the image was built (/etc/carlos/build-time, written by
+# scripts/phone-image): a phone's clock starts in 1970 until it is first online, and HTTPS refuses
+# every certificate until then. postmarketOS's swclock-offset keeps the time from the first shutdown
+# on, and chrony corrects it once online.
+
+description="carlOS: the clock no earlier than the image's build"
+
+depend() {
+	after swclock-offset-boot
+	before chronyd
+}
+
+start() {
+	built=$(cat /etc/carlos/build-time 2>/dev/null) || return 0
+	[ "$(date +%s)" -lt "$built" ] || return 0
+	ebegin "Setting the clock to the image's build time"
+	date -u -s "@$built" >/dev/null
+	eend $?
+}

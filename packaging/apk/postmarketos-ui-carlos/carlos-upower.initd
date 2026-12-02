@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# UPower started at boot through D-Bus, which then keeps it running: nothing in carlOS asks it
+# anything, yet it is what suspends the phone at a critical battery (its CriticalPowerAction,
+# through elogind). Asked through D-Bus rather than run as a service, so it is never started twice.
+
+description="carlOS: UPower watching the battery"
+
+depend() {
+	need dbus
+	after elogind
+}
+
+start() {
+	ebegin "Starting UPower"
+	dbus-send --system --print-reply --dest=org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.DBus.Peer.Ping >/dev/null
+	eend $?
+}

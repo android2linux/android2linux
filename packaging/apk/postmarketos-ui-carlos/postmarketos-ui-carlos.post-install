@@ -4,6 +4,13 @@
 release=$(cut -d. -f1,2 /etc/alpine-release)
 grep -q '^https://packages.trycarlos.dev/' /etc/apk/repositories 2>/dev/null ||
   echo "https://packages.trycarlos.dev/alpine/v$release/carlos" >> /etc/apk/repositories
+# UPower suspends the phone at a critical battery, where its default would hibernate or power off:
+# powering off on a charger boot-looped (phones/xiaomi-excalibur/charging); UPower reads only its
+# main file for this.
+conf=/etc/UPower/UPower.conf
+if [ -f "$conf" ]; then
+  sed -i -e 's/^CriticalPowerAction=.*/CriticalPowerAction=Suspend/' -e 's/^AllowRiskyCriticalPowerAction=.*/AllowRiskyCriticalPowerAction=true/' "$conf"
+fi
 # The services the phone needs (and the trigger, for those a later package adds).
 /usr/lib/carlos/enable-services
 exit 0
