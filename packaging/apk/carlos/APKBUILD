@@ -7,7 +7,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="carlOS, a phone interface on Linux: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -32,6 +32,7 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	carlos-session
 	carlos.desktop
 	autologin
+	zz-carlos-autologin.conf
 	"
 # Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
 options="!check !strip !tracedeps"
@@ -49,5 +50,6 @@ package() {
 autologin() {
 	pkgdesc="Start the phone in carlOS: the login screen logs the user in once at boot"
 	depends="$pkgname=$pkgver-r$pkgrel greetd-phrog"
-	mkdir -p "$subpkgdir"
+	install -Dm644 "$srcdir"/zz-carlos-autologin.conf \
+		"$subpkgdir"/etc/systemd/system/greetd.service.d/zz-carlos-autologin.conf
 }

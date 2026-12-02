@@ -1,3 +1,3 @@
 #!/bin/sh
-/usr/lib/carlos/autologin off
+rm -f /etc/greetd/carlos.toml
 exit 0

@@ -1,3 +1,3 @@
 #!/bin/sh
-/usr/lib/carlos/autologin on
+command -v systemctl >/dev/null && systemctl daemon-reload 2>/dev/null
 exit 0
