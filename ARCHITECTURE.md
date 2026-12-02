@@ -379,6 +379,11 @@ and versions for free.
 
 ## The order
 
+Where it stands (2026-12-02): phases 1 to 3 are done; of phase 4, installed sites as apps (their
+own window and partition, the adapter injected), the Store and Search are done, and per-site
+permissions wait for a check on the phone, as do downloads in an app's partition and host blocking
+for installed sites (it runs in the Browser's frames only). Phases 5 to 7 are not started.
+
 Each step ends tested (`pnpm test`, `pnpm typecheck`, `pnpm check`), measured where it claims to
 save something (`@lightstart/perf` on the page, `measurements.md`), checked on the phone and
 committed small. The order puts the foundations under what ROADMAP wants next (the Store, the
