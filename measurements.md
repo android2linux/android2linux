@@ -144,3 +144,25 @@ Phrog never ran beside carlOS, so the session's memory stays the same; of its pi
 keyring daemon and upowerd ran, and both are gone. Alpine gains polkit (4 packages), which Phosh
 brought before and elogind needs to grant the session the power key. A logout or a crash brings
 carlOS back in about 15 s on both, through one restart of greetd.
+
+## OpenRC in place of systemd (2026-12-02)
+
+carlOS on postmarketOS's OpenRC edition, as on Alpine, with no systemd path left (6654fa7): elogind
+for the seat, polkit and ModemManager started by D-Bus on demand, the phone's services enabled by
+`postmarketos-ui-carlos` (`enable-services`), logs in logbookd (`sudo logread`). Measured on the Redmi
+Note 9 Pro Max from a fresh image each time, at its first-use screen, 10 minutes after a boot (both
+without Phrog: the systemd column is the "after" of the section above).
+
+| | systemd (carlOS 0.1.6) | OpenRC (carlOS 0.1.7) |
+|---|---|---|
+| Packages | 608 | 602 |
+| Root filesystem used | 1652 MiB | 1557 MiB |
+| `/usr` | 1585 MiB | 1534 MiB |
+| Memory used at rest | 532 MiB | 486 MiB |
+| Processes | 269 | 269 |
+| Page shown after boot | 31 s | 25 s |
+
+About 95 MiB of disk, 46 MiB of memory and 6 s of boot less. The modem registers (LTE), the network,
+sound and the USB-C tree work as before, and a logout brings carlOS back. A fresh image's first boot
+is slower on both (45 s on systemd, up to 1 min 42 s here when the first install's window never
+loads and Chromium is started again): that is the shell's install race, not the init system.
