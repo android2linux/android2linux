@@ -13,8 +13,9 @@ never the files.
 | `symbol-black.svg`, `symbol-white.svg` | One colour, on light or dark backgrounds |
 | `lockup-light.svg`, `lockup-dark.svg` | Mustache and name, on light and dark backgrounds (the README header) |
 | `lockup-black.svg`, `lockup-white.svg` | Mustache and name in one colour |
-| `avatar.svg`, `avatar.png` | The mustache on the teal square: the GitHub organisation avatar (512×512) |
-| `icon.svg` | The teal mustache on espresso: the site's favicon, as in its header |
+| `avatar.svg`, `avatar.png` | The mustache, espresso on the teal square, the site's colours (512×512) |
+| `avatar-cobalt.svg`, `avatar-cobalt.png` | The mustache, cream on cobalt, the icon's Azulejo colours: the GitHub organisation avatar (512×512) |
+| `icon.svg`, `icon.png` | The teal mustache on espresso: the site's favicon, as in its header (512×512) |
 | `social-preview.png` | The repository's social preview and the site's share picture (1280×640) |
 
 ## Colour
