@@ -1,0 +1,21 @@
+#!/bin/sh
+# /usr/lib/carlos/enable-services: the OpenRC services a carlOS phone needs, which postmarketOS's
+# OpenRC edition leaves to each interface to enable (its systemd presets enable the same): the
+# network, the modem's Qualcomm helpers, the sensors and Bluetooth, those this device has, each
+# once (one turned off later stays off); and loopback at boot, up before carlOS serves its page on
+# 127.0.0.1. ModemManager and polkit are left to D-Bus, which starts them on demand. It runs at
+# install and whenever a package adds a service (a trigger on /etc/init.d).
+done=/var/lib/carlos/services-enabled
+mkdir -p "${done%/*}"
+touch "$done"
+enable() {
+  [ -e "/etc/init.d/$1" ] || return 0
+  grep -qx "$1" "$done" && return 0
+  rc-update add "$1" "$2" >/dev/null 2>&1
+  echo "$1" >> "$done"
+}
+enable loopback boot
+for service in networkmanager rmtfs msm-modem-uim-selection hexagonrpcd-adsp-rootpd iio-sensor-proxy bluetooth; do
+  enable "$service" default
+done
+exit 0

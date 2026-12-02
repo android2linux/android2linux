@@ -4,4 +4,6 @@
 release=$(cut -d. -f1,2 /etc/alpine-release)
 grep -q '^https://packages.trycarlos.dev/' /etc/apk/repositories 2>/dev/null ||
   echo "https://packages.trycarlos.dev/alpine/v$release/carlos" >> /etc/apk/repositories
+# The services the phone needs (and the trigger, for those a later package adds).
+/usr/lib/carlos/enable-services
 exit 0

@@ -48,7 +48,7 @@ hostname = carlos
 user = user
 timezone = UTC
 locale = en_US.UTF-8
-systemd = always
+systemd = never
 extra_packages = $extra
 
 [providers]

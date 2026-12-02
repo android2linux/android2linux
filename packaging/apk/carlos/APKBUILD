@@ -1,21 +1,30 @@
 # Contributor: carlOS <packages@trycarlos.dev>
 # Maintainer: carlOS <packages@trycarlos.dev>
 #
-# carlOS: its session, started from the login screen (greetd), and its programs. The binaries are built once, outside abuild
+# carlOS: its session, started by greetd, and its programs, on OpenRC with elogind (Alpine's, and
+# postmarketOS's OpenRC edition). The binaries are built once, outside abuild
 # (phone/build.sh: the backend cross-compiled by scriptc, the page by light, chromium-launch by
 # zig, all static), and released as carlos-$pkgver-$CARCH.tar.gz; this package lays them out
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
-pkgver=0.1.6
-pkgrel=2
+pkgver=0.1.7
+pkgrel=0
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
 license="MIT"
+# elogind and polkit: the session's seat and power key, and NetworkManager's and logind's settings,
+# granted through them (without polkit they refuse, and the session ends as it starts); udev, as
+# elogind needs its seat tags (Alpine's default device manager is mdev).
 depends="
 	chromium
 	dbus
+	dbus-openrc
+	elogind
+	elogind-openrc
+	eudev
 	greetd
+	greetd-openrc
 	grim
 	gst-plugins-good
 	gstreamer-tools
@@ -23,8 +32,11 @@ depends="
 	networkmanager-cli
 	pipewire
 	pipewire-pulse
+	polkit-elogind
 	pulseaudio-utils
 	sway
+	udev-init-scripts
+	udev-init-scripts-openrc
 	wireplumber
 	xdg-desktop-portal
 	xdg-desktop-portal-wlr
@@ -32,18 +44,13 @@ depends="
 	"
 subpackages="
 	$pkgname-release:release:noarch
-	$pkgname-openrc:openrc:noarch
 	$pkgname-autologin:autologin:noarch
-	$pkgname-autologin-systemd:autologin_systemd:noarch
-	$pkgname-autologin-openrc:autologin_openrc:noarch
 	$pkgname-phone-screen:phone_screen:noarch
 	"
 install="
-	$pkgname-openrc.post-install
-	$pkgname-autologin-systemd.post-install
-	$pkgname-autologin-systemd.pre-deinstall
-	$pkgname-autologin-openrc.post-install
-	$pkgname-autologin-openrc.pre-deinstall
+	$pkgname.post-install
+	$pkgname-autologin.post-install
+	$pkgname-autologin.pre-deinstall
 	"
 source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releases/download/v$pkgver/carlos-$pkgver-$CARCH.tar.gz
 	session.sh
@@ -51,7 +58,6 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	carlos.desktop
 	autologin
 	greeter
-	zz-carlos-autologin.conf
 	carlos-autologin.initd
 	phone-screen.conf
 	"
@@ -89,33 +95,9 @@ release() {
 	ln -s ../usr/lib/os-release "$subpkgdir"/etc/os-release
 }
 
-openrc() {
-	pkgdesc="carlOS on OpenRC (Alpine): elogind, polkit, D-Bus and greetd's services, enabled, and udev as the device manager"
-	# polkit: elogind grants the session the power key, and NetworkManager and logind their
-	# settings, through it; without it they refuse, and the session ends as it starts.
-	depends="$pkgname=$pkgver-r$pkgrel elogind elogind-openrc polkit-elogind dbus-openrc greetd-openrc eudev udev-init-scripts udev-init-scripts-openrc"
-	install_if="$pkgname=$pkgver-r$pkgrel openrc"
-	mkdir -p "$subpkgdir"
-}
-
 autologin() {
 	pkgdesc="Start the device in carlOS, with no login screen: the user is logged in at boot and whenever the session ends, and carlOS's lock screen keeps the device"
-	depends="$pkgname=$pkgver-r$pkgrel greetd"
-	mkdir -p "$subpkgdir"
-}
-
-autologin_systemd() {
-	pkgdesc="carlOS's autologin with systemd: a greetd drop-in writing its config at each start"
-	depends="$pkgname-autologin=$pkgver-r$pkgrel"
-	install_if="$pkgname-autologin=$pkgver-r$pkgrel systemd"
-	install -Dm644 "$srcdir"/zz-carlos-autologin.conf \
-		"$subpkgdir"/etc/systemd/system/greetd.service.d/zz-carlos-autologin.conf
-}
-
-autologin_openrc() {
-	pkgdesc="carlOS's autologin with OpenRC: a service writing greetd's config before it starts, and greetd supervised so it starts again when the session ends"
-	depends="$pkgname-autologin=$pkgver-r$pkgrel greetd-openrc"
-	install_if="$pkgname-autologin=$pkgver-r$pkgrel openrc"
+	depends="$pkgname=$pkgver-r$pkgrel greetd greetd-openrc"
 	install -Dm755 "$srcdir"/carlos-autologin.initd "$subpkgdir"/etc/init.d/carlos-autologin
 }
 

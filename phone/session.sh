@@ -30,31 +30,10 @@ export XDG_DATA_HOME=$state/data
 # file the benchmark writes and removes; none normally.
 extra=$(cat "$state/chromium-flags" 2>/dev/null || true)
 
-# systemd (postmarketOS's default) or OpenRC with elogind (Alpine's): with a systemd user manager,
-# the desktop portal (the camera, file choosers, screen sharing) only runs while
-# graphical-session.target is up, which Phosh starts through gnome-session and a bare sway never
-# does. A target of the session's own binds it; sway starts it below once its Wayland environment
-# exists, and a new session stops the previous one's first. Without one (OpenRC), D-Bus activation
-# starts the portal on demand, and PipeWire is started with the session (below).
-user_systemd=0
-systemctl --user show-environment >/dev/null 2>&1 && user_systemd=1
-if [ "$user_systemd" -eq 1 ]; then
-  mkdir -p "$XDG_RUNTIME_DIR/systemd/user"
-  cat > "$XDG_RUNTIME_DIR/systemd/user/carlos-session.target" <<UNIT
-[Unit]
-Description=The carlOS session
-BindsTo=graphical-session.target
-Before=graphical-session.target
-Wants=graphical-session-pre.target
-After=graphical-session-pre.target
-UNIT
-  systemctl --user daemon-reload 2>/dev/null || true
-  systemctl --user stop carlos-session.target 2>/dev/null || true
-  session_start="systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start carlos-session.target"
-else
-  session_start="dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
-  [ -x /usr/libexec/pipewire-launcher ] && session_start="$session_start; /usr/libexec/pipewire-launcher"
-fi
+# OpenRC with elogind: D-Bus activation starts the desktop portal (the camera, file choosers,
+# screen sharing) on demand once sway's environment is in it, and PipeWire starts with the session.
+session_start="dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
+[ -x /usr/libexec/pipewire-launcher ] && session_start="$session_start; /usr/libexec/pipewire-launcher"
 
 # The shell's window fitted to the screen, whatever its size (a phone's panel, a PC's window, a
 # virtual machine's): floating, the screen's logical width, 25 px taller than it and 25 px above
@@ -107,7 +86,7 @@ done
 if [ "$nested" -eq 0 ]; then
   # On the phone's own seat (from the login screen): touch on the panel; the power key turns the
   # screen off and on (below), and the lock screen has the way out of the session. Without Phosh, logind would power the phone off on a short press: the
-  # session holds that back (systemd-inhibit below). The shell draws its own keyboard.
+  # session holds that back (elogind-inhibit below). The shell draws its own keyboard.
   # The power key is sway's: a short press turns the screen off if it shows, else on (the panel's
   # first commit after it was off can fail, so it asks again), and holding it opens the power sheet
   # through the backend. It works whatever the shell's page is doing; the backend follows the
@@ -168,27 +147,16 @@ input type:touch map_to_output DSI-1
 bindsym --locked --no-repeat XF86PowerOff exec $power press
 bindsym --locked --release XF86PowerOff exec $power release
 CONF
-  # The session's D-Bus: systemd's user bus when it runs, else one of the session's own.
+  # The session's D-Bus, one of its own unless one is already there.
   bus=""
   if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     if [ -S "$XDG_RUNTIME_DIR/bus" ]; then export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus; else bus=dbus-run-session; fi
   fi
-  # Sound: postmarketOS's Phosh session starts PulseAudio from its autostart entries; this session
-  # has none, so it starts it here (a no-op when it already runs, or when the phone has none).
-  if command -v pulseaudio >/dev/null; then pulseaudio --start --log-target=syslog || true; fi
   export XDG_CURRENT_DESKTOP=carlOS XDG_SESSION_TYPE=wayland
-  # The power key held back from logind (systemd-inhibit) or elogind (elogind-inhibit), and the
-  # session's output, which the login screen gives the console, sent to the journal (journalctl -t
-  # carlos-session) or to syslog with OpenRC.
-  set -- sway --config "$config"
-  for inhibit in systemd-inhibit elogind-inhibit; do
-    if command -v "$inhibit" >/dev/null; then
-      set -- "$inhibit" --what=handle-power-key --who=carlos --why="the shell handles the power key" "$@"
-      break
-    fi
-  done
+  # The power key held back from elogind, and the session's output, which the login screen gives
+  # the console, sent to syslog (logread on postmarketOS, /var/log/messages on Alpine).
+  set -- elogind-inhibit --what=handle-power-key --who=carlos --why="the shell handles the power key" sway --config "$config"
   [ -n "$bus" ] && set -- "$bus" -- "$@"
-  if command -v systemd-cat >/dev/null; then exec systemd-cat -t carlos-session "$@"; fi
   "$@" 2>&1 | logger -t carlos-session
   exit 0
 fi

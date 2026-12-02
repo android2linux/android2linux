@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes /etc/greetd/carlos.toml, the config greetd starts with when carlos-autologin is installed
-# (systemd runs this before each start of greetd, OpenRC once before it at boot). There is no
+# (the carlos-autologin service runs it before greetd at boot). There is no
 # login screen: greetd logs the device's user straight into carlOS, whose lock screen keeps the
 # device. When the session ends, carlOS's greeter (which does nothing else) clears greetd's record
 # that this boot's login has run and exits; greetd stops, its service manager starts it again, and

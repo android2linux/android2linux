@@ -3,22 +3,25 @@
 #
 # What pmbootstrap installs to build carlOS's images (phones and virtual machines): pmbootstrap
 # takes a system's look from a package named postmarketos-ui-NAME, so `pmbootstrap init` offers "carlos". The phone starts in
-# carlOS, with no login screen (carlos-autologin). It also trusts carlOS's package repository
+# carlOS, with no login screen (carlos-autologin), on OpenRC, and enables the services a phone needs
+# (enable-services). It also trusts carlOS's package repository
 # (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=9
+pkgrel=10
 pkgdesc="carlOS, a Linux distribution for phones and PCs: what its images are built from (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
 # polkit-elogind by name, as postmarketOS's own interfaces have it: ModemManager asks for polkit, and
-# only a direct request makes the solver take the elogind build that carlos-openrc needs.
+# only a direct request makes the solver take the elogind build that carlos needs.
 depends="carlos carlos-autologin carlos-bootsplash modemmanager polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager"
 install="$pkgname.post-install $pkgname.pre-deinstall"
-source="carlos-packages.rsa.pub"
+triggers="$pkgname.trigger=/etc/init.d"
+source="carlos-packages.rsa.pub enable-services"
 options="!check pmb:drm"
 
 package() {
 	install -Dm644 "$srcdir"/carlos-packages.rsa.pub "$pkgdir"/etc/apk/keys/carlos-packages.rsa.pub
+	install -Dm755 "$srcdir"/enable-services "$pkgdir"/usr/lib/carlos/enable-services
 }

@@ -1,3 +1,0 @@
-#!/bin/sh
-command -v systemctl >/dev/null && systemctl daemon-reload 2>/dev/null
-exit 0

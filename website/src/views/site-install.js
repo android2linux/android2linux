@@ -36,7 +36,7 @@ class SiteInstall extends View {
         <section class="chapter">
           <div><div class="eyebrow"><b>3</b>From Alpine or postmarketOS</div><h2>A device that<br><strong>runs Linux already.</strong></h2></div>
           <div>
-            <p>A computer with <a href="https://alpinelinux.org">Alpine Linux</a> 3.24 or a phone with <a href="https://postmarketos.org">postmarketOS</a> v26.06 becomes carlOS with three commands, from carlOS's own signed repository, and a restart; <code>apk upgrade</code> keeps it current. On Alpine, use <code>doas</code> where it says <code>sudo</code>.</p>
+            <p>A computer with <a href="https://alpinelinux.org">Alpine Linux</a> 3.24 or a phone with <a href="https://postmarketos.org">postmarketOS</a> v26.06 (its OpenRC edition) becomes carlOS with three commands, from carlOS's own signed repository, and a restart; <code>apk upgrade</code> keeps it current. On Alpine, use <code>doas</code> where it says <code>sudo</code>.</p>
             <pre><code>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
 echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin</code></pre>
