@@ -7,7 +7,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.6
-pkgrel=0
+pkgrel=1
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -16,7 +16,6 @@ depends="
 	chromium
 	dbus
 	greetd
-	greetd-phrog
 	grim
 	gst-plugins-good
 	gstreamer-tools
@@ -51,6 +50,7 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	carlos-session
 	carlos.desktop
 	autologin
+	greeter
 	zz-carlos-autologin.conf
 	carlos-autologin.initd
 	phone-screen.conf
@@ -64,6 +64,7 @@ package() {
 	cp -R "$builddir"/bin "$builddir"/share "$builddir"/commit "$pkgdir"/usr/lib/carlos/
 	install -Dm755 "$srcdir"/session.sh "$pkgdir"/usr/lib/carlos/session.sh
 	install -Dm755 "$srcdir"/autologin "$pkgdir"/usr/lib/carlos/autologin
+	install -Dm755 "$srcdir"/greeter "$pkgdir"/usr/lib/carlos/greeter
 	install -Dm755 "$srcdir"/carlos-session "$pkgdir"/usr/bin/carlos-session
 	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
 }
@@ -96,8 +97,8 @@ openrc() {
 }
 
 autologin() {
-	pkgdesc="Start the device in carlOS: the login screen logs the user in once at boot"
-	depends="$pkgname=$pkgver-r$pkgrel greetd-phrog"
+	pkgdesc="Start the device in carlOS, with no login screen: the user is logged in at boot and whenever the session ends, and carlOS's lock screen keeps the device"
+	depends="$pkgname=$pkgver-r$pkgrel greetd"
 	mkdir -p "$subpkgdir"
 }
 
@@ -110,7 +111,7 @@ autologin_systemd() {
 }
 
 autologin_openrc() {
-	pkgdesc="carlOS's autologin with OpenRC: a service writing greetd's config before it starts"
+	pkgdesc="carlOS's autologin with OpenRC: a service writing greetd's config before it starts, and greetd supervised so it starts again when the session ends"
 	depends="$pkgname-autologin=$pkgver-r$pkgrel greetd-openrc"
 	install_if="$pkgname-autologin=$pkgver-r$pkgrel openrc"
 	install -Dm755 "$srcdir"/carlos-autologin.initd "$subpkgdir"/etc/init.d/carlos-autologin

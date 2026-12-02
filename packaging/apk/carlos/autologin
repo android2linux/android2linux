@@ -1,23 +1,24 @@
 #!/bin/sh
 # Writes /etc/greetd/carlos.toml, the config greetd starts with when carlos-autologin is installed
-# (its drop-in runs this before greetd): Phrog's own config, plus an initial_session that logs the
-# phone's user in once at boot, into carlOS. When the session ends, Phrog comes back. The user is
-# postmarketOS's (uid 10000), else the first ordinary user; with none yet, or without Phrog's
-# config, it writes what it can, so greetd always starts.
+# (systemd runs this before each start of greetd, OpenRC once before it at boot). There is no
+# login screen: greetd logs the device's user straight into carlOS, whose lock screen keeps the
+# device. When the session ends, carlOS's greeter (which does nothing else) clears greetd's record
+# that this boot's login has run and exits; greetd stops, its service manager starts it again, and
+# it logs the user back in. The user is postmarketOS's (uid 10000), else the first ordinary user.
 set -u
 config=/etc/greetd/carlos.toml
-phrog=/etc/phrog/greetd-config.toml
+state=/run/carlos-greetd
 user=$(getent passwd 10000 | cut -d: -f1)
 [ -n "$user" ] || user=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+# greetd's record lives where the greeter, running as greetd's own user, may delete it.
+mkdir -p "$state"
+chown greetd:greetd "$state" 2>/dev/null
 mkdir -p /etc/greetd
 {
-  if [ -f "$phrog" ]; then
-    cat "$phrog"
-  else
-    printf '[terminal]\nvt = 7\n\n[default_session]\ncommand = "/usr/libexec/phrog-greetd-session"\nuser = "greetd"\n'
-  fi
+  printf '[general]\nrunfile = "%s/greetd.run"\n\n[terminal]\nvt = 7\n\n' "$state"
+  printf '[default_session]\ncommand = "/usr/lib/carlos/greeter"\nuser = "greetd"\n'
   if [ -n "$user" ]; then
-    printf '\n# The user logged in once at boot, into carlOS (carlos-autologin).\n[initial_session]\ncommand = "/usr/bin/carlos-session"\nuser = "%s"\n' "$user"
+    printf '\n# The user logged in at boot and whenever the session ends, into carlOS (carlos-autologin).\n[initial_session]\ncommand = "/usr/bin/carlos-session"\nuser = "%s"\n' "$user"
   fi
 } > "$config.new"
 mv "$config.new" "$config"
