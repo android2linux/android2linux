@@ -1,5 +1,5 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { effect, signal } from "@lightstart/light/signals";
 import lock from "./lock.js";
 import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
@@ -54,7 +54,11 @@ class Power extends Controller {
       if (this._idle !== null) clearTimeout(this._idle);
       this._layer?.();
     });
-    this.rearm();
+    const sized = effect(() => {
+      void system.size.value;
+      this.rearm();
+    });
+    this.$own(() => sized.dispose());
     return this.load();
   }
 
@@ -83,6 +87,10 @@ class Power extends Controller {
   }
 
   _sleep() {
+    if (!this._compact()) {
+      this.rearm();
+      return;
+    }
     this._askedOff = true;
     if (this._lockOn === "screen-off") lock.lock();
     void this._touchScreen(false).then((went) => {
