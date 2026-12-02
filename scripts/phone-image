@@ -69,7 +69,19 @@ EOF
 echo "fetching carlOS's packages"
 fetched=$(mktemp -d)
 trap 'rm -rf "$fetched"' EXIT
-curl -fsSL "$repo/alpine/v3.24/carlos/$arch/APKINDEX.tar.gz" -o "$fetched/APKINDEX.tar.gz"
+# CARLOS_VERSION: the carlos version the image must carry. Just after a publish, GitHub Pages can
+# still serve the previous index for a minute or two, so it is asked again until it lists it.
+want=${CARLOS_VERSION:-}
+tries=0
+while :; do
+  curl -fsSL "$repo/alpine/v3.24/carlos/$arch/APKINDEX.tar.gz?$(date +%s)" -o "$fetched/APKINDEX.tar.gz"
+  have=$(tar -xzOf "$fetched/APKINDEX.tar.gz" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ && p == "carlos" { sub(/-r[0-9]+$/, "", $2); print $2 }')
+  if [ -z "$want" ] || [ "$have" = "$want" ]; then break; fi
+  tries=$((tries + 1))
+  [ $tries -lt 30 ] || { echo "the repository has carlos $have, not $want" >&2; exit 1; }
+  echo "the repository still has carlos $have: waiting for $want"
+  sleep 10
+done
 for name in $(tar -xzOf "$fetched/APKINDEX.tar.gz" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ { print p "-" $2 ".apk" }'); do
   curl -fsSL "$repo/alpine/v3.24/carlos/$arch/$name" -o "$fetched/$name"
 done

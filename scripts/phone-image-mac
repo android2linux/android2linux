@@ -11,6 +11,8 @@ phone=${1:?usage: scripts/phone-image-mac excalibur [--ssh KEYS.pub]}
 keys=""
 if [ "${2:-}" = --ssh ]; then keys=${3:?--ssh needs a file of public keys}; fi
 here=$(cd "$(dirname "$0")/.." && pwd)
+# The version the image must carry: the repository's, so a build just after a publish waits for it.
+version=$(sed -n 's/^pkgver=//p' "$here/packaging/apk/carlos/APKBUILD")
 ssh_mac() { ssh -o BatchMode=yes "$mac" "$@"; }
 
 if ssh_mac 'pgrep -f "sh /tmp/phone-image.sh" >/dev/null'; then
@@ -33,7 +35,7 @@ set -eu
 src=/tmp/phone-image-src
 sh \$src/scripts/pmb-vm up
 tar -C \$src -c . | sh \$src/scripts/pmb-vm ssh 'rm -rf carlos && mkdir carlos && tar -x -C carlos'
-sh \$src/scripts/pmb-vm ssh 'sh carlos/scripts/phone-image $args'
+sh \$src/scripts/pmb-vm ssh 'CARLOS_VERSION=$version sh carlos/scripts/phone-image $args'
 echo DONE
 EOF
 COPYFILE_DISABLE=1 tar -C "$stage/src" -c . | ssh_mac 'rm -rf /tmp/phone-image-src && mkdir /tmp/phone-image-src && tar -x -C /tmp/phone-image-src'
