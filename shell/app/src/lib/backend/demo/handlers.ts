@@ -6,17 +6,21 @@
  */
 import type {
   About,
+  App,
   Brightness,
   CallAudio,
   CallInfo,
   CallLogEntry,
   CallsState,
   Cameras,
+  Catalogue,
   Contact,
   Conversation,
   Display,
   Duty,
   Entry,
+  InstallChoice,
+  Installed,
   Listing,
   Message,
   MusicAlbum,
@@ -27,16 +31,76 @@ import type {
   Place,
   Privacy,
   Project,
+  SecurityState,
   SendResult,
   Storage,
   Task,
   TasksState,
+  TerminalStatus,
   TodayItem,
   Updates,
   Volume,
   Wifi,
   WifiNetworks,
 } from "../../../../../contract.ts";
+
+/** The catalogue the Store demo answers, copied from `apps/catalogue.json`. */
+const CATALOGUE_BASE = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/";
+const CATALOGUE_APPS: App[] = [
+  {
+    id: "lichess",
+    kind: "site",
+    name: "Lichess",
+    description:
+      "Free, open-source chess: play people or the computer, puzzles, study. The site already fits a phone screen.",
+    icon: {
+      name: "",
+      url: "https://lichess1.org/assets/logo/lichess-favicon-512.png",
+      file: "",
+      text: "",
+      ink: false,
+    },
+    color: "#f4f4f2",
+    categories: ["Game", "BoardGame"],
+    layouts: ["phone", "desktop"],
+    entry: "https://lichess.org/",
+    window: null,
+    adapter: null,
+    uses: [],
+    version: "",
+    source: "catalogue",
+    tested: [
+      {
+        date: "2026-11-21",
+        device: "Xiaomi Redmi Note 9 Pro Max (excalibur)",
+        os: "postmarketOS v26.06, Phosh",
+      },
+    ],
+  },
+  {
+    id: "whatsapp",
+    kind: "site",
+    name: "WhatsApp",
+    description: "WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar.",
+    icon: { name: "", url: "", file: "", text: "W", ink: false },
+    color: "#128c4a",
+    categories: ["Network", "InstantMessaging"],
+    layouts: ["phone", "desktop"],
+    entry: "https://web.whatsapp.com/",
+    window: null,
+    adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
+    uses: ["notifications"],
+    version: "2026.11.21",
+    source: "catalogue",
+    tested: [
+      {
+        date: "2026-11-21",
+        device: "Xiaomi Redmi Note 9 Pro Max (excalibur)",
+        os: "postmarketOS v26.06, Phosh",
+      },
+    ],
+  },
+];
 
 /** A conversation's messages as `conversations.json` keeps them: each offset in minutes before now. */
 interface MessageSeed {
@@ -992,6 +1056,136 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   });
   app.handle("restart", () => Promise.resolve(true));
   app.handle("about", () => Promise.resolve(about));
+
+  // Store: the catalogue below, and an installed list kept in memory. Every change answers the
+  // list and emits "installed", as the real backend does.
+  let installed: Installed[] = [];
+  const cloneApp = (entry: App): App => ({
+    ...entry,
+    icon: { ...entry.icon },
+    categories: [...entry.categories],
+    layouts: [...entry.layouts],
+    uses: [...entry.uses],
+    tested: entry.tested.map((test) => ({ ...test })),
+    window: entry.window === null ? null : { ...entry.window },
+    adapter: entry.adapter === null ? null : { ...entry.adapter },
+  });
+  const cloneInstalled = (list: Installed[]): Installed[] =>
+    list.map((entry) => ({
+      ...cloneApp(entry),
+      granted: [...entry.granted],
+      start: entry.start,
+      notifications: entry.notifications,
+      addedAt: entry.addedAt,
+      updatedAt: entry.updatedAt,
+    }));
+  const grantedIn = (uses: string[], value: unknown): string[] => {
+    if (!Array.isArray(value)) return [];
+    const granted: string[] = [];
+    for (const item of value) {
+      if (typeof item === "string" && uses.includes(item) && !granted.includes(item)) granted.push(item);
+    }
+    return granted;
+  };
+  const choiceOf = (uses: string[], value: unknown): InstallChoice => {
+    const record = recordOf(value);
+    return {
+      granted: grantedIn(uses, record["granted"]),
+      start: record["start"] === true,
+      notifications: record["notifications"] === true,
+    };
+  };
+  const announceInstalled = (): Installed[] => {
+    const list = cloneInstalled(installed);
+    app.emit("installed", list);
+    return list;
+  };
+  const storeCatalogue = (): Catalogue => ({
+    base: CATALOGUE_BASE,
+    apps: CATALOGUE_APPS.map(cloneApp),
+    fetchedAt: now(),
+    offline: false,
+  });
+  const installApp = (rawApp: unknown, rawChoice: unknown): Installed[] => {
+    const source = recordOf(rawApp);
+    const id = typeof source["id"] === "string" ? source["id"] : "";
+    // The shell's own apps are never installable from the Store.
+    if (source["kind"] === "shell" || id.length === 0) return cloneInstalled(installed);
+    const appRecord = rawApp as App;
+    const choice = choiceOf(appRecord.uses, rawChoice);
+    const existing = installed.find((entry) => entry.id === id);
+    const record: Installed = {
+      ...cloneApp(appRecord),
+      granted: choice.granted,
+      start: choice.start,
+      notifications: choice.notifications,
+      addedAt: existing !== undefined ? existing.addedAt : now(),
+      updatedAt: now(),
+    };
+    installed = existing !== undefined ? installed.map((entry) => (entry.id === id ? record : entry)) : [...installed, record];
+    return announceInstalled();
+  };
+  const updateInstalled = (id: string, rawChoice: unknown): Installed[] => {
+    installed = installed.map((entry) => {
+      if (entry.id !== id) return entry;
+      const choice = choiceOf(entry.uses, rawChoice);
+      return { ...entry, granted: choice.granted, start: choice.start, notifications: choice.notifications, updatedAt: now() };
+    });
+    return announceInstalled();
+  };
+  const uninstallApp = (id: string): Installed[] => {
+    installed = installed.filter((entry) => entry.id !== id);
+    return announceInstalled();
+  };
+  const inspectSite = (url: string): App => {
+    let host = "";
+    try {
+      host = new URL(url).hostname;
+    } catch {
+      host = "";
+    }
+    const id = host.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "site";
+    return {
+      id,
+      kind: "site",
+      name: host,
+      description: "",
+      icon: { name: "", url: "", file: "", text: host.length > 0 ? host.charAt(0).toUpperCase() : "", ink: false },
+      color: "",
+      categories: [],
+      layouts: ["phone", "desktop"],
+      entry: url,
+      window: null,
+      adapter: null,
+      uses: [],
+      version: "",
+      source: "site",
+      tested: [],
+    };
+  };
+  app.handle("storeCatalogue", () => Promise.resolve(storeCatalogue()));
+  app.handle("installedApps", () => Promise.resolve(cloneInstalled(installed)));
+  app.handle("installApp", (args: unknown[]) => Promise.resolve(installApp(args[0], args[1])));
+  app.handle("updateInstalled", (args: unknown[]) => Promise.resolve(updateInstalled(str(args, 0), args[1])));
+  app.handle("uninstallApp", (args: unknown[]) => Promise.resolve(uninstallApp(str(args, 0))));
+  app.handle("inspectSite", (args: unknown[]) => Promise.resolve(inspectSite(str(args, 0))));
+
+  // The demo has no terminal, security or session controls, and nothing to snooze: answer "not
+  // here" in the contract's shape.
+  app.handle("snooze", () => Promise.resolve(false));
+  app.handle("terminalStatus", () => Promise.resolve({ available: false, mode: "none" } satisfies TerminalStatus));
+  app.handle("terminalOpen", () => Promise.resolve(""));
+  app.handle("terminalWrite", () => Promise.resolve(undefined));
+  app.handle("terminalResize", () => Promise.resolve(undefined));
+  app.handle("terminalClose", () => Promise.resolve(undefined));
+  app.handle("setScreen", () => Promise.resolve(false));
+  app.handle("leaveSession", () => Promise.resolve(false));
+  app.handle("powerOff", () => Promise.resolve(false));
+  app.handle("security", () => Promise.resolve({ encrypted: false, unlock: "none", recoveryKey: false, state: "idle", message: "" } satisfies SecurityState));
+  app.handle("setPin", () => Promise.resolve({ encrypted: false, unlock: "none", recoveryKey: false, state: "idle", message: "" } satisfies SecurityState));
+  app.handle("createRecoveryKey", () => Promise.resolve({ encrypted: false, unlock: "none", recoveryKey: false, state: "idle", message: "" } satisfies SecurityState));
+  app.handle("takeRecoveryKey", () => Promise.resolve(""));
+  app.handle("powerwash", () => Promise.resolve(false));
 
   // The new home's own topics: the offer from Messages, Runs' week, the Workshop's existence and a
   // missed call. They have no real app behind them, so they come from here and only here.
