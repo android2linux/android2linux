@@ -120,6 +120,8 @@ export interface Api {
   updateInstalled(id: string, choice: InstallChoice): Installed[];
   /** Remove an app and clear the site's stored data; answers the installed list without it. */
   uninstallApp(id: string): Installed[];
+  /** The installed app's phone layout, for the page to inject into its frame. */
+  appAdapter(id: string): AdapterCode;
   /** What "Add a site" learns from a page: kind "pwa" when it has a web manifest, "site" otherwise. */
   inspectSite(url: string): App;
   /** Turn the screen off or on (the power key, idle); false without a sway session. */
@@ -621,6 +623,13 @@ export interface Installed extends App {
   /** Milliseconds since the epoch. */
   addedAt: number;
   updatedAt: number;
+}
+
+/** An installed app's phone layout as the page injects it: the code itself, not paths. */
+export interface AdapterCode {
+  css: string;
+  js: string;
+  runAt: "document-idle" | "document-start";
 }
 
 export interface Catalogue {

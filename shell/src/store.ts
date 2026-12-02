@@ -4,13 +4,15 @@
  * list lives in ~/.local/share, each written atomically. Every outside reach (the fetch, the
  * clock, the site-data cleaner) is a field, so tests run it against fakes.
  */
+import { mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { recordOf } from "../host/check.ts";
 import { readJson, writeJson } from "../host/json-file.ts";
 import { defineService, method, asyncMethod, type Service } from "../host/service.ts";
 import type {
+  AdapterCode,
   App,
   AppAdapter,
   AppIcon,
@@ -46,6 +48,32 @@ export interface StoreOptions {
 }
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** Write text atomically: a temp file beside it, then a rename; the same pattern as writeJson. */
+const writeText = (path: string, text: string): void => {
+  mkdirSync(dirname(path), { recursive: true });
+  const temp =
+    path + ".tmp-" + String(process.pid) + "-" + String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
+  try {
+    writeFileSync(temp, text);
+    renameSync(temp, path);
+  } catch (error) {
+    try {
+      unlinkSync(temp);
+    } catch {
+      // The temporary file may never have been made.
+    }
+    throw error;
+  }
+};
+
+const readText = (path: string): string => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+};
 
 // textOf and stringsOf read one value, not a record and key as host/check.ts do: kept local.
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -566,10 +594,43 @@ export class Store {
     return apps;
   }
 
+  /** The adapter files' text, fetched from the catalogue; a failure names the app and why. */
+  private async fetchAdapter(app: App, base: string): Promise<{ css: string; js: string }> {
+    const adapter = app.adapter;
+    if (adapter === null) return { css: "", js: "" };
+    const folder = base + app.id + "/";
+    const read = async (path: string): Promise<string> => {
+      if (path.length === 0) return "";
+      const url = folder + path;
+      if (!isHttps(url)) {
+        throw new Error("could not fetch " + app.name + "'s phone layout: " + url + " is not an HTTPS address");
+      }
+      try {
+        return await this.fetchText(url, MANIFEST_LIMIT);
+      } catch (error) {
+        throw new Error("could not fetch " + app.name + "'s phone layout: " + messageOf(error));
+      }
+    };
+    const css = await read(adapter.css);
+    const js = await read(adapter.js);
+    return { css, js };
+  }
+
   /** Add an app or replace the one with its id; an invalid app, or a shell app, is refused unchanged. */
-  installApp(input: unknown, choice: unknown): Installed[] {
+  async installApp(input: unknown, choice: unknown): Promise<Installed[]> {
     const app = appOf(input);
     if (app === null || app.kind === "shell") return this.list();
+
+    let adapter: { css: string; js: string } | null = null;
+    if (app.adapter !== null && app.source === "catalogue") {
+      let base = this.cached?.base ?? "";
+      if (this.cached === null) {
+        const fetched = await this.catalogue(false);
+        base = fetched.base;
+      }
+      adapter = await this.fetchAdapter(app, base);
+    }
+
     const existing = this.apps.find((entry) => entry.id === app.id);
     const chosen = recordOf(choice);
     const granted = grantOf(stringsOf(chosen?.["granted"]), app.uses);
@@ -582,6 +643,11 @@ export class Store {
       addedAt: existing !== undefined ? existing.addedAt : now,
       updatedAt: now,
     };
+    if (adapter !== null) {
+      const folder = join(this.dir, "apps", app.id);
+      writeText(join(folder, "adapter.css"), adapter.css);
+      writeText(join(folder, "adapter.js"), adapter.js);
+    }
     if (existing !== undefined) {
       this.apps = this.apps.map((entry) => (entry.id === installed.id ? installed : entry));
     } else {
@@ -589,6 +655,20 @@ export class Store {
     }
     this.saveInstalled();
     return this.announce();
+  }
+
+  /** The installed app's phone layout, for the page to inject into its frame. */
+  appAdapter(id: string): AdapterCode {
+    const app = this.apps.find((entry) => entry.id === id);
+    if (app === undefined || app.adapter === null) {
+      return { css: "", js: "", runAt: "document-idle" };
+    }
+    const folder = join(this.dir, "apps", id);
+    return {
+      css: readText(join(folder, "adapter.css")),
+      js: readText(join(folder, "adapter.js")),
+      runAt: app.adapter.runAt,
+    };
   }
 
   /** Change what an installed app was allowed, its tile and its notifications. */
@@ -614,6 +694,7 @@ export class Store {
     if (app === undefined) return this.list();
     this.apps = this.apps.filter((entry) => entry.id !== id);
     this.saveInstalled();
+    rmSync(join(this.dir, "apps", id), { recursive: true, force: true });
     if (this.clearSiteData !== null && (app.kind === "site" || app.kind === "pwa")) {
       let origin = "";
       try {
@@ -708,10 +789,7 @@ export const storeService = (store: Store): Service =>
         const value: unknown = store.list();
         return Promise.resolve(value);
       }),
-      method("installApp", ["value", "value"], (args) => {
-        const value: unknown = store.installApp(args.value(0), args.value(1));
-        return Promise.resolve(value);
-      }),
+      asyncMethod("installApp", ["value", "value"], (args) => store.installApp(args.value(0), args.value(1))),
       method("updateInstalled", ["string", "value"], (args) => {
         const value: unknown = store.updateInstalled(args.str(0), args.value(1));
         return Promise.resolve(value);
@@ -720,6 +798,7 @@ export const storeService = (store: Store): Service =>
         const value: unknown = store.uninstallApp(args.str(0));
         return Promise.resolve(value);
       }),
+      method("appAdapter", ["string"], (args) => store.appAdapter(args.str(0))),
       asyncMethod("inspectSite", ["string"], (args) => store.inspectSite(args.str(0))),
     ],
     events: ["installed"],

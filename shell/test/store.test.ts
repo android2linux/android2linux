@@ -259,7 +259,7 @@ describe("store catalogue", () => {
       );
       const first = harness.store();
       const catalogue = await first.catalogue(false);
-      first.installApp(validApp({ id: "kept", name: "Kept" }), choiceOf());
+      await first.installApp(validApp({ id: "kept", name: "Kept" }), choiceOf());
 
       harness.failures.add(CATALOGUE_URL);
       const second = harness.store();
@@ -277,9 +277,9 @@ describe("store catalogue", () => {
 
 describe("store installApp", () => {
   it("adds a valid app, saves it, emits it and takes its times from the clock", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      const answer = store.installApp(validApp({ id: "fresh", name: "Fresh" }), choiceOf());
+      const answer = await store.installApp(validApp({ id: "fresh", name: "Fresh" }), choiceOf());
 
       assert.equal(answer.length, 1);
       assert.equal(answer[0]?.id, "fresh");
@@ -295,8 +295,8 @@ describe("store installApp", () => {
   });
 
   it("intersects granted with the app's uses", async () => {
-    await withStore((harness) => {
-      const answer = harness
+    await withStore(async (harness) => {
+      const answer = await harness
         .store()
         .installApp(
           validApp({ id: "grant", uses: ["notifications", "location"] }),
@@ -307,13 +307,13 @@ describe("store installApp", () => {
   });
 
   it("replaces the same id but keeps the first addedAt and moves updatedAt", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      const first = store.installApp(validApp({ id: "same", name: "First" }), choiceOf());
+      const first = await store.installApp(validApp({ id: "same", name: "First" }), choiceOf());
       const firstAddedAt = first[0]!.addedAt;
 
       harness.clock.advance(5000);
-      const replaced = store.installApp(
+      const replaced = await store.installApp(
         validApp({ id: "same", name: "Second" }),
         choiceOf({ start: false }),
       );
@@ -328,9 +328,10 @@ describe("store installApp", () => {
   });
 
   it("drops an invalid path from the icon and the adapter", async () => {
-    await withStore((harness) => {
-      const answer = harness.store().installApp(
+    await withStore(async (harness) => {
+      const answer = await harness.store().installApp(
         validApp({
+          source: "site",
           icon: { name: "", url: "", file: "../x", text: "", ink: false },
           adapter: { css: "../x", js: "ok.js", runAt: "whenever" },
         }),
@@ -344,9 +345,9 @@ describe("store installApp", () => {
   });
 
   it("refuses invalid apps and shell apps, leaving the list unchanged", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      store.installApp(validApp({ id: "keep", name: "Keep" }), choiceOf());
+      await store.installApp(validApp({ id: "keep", name: "Keep" }), choiceOf());
       const before = store.list();
       const savedBefore = readInstalled(harness);
       const emittedBefore = harness.emitted.length;
@@ -367,7 +368,7 @@ describe("store installApp", () => {
         validApp({ kind: "shell", entry: "" }),
       ];
       for (const input of invalid) {
-        const answer = store.installApp(input, choiceOf());
+        const answer = await store.installApp(input, choiceOf());
         assert.deepEqual(answer, before);
       }
 
@@ -376,13 +377,150 @@ describe("store installApp", () => {
       assert.equal(harness.emitted.length, emittedBefore, "a refused app is not announced");
     });
   });
+
+  it("fetches the adapter files from the catalogue base and saves their text", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
+      const store = harness.store();
+      await store.catalogue(false);
+      const app = validApp({
+        id: "whatsapp",
+        name: "WhatsApp",
+        adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-start" },
+      });
+      const cssUrl = BASE + "whatsapp/extension/adapter.css";
+      const jsUrl = BASE + "whatsapp/extension/adapter.js";
+      harness.bodies.set(cssUrl, "html { color: red; }");
+      harness.bodies.set(jsUrl, "console.log('adapter');");
+
+      const answer = await store.installApp(app, choiceOf());
+      assert.equal(answer[0]?.id, "whatsapp");
+      assert.deepEqual(harness.calls, [CATALOGUE_URL, cssUrl, jsUrl]);
+      assert.equal(readFileSync(join(harness.share, "apps", "whatsapp", "adapter.css"), "utf8"), "html { color: red; }");
+      assert.equal(readFileSync(join(harness.share, "apps", "whatsapp", "adapter.js"), "utf8"), "console.log('adapter');");
+      assert.deepEqual(store.appAdapter("whatsapp"), {
+        css: "html { color: red; }",
+        js: "console.log('adapter');",
+        runAt: "document-start",
+      });
+    });
+  });
+
+  it("fetches the catalogue first when there is no cached one, for its base", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
+      const cssUrl = BASE + "whatsapp/extension/adapter.css";
+      const jsUrl = BASE + "whatsapp/extension/adapter.js";
+      harness.bodies.set(cssUrl, "css");
+      harness.bodies.set(jsUrl, "js");
+      const store = harness.store();
+
+      await store.installApp(
+        validApp({
+          id: "whatsapp",
+          adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
+        }),
+        choiceOf(),
+      );
+      assert.deepEqual(harness.calls, [CATALOGUE_URL, cssUrl, jsUrl]);
+      assert.deepEqual(store.appAdapter("whatsapp"), { css: "css", js: "js", runAt: "document-idle" });
+    });
+  });
+
+  it("refuses the install when a layout file cannot be fetched, saving nothing", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
+      const store = harness.store();
+      await store.catalogue(false);
+      const app = validApp({
+        id: "whatsapp",
+        name: "WhatsApp",
+        adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
+      });
+      harness.bodies.set(BASE + "whatsapp/extension/adapter.css", "css");
+      harness.failures.add(BASE + "whatsapp/extension/adapter.js");
+
+      await assert.rejects(store.installApp(app, choiceOf()), /could not fetch WhatsApp's phone layout:/);
+      assert.deepEqual(store.list(), []);
+      assert.equal(existsSync(join(harness.share, "installed.json")), false);
+      assert.equal(existsSync(join(harness.share, "apps", "whatsapp")), false);
+      assert.deepEqual(harness.emitted, []);
+    });
+  });
+
+  it("fetches nothing for an app without an adapter", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "plain" })]));
+      const store = harness.store();
+      await store.catalogue(false);
+      await store.installApp(validApp({ id: "plain", adapter: null }), choiceOf());
+      assert.deepEqual(harness.calls, [CATALOGUE_URL]);
+      assert.equal(existsSync(join(harness.share, "apps", "plain")), false);
+      assert.deepEqual(store.appAdapter("plain"), { css: "", js: "", runAt: "document-idle" });
+    });
+  });
+
+  it("fetches nothing for a site the person added, even with an adapter field", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "someone" })]));
+      const store = harness.store();
+      await store.catalogue(false);
+      await store.installApp(
+        validApp({
+          id: "someone",
+          source: "site",
+          entry: "https://someone.example/",
+          adapter: { css: "a.css", js: "a.js", runAt: "document-idle" },
+        }),
+        choiceOf(),
+      );
+      assert.deepEqual(harness.calls, [CATALOGUE_URL]);
+      assert.equal(existsSync(join(harness.share, "apps", "someone")), false);
+      assert.deepEqual(store.appAdapter("someone"), { css: "", js: "", runAt: "document-idle" });
+    });
+  });
+
+  it("replaces the layout files on a reinstall", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
+      const store = harness.store();
+      await store.catalogue(false);
+      const app = validApp({
+        id: "whatsapp",
+        adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
+      });
+      const cssUrl = BASE + "whatsapp/extension/adapter.css";
+      const jsUrl = BASE + "whatsapp/extension/adapter.js";
+      harness.bodies.set(cssUrl, "first css");
+      harness.bodies.set(jsUrl, "first js");
+      await store.installApp(app, choiceOf());
+
+      harness.bodies.set(cssUrl, "second css");
+      harness.bodies.set(jsUrl, "second js");
+      await store.installApp(app, choiceOf());
+
+      assert.deepEqual(store.appAdapter("whatsapp"), {
+        css: "second css",
+        js: "second js",
+        runAt: "document-idle",
+      });
+      assert.deepEqual(harness.calls, [CATALOGUE_URL, cssUrl, jsUrl, cssUrl, jsUrl]);
+    });
+  });
+
+  it("answers the empty layout for an unknown id", async () => {
+    await withStore(async (harness) => {
+      const store = harness.store();
+      assert.deepEqual(store.appAdapter("missing"), { css: "", js: "", runAt: "document-idle" });
+    });
+  });
 });
 
 describe("store updateInstalled", () => {
   it("changes the grants, the tile and the notifications, keeping addedAt", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      const first = store.installApp(validApp({ id: "update" }), choiceOf());
+      const first = await store.installApp(validApp({ id: "update" }), choiceOf());
       harness.clock.advance(10000);
 
       const answer = store.updateInstalled(
@@ -400,9 +538,9 @@ describe("store updateInstalled", () => {
   });
 
   it("changes nothing for an unknown id", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      store.installApp(validApp({ id: "keep" }), choiceOf());
+      await store.installApp(validApp({ id: "keep" }), choiceOf());
       const before = store.list();
       const emittedBefore = harness.emitted.length;
       const answer = store.updateInstalled("missing", choiceOf());
@@ -415,9 +553,9 @@ describe("store updateInstalled", () => {
 
 describe("store uninstallApp", () => {
   it("removes the app, saves, emits and clears its origin", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
+      await store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
       const answer = store.uninstallApp("gone");
 
       assert.deepEqual(answer, []);
@@ -428,10 +566,33 @@ describe("store uninstallApp", () => {
     });
   });
 
-  it("does not clear anything for a light app", async () => {
-    await withStore((harness) => {
+  it("removes the app's saved layout folder, and a missing one is fine", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
       const store = harness.store();
-      store.installApp(validApp({ id: "light", kind: "light", entry: "bundle/" }), choiceOf());
+      await store.catalogue(false);
+      harness.bodies.set(BASE + "whatsapp/extension/adapter.css", "css");
+      harness.bodies.set(BASE + "whatsapp/extension/adapter.js", "js");
+      await store.installApp(
+        validApp({
+          id: "whatsapp",
+          adapter: { css: "extension/adapter.css", js: "extension/adapter.js", runAt: "document-idle" },
+        }),
+        choiceOf(),
+      );
+      assert.ok(existsSync(join(harness.share, "apps", "whatsapp")));
+
+      store.uninstallApp("whatsapp");
+      assert.equal(existsSync(join(harness.share, "apps", "whatsapp")), false);
+
+      assert.doesNotThrow(() => store.uninstallApp("whatsapp"));
+    });
+  });
+
+  it("does not clear anything for a light app", async () => {
+    await withStore(async (harness) => {
+      const store = harness.store();
+      await store.installApp(validApp({ id: "light", kind: "light", entry: "bundle/" }), choiceOf());
       const answer = store.uninstallApp("light");
       assert.deepEqual(answer, []);
       assert.deepEqual(harness.cleared, []);
@@ -446,7 +607,7 @@ describe("store uninstallApp", () => {
           throw new Error("the cleaner failed");
         },
       });
-      store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
+      await store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
 
       let answer: Installed[] = [];
       assert.doesNotThrow(() => {
@@ -459,9 +620,9 @@ describe("store uninstallApp", () => {
   });
 
   it("changes nothing for an unknown id and does not clear anything", async () => {
-    await withStore((harness) => {
+    await withStore(async (harness) => {
       const store = harness.store();
-      store.installApp(validApp({ id: "keep" }), choiceOf());
+      await store.installApp(validApp({ id: "keep" }), choiceOf());
       const before = store.list();
       const emittedBefore = harness.emitted.length;
       const answer = store.uninstallApp("missing");
@@ -654,7 +815,7 @@ describe("store service", () => {
       assert.equal(service.name, "store");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "inspectSite"],
+        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "inspectSite"],
       );
       assert.deepEqual(service.events, ["installed"]);
 
@@ -663,6 +824,9 @@ describe("store service", () => {
 
       const installed = (await service.methods[2]!.invoke(new Args([validApp({ id: "via" }), choiceOf()]))) as Installed[];
       assert.equal(installed[0]?.id, "via");
+
+      const adapter = (await service.methods[5]!.invoke(new Args(["via"]))) as { css: string; js: string; runAt: string };
+      assert.deepEqual(adapter, { css: "", js: "", runAt: "document-idle" });
     });
   });
 });

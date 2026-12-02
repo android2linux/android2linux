@@ -1168,6 +1168,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("installApp", (args: unknown[]) => Promise.resolve(installApp(args[0], args[1])));
   app.handle("updateInstalled", (args: unknown[]) => Promise.resolve(updateInstalled(str(args, 0), args[1])));
   app.handle("uninstallApp", (args: unknown[]) => Promise.resolve(uninstallApp(str(args, 0))));
+  app.handle("appAdapter", () => Promise.resolve({ css: "", js: "", runAt: "document-idle" })); // The demo carries no adapter code.
   app.handle("inspectSite", (args: unknown[]) => Promise.resolve(inspectSite(str(args, 0))));
 
   // The demo has no terminal, security or session controls, and nothing to snooze: answer "not
