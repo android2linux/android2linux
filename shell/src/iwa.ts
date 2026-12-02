@@ -1,15 +1,118 @@
 /**
  * @file Serve the shell as an Isolated Web App: its page and light's client at the root of a
  * loopback origin, where Chromium's developer-mode installer looks for the manifest at
- * `/.well-known/manifest.webmanifest`. Only GET and HEAD from `127.0.0.1` are answered.
+ * `/.well-known/manifest.webmanifest`. Also serve each installed Light app's bundle on
+ * `<id>.apps.localhost`. Only GET and HEAD are answered.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { App, bytes, stream, text, type Context, type Reply } from "@lightstart/server";
+import { mimeOf, extensionOf } from "@lightstart/server/mime";
 import { serve, type NodeServer } from "@lightstart/server/node";
 import { Static } from "@lightstart/server/static";
 import { BOUNDARY, type Camera } from "./camera.ts";
 import type { Music } from "./music.ts";
+
+/** What an app host needs to serve an installed Light app's bundle. */
+export interface LightApps {
+  /** The state folder where `apps/<id>/<version>/` and `apps/<id>/current` live. */
+  dir: string;
+  /** Whether `id` names an installed Light app with a current version on disk. */
+  installed: (id: string) => boolean;
+}
+
+let lightApps: LightApps | null = null;
+
+/** Give the loopback server the Store's app folder and lookup, wired from backend.ts. */
+export const setLightApps = (apps: LightApps | null): void => {
+  lightApps = apps;
+};
+
+const APP_HOST = /^[a-z0-9-]{1,40}$/;
+
+/** The id in `Host: <id>.apps.localhost:<port>`, or "" for any other host. */
+const appIdOf = (host: string, port: number): string => {
+  const suffix = ".apps.localhost:" + String(port);
+  if (!host.endsWith(suffix)) return "";
+  const id = host.slice(0, host.length - suffix.length);
+  return APP_HOST.test(id) ? id : "";
+};
+
+/** A path inside a bundle: no leading "/", no empty, "." or ".." segment, no "\\" or NUL. */
+const bundlePathOf = (path: string): string | null => {
+  if (path.length === 0 || path.includes("\0") || path.includes("\\") || path.startsWith("/")) return null;
+  for (const part of path.split("/")) {
+    if (part.length === 0 || part === "." || part === "..") return null;
+  }
+  return path;
+};
+
+const isFile = (path: string): boolean => {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+};
+
+/** The file's real path is inside the folder's real path (symlinks resolved). */
+const inside = (folder: string, file: string): boolean => {
+  try {
+    const root = realpathSync(folder);
+    const real = realpathSync(file);
+    return real === root || real.startsWith(root + "/");
+  } catch {
+    return false;
+  }
+};
+
+const readTextFile = (path: string): string => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+};
+
+/** One file of an installed Light app, or a 404; `/` is index.html and a route without an extension is too. */
+const appFile = (c: Context, id: string, apps: LightApps): Reply => {
+  if (!apps.installed(id)) return text("not found", 404);
+  const root = join(apps.dir, "apps", id);
+  const version = readTextFile(join(root, "current")).trim();
+  if (bundlePathOf(version) === null) return text("not found", 404);
+  const folder = join(root, version);
+
+  let path = c.path;
+  if (path === "/") {
+    path = "index.html";
+  } else {
+    try {
+      path = decodeURIComponent(path.slice(1));
+    } catch {
+      return text("not found", 404);
+    }
+  }
+  const relative = bundlePathOf(path);
+  if (relative === null) return text("not found", 404);
+
+  let file = join(folder, relative);
+  if (!isFile(file)) {
+    if (extensionOf(relative) !== "") return text("not found", 404);
+    file = join(folder, "index.html");
+    if (!isFile(file)) return text("not found", 404);
+  }
+  if (!inside(folder, file)) return text("not found", 404);
+
+  let body: Buffer;
+  try {
+    body = readFileSync(file);
+  } catch {
+    return text("not found", 404);
+  }
+  return bytes(new Uint8Array(body), mimeOf(file))
+    .header("cache-control", "no-cache")
+    .header("x-content-type-options", "nosniff");
+};
 
 /** The handle `createIwaServer` answers: the origin to install from and a way to stop. */
 export class IwaServer {
@@ -113,25 +216,29 @@ const track = async (c: Context, music: Music): Promise<Reply> => {
     .header("cache-control", "no-store");
 };
 
-export const createIwaServer = (webDir: string, lightDir: string, port: number, listening: (server: IwaServer) => void, camera?: Camera, music?: Music): IwaServer => {
+export const createIwaServer = (webDir: string, lightDir: string, port: number, listening: (server: IwaServer) => void, camera?: Camera, music?: Music, apps?: LightApps): IwaServer => {
   const manifest = (): Reply => {
     const file = join(webDir, "manifest.webmanifest");
     if (!existsSync(file)) return text("not found", 404);
     const body = new Uint8Array(readFileSync(file));
     return bytes(body, "application/manifest+json; charset=utf-8").header("cache-control", "no-store");
   };
+  const handle = new IwaServer();
   const app = new App()
     .onRequest((c) => {
       const host = c.header("host") ?? "";
-      if ((c.method !== "GET" && c.method !== "HEAD") || !host.startsWith("127.0.0.1:")) return text("not found", 404);
-      return null;
+      if (c.method !== "GET" && c.method !== "HEAD") return text("not found", 404);
+      if (host.startsWith("127.0.0.1:")) return null;
+      const id = appIdOf(host, handle.port);
+      const served = apps !== undefined ? apps : lightApps;
+      if (id.length > 0 && served !== null) return appFile(c, id, served);
+      return text("not found", 404);
     })
     .get("/.well-known/manifest.webmanifest", manifest)
     .get("/camera/stream", (c) => (camera !== undefined ? viewfinder(c, camera) : text("not found", 404)))
     .get("/music/:id", (c) => (music !== undefined ? track(c, music) : text("not found", 404)))
     .plugin(new Static({ root: lightDir, prefix: "/light", cacheControl: "no-store" }))
     .plugin(new Static({ root: webDir, prefix: "", cacheControl: "no-store" }));
-  const handle = new IwaServer();
   // The developer-mode install remembers the origin it came from: a port that changed between
   // boots would leave the installed app pointing at nothing, so it is fixed (0 picks one).
   serve(app, { port, host: "127.0.0.1" }).then(

@@ -21,6 +21,7 @@ import { Contacts } from "./src/contacts.ts";
 import { Calls } from "./src/calls.ts";
 import { Tasks } from "./src/tasks.ts";
 import { Store } from "./src/store.ts";
+import { setLightApps } from "./src/iwa.ts";
 import { watchScreen } from "./src/session.ts";
 import { Auth } from "./src/auth.ts";
 import { Me } from "./src/me.ts";
@@ -101,9 +102,11 @@ const tasks = new Tasks({
 const store = new Store({
   dir: stateDir,
   cache: join(homedir(), ".cache", "carlos", "catalogue.json"),
+  port: iwaPort,
   emitInstalled: (apps) => route("store", "installed", apps),
   clearSiteData: (origin) => app.clearSiteData(origin),
 });
+setLightApps({ dir: stateDir, installed: (id) => store.isLightApp(id) });
 
 // The development environment's agent: over cloud-hypervisor's vsock in a VM, or its own socket
 // in the container (nixos/devvm.nix).

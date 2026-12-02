@@ -4,7 +4,7 @@
  * list lives in ~/.local/share, each written atomically. Every outside reach (the fetch, the
  * clock, the site-data cleaner) is a field, so tests run it against fakes.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -27,6 +27,10 @@ export const CATALOGUE_URL = "https://raw.githubusercontent.com/trycarlos/carlos
 const HOUR = 60 * 60 * 1000;
 const PAGE_LIMIT = 2 * 1024 * 1024;
 const MANIFEST_LIMIT = 256 * 1024;
+/** A Light bundle's limits: files.json and every file fetched from it. */
+const FILE_LIMIT = 5 * 1024 * 1024;
+const TOTAL_LIMIT = 30 * 1024 * 1024;
+const FILE_COUNT_LIMIT = 500;
 const ID = /^[a-z0-9-]{1,40}$/;
 const COLOR = /^#[0-9a-f]{6}$/;
 const KINDS = new Set(["shell", "site", "pwa", "light"]);
@@ -36,12 +40,18 @@ const USE = /^[a-z]+(:[a-z*-]+)?$/;
 /** Fetch a text body over HTTPS, following redirects and refusing anything longer than `limit` bytes. */
 export type FetchText = (url: string, limit: number) => Promise<string>;
 
+/** Fetch a binary body over HTTPS, refusing a non-HTTPS URL and anything longer than `limit` bytes. */
+export type FetchBytes = (url: string, limit: number) => Promise<Buffer>;
+
 export interface StoreOptions {
   /** The directory the installed list (`installed.json`) lives in. */
   dir: string;
   /** The catalogue cache file; defaults to ~/.cache/carlos/catalogue.json. */
   cache?: string;
   fetchText?: FetchText;
+  fetchBytes?: FetchBytes;
+  /** The loopback server's port, for appOrigin; 8471 by default. */
+  port?: number;
   clock?: () => number;
   emitInstalled?: (apps: Installed[]) => void;
   /** Clear a site's stored data; failures are logged, not thrown. */
@@ -111,6 +121,47 @@ const relativeOf = (value: unknown): string | null => {
   if (text.startsWith("/") || text.includes("\\")) return null;
   if (text.split("/").includes("..")) return null;
   return text;
+};
+
+/** A path inside a Light bundle's folder: relative, "/"-separated, no "." or ".." segment. */
+const bundlePathOf = (value: unknown): string | null => {
+  const text = textOf(value);
+  if (text.length === 0 || text.length > 200) return null;
+  if (text.includes("\0") || text.includes("\\") || text.startsWith("/")) return null;
+  for (const part of text.split("/")) {
+    if (part.length === 0 || part === "." || part === "..") return null;
+  }
+  return text;
+};
+
+interface BundleFile {
+  path: string;
+  size: number;
+}
+
+/** A bundle's files.json, checked against the record's version and the caps; null when invalid. */
+const bundleFilesOf = (value: unknown, version: string): BundleFile[] | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  if (textOf(item["version"]) !== version) return null;
+  const raw = item["files"];
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > FILE_COUNT_LIMIT) return null;
+  const files: BundleFile[] = [];
+  let total = 0;
+  let index = false;
+  for (const entry of raw as unknown[]) {
+    const file = recordOf(entry);
+    if (file === null) return null;
+    const path = bundlePathOf(file["path"]);
+    if (path === null) return null;
+    const size = finiteOf(file["size"]);
+    if (size === null || !Number.isInteger(size) || size < 0 || size > FILE_LIMIT) return null;
+    total += size;
+    if (total > TOTAL_LIMIT) return null;
+    if (path === "index.html") index = true;
+    files.push({ path, size });
+  }
+  return index ? files : null;
 };
 
 const httpsOrEmpty = (value: unknown): string => {
@@ -498,10 +549,23 @@ const defaultFetchText: FetchText = (url, limit) =>
     request(url, 0);
   });
 
+const defaultFetchBytes: FetchBytes = async (url, limit) => {
+  if (!isHttps(url)) throw new Error(url + " is not an HTTPS address");
+  const response = await fetch(url, { headers: { "user-agent": "carlos-shell" } });
+  if (!response.ok) throw new Error("HTTP " + String(response.status));
+  const body = await response.arrayBuffer();
+  if (body.byteLength > limit) {
+    throw new Error("the answer is larger than " + String(limit) + " bytes");
+  }
+  return Buffer.from(body);
+};
+
 export class Store {
   dir: string;
   cacheFile: string;
   fetchText: FetchText;
+  fetchBytes: FetchBytes;
+  port: number;
   clock: () => number;
   private emitInstalled: ((apps: Installed[]) => void) | null;
   private clearSiteData: ((origin: string) => Promise<void>) | null;
@@ -512,6 +576,8 @@ export class Store {
     this.dir = options.dir;
     this.cacheFile = options.cache ?? join(homedir(), ".cache", "carlos", "catalogue.json");
     this.fetchText = options.fetchText ?? defaultFetchText;
+    this.fetchBytes = options.fetchBytes ?? defaultFetchBytes;
+    this.port = options.port ?? 8471;
     this.clock = options.clock ?? (() => Date.now());
     this.emitInstalled = options.emitInstalled ?? null;
     this.clearSiteData = options.clearSiteData ?? null;
@@ -675,10 +741,97 @@ export class Store {
     return { css, js };
   }
 
+  /** Fetch and validate a Light bundle's files.json from its catalogue folder. */
+  private async bundleFiles(root: string, version: string): Promise<BundleFile[]> {
+    const text = await this.fetchText(root + "files.json", MANIFEST_LIMIT);
+    let value: unknown = null;
+    try {
+      value = JSON.parse(text) as unknown;
+    } catch {
+      throw new Error("files.json is not JSON");
+    }
+    const files = bundleFilesOf(value, version);
+    if (files === null) throw new Error("files.json is invalid");
+    return files;
+  }
+
+  /** Keep the current version and the one before it; remove any older version's folder. */
+  private keepTwoVersions(appRoot: string, current: string, previous: string): void {
+    let names: string[];
+    try {
+      names = readdirSync(appRoot);
+    } catch {
+      return;
+    }
+    for (const name of names) {
+      if (name === current || (previous.length > 0 && name === previous)) continue;
+      const path = join(appRoot, name);
+      let folder = false;
+      try {
+        folder = statSync(path).isDirectory();
+      } catch {
+        folder = false;
+      }
+      if (!folder) continue;
+      try {
+        rmSync(path, { recursive: true, force: true });
+      } catch {
+        // An old version left behind is harmless.
+      }
+    }
+  }
+
+  /**
+   * Fetch every file of a Light bundle, then write it under apps/<id>/<version>/ and only then
+   * move current to the new version. A failed fetch or an invalid files.json throws before
+   * anything on disk changes.
+   */
+  private async installLight(app: App): Promise<void> {
+    let base = this.cached?.base ?? "";
+    if (this.cached === null) {
+      const fetched = await this.catalogue(false);
+      base = fetched.base;
+    }
+    const folder = base + app.id + "/" + app.entry;
+    const root = folder.endsWith("/") ? folder : folder + "/";
+
+    let files: BundleFile[];
+    try {
+      files = await this.bundleFiles(root, app.version);
+    } catch (error) {
+      throw new Error("could not fetch " + app.name + ": " + messageOf(error));
+    }
+
+    const bodies: Buffer[] = [];
+    for (const file of files) {
+      try {
+        bodies.push(await this.fetchBytes(root + file.path, FILE_LIMIT));
+      } catch (error) {
+        throw new Error("could not fetch " + app.name + ": " + messageOf(error));
+      }
+    }
+
+    const appRoot = join(this.dir, "apps", app.id);
+    const previous = readText(join(appRoot, "current")).trim();
+    const versionDir = join(appRoot, app.version);
+    rmSync(versionDir, { recursive: true, force: true });
+    for (let i = 0; i < files.length; i++) {
+      const target = join(versionDir, files[i]!.path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, bodies[i]!);
+    }
+    writeText(join(appRoot, "current"), app.version);
+    this.keepTwoVersions(appRoot, app.version, previous);
+  }
+
   /** Add an app or replace the one with its id; an invalid app, or a shell app, is refused unchanged. */
   async installApp(input: unknown, choice: unknown): Promise<Installed[]> {
     const app = appOf(input);
     if (app === null || app.kind === "shell") return this.list();
+    if (app.kind === "light") {
+      if (app.source !== "catalogue" || bundlePathOf(app.version) === null) return this.list();
+      await this.installLight(app);
+    }
 
     let adapter: { css: string; js: string } | null = null;
     if (app.adapter !== null && app.source === "catalogue") {
@@ -728,6 +881,19 @@ export class Store {
       js: readText(join(folder, "adapter.js")),
       runAt: app.adapter.runAt,
     };
+  }
+
+  /** Whether an installed app of kind "light" has a current version on disk. */
+  isLightApp(id: string): boolean {
+    const app = this.apps.find((entry) => entry.id === id);
+    if (app === undefined || app.kind !== "light") return false;
+    return readText(join(this.dir, "apps", id, "current")).trim().length > 0;
+  }
+
+  /** Where an installed Light app is served, for the page to open in its frame; "" when it is not one. */
+  appOrigin(id: string): string {
+    if (!this.isLightApp(id)) return "";
+    return "http://" + id + ".apps.localhost:" + String(this.port) + "/";
   }
 
   /** Change what an installed app was allowed, its tile and its notifications. */
@@ -858,6 +1024,7 @@ export const storeService = (store: Store): Service =>
         return Promise.resolve(value);
       }),
       method("appAdapter", ["string"], (args) => store.appAdapter(args.str(0))),
+      method("appOrigin", ["string"], (args) => store.appOrigin(args.str(0))),
       asyncMethod("inspectSite", ["string"], (args) => store.inspectSite(args.str(0))),
     ],
     events: ["installed"],

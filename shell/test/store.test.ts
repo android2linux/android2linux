@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { CATALOGUE_URL, Store, storeService } from "../src/store.ts";
-import type { FetchText, StoreOptions } from "../src/store.ts";
+import type { FetchBytes, FetchText, StoreOptions } from "../src/store.ts";
 import { Args } from "../host/service.ts";
 import type { App, Catalogue, Installed } from "../contract.ts";
 
@@ -23,6 +23,7 @@ interface Harness {
   share: string;
   cache: string;
   bodies: Map<string, string>;
+  bytes: Map<string, Buffer>;
   failures: Set<string>;
   calls: string[];
   clock: Clock;
@@ -35,6 +36,7 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
   const root = mkdtempSync(join(tmpdir(), "carlos-store-"));
   try {
     const bodies = new Map<string, string>();
+    const bytes = new Map<string, Buffer>();
     const failures = new Set<string>();
     const calls: string[] = [];
     const fetchText: FetchText = async (url, _limit) => {
@@ -43,6 +45,15 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
       const body = bodies.get(url);
       if (body === undefined) throw new Error("no fake body for " + url);
       return body;
+    };
+    const fetchBytes: FetchBytes = async (url, _limit) => {
+      calls.push(url);
+      if (failures.has(url)) throw new Error("the fake could not fetch " + url);
+      const body = bytes.get(url);
+      if (body !== undefined) return Buffer.from(body);
+      const text = bodies.get(url);
+      if (text !== undefined) return Buffer.from(text, "utf8");
+      throw new Error("no fake bytes for " + url);
     };
     let time = START;
     const clock: Clock = {
@@ -62,6 +73,7 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
       dir: share,
       cache,
       fetchText,
+      fetchBytes,
       clock: clock.now,
       emitInstalled: (apps) => {
         emitted.push(apps);
@@ -75,6 +87,7 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
       share,
       cache,
       bodies,
+      bytes,
       failures,
       calls,
       clock,
@@ -90,6 +103,42 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
 
 const catalogueBody = (apps: unknown[], base = BASE, defaults: unknown[] = []): string =>
   JSON.stringify({ base, apps, defaults });
+
+const lightRecord = (overrides: Record<string, unknown> = {}): Record<string, unknown> =>
+  validApp({
+    id: "notes",
+    kind: "light",
+    name: "Notes",
+    entry: "bundle/",
+    version: "1.0.0",
+    source: "catalogue",
+    adapter: null,
+    ...overrides,
+  });
+
+const filesJson = (version: string, files: Array<{ path: string; size: number }>): string =>
+  JSON.stringify({ version, files });
+
+const bundleUrl = (id: string, path: string): string => BASE + id + "/bundle/" + path;
+
+interface BundleFileSeed {
+  path: string;
+  body: Buffer | string;
+}
+
+const setBundle = (harness: Harness, id: string, version: string, files: BundleFileSeed[]): void => {
+  const entries = files.map((file) => ({
+    path: file.path,
+    size: typeof file.body === "string" ? Buffer.byteLength(file.body) : file.body.length,
+  }));
+  harness.bodies.set(bundleUrl(id, "files.json"), filesJson(version, entries));
+  for (const file of files) {
+    harness.bytes.set(
+      bundleUrl(id, file.path),
+      typeof file.body === "string" ? Buffer.from(file.body, "utf8") : Buffer.from(file.body),
+    );
+  }
+};
 
 const validApp = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   id: "example",
@@ -628,6 +677,150 @@ describe("store installApp", () => {
   });
 });
 
+describe("store Light apps", () => {
+  it("installs a bundle from the catalogue, writing every file and current", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
+      const store = harness.store();
+      await store.catalogue(false);
+
+      const logo = Buffer.from([0, 1, 2, 255, 128]);
+      setBundle(harness, "notes", "1.0.0", [
+        { path: "index.html", body: "<h1>Notes</h1>" },
+        { path: "assets/app.js", body: "console.log('notes');" },
+        { path: "assets/logo.png", body: logo },
+      ]);
+
+      const answer = await store.installApp(lightRecord(), choiceOf());
+      assert.equal(answer.length, 1);
+      assert.equal(answer[0]?.kind, "light");
+      assert.equal(answer[0]?.entry, "bundle/");
+      assert.equal(answer[0]?.version, "1.0.0");
+
+      const root = join(harness.share, "apps", "notes");
+      assert.equal(readFileSync(join(root, "current"), "utf8"), "1.0.0");
+      assert.equal(readFileSync(join(root, "1.0.0", "index.html"), "utf8"), "<h1>Notes</h1>");
+      assert.equal(readFileSync(join(root, "1.0.0", "assets", "app.js"), "utf8"), "console.log('notes');");
+      assert.deepEqual(readFileSync(join(root, "1.0.0", "assets", "logo.png")), logo);
+      assert.deepEqual(harness.calls, [
+        CATALOGUE_URL,
+        bundleUrl("notes", "files.json"),
+        bundleUrl("notes", "index.html"),
+        bundleUrl("notes", "assets/app.js"),
+        bundleUrl("notes", "assets/logo.png"),
+      ]);
+    });
+  });
+
+  it("refuses a files.json invalid in each way, changing nothing", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
+      const store = harness.store();
+      await store.catalogue(false);
+
+      const tooMany = Array.from({ length: 501 }, (_all, index) => ({ path: "f" + String(index) + ".txt", size: 1 }));
+      const invalid: unknown[] = [
+        { version: "2.0.0", files: [{ path: "index.html", size: 1 }] },
+        { version: "1.0.0", files: [{ path: "../x", size: 1 }, { path: "index.html", size: 1 }] },
+        { version: "1.0.0", files: tooMany },
+        { version: "1.0.0", files: [{ path: "index.html", size: 5 * 1024 * 1024 + 1 }] },
+        { version: "1.0.0", files: [{ path: "app.js", size: 1 }] },
+      ];
+      for (const bundle of invalid) {
+        harness.bodies.set(bundleUrl("notes", "files.json"), JSON.stringify(bundle));
+        await assert.rejects(
+          store.installApp(lightRecord(), choiceOf()),
+          /could not fetch Notes:/,
+        );
+        assert.deepEqual(store.list(), []);
+        assert.equal(existsSync(join(harness.share, "apps", "notes")), false);
+        assert.equal(existsSync(join(harness.share, "installed.json")), false);
+      }
+    });
+  });
+
+  it("keeps the previous version and current when a file fetch fails", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
+      const store = harness.store();
+      await store.catalogue(false);
+
+      setBundle(harness, "notes", "1.0.0", [{ path: "index.html", body: "first" }]);
+      await store.installApp(lightRecord({ version: "1.0.0" }), choiceOf());
+      const before = store.list();
+
+      harness.bodies.set(
+        bundleUrl("notes", "files.json"),
+        filesJson("2.0.0", [
+          { path: "index.html", size: 6 },
+          { path: "app.js", size: 1 },
+        ]),
+      );
+      harness.bytes.set(bundleUrl("notes", "index.html"), Buffer.from("second"));
+      harness.failures.add(bundleUrl("notes", "app.js"));
+
+      await assert.rejects(
+        store.installApp(lightRecord({ version: "2.0.0" }), choiceOf()),
+        /could not fetch Notes:/,
+      );
+      assert.deepEqual(store.list(), before);
+      const root = join(harness.share, "apps", "notes");
+      assert.equal(readFileSync(join(root, "current"), "utf8"), "1.0.0");
+      assert.equal(readFileSync(join(root, "1.0.0", "index.html"), "utf8"), "first");
+      assert.equal(existsSync(join(root, "2.0.0")), false);
+    });
+  });
+
+  it("keeps the current version and the one before it when a new one arrives", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
+      const store = harness.store();
+      await store.catalogue(false);
+      const root = join(harness.share, "apps", "notes");
+
+      for (const version of ["0.9.0", "1.0.0", "1.1.0"]) {
+        setBundle(harness, "notes", version, [{ path: "index.html", body: version }]);
+        await store.installApp(lightRecord({ version }), choiceOf());
+      }
+
+      assert.equal(readFileSync(join(root, "current"), "utf8"), "1.1.0");
+      assert.deepEqual(readdirSync(root).sort(), ["1.0.0", "1.1.0", "current"]);
+      assert.equal(readFileSync(join(root, "1.0.0", "index.html"), "utf8"), "1.0.0");
+      assert.equal(readFileSync(join(root, "1.1.0", "index.html"), "utf8"), "1.1.0");
+    });
+  });
+
+  it("refuses a light app that did not come from the catalogue", async () => {
+    await withStore(async (harness) => {
+      const store = harness.store();
+      const answer = await store.installApp(
+        lightRecord({ id: "local", source: "site" }),
+        choiceOf(),
+      );
+      assert.deepEqual(answer, []);
+      assert.deepEqual(harness.calls, []);
+      assert.equal(existsSync(join(harness.share, "apps", "local")), false);
+    });
+  });
+
+  it("answers appOrigin for a light app, a site and an unknown id", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
+      const store = harness.store({ port: 4567 });
+      await store.catalogue(false);
+      setBundle(harness, "notes", "1.0.0", [{ path: "index.html", body: "hi" }]);
+      await store.installApp(lightRecord(), choiceOf());
+      await store.installApp(validApp({ id: "site", name: "Site", entry: "https://site.example/" }), choiceOf());
+
+      assert.equal(store.appOrigin("notes"), "http://notes.apps.localhost:4567/");
+      assert.equal(store.appOrigin("site"), "");
+      assert.equal(store.appOrigin("missing"), "");
+      assert.equal(store.isLightApp("notes"), true);
+      assert.equal(store.isLightApp("site"), false);
+    });
+  });
+});
+
 describe("store updateInstalled", () => {
   it("changes the grants, the tile and the notifications, keeping addedAt", async () => {
     await withStore(async (harness) => {
@@ -701,13 +894,19 @@ describe("store uninstallApp", () => {
     });
   });
 
-  it("does not clear anything for a light app", async () => {
+  it("does not clear anything for a light app, and removes its bundle folder", async () => {
     await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord({ id: "light", name: "Light" })]));
       const store = harness.store();
-      await store.installApp(validApp({ id: "light", kind: "light", entry: "bundle/" }), choiceOf());
+      await store.catalogue(false);
+      setBundle(harness, "light", "1.0.0", [{ path: "index.html", body: "hi" }]);
+      await store.installApp(lightRecord({ id: "light", name: "Light" }), choiceOf());
+      assert.ok(existsSync(join(harness.share, "apps", "light")));
+
       const answer = store.uninstallApp("light");
       assert.deepEqual(answer, []);
       assert.deepEqual(harness.cleared, []);
+      assert.equal(existsSync(join(harness.share, "apps", "light")), false);
     });
   });
 
@@ -927,7 +1126,7 @@ describe("store service", () => {
       assert.equal(service.name, "store");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "inspectSite"],
+        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "inspectSite"],
       );
       assert.deepEqual(service.events, ["installed"]);
 
@@ -939,6 +1138,9 @@ describe("store service", () => {
 
       const adapter = (await service.methods[5]!.invoke(new Args(["via"]))) as { css: string; js: string; runAt: string };
       assert.deepEqual(adapter, { css: "", js: "", runAt: "document-idle" });
+
+      const origin = (await service.methods[6]!.invoke(new Args(["via"]))) as string;
+      assert.equal(origin, "");
     });
   });
 });

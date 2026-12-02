@@ -122,6 +122,8 @@ export interface Api {
   uninstallApp(id: string): Installed[];
   /** The installed app's phone layout, for the page to inject into its frame. */
   appAdapter(id: string): AdapterCode;
+  /** Where an installed Light app is served, for the page to open in its frame; "" when it is not one */
+  appOrigin(id: string): string;
   /** What "Add a site" learns from a page: kind "pwa" when it has a web manifest, "site" otherwise. */
   inspectSite(url: string): App;
   /** Turn the screen off or on (the power key, idle); false without a sway session. */
