@@ -41,7 +41,7 @@ carlOS is experimental: try it in your browser or a virtual machine first, and p
 
 `sudo apk add carlos-phone-screen` (or `del`) switches a VM between the phone's and the desktop's layout, at the next login. Images for Apple Silicon Macs (UTM) are coming.
 
-**On a phone that already runs postmarketOS.** Three commands turn it into carlOS, from carlOS's own signed repository, [packages.trycarlos.dev](https://packages.trycarlos.dev); `apk upgrade` keeps it current:
+**On a computer or phone that already runs Alpine Linux or postmarketOS.** Three commands turn it into carlOS, from carlOS's own signed repository, [packages.trycarlos.dev](https://packages.trycarlos.dev); `apk upgrade` keeps it current:
 
 ```sh
 sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
@@ -49,7 +49,7 @@ echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)
 sudo apk add carlos carlos-autologin
 ```
 
-`carlos-autologin` starts the phone straight in carlOS; without it, carlOS is a choice on the login screen. `carlos-bootsplash` adds carlOS's boot splash. `sudo apk del carlos carlos-autologin` takes it all away again. From postmarketOS v26.06, on aarch64 phones.
+Then restart: `carlos-autologin` starts the device straight in carlOS; without it, carlOS is a choice on the login screen. `carlos-bootsplash` adds carlOS's boot splash. `sudo apk del carlos carlos-autologin` takes it all away again. From Alpine Linux 3.24 with OpenRC (aarch64, x86_64; where Alpine has `doas` rather than `sudo`, use `doas`) or postmarketOS v26.06 (aarch64 phones).
 
 **A fresh install.** Ready-made images for supported phones, starting with the Xiaomi Redmi Note 9 Pro Max, and an installer at trycarlos.dev/install that flashes them from the browser, are coming. Today it takes Linux first ([Getting started](#getting-started)), then carlOS as above.
 

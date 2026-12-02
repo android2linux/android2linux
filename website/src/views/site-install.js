@@ -1,6 +1,6 @@
 /**
  * @file The Install page: the four ways to carlOS (in the browser, in a virtual machine, on a phone
- * that already runs postmarketOS, and a fresh install), each saying what works today and what is
+ * or computer that already runs Alpine Linux or postmarketOS, and a fresh install), each saying what works today and what is
  * coming. The web installer will take the last one's place.
  */
 import View from "@lightstart/light";
@@ -34,9 +34,9 @@ class SiteInstall extends View {
           </div>
         </section>
         <section class="chapter">
-          <div><div class="eyebrow"><b>3</b>From postmarketOS</div><h2>A phone that<br><strong>runs Linux already.</strong></h2></div>
+          <div><div class="eyebrow"><b>3</b>From Alpine or postmarketOS</div><h2>A device that<br><strong>runs Linux already.</strong></h2></div>
           <div>
-            <p>A phone that runs <a href="https://postmarketos.org">postmarketOS</a> v26.06 becomes carlOS with three commands, from carlOS's own signed repository; <code>apk upgrade</code> keeps it current.</p>
+            <p>A computer with <a href="https://alpinelinux.org">Alpine Linux</a> 3.24 or a phone with <a href="https://postmarketos.org">postmarketOS</a> v26.06 becomes carlOS with three commands, from carlOS's own signed repository, and a restart; <code>apk upgrade</code> keeps it current. On Alpine, use <code>doas</code> where it says <code>sudo</code>.</p>
             <pre><code>sudo wget -O /etc/apk/keys/carlos-packages.rsa.pub https://packages.trycarlos.dev/carlos-packages.rsa.pub
 echo https://packages.trycarlos.dev/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/carlos | sudo tee -a /etc/apk/repositories
 sudo apk add carlos carlos-autologin</code></pre>
