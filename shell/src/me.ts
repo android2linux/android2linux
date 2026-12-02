@@ -3,10 +3,13 @@
  * `~/.face` (else `~/.face.icon`). The home, the user and the passwd reader are fields, so tests
  * run it against fakes and the page sees a picture only when one really exists.
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import type { Me as MeInfo, MeInput } from "../contract.ts";
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
 /** The largest picture the page takes, in bytes. */
 const MAX_PICTURE = 2 * 1024 * 1024;
@@ -58,17 +61,12 @@ export class Me {
 
   /** What setup last saved, or null before it has run. */
   saved(): MeInfo | null {
-    try {
-      const value: unknown = JSON.parse(readFileSync(join(this.stateDir, "me.json"), "utf8"));
-      if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-      const record = value as Record<string, unknown>;
-      return {
-        name: typeof record["name"] === "string" ? record["name"] : "",
-        picture: typeof record["picture"] === "string" && record["picture"].length > 0 ? record["picture"] : null,
-      };
-    } catch {
-      return null;
-    }
+    const record = recordOf(readJson(join(this.stateDir, "me.json")));
+    if (record === null) return null;
+    return {
+      name: typeof record["name"] === "string" ? record["name"] : "",
+      picture: typeof record["picture"] === "string" && record["picture"].length > 0 ? record["picture"] : null,
+    };
   }
 
   /** The GECOS field's first part, or the username with its first letter set large. */
@@ -123,8 +121,7 @@ export class Me {
   setMe(input: MeInput): MeInfo {
     const name = typeof input?.name === "string" ? input.name.trim() : "";
     const picture = typeof input?.picture === "string" && input.picture.length > 0 ? input.picture : null;
-    mkdirSync(this.stateDir, { recursive: true });
-    writeFileSync(join(this.stateDir, "me.json"), JSON.stringify({ name, picture }), { mode: 0o600 });
+    writeJson(join(this.stateDir, "me.json"), { name, picture }, 0o600);
     return this.info();
   }
 
@@ -132,3 +129,13 @@ export class Me {
     return { name: this.name(), picture: this.picture() };
   }
 }
+
+export const meService = (me: Me): Service =>
+  defineService({
+    name: "me",
+    methods: [
+      method("me", [], () => me.info()),
+      method("setMe", ["value"], (args) => me.setMe(args.value(0) as MeInput)),
+    ],
+    events: [],
+  });

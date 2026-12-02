@@ -3,64 +3,25 @@
  * screen off and on for the power key and idle, and leaving the session. Without sway (a test, the
  * laptop) each answers false.
  */
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import { parseJson, recordOf } from "../host/check.ts";
+import { defineService, asyncMethod, method, type Service } from "../host/service.ts";
+import { run, runSync, type Runner } from "../host/run.ts";
 
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[], input?: string) => Promise<RunResult>;
+export type Run = Runner;
 
 export interface SessionOptions {
   run?: Run;
 }
 
 /** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args, input) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 5000);
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", () => finish(null, "", ""));
-    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
-    if (input !== undefined) child.stdin?.write(input);
-    child.stdin?.end();
-  });
+const defaultRun: Run = run;
 
 const swaymsg = (args: string[]): boolean => {
   if ((process.env.SWAYSOCK ?? "").length === 0) return false;
   try {
-    const result = spawnSync("swaymsg", args, { timeout: 3000, stdio: "ignore" });
-    return result.status === 0;
+    const result = runSync("swaymsg", args, { timeoutMs: 3000 });
+    return result.code === 0;
   } catch {
     return false;
   }
@@ -69,13 +30,13 @@ const swaymsg = (args: string[]): boolean => {
 /** Whether every output is powered as asked, from sway's outputs (JSON). */
 const screenIs = (on: boolean): boolean => {
   try {
-    const result = spawnSync("swaymsg", ["-r", "-t", "get_outputs"], { timeout: 3000, encoding: "utf8" });
-    if (result.status !== 0) return false;
-    const outputs: unknown = JSON.parse(result.stdout);
+    const result = runSync("swaymsg", ["-r", "-t", "get_outputs"], { timeoutMs: 3000 });
+    if (result.code !== 0) return false;
+    const outputs = parseJson(result.stdout);
     if (!Array.isArray(outputs) || outputs.length === 0) return false;
     return outputs.every((output: unknown) => {
-      if (typeof output !== "object" || output === null) return false;
-      const record = output as Record<string, unknown>;
+      const record = recordOf(output);
+      if (record === null) return false;
       const power = typeof record["power"] === "boolean" ? record["power"] : record["dpms"];
       return power === on;
     });
@@ -113,7 +74,7 @@ const askLogind = async (action: string, options: SessionOptions): Promise<boole
   for (const tool of ["systemctl", "loginctl"]) {
     try {
       const result = await run(tool, [action]);
-      if (result.status === 0) return true;
+      if (result.code === 0) return true;
     } catch {
       // Not installed: the next tool.
     }
@@ -155,3 +116,15 @@ export const watchScreen = (changed: (on: boolean) => void): void => {
   };
   start();
 };
+
+export const sessionService = (options: SessionOptions = {}): Service =>
+  defineService({
+    name: "session",
+    methods: [
+      method("setScreen", ["boolean"], (args) => setScreen(args.bool(0))),
+      method("leaveSession", [], () => leaveSession()),
+      asyncMethod("restart", [], () => restart(options)),
+      asyncMethod("powerOff", [], () => powerOff(options)),
+    ],
+    events: [],
+  });

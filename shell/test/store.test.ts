@@ -3,8 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { CATALOGUE_URL, Store } from "../src/store.ts";
+import { CATALOGUE_URL, Store, storeService } from "../src/store.ts";
 import type { FetchText, StoreOptions } from "../src/store.ts";
+import { Args } from "../host/service.ts";
 import type { App, Catalogue, Installed } from "../contract.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -639,6 +640,29 @@ describe("store inspectSite", () => {
       );
       const fromMeta = await harness.store().inspectSite("https://example.org/manifest-meta");
       assert.equal(fromMeta.color, "#123456");
+    });
+  });
+});
+
+describe("store service", () => {
+  it("names its methods in order and answers through invoke", async () => {
+    await withStore(async (harness) => {
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "one", name: "One" })]));
+      const store = harness.store();
+      const service = storeService(store);
+
+      assert.equal(service.name, "store");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "inspectSite"],
+      );
+      assert.deepEqual(service.events, ["installed"]);
+
+      const catalogue = (await service.methods[0]!.invoke(new Args([false]))) as Catalogue;
+      assert.equal(catalogue.apps[0]?.id, "one");
+
+      const installed = (await service.methods[2]!.invoke(new Args([validApp({ id: "via" }), choiceOf()]))) as Installed[];
+      assert.equal(installed[0]?.id, "via");
     });
   });
 });

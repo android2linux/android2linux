@@ -4,8 +4,10 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { BOUNDARY, Camera, MultipartReader, findCameras, stillCommand, viewfinderCommand } from "../src/camera.ts";
+import { BOUNDARY, Camera, MultipartReader, cameraService, findCameras, stillCommand, viewfinderCommand } from "../src/camera.ts";
 import { createIwaServer, type IwaServer } from "../src/iwa.ts";
+import { Photos } from "../src/photos.ts";
+import { Args } from "../host/service.ts";
 
 const encoder = new TextEncoder();
 
@@ -187,6 +189,24 @@ describe("camera", () => {
       server.close();
       await camera.stop();
       rmSync(web, { recursive: true, force: true });
+    }
+  });
+
+  it("exposes the camera service", async () => {
+    const home = mkdtempSync(join(tmpdir(), "os-camera-service-"));
+    const sys = fakeSysfs([]);
+    try {
+      const service = cameraService(new Camera({ sysfs: sys }), new Photos(home));
+      assert.equal(service.name, "camera");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["cameras", "selectCamera", "takePhoto"],
+      );
+      const list = await service.methods[0]?.invoke(new Args([]));
+      assert.deepEqual(list, { current: "", cameras: [] });
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+      rmSync(sys, { recursive: true, force: true });
     }
   });
 });

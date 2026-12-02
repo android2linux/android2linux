@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Auth, type AuthOptions } from "../src/auth.ts";
+import { Auth, authService, type AuthOptions } from "../src/auth.ts";
+import { RunResult } from "../host/run.ts";
+import { Args } from "../host/service.ts";
 
 const withPin = (pin: string, options: AuthOptions = {}): Auth =>
   new Auth({ check: (value) => value === pin, ...options });
@@ -69,7 +71,7 @@ describe("auth", () => {
       user: "alan",
       spawn: (command, args, input) => {
         calls.push({ command, args, input });
-        return command === "/usr/sbin/unix_chkpwd" ? { status: null, error: "ENOENT" } : { status: 0 };
+        return command === "/usr/sbin/unix_chkpwd" ? new RunResult(-1, "", "", false) : new RunResult(0, "", "", false);
       },
     });
     assert.deepEqual(auth.unlock("2468"), { ok: true, wait: 0 });
@@ -82,7 +84,18 @@ describe("auth", () => {
   });
 
   it("asks for no PIN when every helper path is missing", () => {
-    const auth = new Auth({ spawn: () => ({ status: null, error: "ENOENT" }) });
+    const auth = new Auth({ spawn: () => new RunResult(-1, "", "", false) });
     assert.equal(auth.pinRequired(), false);
+  });
+
+  it("exposes the auth service", async () => {
+    const service = authService(withPin("2468"));
+    assert.equal(service.name, "auth");
+    assert.deepEqual(
+      service.methods.map((entry) => entry.name),
+      ["pinRequired", "unlock"],
+    );
+    const unlocked = await service.methods[1]?.invoke(new Args(["2468"]));
+    assert.deepEqual(unlocked, { ok: true, wait: 0 });
   });
 });

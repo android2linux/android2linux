@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Network, splitTerse, type Run, type RunResult } from "../src/network.ts";
+import { Args } from "../host/service.ts";
+import { RunResult } from "../host/run.ts";
+import { Network, networkService, splitTerse, type Run } from "../src/network.ts";
 
-const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, status = 0, stderr = ""): RunResult => new RunResult(status, stdout, stderr, false);
 
 describe("nmcli's terse output", () => {
   it("splits on unescaped colons and keeps those inside a field", () => {
@@ -47,8 +49,8 @@ describe("network", () => {
 
   it("never puts a password on nmcli's command line, only on its stdin", async () => {
     const calls: { args: string[]; input: string }[] = [];
-    const run: Run = (command, args, input) => {
-      calls.push({ args, input: input ?? "" });
+    const run: Run = (command, args, options) => {
+      calls.push({ args, input: options?.stdin ?? "" });
       if (command !== "nmcli") return Promise.resolve(result("", 1, "unexpected command"));
       if (args[0] === "-t" && args[2] === "SSID,SECURITY") return Promise.resolve(result("Cafe Wi-Fi:WPA2\n"));
       if (args[0] === "-t" && args[2] === "NAME,TYPE") return Promise.resolve(result(""));
@@ -160,5 +162,26 @@ describe("network", () => {
     assert.deepEqual(await network.wifiNetworks(), { present: false, on: false, networks: [] });
     assert.deepEqual(await network.mobileData(), { present: false, on: false });
     assert.deepEqual(await network.airplane(), { present: false, on: false });
+  });
+
+  it("exposes the network service and reaches the module through it", async () => {
+    const run: Run = (command, args) => {
+      if (command !== "nmcli") return Promise.resolve(result("", 1));
+      if (args[0] === "-t" && args[2] === "SSID,SECURITY") return Promise.resolve(result("Cafe Wi-Fi:WPA2\n"));
+      if (args[0] === "-t" && args[2] === "NAME,TYPE") return Promise.resolve(result(""));
+      if (args[0] === "--ask") return Promise.resolve(result(""));
+      return Promise.resolve(result("", 1));
+    };
+    const service = networkService(new Network({ run }));
+    assert.equal(service.name, "network");
+    assert.deepEqual(service.methods.map((entry) => entry.name), [
+      "wifiNetworks",
+      "joinWifi",
+      "mobileData",
+      "setMobileData",
+      "airplane",
+      "setAirplane",
+    ]);
+    assert.deepEqual(await service.methods[1]?.invoke(new Args(["Cafe Wi-Fi", "hunter2"])), { ok: true, error: "" });
   });
 });

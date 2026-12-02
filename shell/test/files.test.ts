@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Files } from "../src/files.ts";
+import { Files, filesService } from "../src/files.ts";
+import { Args } from "../host/service.ts";
 
 const withHome = (run: (home: string, files: Files) => void): void => {
   const home = mkdtempSync(join(tmpdir(), "os-files-"));
@@ -174,5 +175,22 @@ describe("files", () => {
       assert.ok(storage.free > 0);
       assert.ok(storage.free <= storage.total);
     });
+  });
+
+  it("exposes the files service", async () => {
+    const home = mkdtempSync(join(tmpdir(), "os-files-service-"));
+    try {
+      writeFileSync(join(home, "a.txt"), "a");
+      const service = filesService(new Files(home));
+      assert.equal(service.name, "files");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["places", "listDir", "makeDir", "rename", "remove", "storage"],
+      );
+      const listing = (await service.methods[1]?.invoke(new Args([""]))) as { entries: { name: string }[] };
+      assert.ok(listing.entries.some((entry) => entry.name === "a.txt"));
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

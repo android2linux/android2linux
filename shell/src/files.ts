@@ -15,6 +15,7 @@ import {
 import type { Stats } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { Entry, Listing, Place, Storage } from "../contract.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
 const invalid = (): Error => new Error("invalid path");
 
@@ -233,3 +234,17 @@ export class Files {
     }
   }
 }
+
+export const filesService = (files: Files): Service =>
+  defineService({
+    name: "files",
+    methods: [
+      method("places", [], () => files.places()),
+      method("listDir", ["string"], (args) => files.listDir(args.str(0))),
+      method("makeDir", ["string"], (args) => files.makeDir(args.str(0))),
+      method("rename", ["string", "string"], (args) => files.rename(args.str(0), args.str(1))),
+      method("remove", ["string"], (args) => files.remove(args.str(0))),
+      method("storage", [], () => files.storage()),
+    ],
+    events: [],
+  });

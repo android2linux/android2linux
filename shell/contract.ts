@@ -190,8 +190,6 @@ export interface Api {
   checkUpdates(): Updates;
   /** Download and install the newer version into the other slot; same polling as a check. */
   installUpdate(): Updates;
-  /** Restart the machine (into the newly installed version when there is one). */
-  restart(): boolean;
   /** What the About page shows. */
   about(): About;
   // Terminal: a login shell in the development environment (nixos/devvm.nix); its output and

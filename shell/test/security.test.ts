@@ -3,7 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, w
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Security, validPin } from "../src/security.ts";
+import { Args } from "../host/service.ts";
+import { Security, securityService, validPin } from "../src/security.ts";
 
 const withSecurity = (run: (root: string, security: Security) => void): void => {
   const root = mkdtempSync(join(tmpdir(), "carlos-security-"));
@@ -72,6 +73,23 @@ describe("security", () => {
     withSecurity((root, security) => {
       assert.equal(security.powerwash(), true);
       assert.equal(existsSync(join(root, "requests", "powerwash")), true);
+    });
+  });
+
+  it("exposes the security service and reaches the module through it", () => {
+    withSecurity((root, security) => {
+      const service = securityService(security);
+      assert.equal(service.name, "security");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "security",
+        "setPin",
+        "createRecoveryKey",
+        "takeRecoveryKey",
+        "powerwash",
+      ]);
+      const answer = service.methods[1]?.invoke(new Args(["123456", "4321"]));
+      assert.equal(answer instanceof Promise, true);
+      assert.equal(existsSync(join(root, "requests", "set-pin")), true);
     });
   });
 });

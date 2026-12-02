@@ -10,6 +10,8 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { asyncMethod, defineService, method, type Service } from "../host/service.ts";
+import type { Photos } from "./photos.ts";
 
 /** The multipart boundary between frames, on GStreamer's side and in the HTTP stream. */
 export const BOUNDARY = "carlosframe";
@@ -425,3 +427,25 @@ export class Camera {
     });
   }
 }
+
+const cameraList = (camera: Camera): { current: string; cameras: { id: string; label: string }[] } => {
+  const current = camera.current();
+  return { current: current !== null ? current.id : "", cameras: camera.list().map((spec) => ({ id: spec.id, label: spec.label })) };
+};
+
+export const cameraService = (camera: Camera, photos: Photos): Service =>
+  defineService({
+    name: "camera",
+    methods: [
+      method("cameras", [], () => cameraList(camera)),
+      asyncMethod("selectCamera", ["string"], (args) => camera.select(args.str(0)).then(() => cameraList(camera))),
+      asyncMethod("takePhoto", [], () => {
+        const preview = camera.frame;
+        return camera.still().then((jpeg) => ({
+          path: photos.save(jpeg, camera.current()?.label ?? ""),
+          preview: preview !== null ? "data:image/jpeg;base64," + Buffer.from(preview.jpeg).toString("base64") : "",
+        }));
+      }),
+    ],
+    events: [],
+  });

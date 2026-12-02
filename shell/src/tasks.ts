@@ -5,9 +5,11 @@
  * Every change answers the whole state and pushes it, and the duties and timed tasks whose time
  * has come become reminders once a day (or again after a snooze).
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Duty, Project, ReminderEvent, Task, TasksState, TodayItem } from "../contract.ts";
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
 /** The colours a project takes when the page gives none: eight that stay apart on Start. */
 const COLORS = ["#4f46e5", "#0f766e", "#c2410c", "#475569", "#be185d", "#0369a1", "#4d7c0f", "#7c3aed"];
@@ -30,17 +32,6 @@ export interface TasksOptions {
   emitTasks?: (state: TasksState) => void;
   emitReminder?: (reminder: ReminderEvent) => void;
 }
-
-const record = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
-const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -127,7 +118,7 @@ const previousDueDate = (days: number[], today: string): string | null => {
 };
 
 const projectOf = (value: unknown, index: number): Project | null => {
-  const item = record(value);
+  const item = recordOf(value);
   if (item === null) return null;
   const id = textOf(item["id"]);
   const name = clipped(item["name"], 60);
@@ -142,7 +133,7 @@ const projectOf = (value: unknown, index: number): Project | null => {
 };
 
 const taskOf = (value: unknown): Task | null => {
-  const item = record(value);
+  const item = recordOf(value);
   if (item === null) return null;
   const id = textOf(item["id"]);
   const title = clipped(item["title"], 200);
@@ -161,7 +152,7 @@ const taskOf = (value: unknown): Task | null => {
 };
 
 const dutyOf = (value: unknown): Duty | null => {
-  const item = record(value);
+  const item = recordOf(value);
   if (item === null) return null;
   const id = textOf(item["id"]);
   const title = clipped(item["title"], 200);
@@ -317,13 +308,7 @@ export class Tasks {
   }
 
   private load(): void {
-    let text = "";
-    try {
-      text = readFileSync(this.file(), "utf8");
-    } catch {
-      return;
-    }
-    const value = record(parseJson(text));
+    const value = recordOf(readJson(this.file()));
     if (value === null) return;
     const projects: unknown[] = Array.isArray(value["projects"]) ? value["projects"] : [];
     projects.forEach((item, index) => {
@@ -342,13 +327,10 @@ export class Tasks {
     }
   }
 
-  /** The whole store on disk: a temp file in the same directory, then a rename. */
+  /** The whole store on disk, written atomically. */
   private save(): void {
     try {
-      mkdirSync(this.dir, { recursive: true });
-      const temp = this.file() + ".tmp";
-      writeFileSync(temp, JSON.stringify({ projects: this.projects, tasks: this.tasks, duties: this.duties }));
-      renameSync(temp, this.file());
+      writeJson(this.file(), { projects: this.projects, tasks: this.tasks, duties: this.duties });
     } catch {
       // Keep the in-memory copy; the next change tries again.
     }
@@ -432,7 +414,7 @@ export class Tasks {
   }
 
   addTask(input: unknown): TasksState {
-    const value = record(input) ?? {};
+    const value = recordOf(input) ?? {};
     const title = clipped(value["title"], 200);
     if (title.length === 0) return this.state();
     this.tasks.push({
@@ -453,7 +435,7 @@ export class Tasks {
   updateTask(id: unknown, patch: unknown): TasksState {
     const task = this.tasks.find((item) => item.id === id);
     if (task === undefined) return this.state();
-    const value = record(patch);
+    const value = recordOf(patch);
     if (value !== null) {
       if ("title" in value) {
         const title = clipped(value["title"], 200);
@@ -486,7 +468,7 @@ export class Tasks {
   }
 
   addProject(input: unknown): TasksState {
-    const value = record(input) ?? {};
+    const value = recordOf(input) ?? {};
     const name = clipped(value["name"], 60);
     if (name.length === 0) return this.state();
     const fallback = COLORS[this.projects.length % COLORS.length] ?? COLORS[0];
@@ -504,7 +486,7 @@ export class Tasks {
   updateProject(id: unknown, patch: unknown): TasksState {
     const project = this.projects.find((item) => item.id === id);
     if (project === undefined) return this.state();
-    const value = record(patch);
+    const value = recordOf(patch);
     if (value !== null) {
       if ("name" in value) {
         const name = clipped(value["name"], 60);
@@ -529,7 +511,7 @@ export class Tasks {
   }
 
   addDuty(input: unknown): TasksState {
-    const value = record(input) ?? {};
+    const value = recordOf(input) ?? {};
     const title = clipped(value["title"], 200);
     if (title.length === 0) return this.state();
     this.duties.push({
@@ -548,7 +530,7 @@ export class Tasks {
   updateDuty(id: unknown, patch: unknown): TasksState {
     const duty = this.duties.find((item) => item.id === id);
     if (duty === undefined) return this.state();
-    const value = record(patch);
+    const value = recordOf(patch);
     if (value !== null) {
       if ("title" in value) {
         const title = clipped(value["title"], 200);
@@ -679,3 +661,25 @@ export class Tasks {
     this.timer = null;
   }
 }
+
+export const tasksService = (tasks: Tasks): Service =>
+  defineService({
+    name: "tasks",
+    methods: [
+      method("tasks", [], () => tasks.state()),
+      method("addTask", ["value"], (args) => tasks.addTask(args.value(0))),
+      method("addTaskFromText", ["string", "value"], (args) => tasks.addTaskFromText(args.str(0), args.value(1))),
+      method("updateTask", ["string", "value"], (args) => tasks.updateTask(args.str(0), args.value(1))),
+      method("toggleTask", ["string"], (args) => tasks.toggleTask(args.str(0))),
+      method("deleteTask", ["string"], (args) => tasks.deleteTask(args.str(0))),
+      method("addProject", ["value"], (args) => tasks.addProject(args.value(0))),
+      method("updateProject", ["string", "value"], (args) => tasks.updateProject(args.str(0), args.value(1))),
+      method("deleteProject", ["string"], (args) => tasks.deleteProject(args.str(0))),
+      method("addDuty", ["value"], (args) => tasks.addDuty(args.value(0))),
+      method("updateDuty", ["string", "value"], (args) => tasks.updateDuty(args.str(0), args.value(1))),
+      method("toggleDuty", ["string"], (args) => tasks.toggleDuty(args.str(0))),
+      method("deleteDuty", ["string"], (args) => tasks.deleteDuty(args.str(0))),
+      method("snooze", ["value", "value", "number"], (args) => tasks.snooze(args.value(0), args.value(1), args.num(2))),
+    ],
+    events: ["tasks", "reminder"],
+  });

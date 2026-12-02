@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { createConnection } from "node:net";
 import type { Socket } from "node:net";
 import { StringDecoder } from "node:string_decoder";
+import { defineService, method, type Service } from "../host/service.ts";
 import type { TerminalEvent, TerminalStatus } from "../contract.ts";
 
 /** Host to agent: open a pty and start the shell. */
@@ -212,3 +213,19 @@ export class Terminals {
     session.socket.destroy();
   }
 }
+
+export const terminalService = (terminals: Terminals): Service =>
+  defineService({
+    name: "terminal",
+    methods: [
+      method("terminalStatus", [], () => {
+        const value: unknown = terminals.status();
+        return Promise.resolve(value);
+      }),
+      method("terminalOpen", ["number", "number"], (args) => terminals.open(args.num(0), args.num(1))),
+      method("terminalWrite", ["string", "string"], (args) => Promise.resolve(terminals.write(args.str(0), args.str(1)))),
+      method("terminalResize", ["string", "number", "number"], (args) => Promise.resolve(terminals.resize(args.str(0), args.num(1), args.num(2)))),
+      method("terminalClose", ["string"], (args) => Promise.resolve(terminals.close(args.str(0)))),
+    ],
+    events: ["terminal"],
+  });

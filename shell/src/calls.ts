@@ -5,17 +5,17 @@
  * modem or mmcli every answer is empty and nothing throws. Numbers are never written to a log.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { CallAudio, CallInfo, CallLogEntry, CallsState } from "../contract.ts";
+import { parseJson, recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { run as hostRun } from "../host/run.ts";
+import type { Runner as Run } from "../host/run.ts";
+import { asyncMethod, defineService, type Service } from "../host/service.ts";
 
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[], input?: string) => Promise<RunResult>;
+export { RunResult } from "../host/run.ts";
+export type { Runner as Run, RunOptions } from "../host/run.ts";
 
 /** What calls need of the contacts: a name for a number. */
 export interface NameBook {
@@ -37,45 +37,6 @@ export interface CallsOptions {
   emitCall?: (call: CallInfo | null) => void;
   emitLog?: (log: CallLogEntry[]) => void;
 }
-
-/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args, input) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 5000);
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", () => finish(null, "", ""));
-    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
-    if (input !== undefined) child.stdin?.write(input);
-    child.stdin?.end();
-  });
 
 /** The ringtone: feedbackd's phone-incoming-call event, stopped when the call is taken or ends. */
 const defaultRing = ((): ((on: boolean) => void) => {
@@ -156,17 +117,6 @@ const MUTE_CONTROL = "VoiceMMode1 Capture Mixer TX_CODEC_DMA_TX_3";
 /** A number: digits, spaces, +, -, (, ), * and #; at most 32 characters and at least one digit. */
 const NUMBER = /^[0-9+\-()*# ]{1,32}$/;
 
-const object = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
-const parse = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
-
 const stringOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
 const callPathOf = (text: string): string => {
@@ -187,7 +137,7 @@ export const stateOf = (value: string): CallInfo["state"] => {
 const directionOf = (value: string): CallInfo["direction"] => (value.startsWith("out") ? "out" : "in");
 
 const entryOf = (value: unknown): CallLogEntry | null => {
-  const record = object(value);
+  const record = recordOf(value);
   if (record === null) return null;
   const id = stringOf(record["id"]);
   const number = stringOf(record["number"]);
@@ -246,7 +196,7 @@ export class Calls {
   private debounce: ReturnType<typeof setTimeout> | null;
 
   constructor(options: CallsOptions) {
-    this.run = options.run ?? defaultRun;
+    this.run = options.run ?? hostRun;
     this.dir = options.dir;
     this.clock = options.clock ?? (() => Date.now());
     this.contacts = options.contacts ?? { nameFor: () => "" };
@@ -273,14 +223,8 @@ export class Calls {
   }
 
   private load(): void {
-    let text = "";
-    try {
-      text = readFileSync(this.file(), "utf8");
-    } catch {
-      return;
-    }
-    const parsed = parse(text);
-    const wrapper = object(parsed);
+    const parsed = readJson(this.file());
+    const wrapper = recordOf(parsed);
     const list = Array.isArray(parsed)
       ? parsed
       : wrapper !== null && Array.isArray(wrapper["log"])
@@ -294,13 +238,10 @@ export class Calls {
     this.log = entries.slice(0, 500);
   }
 
-  /** The log on disk: a temp file in the same directory, then a rename. */
+  /** The log on disk, written atomically. */
   private save(): void {
     try {
-      mkdirSync(this.dir, { recursive: true });
-      const temp = this.file() + ".tmp";
-      writeFileSync(temp, JSON.stringify({ log: this.log }));
-      renameSync(temp, this.file());
+      writeJson(this.file(), { log: this.log });
     } catch {
       // Keep the in-memory log; the next change tries again.
     }
@@ -403,13 +344,13 @@ export class Calls {
     const now = this.clock();
     const listed = await this.run("mmcli", ["-m", "any", "--voice-list-calls", "-J"]);
     const paths: string[] = [];
-    if (listed.status === 0) {
+    if (listed.code === 0) {
       // mmcli prints the list under one flat key, {"modem.voice.call": [paths]}; a nested
       // modem.voice.calls is read too.
-      const document = object(parse(listed.stdout));
+      const document = recordOf(parseJson(listed.stdout));
       const flat = document === null ? undefined : document["modem.voice.call"];
-      const modem = document === null ? null : object(document["modem"]);
-      const voice = modem === null ? null : object(modem["voice"]);
+      const modem = document === null ? null : recordOf(document["modem"]);
+      const voice = modem === null ? null : recordOf(modem["voice"]);
       const nested = voice === null ? undefined : voice["calls"];
       const calls: unknown[] = Array.isArray(flat) ? flat : Array.isArray(nested) ? nested : [];
       for (const item of calls) if (typeof item === "string") paths.push(item);
@@ -417,12 +358,12 @@ export class Calls {
     const seen: SeenCall[] = [];
     for (const path of paths) {
       const shown = await this.run("mmcli", ["-o", path, "-J"]);
-      if (shown.status !== 0) continue;
-      const document = object(parse(shown.stdout));
+      if (shown.code !== 0) continue;
+      const document = recordOf(parseJson(shown.stdout));
       if (document === null) continue;
-      const body = object(document["call"]);
+      const body = recordOf(document["call"]);
       if (body === null) continue;
-      const properties = object(body["properties"]) ?? body;
+      const properties = recordOf(body["properties"]) ?? body;
       const number = stringOf(properties["number"]);
       const direction = directionOf(stringOf(properties["direction"]));
       const state = stateOf(stringOf(properties["state"]));
@@ -510,7 +451,7 @@ export class Calls {
     // only for reading.
     const dialled = number.replace(/[ ()\-]/g, "");
     const created = await this.run("mmcli", ["-m", "any", "--voice-create-call=number=" + dialled]);
-    const path = created.status === 0 ? callPathOf(created.stdout) : "";
+    const path = created.code === 0 ? callPathOf(created.stdout) : "";
     if (path.length > 0) await this.run("mmcli", ["-o", path, "--start"]);
     await this.refresh();
     return this.call === null ? empty : copyCall(this.call);
@@ -550,3 +491,17 @@ export class Calls {
     return this.audioState();
   }
 }
+
+export const callsService = (calls: Calls): Service =>
+  defineService({
+    name: "calls",
+    methods: [
+      asyncMethod("calls", [], () => calls.refresh().then(() => calls.state())),
+      asyncMethod("dial", ["string"], (args) => calls.dial(args.str(0))),
+      asyncMethod("answer", [], () => calls.answer()),
+      asyncMethod("hangup", [], () => calls.hangup()),
+      asyncMethod("sendTones", ["string"], (args) => calls.sendTones(args.str(0))),
+      asyncMethod("setCallAudio", ["boolean", "boolean"], (args) => calls.setAudio(args.bool(0), args.bool(1))),
+    ],
+    events: ["call", "callLog"],
+  });

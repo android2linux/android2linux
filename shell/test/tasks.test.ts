@@ -3,7 +3,8 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { parseTask, Tasks } from "../src/tasks.ts";
+import { parseTask, Tasks, tasksService } from "../src/tasks.ts";
+import { Args } from "../host/service.ts";
 import type { ReminderEvent } from "../contract.ts";
 
 const withStore = (run: (dir: string) => void): void => {
@@ -255,5 +256,37 @@ describe("parseTask", () => {
       assert.equal(state.tasks[0]?.time, "16:00");
       assert.equal(state.tasks[0]?.project, project.id);
     });
+  });
+});
+
+describe("tasks service", () => {
+  it("answers its name, methods, events, and a call reaches the module", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "os-tasks-"));
+    try {
+      const service = tasksService(new Tasks({ dir, clock: () => at(22) }));
+      assert.equal(service.name, "tasks");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "tasks",
+        "addTask",
+        "addTaskFromText",
+        "updateTask",
+        "toggleTask",
+        "deleteTask",
+        "addProject",
+        "updateProject",
+        "deleteProject",
+        "addDuty",
+        "updateDuty",
+        "toggleDuty",
+        "deleteDuty",
+        "snooze",
+      ]);
+      assert.deepEqual(service.events, ["tasks", "reminder"]);
+      const state = await service.methods[1]?.invoke(new Args([{ title: "From service" }]));
+      const tasks = (state as { tasks: { title: string }[] }).tasks;
+      assert.equal(tasks[0]?.title, "From service");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

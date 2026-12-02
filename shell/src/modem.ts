@@ -5,73 +5,31 @@
  * `present: false` quickly and never throws. Nothing private (the SIM's numbers, IMEI, IMSI, ICCID
  * or the operator's own identifiers) is read or returned.
  */
-import { spawn, type ChildProcess } from "node:child_process";
 import type { Modem } from "../contract.ts";
+import { parseJson, recordOf } from "../host/check.ts";
+import { run as hostRun } from "../host/run.ts";
+import type { Runner as Run } from "../host/run.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[], input?: string) => Promise<RunResult>;
+export { RunResult } from "../host/run.ts";
+export type { Runner as Run, RunOptions } from "../host/run.ts";
 
 export interface ModemOptions {
   run?: Run;
 }
 
-/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args, input) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 2000);
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", () => finish(null, "", ""));
-    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
-    if (input !== undefined) child.stdin?.write(input);
-    child.stdin?.end();
+/** The modem's commands are short; the old helper killed mmcli after two seconds. */
+const defaultRun: Run = (command, args, options) => {
+  const timeoutMs = options?.timeoutMs ?? 2000;
+  return hostRun(command, args, {
+    timeoutMs,
+    stdin: options?.stdin,
+    env: options?.env,
+    cwd: options?.cwd,
   });
+};
 
 const absent = (): Modem => ({ present: false, signal: 0, tech: "", operator: "", data: false });
-
-/** A parsed JSON object, or null for anything else (a failed parse included). */
-const object = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
-const parse = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
 
 const TECHNOLOGY: Record<string, string> = {
   "5gnr": "5G",
@@ -111,8 +69,8 @@ const indexOf = (path: string): string => {
 export const modem = async (options: ModemOptions = {}): Promise<Modem> => {
   const run = options.run ?? defaultRun;
   const listed = await run("mmcli", ["-L", "-J"]);
-  if (listed.status !== 0) return absent();
-  const list = object(parse(listed.stdout));
+  if (listed.code !== 0) return absent();
+  const list = recordOf(parseJson(listed.stdout));
   const paths: unknown[] = list !== null && Array.isArray(list["modem-list"]) ? list["modem-list"] : [];
   const path = paths.find((item): item is string => typeof item === "string");
   if (path === undefined) return absent();
@@ -120,18 +78,18 @@ export const modem = async (options: ModemOptions = {}): Promise<Modem> => {
   if (index.length === 0) return absent();
 
   const shown = await run("mmcli", ["-m", index, "-J"]);
-  if (shown.status !== 0) return absent();
-  const document = object(parse(shown.stdout));
+  if (shown.code !== 0) return absent();
+  const document = recordOf(parseJson(shown.stdout));
   if (document === null) return absent();
-  const body = object(document["modem"]);
+  const body = recordOf(document["modem"]);
   if (body === null) return absent();
-  const generic = object(body["generic"]);
+  const generic = recordOf(body["generic"]);
   if (generic === null) return absent();
 
-  const quality = object(generic["signal-quality"]);
+  const quality = recordOf(generic["signal-quality"]);
   const raw = quality === null ? NaN : Number(quality["value"]);
   const signal = Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 0;
-  const gpp = object(body["3gpp"]);
+  const gpp = recordOf(body["3gpp"]);
   const operator = gpp !== null && typeof gpp["operator-name"] === "string" ? gpp["operator-name"] : "";
   return {
     present: true,
@@ -141,3 +99,10 @@ export const modem = async (options: ModemOptions = {}): Promise<Modem> => {
     data: generic["state"] === "connected",
   };
 };
+
+export const modemService = (options: ModemOptions = {}): Service =>
+  defineService({
+    name: "modem",
+    methods: [method("modem", [], () => modem(options))],
+    events: [],
+  });

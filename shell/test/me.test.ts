@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Me } from "../src/me.ts";
+import { Me, meService } from "../src/me.ts";
+import { Args } from "../host/service.ts";
 
 const passwd = (gecos: string): (() => string) => () => `root:x:0:0:root:/root:/bin/sh\nalan:x:1000:1000:${gecos}:/home/alan:/bin/sh`;
 
@@ -97,5 +98,21 @@ describe("me", () => {
       assert.equal(me.name(), "");
       assert.equal(me.picture(), null);
     });
+  });
+
+  it("exposes the me service", async () => {
+    const home = mkdtempSync(join(tmpdir(), "carlos-me-service-"));
+    try {
+      const service = meService(new Me({ home, user: "alan", passwd: passwd("Alan") }));
+      assert.equal(service.name, "me");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["me", "setMe"],
+      );
+      const info = await service.methods[0]?.invoke(new Args([]));
+      assert.deepEqual(info, { name: "Alan", picture: null });
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

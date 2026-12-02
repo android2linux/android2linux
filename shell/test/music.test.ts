@@ -13,9 +13,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Music, parseDiscoverer, parseEmbeddedArt } from "../src/music.ts";
+import { Music, musicService, parseDiscoverer, parseEmbeddedArt } from "../src/music.ts";
 import { createIwaServer, type IwaServer } from "../src/iwa.ts";
-import type { Run, RunResult } from "../src/music.ts";
+import { RunResult, type Runner } from "../host/run.ts";
+import { Args } from "../host/service.ts";
 
 /** A JPEG header, enough for the cover pipeline's fake output. */
 const jpeg = (): Buffer => {
@@ -68,42 +69,42 @@ const file = (home: string, path: string, bytes: Uint8Array | string = "audio"):
   return full;
 };
 
-const runFor = (table: Map<string, string>): Run => {
+const runFor = (table: Map<string, string>): Runner => {
   const calls: Array<{ command: string; args: string[] }> = [];
-  const run: Run = async (command: string, args: string[]): Promise<RunResult> => {
+  const run: Runner = async (command: string, args: string[]): Promise<RunResult> => {
     calls.push({ command, args });
     if (command === "gst-discoverer-1.0") {
       const path = args[args.length - 1] ?? "";
-      return { status: 0, stdout: table.get(path) ?? discoverer({}), stderr: "" };
+      return new RunResult(0, table.get(path) ?? discoverer({}), "", false);
     }
-    return { status: 0, stdout: "", stderr: "" };
+    return new RunResult(0, "", "", false);
   };
-  (run as Run & { calls: Array<{ command: string; args: string[] }> }).calls = calls;
+  (run as Runner & { calls: Array<{ command: string; args: string[] }> }).calls = calls;
   return run;
 };
 
 /** A fake gst-launch that writes a JPEG wherever the pipeline's filesink points. */
-const coverRun = (table: Map<string, string>, play?: string): Run => {
+const coverRun = (table: Map<string, string>, play?: string): Runner => {
   const calls: Array<{ command: string; args: string[] }> = [];
-  const run: Run = async (command: string, args: string[]): Promise<RunResult> => {
+  const run: Runner = async (command: string, args: string[]): Promise<RunResult> => {
     calls.push({ command, args });
     if (command === "gst-discoverer-1.0") {
       const path = args[args.length - 1] ?? "";
-      return { status: 0, stdout: table.get(path) ?? discoverer({}), stderr: "" };
+      return new RunResult(0, table.get(path) ?? discoverer({}), "", false);
     }
-    if (args.includes("-m")) return { status: 0, stdout: play ?? "", stderr: "" };
+    if (args.includes("-m")) return new RunResult(0, play ?? "", "", false);
     const sink = [...args].reverse().find((arg) => arg.startsWith('location="') && arg.includes(".jpg\""));
     if (sink !== undefined) writeFileSync(sink.slice('location="'.length, -1), jpeg());
-    return { status: 0, stdout: "", stderr: "" };
+    return new RunResult(0, "", "", false);
   };
-  (run as Run & { calls: Array<{ command: string; args: string[] }> }).calls = calls;
+  (run as Runner & { calls: Array<{ command: string; args: string[] }> }).calls = calls;
   return run;
 };
 
-const count = (run: Run): number => ((run as Run & { calls?: unknown[] }).calls ?? []).length;
+const count = (run: Runner): number => ((run as Runner & { calls?: unknown[] }).calls ?? []).length;
 
-const launchCount = (run: Run): number =>
-  ((run as Run & { calls?: Array<{ command: string }> }).calls ?? []).filter((call) => call.command === "gst-launch-1.0").length;
+const launchCount = (run: Runner): number =>
+  ((run as Runner & { calls?: Array<{ command: string }> }).calls ?? []).filter((call) => call.command === "gst-launch-1.0").length;
 
 describe("music", () => {
   it("parses gst-discoverer's tags and duration", () => {
@@ -277,6 +278,19 @@ describe("music", () => {
       const url = await music.url(id, "http://127.0.0.1:1234");
       assert.match(url, /^http:\/\/127\.0\.0\.1:1234\/music\/[0-9a-f]+\?k=/);
       assert.equal(await music.url("missing", "http://127.0.0.1:1234"), "");
+    });
+  });
+
+  it("exposes the music service", async () => {
+    await withHome(async (home) => {
+      const service = musicService(new Music(home, { run: runFor(new Map()) }));
+      assert.equal(service.name, "music");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["musicLibrary", "musicCovers"],
+      );
+      const albums = await service.methods[0]?.invoke(new Args([]));
+      assert.deepEqual(albums, []);
     });
   });
 });

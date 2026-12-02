@@ -3,6 +3,7 @@
  * protocol: the page-side shim that replaces Notification on the sites the person pinned, and the
  * validation of what comes back. Pure, so the page's script can be run and inspected in tests.
  */
+import { parseJson } from "../host/check.ts";
 
 /** The binding the shim calls with a notification's title, body and tag. */
 export const NOTIFY_BINDING = "__carlosNotify";
@@ -30,13 +31,7 @@ export const parseSiteNotification = (value: unknown): SiteNotification | null =
 /** The binding's payload is a JSON string; anything else, or malformed JSON, is dropped. */
 export const parseSiteNotificationJson = (payload: unknown): SiteNotification | null => {
   if (typeof payload !== "string") return null;
-  let parsed: unknown = null;
-  try {
-    parsed = JSON.parse(payload) as unknown;
-  } catch {
-    return null;
-  }
-  return parseSiteNotification(parsed);
+  return parseSiteNotification(parseJson(payload));
 };
 
 /** The origin of a frame's URL, or "" when it has none. */

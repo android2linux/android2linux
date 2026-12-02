@@ -5,18 +5,16 @@
  * empty (or "No modem") quickly and never throws. It never deletes anything from the modem: Chatty
  * may take the messages later. Message text and numbers are never written to a log.
  */
-import { spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Conversation, Message, SendResult } from "../contract.ts";
+import { parseJson, recordOf } from "../host/check.ts";
+import { RunResult, run as hostRun } from "../host/run.ts";
+import type { Runner as Run } from "../host/run.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[], input?: string) => Promise<RunResult>;
+export { RunResult } from "../host/run.ts";
+export type { Runner as Run, RunOptions } from "../host/run.ts";
 
 export interface MessagesOptions {
   /** The directory the store (`messages.jsonl`) lives in. */
@@ -25,58 +23,8 @@ export interface MessagesOptions {
   clock?: () => number;
 }
 
-/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args, input) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 5000);
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", () => finish(null, "", ""));
-    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
-    if (input !== undefined) child.stdin?.write(input);
-    child.stdin?.end();
-  });
-
 /** Digits, an optional leading +, and 3 to 20 digits in all. */
 const NUMBER = /^\+?\d{3,20}$/;
-
-const object = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
-const parse = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
 
 const stringOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -111,7 +59,7 @@ const hashOf = (text: string): string => {
 
 /** A stored line back into a Message, or null for a line that is not one. */
 const messageOf = (line: string): Message | null => {
-  const value = object(parse(line));
+  const value = recordOf(parseJson(line));
   if (value === null) return null;
   const id = stringOf(value["id"]);
   const number = stringOf(value["number"]);
@@ -135,7 +83,7 @@ export class Messages {
   private seen: Set<string>;
 
   constructor(options: MessagesOptions) {
-    this.run = options.run ?? defaultRun;
+    this.run = options.run ?? hostRun;
     this.dir = options.dir;
     this.clock = options.clock ?? (() => Date.now());
     this.messages = [];
@@ -200,8 +148,8 @@ export class Messages {
   /** The first modem's index, or "" without one. */
   private async modemIndex(): Promise<string> {
     const listed = await this.run("mmcli", ["-L", "-J"]);
-    if (listed.status !== 0) return "";
-    const list = object(parse(listed.stdout));
+    if (listed.code !== 0) return "";
+    const list = recordOf(parseJson(listed.stdout));
     const paths: unknown[] = list !== null && Array.isArray(list["modem-list"]) ? list["modem-list"] : [];
     const path = paths.find((item): item is string => typeof item === "string");
     if (path === undefined) return "";
@@ -213,7 +161,7 @@ export class Messages {
     const index = await this.modemIndex();
     if (index.length === 0) return false;
     const listed = await this.run("mmcli", ["-m", index, "--messaging-list-sms", "-J"]);
-    return listed.status === 0;
+    return listed.code === 0;
   }
 
   /** Read the modem's messages into the store, once each (by number, timestamp and text). */
@@ -221,14 +169,14 @@ export class Messages {
     const index = await this.modemIndex();
     if (index.length === 0) return;
     const listed = await this.run("mmcli", ["-m", index, "--messaging-list-sms", "-J"]);
-    if (listed.status !== 0) return;
-    const document = object(parse(listed.stdout));
+    if (listed.code !== 0) return;
+    const document = recordOf(parseJson(listed.stdout));
     if (document === null) return;
     // mmcli prints the list under one flat key, {"modem.messaging.sms": [paths]}; a nested
     // modem.messaging.sms is read too.
     const flat = document["modem.messaging.sms"];
-    const modem = object(document["modem"]);
-    const messaging = modem === null ? null : object(modem["messaging"]);
+    const modem = recordOf(document["modem"]);
+    const messaging = modem === null ? null : recordOf(modem["messaging"]);
     const nested = messaging === null ? undefined : messaging["sms"];
     const paths: unknown[] = Array.isArray(flat) ? flat : Array.isArray(nested) ? nested : [];
     const pending = new Set<string>();
@@ -243,14 +191,14 @@ export class Messages {
     for (let i = 0; i < fresh.length; i += 1) {
       const path = fresh[i] ?? "";
       if (this.seen.has(path)) continue;
-      const shown = details[i] ?? { status: null, stdout: "", stderr: "" };
-      if (shown.status !== 0) continue;
-      const detailDocument = object(parse(shown.stdout));
+      const shown = details[i] ?? new RunResult(-1, "", "", false);
+      if (shown.code !== 0) continue;
+      const detailDocument = recordOf(parseJson(shown.stdout));
       if (detailDocument === null) continue;
-      const sms = object(detailDocument["sms"]);
+      const sms = recordOf(detailDocument["sms"]);
       if (sms === null) continue;
-      const content = object(sms["content"]);
-      const properties = object(sms["properties"]);
+      const content = recordOf(sms["content"]);
+      const properties = recordOf(sms["properties"]);
       const state = properties === null ? "" : stringOf(properties["state"]);
       // A multipart SMS in "receiving" has no complete text yet; a later sync retries it.
       if (state === "receiving") continue;
@@ -326,12 +274,12 @@ export class Messages {
     if (index.length === 0) return { ok: false, error: "No modem" };
     const safe = text.replace(/'/g, "\u2019");
     const created = await this.run("mmcli", ["-m", index, "--messaging-create-sms=number='" + number + "',text='" + safe + "'"]);
-    const path = created.status === 0 ? smsPathOf(created.stdout) : "";
+    const path = created.code === 0 ? smsPathOf(created.stdout) : "";
     let ok = false;
     let state = "failed";
     if (path.length > 0) {
       const sent = await this.run("mmcli", ["-s", path, "--send"]);
-      if (sent.status === 0) {
+      if (sent.code === 0) {
         ok = true;
         state = "sent";
       }
@@ -343,3 +291,15 @@ export class Messages {
     return ok ? { ok: true, error: "" } : { ok: false, error: "Could not send" };
   }
 }
+
+export const messagesService = (messages: Messages): Service =>
+  defineService({
+    name: "messages",
+    methods: [
+      method("messagesAvailable", [], () => messages.available()),
+      method("conversations", [], () => messages.conversations()),
+      method("conversation", ["string"], (args) => messages.conversation(args.str(0))),
+      method("sendMessage", ["string", "string"], (args) => messages.send(args.str(0), args.str(1))),
+    ],
+    events: [],
+  });

@@ -4,7 +4,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
-import { Photos } from "../src/photos.ts";
+import { Photos, photosService } from "../src/photos.ts";
+import { RunResult } from "../host/run.ts";
+import { Args } from "../host/service.ts";
 
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9]);
 
@@ -189,7 +191,7 @@ describe("photos", () => {
       const calls: string[][] = [];
       let active = 0;
       let most = 0;
-      const run = async (command: string, args: string[]): Promise<{ status: number | null; stdout: string; stderr: string }> => {
+      const run = async (command: string, args: string[]): Promise<RunResult> => {
         calls.push([command, ...args]);
         active++;
         most = Math.max(most, active);
@@ -197,7 +199,7 @@ describe("photos", () => {
         const output = [...args].reverse().find((arg) => arg.startsWith("location=") && arg.endsWith(".jpg\""));
         if (output !== undefined) writeFileSync(output.slice("location=\"".length, -1), makeJpeg(8, 8));
         active--;
-        return { status: 0, stdout: "", stderr: "" };
+        return new RunResult(0, "", "", false);
       };
       const photos = new Photos(home, { run });
 
@@ -235,6 +237,22 @@ describe("photos", () => {
       assert.equal(thumbs.length, 1);
       assert.ok(thumbs[0].data.startsWith("data:image/jpeg;base64,"));
       assert.ok(thumbs[0].data.length > 100);
+    });
+  });
+
+  it("exposes the photos service", async () => {
+    await withHome(async (home) => {
+      const folder = join(home, "Pictures");
+      mkdirSync(folder);
+      writeFileSync(join(folder, "one.jpg"), makeJpeg(64, 48));
+      const service = photosService(new Photos(home));
+      assert.equal(service.name, "photos");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["photos", "photoThumbs", "photoView", "deletePhoto"],
+      );
+      const list = (await service.methods[0]?.invoke(new Args([]))) as { name: string }[];
+      assert.deepEqual(list.map((photo) => photo.name), ["one.jpg"]);
     });
   });
 });

@@ -4,10 +4,12 @@
  * list lives in ~/.local/share, each written atomically. Every outside reach (the fetch, the
  * clock, the site-data cleaner) is a field, so tests run it against fakes.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { defineService, method, asyncMethod, type Service } from "../host/service.ts";
 import type {
   App,
   AppAdapter,
@@ -45,9 +47,7 @@ export interface StoreOptions {
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
+// textOf and stringsOf read one value, not a record and key as host/check.ts do: kept local.
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
 const stringsOf = (value: unknown): string[] => {
@@ -481,18 +481,7 @@ export class Store {
   }
 
   private loadInstalled(): Installed[] {
-    let text = "";
-    try {
-      text = readFileSync(this.installedFile(), "utf8");
-    } catch {
-      return [];
-    }
-    let value: unknown = null;
-    try {
-      value = JSON.parse(text) as unknown;
-    } catch {
-      return [];
-    }
+    const value = readJson(this.installedFile());
     if (!Array.isArray(value)) return [];
     const apps: Installed[] = [];
     for (const entry of value) {
@@ -504,28 +493,14 @@ export class Store {
 
   private saveInstalled(): void {
     try {
-      mkdirSync(this.dir, { recursive: true });
-      const temp = this.installedFile() + ".tmp";
-      writeFileSync(temp, JSON.stringify(this.apps));
-      renameSync(temp, this.installedFile());
+      writeJson(this.installedFile(), this.apps);
     } catch (error) {
       process.stderr.write("carlos-shell: could not save the installed apps: " + messageOf(error) + "\n");
     }
   }
 
   private loadCatalogue(): Catalogue | null {
-    let text = "";
-    try {
-      text = readFileSync(this.cacheFile, "utf8");
-    } catch {
-      return null;
-    }
-    let value: unknown = null;
-    try {
-      value = JSON.parse(text) as unknown;
-    } catch {
-      return null;
-    }
+    const value = readJson(this.cacheFile);
     const item = recordOf(value);
     if (item === null) return null;
     const fetchedAt = finiteOf(item["fetchedAt"]);
@@ -541,13 +516,7 @@ export class Store {
 
   private saveCatalogue(catalogue: Catalogue): void {
     try {
-      mkdirSync(join(this.cacheFile, ".."), { recursive: true });
-      const temp = this.cacheFile + ".tmp";
-      writeFileSync(
-        temp,
-        JSON.stringify({ base: catalogue.base, apps: catalogue.apps, fetchedAt: catalogue.fetchedAt }),
-      );
-      renameSync(temp, this.cacheFile);
+      writeJson(this.cacheFile, { base: catalogue.base, apps: catalogue.apps, fetchedAt: catalogue.fetchedAt });
     } catch (error) {
       process.stderr.write("carlos-shell: could not save the catalogue: " + messageOf(error) + "\n");
     }
@@ -729,3 +698,29 @@ export class Store {
     };
   }
 }
+
+export const storeService = (store: Store): Service =>
+  defineService({
+    name: "store",
+    methods: [
+      method("storeCatalogue", ["boolean"], (args) => store.catalogue(args.bool(0))),
+      method("installedApps", [], () => {
+        const value: unknown = store.list();
+        return Promise.resolve(value);
+      }),
+      method("installApp", ["value", "value"], (args) => {
+        const value: unknown = store.installApp(args.value(0), args.value(1));
+        return Promise.resolve(value);
+      }),
+      method("updateInstalled", ["string", "value"], (args) => {
+        const value: unknown = store.updateInstalled(args.str(0), args.value(1));
+        return Promise.resolve(value);
+      }),
+      method("uninstallApp", ["string"], (args) => {
+        const value: unknown = store.uninstallApp(args.str(0));
+        return Promise.resolve(value);
+      }),
+      asyncMethod("inspectSite", ["string"], (args) => store.inspectSite(args.str(0))),
+    ],
+    events: ["installed"],
+  });

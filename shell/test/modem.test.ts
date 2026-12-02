@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { modem, type Run, type RunResult } from "../src/modem.ts";
+import { RunResult, modem, modemService, type Run } from "../src/modem.ts";
+import { Args } from "../host/service.ts";
 
-const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, code = 0, stderr = ""): RunResult => new RunResult(code, stdout, stderr, false);
 
 const listed = (paths: string[]): string => JSON.stringify({ "modem-list": paths });
 
@@ -76,5 +77,21 @@ describe("modem", () => {
     const elapsed = Date.now() - started;
     assert.deepEqual(first, second);
     assert.ok(elapsed < 180, "two concurrent calls took " + String(elapsed) + " ms, about one call's two waits");
+  });
+});
+
+describe("modem service", () => {
+  it("answers its name, method and a call reaches the module", async () => {
+    const service = modemService({ run: lte("connected") });
+    assert.equal(service.name, "modem");
+    assert.deepEqual(service.methods.map((entry) => entry.name), ["modem"]);
+    assert.deepEqual(service.events, []);
+    assert.deepEqual(await service.methods[0]?.invoke(new Args([])), {
+      present: true,
+      signal: 71,
+      tech: "4G",
+      operator: "Claro",
+      data: true,
+    });
   });
 });

@@ -3,9 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Devices, type Run, type RunResult } from "../src/devices.ts";
+import { Args } from "../host/service.ts";
+import { RunResult } from "../host/run.ts";
+import { Devices, devicesService, type Run } from "../src/devices.ts";
 
-const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, status = 0, stderr = ""): RunResult => new RunResult(status, stdout, stderr, false);
 
 const withRoot = (run: (root: string) => Promise<void>): Promise<void> => {
   const root = mkdtempSync(join(tmpdir(), "carlos-devices-"));
@@ -67,7 +69,7 @@ describe("devices", () => {
       const calls: string[] = [];
       const run: Run = async (command, args) => {
         calls.push(command);
-        if (command === "busctl") return { status: null, stdout: "", stderr: "" };
+        if (command === "busctl") return result("", -1);
         writeFileSync(join(root, "intel_backlight", "brightness"), (args[args.length - 1] ?? "").replace("uint32:", "") + "\n");
         return result("");
       };
@@ -155,5 +157,32 @@ describe("devices", () => {
     const elapsed = Date.now() - started;
     assert.deepEqual(first, second);
     assert.ok(elapsed < 95, "two concurrent calls took " + String(elapsed) + " ms, about one delay");
+  });
+
+  it("exposes the devices service and reaches the module through it", async () => {
+    await withRoot(async (root) => {
+      mkdirSync(join(root, "intel_backlight"));
+      writeFileSync(join(root, "intel_backlight", "max_brightness"), "100\n");
+      writeFileSync(join(root, "intel_backlight", "brightness"), "50\n");
+      const calls: string[][] = [];
+      const run: Run = async (command, args) => {
+        calls.push([command, ...args]);
+        writeFileSync(join(root, "intel_backlight", "brightness"), (args[args.length - 1] ?? "0") + "\n");
+        return result("");
+      };
+      const service = devicesService(new Devices({ run, backlightRoot: root }));
+      assert.equal(service.name, "devices");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "brightness",
+        "setBrightness",
+        "volume",
+        "setVolume",
+        "setMuted",
+        "wifi",
+        "setWifi",
+      ]);
+      assert.deepEqual(await service.methods[1]?.invoke(new Args([40])), { present: true, level: 40 });
+      assert.equal(calls[0]?.[0], "busctl");
+    });
   });
 });

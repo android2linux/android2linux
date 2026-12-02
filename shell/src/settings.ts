@@ -3,10 +3,9 @@
  * may ask for, the system's update state and what About shows. Every outside reach is a field
  * (a command runner, a path or a clock), so tests run it against fakes.
  */
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statfsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statfsSync, writeFileSync } from "node:fs";
 import { hostname as osHostname, release as osKernel, uptime as osUptime } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import type {
   About,
   Display,
@@ -19,17 +18,15 @@ import type {
   Storage,
   Updates,
 } from "../contract.ts";
-
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { defineService, method, type Service } from "../host/service.ts";
+import { run, runSync, type RunResult, type Runner } from "../host/run.ts";
 
 export type Run = (command: string, args: string[]) => RunResult;
 
 /** The network path's runner: a Promise that never rejects. */
-export type RunAsync = (command: string, args: string[], input?: string) => Promise<RunResult>;
+export type RunAsync = Runner;
 
 export interface SettingsOptions {
   run?: Run;
@@ -67,9 +64,6 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
 const readText = (path: string): string => {
   try {
     return readFileSync(path, "utf8");
@@ -78,53 +72,10 @@ const readText = (path: string): string => {
   }
 };
 
-const defaultRun: Run = (command, args) => {
-  const result = spawnSync(command, args, { encoding: "utf8" });
-  return {
-    status: typeof result.status === "number" ? result.status : null,
-    stdout: typeof result.stdout === "string" ? result.stdout : "",
-    stderr: typeof result.stderr === "string" ? result.stderr : "",
-  };
-};
+const defaultRun: Run = (command, args) => runSync(command, args);
 
 /** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRunAsync: RunAsync = (command, args, input) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 5000);
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", () => finish(null, "", ""));
-    child.on("close", (code: number | null) => finish(typeof code === "number" ? code : null, stdout, stderr));
-    if (input !== undefined) child.stdin?.write(input);
-    child.stdin?.end();
-  });
+const defaultRunAsync: RunAsync = (command, args, options) => run(command, args, options);
 
 /** `/etc/os-release` as a map; a missing file is an empty map. */
 export const parseOsRelease = (raw: string): Record<string, string> => {
@@ -163,15 +114,7 @@ const countHosts = (raw: string): number => {
 };
 
 /** The settings file as a record; a missing or broken file is empty. */
-const readSettings = (path: string): Record<string, unknown> => {
-  const raw = readText(path);
-  if (raw.trim().length === 0) return {};
-  try {
-    return recordOf(JSON.parse(raw) as unknown) ?? {};
-  } catch {
-    return {};
-  }
-};
+const readSettings = (path: string): Record<string, unknown> => recordOf(readJson(path)) ?? {};
 
 /** Blocking is on unless the settings file says otherwise; a missing or broken file leaves it on. */
 export const readBlocking = (path: string): boolean => {
@@ -438,11 +381,6 @@ export class Settings {
     return state;
   }
 
-  restart(): boolean {
-    this.request("restart");
-    return true;
-  }
-
   about(): About {
     const release = parseOsRelease(readText(this.osRelease));
     const pretty = release["PRETTY_NAME"] ?? "";
@@ -464,12 +402,9 @@ export class Settings {
 
   private writeSetting(key: string, value: unknown): void {
     try {
-      mkdirSync(dirname(this.settingsFile), { recursive: true });
       const record = readSettings(this.settingsFile);
       record[key] = value;
-      const temporary = this.settingsFile + ".tmp-" + String(this.now());
-      writeFileSync(temporary, JSON.stringify(record) + "\n", { mode: 0o644 });
-      renameSync(temporary, this.settingsFile);
+      writeJson(this.settingsFile, record, 0o644);
     } catch (error) {
       throw new Error("could not save the setting: " + messageOf(error));
     }
@@ -477,7 +412,7 @@ export class Settings {
 
   private sway(args: string[]): string {
     const result = this.run("swaymsg", args);
-    if (result.status !== 0) {
+    if (result.code !== 0) {
       const reason = result.stderr.trim().length > 0 ? result.stderr.trim() : result.stdout.trim();
       throw new Error("sway: " + (reason.length > 0 ? reason : "command failed"));
     }
@@ -517,7 +452,7 @@ export class Settings {
     const addresses = new Map<string, string[]>();
     const dynamic = new Set<string>();
     const result = await this.runAsync("ip", ["-j", "addr"]);
-    if (result.status !== 0) {
+    if (result.code !== 0) {
       // BusyBox's ip has no -j; its -o text still names every address.
       this.addAddressLines(await this.runAsync("ip", ["-o", "addr"]), addresses, dynamic);
       return { addresses, dynamic };
@@ -555,7 +490,7 @@ export class Settings {
 
   /** `ip -o addr` lines, as BusyBox prints them: `3: wlan0    inet 192.168.1.20/24 ... dynamic ...`. */
   private addAddressLines(result: RunResult, addresses: Map<string, string[]>, dynamic: Set<string>): void {
-    if (result.status !== 0) return;
+    if (result.code !== 0) return;
     for (const rawLine of result.stdout.split("\n")) {
       const line = rawLine.replace(/\\\s*/g, " ").trim();
       const match = /^\d+:\s+(\S+)\s+(inet6?)\s+(\S+)(.*)$/.exec(line);
@@ -575,7 +510,7 @@ export class Settings {
   private async ipGateways(): Promise<Map<string, string>> {
     const gateways = new Map<string, string>();
     const result = await this.runAsync("ip", ["-j", "route"]);
-    if (result.status !== 0) {
+    if (result.code !== 0) {
       // BusyBox's ip route prints `default via 192.168.1.1 dev wlan0 ...`.
       this.addRouteLines(await this.runAsync("ip", ["route"]), gateways);
       return gateways;
@@ -598,7 +533,7 @@ export class Settings {
   }
 
   private addRouteLines(result: RunResult, gateways: Map<string, string>): void {
-    if (result.status !== 0) return;
+    if (result.code !== 0) return;
     for (const rawLine of result.stdout.split("\n")) {
       const fields = rawLine.trim().split(/\s+/);
       if ((fields[0] ?? "") !== "default") continue;
@@ -616,7 +551,7 @@ export class Settings {
   /** NetworkManager's IP4.METHOD for an interface; never its SSID or connection name. */
   private async nmMethod(name: string): Promise<string> {
     const result = await this.runAsync("nmcli", ["-t", "-f", "IP4.METHOD", "dev", "show", name]);
-    if (result.status !== 0) return "";
+    if (result.code !== 0) return "";
     const first = (result.stdout.split("\n")[0] ?? "").trim().toLowerCase();
     const colon = first.lastIndexOf(":");
     const value = colon >= 0 ? first.slice(colon + 1) : first;
@@ -627,7 +562,7 @@ export class Settings {
 
   private async networkdStatus(name: string): Promise<{ state: string; dhcp: boolean }> {
     const result = await this.runAsync("networkctl", ["--json=short", "status", name]);
-    if (result.status !== 0) return { state: "", dhcp: false };
+    if (result.code !== 0) return { state: "", dhcp: false };
     let parsed: unknown = null;
     try {
       parsed = JSON.parse(result.stdout) as unknown;
@@ -658,7 +593,7 @@ export class Settings {
 
   private async dnsServers(): Promise<string[]> {
     const result = await this.runAsync("resolvectl", ["dns"]);
-    if (result.status === 0) {
+    if (result.code === 0) {
       const found: string[] = [];
       for (const rawLine of result.stdout.split("\n")) {
         const colon = rawLine.indexOf(":");
@@ -691,21 +626,15 @@ export class Settings {
 
   private reportedUpdate(): UpdateFile {
     const idle: UpdateFile = { available: "", state: "idle", message: "", checked: 0 };
-    const raw = readText(this.updateState);
-    if (raw.trim().length === 0) return idle;
-    try {
-      const record = recordOf(JSON.parse(raw) as unknown);
-      if (record === null) return idle;
-      const checked = record["checked"];
-      return {
-        available: textOf(record["available"]),
-        state: updateStateOf(record["state"]),
-        message: textOf(record["message"]),
-        checked: typeof checked === "number" && Number.isFinite(checked) ? checked : 0,
-      };
-    } catch {
-      return idle;
-    }
+    const record = recordOf(readJson(this.updateState));
+    if (record === null) return idle;
+    const checked = record["checked"];
+    return {
+      available: textOf(record["available"]),
+      state: updateStateOf(record["state"]),
+      message: textOf(record["message"]),
+      checked: typeof checked === "number" && Number.isFinite(checked) ? checked : 0,
+    };
   }
 
   private updateServer(): string {
@@ -791,3 +720,24 @@ export class Settings {
     }
   }
 }
+
+export const settingsService = (settings: Settings): Service =>
+  defineService({
+    name: "settings",
+    methods: [
+      method("network", [], () => settings.network()),
+      method("display", [], () => settings.display()),
+      method("setScale", ["string", "number"], (args) => settings.setScale(args.str(0), args.num(1))),
+      method("setMode", ["string", "number", "number"], (args) => settings.setMode(args.str(0), args.num(1), args.num(2))),
+      method("privacy", [], () => settings.privacy()),
+      method("setBlocking", ["boolean"], (args) => settings.setBlocking(args.bool(0))),
+      method("screenSettings", [], () => settings.screenSettings()),
+      method("setScreenOffSeconds", ["number"], (args) => settings.setScreenOffSeconds(args.num(0))),
+      method("setLockOn", ["string"], (args) => settings.setLockOn(args.str(0))),
+      method("updates", [], () => settings.updates()),
+      method("checkUpdates", [], () => settings.checkUpdates()),
+      method("installUpdate", [], () => settings.installUpdate()),
+      method("about", [], () => settings.about()),
+    ],
+    events: [],
+  });

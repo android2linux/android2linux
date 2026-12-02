@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { powerOff, restart, type Run, type RunResult } from "../src/session.ts";
+import { Args } from "../host/service.ts";
+import { RunResult } from "../host/run.ts";
+import { powerOff, restart, sessionService, type Run } from "../src/session.ts";
 
-const result = (status: number | null): RunResult => ({ status, stdout: "", stderr: "" });
+const result = (status: number | null): RunResult => new RunResult(status ?? -1, "", "", false);
 
 describe("session power", () => {
   it("asks logind to reboot", async () => {
@@ -46,5 +48,18 @@ describe("session power", () => {
     };
     assert.equal(await powerOff({ run }), true);
     assert.deepEqual(calls, ["systemctl poweroff", "loginctl poweroff"]);
+  });
+
+  it("exposes the session service with restart on it", async () => {
+    const calls: { command: string; args: string[] }[] = [];
+    const run: Run = (command, args) => {
+      calls.push({ command, args });
+      return Promise.resolve(result(0));
+    };
+    const service = sessionService({ run });
+    assert.equal(service.name, "session");
+    assert.deepEqual(service.methods.map((entry) => entry.name), ["setScreen", "leaveSession", "restart", "powerOff"]);
+    assert.equal(await service.methods[2]?.invoke(new Args([])), true);
+    assert.deepEqual(calls, [{ command: "systemctl", args: ["reboot"] }]);
   });
 });

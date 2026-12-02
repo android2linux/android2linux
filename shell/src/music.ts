@@ -6,7 +6,6 @@
  * and a keyed loopback URL, and only files whose real location is under Music are served.
  */
 import { createHash, randomBytes } from "node:crypto";
-import { spawn, type ChildProcess } from "node:child_process";
 import {
   closeSync,
   existsSync,
@@ -25,18 +24,11 @@ import type { Dirent } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import type { MusicAlbum, MusicCover, MusicTrack } from "../contract.ts";
-
-/** How GStreamer is run; tests replace it with a fake that answers for their files. */
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[]) => Promise<RunResult>;
+import { run as defaultRun, type Runner } from "../host/run.ts";
+import { asyncMethod, defineService, type Service } from "../host/service.ts";
 
 export interface MusicOptions {
-  run?: Run;
+  run?: Runner;
 }
 
 const AUDIO = new Set([".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav"]);
@@ -50,41 +42,6 @@ const idOf = (value: string): string => sha(value);
 
 const dataUrl = (bytes: Uint8Array): string =>
   "data:image/jpeg;base64," + Buffer.from(bytes).toString("base64");
-
-/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 20000);
-    const out = child.stdout;
-    if (out !== null) out.on("data", (chunk: Uint8Array) => (stdout += Buffer.from(chunk).toString("utf8")));
-    const err = child.stderr;
-    if (err !== null) err.on("data", (chunk: Uint8Array) => (stderr += Buffer.from(chunk).toString("utf8")));
-    child.on("error", () => finish(null, stdout, stderr));
-    child.on("close", (status: number | null) => finish(status, stdout, stderr));
-  });
 
 const secondsOf = (text: string): number => {
   const match = /(\d+):(\d{1,2}):(\d{2})(?:\.(\d+))?/.exec(text);
@@ -203,7 +160,7 @@ interface AlbumRecord {
 
 export class Music {
   home: string;
-  run: Run;
+  run: Runner;
   /** Asked of every stream request: a page that does not know it gets nothing. */
   token: string;
   root: string;
@@ -438,8 +395,8 @@ export class Music {
       duration: 0,
       hasImage: false,
     };
-    const result = await this.run("gst-discoverer-1.0", ["-v", path]);
-    if (result.status !== 0) return fallback;
+    const result = await this.run("gst-discoverer-1.0", ["-v", path], { timeoutMs: 20000 });
+    if (result.code !== 0) return fallback;
     const { duration, tags } = parseDiscoverer(result.stdout);
     const albumArtist = (tags["album artist"] ?? tags["artist"] ?? "").trim() || "Unknown artist";
     return {
@@ -478,8 +435,8 @@ export class Music {
           writeFileSync(temporary, art);
           source = temporary;
         }
-        const made = await this.run("gst-launch-1.0", this.coverCommand(source, cache));
-        if (made.status !== 0 || !existsSync(cache)) return null;
+        const made = await this.run("gst-launch-1.0", this.coverCommand(source, cache), { timeoutMs: 20000 });
+        if (made.code !== 0 || !existsSync(cache)) return null;
       } finally {
         if (temporary.length > 0) rmSync(dirname(temporary), { recursive: true, force: true });
       }
@@ -493,15 +450,19 @@ export class Music {
 
   private async embeddedArt(path: string): Promise<Uint8Array | null> {
     // Quoted, as gst-launch parses the joined arguments: a name may hold spaces.
-    const result = await this.run("gst-launch-1.0", [
-      "-m",
-      "filesrc",
-      'location="' + path + '"',
-      "!",
-      "decodebin",
-      "!",
-      "fakesink",
-    ]);
+    const result = await this.run(
+      "gst-launch-1.0",
+      [
+        "-m",
+        "filesrc",
+        'location="' + path + '"',
+        "!",
+        "decodebin",
+        "!",
+        "fakesink",
+      ],
+      { timeoutMs: 20000 },
+    );
     return parseEmbeddedArt(result.stdout);
   }
 
@@ -527,3 +488,13 @@ export class Music {
     ];
   }
 }
+
+export const musicService = (music: Music): Service =>
+  defineService({
+    name: "music",
+    methods: [
+      asyncMethod("musicLibrary", [], () => music.library()),
+      asyncMethod("musicCovers", ["strings"], (args) => music.covers(args.strings(0))),
+    ],
+    events: [],
+  });

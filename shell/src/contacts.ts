@@ -4,9 +4,12 @@
  * and home are fields, so tests run it against a temporary store; a missing or unreadable file is
  * an empty list, never an exception. Numbers are matched by their digits, never written to a log.
  */
-import { mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve, sep } from "node:path";
 import type { Contact, ContactNumber } from "../contract.ts";
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
 /** The largest vCard file this will read. */
 const MAX_VCARD = 5 * 1024 * 1024;
@@ -18,24 +21,13 @@ export interface ContactsOptions {
   home: string;
 }
 
-const object = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
-const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
-
 const stringOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
 const kindOf = (value: unknown): ContactNumber["kind"] =>
   value === "mobile" || value === "home" || value === "work" || value === "other" ? value : "other";
 
 const numberOf = (value: unknown): ContactNumber | null => {
-  const record = object(value);
+  const record = recordOf(value);
   if (record === null) return null;
   const number = stringOf(record["number"]).trim();
   if (number.length === 0) return null;
@@ -43,7 +35,7 @@ const numberOf = (value: unknown): ContactNumber | null => {
 };
 
 const contactOf = (value: unknown, requireId = true): Contact | null => {
-  const record = object(value);
+  const record = recordOf(value);
   if (record === null) return null;
   const id = stringOf(record["id"]).trim();
   if (requireId && id.length === 0) return null;
@@ -220,14 +212,8 @@ export class Contacts {
   }
 
   private load(): void {
-    let text = "";
-    try {
-      text = readFileSync(this.file(), "utf8");
-    } catch {
-      return;
-    }
-    const parsed = parseJson(text);
-    const wrapper = object(parsed);
+    const parsed = readJson(this.file());
+    const wrapper = recordOf(parsed);
     const list = Array.isArray(parsed)
       ? parsed
       : wrapper !== null && Array.isArray(wrapper["contacts"])
@@ -239,13 +225,10 @@ export class Contacts {
     }
   }
 
-  /** The whole store on disk: a temp file in the same directory, then a rename. */
+  /** The whole store on disk, written atomically. */
   private persist(): void {
     try {
-      mkdirSync(this.dir, { recursive: true });
-      const temp = this.file() + ".tmp";
-      writeFileSync(temp, JSON.stringify({ contacts: this.people }));
-      renameSync(temp, this.file());
+      writeJson(this.file(), { contacts: this.people });
     } catch {
       // Keep the in-memory copy; the next change tries again.
     }
@@ -268,7 +251,7 @@ export class Contacts {
   save(value: unknown): Contact[] {
     const contact = contactOf(value, false);
     if (contact === null) return this.contacts();
-    const record = object(value);
+    const record = recordOf(value);
     const requested = record === null ? "" : stringOf(record["id"]).trim();
     const numbers: ContactNumber[] = [];
     for (const number of contact.numbers) {
@@ -365,3 +348,15 @@ export class Contacts {
     return { added, contacts: this.contacts() };
   }
 }
+
+export const contactsService = (contacts: Contacts): Service =>
+  defineService({
+    name: "contacts",
+    methods: [
+      method("contacts", [], () => contacts.contacts()),
+      method("saveContact", ["value"], (args) => contacts.save(args.value(0))),
+      method("deleteContact", ["string"], (args) => contacts.delete(args.str(0))),
+      method("importContacts", ["string"], (args) => contacts.import(args.str(0))),
+    ],
+    events: [],
+  });

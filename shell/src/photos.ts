@@ -4,7 +4,6 @@
  * URLs (an Isolated Web App cannot load a file). Nothing here reaches outside the folder, and an
  * existing photo is never overwritten. Deleted photos go to the freedesktop Trash.
  */
-import { spawn, type ChildProcess } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -18,6 +17,10 @@ import {
 import type { Stats } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import type { PhotoEntry, PhotoThumb } from "../contract.ts";
+import { recordOf } from "../host/check.ts";
+import { readJson, writeJson } from "../host/json-file.ts";
+import { run as defaultRun, type Runner } from "../host/run.ts";
+import { asyncMethod, defineService, method, type Service } from "../host/service.ts";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 
@@ -134,53 +137,10 @@ const scaled = (size: Size | null, longSide: number): Size => {
   };
 };
 
-export interface RunResult {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-export type Run = (command: string, args: string[]) => Promise<RunResult>;
-
 export interface PhotosOptions {
   /** How GStreamer is run; tests replace it with a fake that writes the output. */
-  run?: Run;
+  run?: Runner;
 }
-
-/** A missing tool or a timeout is a failed run, not an exception; the child is killed. */
-const defaultRun: Run = (command, args) =>
-  new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    let done = false;
-    let child: ChildProcess;
-    try {
-      child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
-    } catch {
-      resolve({ status: null, stdout: "", stderr: "" });
-      return;
-    }
-    const finish = (status: number | null, out: string, err: string): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve({ status, stdout: out, stderr: err });
-    };
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
-      }
-      finish(null, "", "");
-    }, 20000);
-    const out = child.stdout;
-    if (out !== null) out.on("data", (chunk: Uint8Array) => (stdout += Buffer.from(chunk).toString("utf8")));
-    const err = child.stderr;
-    if (err !== null) err.on("data", (chunk: Uint8Array) => (stderr += Buffer.from(chunk).toString("utf8")));
-    child.on("error", () => finish(null, stdout, stderr));
-    child.on("close", (status: number | null) => finish(status, stdout, stderr));
-  });
 
 const command = (input: string, output: string, size: Size, quality: number): string[] => [
   "gst-launch-1.0",
@@ -209,7 +169,7 @@ const dataUrl = (bytes: Uint8Array): string =>
 
 export class Photos {
   home: string;
-  run: Run;
+  run: Runner;
 
   constructor(home: string, options: PhotosOptions = {}) {
     this.home = home;
@@ -338,8 +298,8 @@ export class Photos {
   private async picture(path: string, cache: string, size: Size, quality: number): Promise<string> {
     if (!existsSync(cache)) {
       mkdirSync(dirname(cache), { recursive: true });
-      const result = await this.run("gst-launch-1.0", command(path, cache, size, quality).slice(1));
-      if (result.status !== 0 || !existsSync(cache)) {
+      const result = await this.run("gst-launch-1.0", command(path, cache, size, quality).slice(1), { timeoutMs: 20000 });
+      if (result.code !== 0 || !existsSync(cache)) {
         try {
           rmSync(cache, { force: true });
         } catch {
@@ -416,20 +376,8 @@ export class Photos {
 
   private index(): Record<string, string> {
     const index: Record<string, string> = {};
-    let raw: string;
-    try {
-      raw = readFileSync(this.indexFile(), "utf8");
-    } catch {
-      return index;
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return index;
-    }
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return index;
-    const record = parsed as Record<string, unknown>;
+    const record = recordOf(readJson(this.indexFile()));
+    if (record === null) return index;
     for (const key of Object.keys(record)) {
       const value = record[key];
       if (typeof value === "string") index[key] = value;
@@ -438,8 +386,18 @@ export class Photos {
   }
 
   private writeIndex(index: Record<string, string>): void {
-    const file = this.indexFile();
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify(index, null, 2) + "\n");
+    writeJson(this.indexFile(), index);
   }
 }
+
+export const photosService = (photos: Photos): Service =>
+  defineService({
+    name: "photos",
+    methods: [
+      method("photos", [], () => photos.photos()),
+      asyncMethod("photoThumbs", ["strings"], (args) => photos.photoThumbs(args.strings(0))),
+      asyncMethod("photoView", ["string"], (args) => photos.photoView(args.str(0))),
+      method("deletePhoto", ["string"], (args) => photos.deletePhoto(args.str(0))),
+    ],
+    events: [],
+  });

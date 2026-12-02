@@ -3,9 +3,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Messages, type Run, type RunResult } from "../src/messages.ts";
+import { Messages, RunResult, messagesService, type Run } from "../src/messages.ts";
+import { Args } from "../host/service.ts";
 
-const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, code = 0, stderr = ""): RunResult => new RunResult(code, stdout, stderr, false);
 
 const listed = (path: string): string => JSON.stringify({ "modem-list": [path] });
 const MODEM = "/org/freedesktop/ModemManager1/Modem/0";
@@ -297,6 +298,27 @@ describe("messages", () => {
       assert.equal(first, true);
       assert.equal(second, true);
       assert.ok(elapsed < 180, "two concurrent calls took " + String(elapsed) + " ms, about one call's two waits");
+    });
+  });
+});
+
+describe("messages service", () => {
+  it("answers its name, methods, and a call reaches the module", async () => {
+    await withStore(async (dir) => {
+      const fake = fakeModem();
+      const service = messagesService(new Messages({ dir, run: fake.run, clock }));
+      assert.equal(service.name, "messages");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "messagesAvailable",
+        "conversations",
+        "conversation",
+        "sendMessage",
+      ]);
+      assert.deepEqual(service.events, []);
+      assert.equal(await service.methods[0]?.invoke(new Args([])), true);
+      const list = await service.methods[1]?.invoke(new Args([]));
+      assert.ok(Array.isArray(list));
+      assert.equal((list as unknown[]).length, 2);
     });
   });
 });

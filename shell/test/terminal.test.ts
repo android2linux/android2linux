@@ -5,8 +5,9 @@ import type { Server, Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { DATA, EXIT, FrameReader, OPEN, RESIZE, Terminals, encodeFrame } from "../src/terminal.ts";
-import type { TerminalEvent } from "../contract.ts";
+import { DATA, EXIT, FrameReader, OPEN, RESIZE, Terminals, encodeFrame, terminalService } from "../src/terminal.ts";
+import { Args } from "../host/service.ts";
+import type { TerminalEvent, TerminalStatus } from "../contract.ts";
 import type { Frame } from "../src/terminal.ts";
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -237,5 +238,32 @@ describe("terminal", () => {
       frames.map((frame) => frame.payload.toString("utf8")),
       ["a", "b"],
     );
+  });
+});
+
+describe("terminal service", () => {
+  it("names its methods in order and opens through invoke", async () => {
+    const agent = await startAgent({ mode: "direct" });
+    try {
+      const events: TerminalEvent[] = [];
+      const sessions = terminal(agent, "direct", events);
+      const service = terminalService(sessions);
+
+      assert.equal(service.name, "terminal");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["terminalStatus", "terminalOpen", "terminalWrite", "terminalResize", "terminalClose"],
+      );
+      assert.deepEqual(service.events, ["terminal"]);
+
+      const status = (await service.methods[0]!.invoke(new Args([]))) as TerminalStatus;
+      assert.deepEqual(status, { available: true, mode: "direct" });
+
+      const id = (await service.methods[1]!.invoke(new Args([80, 24]))) as string;
+      assert.match(id, /^t\d+$/);
+      await service.methods[4]!.invoke(new Args([id]));
+    } finally {
+      await agent.close();
+    }
   });
 });

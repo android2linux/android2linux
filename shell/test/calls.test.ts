@@ -3,10 +3,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Calls, stateOf, type Run, type RunResult } from "../src/calls.ts";
+import { Calls, RunResult, callsService, stateOf, type Run } from "../src/calls.ts";
+import { Args } from "../host/service.ts";
 import type { CallInfo } from "../contract.ts";
 
-const result = (stdout: string, status: number | null = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, code = 0, stderr = ""): RunResult => new RunResult(code, stdout, stderr, false);
 
 interface FakeCall {
   number: string;
@@ -310,7 +311,7 @@ describe("calls", () => {
 
   it("answers empty and never throws without a modem", async () => {
     await withDir(async (dir) => {
-      const run: Run = async () => result("", null, "spawn mmcli ENOENT");
+      const run: Run = async () => result("", -1, "spawn mmcli ENOENT");
       const calls = new Calls({ dir, run, watch: () => {}, ring: () => {}, clock: () => 9000, voiceDevice: () => false });
       await calls.refresh();
       assert.deepEqual(calls.state(), {
@@ -372,6 +373,32 @@ describe("calls", () => {
         ["ringing", "active", null],
       );
       assert.deepEqual(logs, [1]);
+    });
+  });
+});
+
+describe("calls service", () => {
+  it("answers its name, methods and events, and a call reaches the module", async () => {
+    await withDir(async (dir) => {
+      const fake = fakeModem();
+      const service = callsService(new Calls({ dir, run: fake.run, watch: () => {}, ring: () => {}, clock: () => 1000 }));
+      assert.equal(service.name, "calls");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "calls",
+        "dial",
+        "answer",
+        "hangup",
+        "sendTones",
+        "setCallAudio",
+      ]);
+      assert.deepEqual(service.events, ["call", "callLog"]);
+      assert.deepEqual(await service.methods[5]?.invoke(new Args([false, true])), {
+        available: false,
+        speaker: true,
+        muted: true,
+      });
+      const answer = await service.methods[1]?.invoke(new Args(["12ab"]));
+      assert.equal((answer as CallInfo).state, "ended");
     });
   });
 });

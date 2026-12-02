@@ -3,17 +3,12 @@
  * setuid helper unix_chkpwd (no root), with a rate limit in the backend so the page cannot bypass
  * it. The checker, the spawn, the user and the clock are fields, so tests run it against fakes.
  */
-import { spawnSync } from "node:child_process";
 import { userInfo } from "node:os";
 import type { Unlock } from "../contract.ts";
+import { runSync, type RunResult } from "../host/run.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
-export interface SpawnResult {
-  status: number | null;
-  /** The spawn's error code, "ENOENT" when the helper is not there. */
-  error?: string;
-}
-
-export type Spawn = (command: string, args: string[], input: string) => SpawnResult;
+export type Spawn = (command: string, args: string[], input: string) => RunResult;
 
 /** Whether a PIN is the user's password; true means correct. */
 export type Check = (pin: string) => boolean;
@@ -26,14 +21,7 @@ export const HELPER_PATHS = ["/usr/sbin/unix_chkpwd", "/sbin/unix_chkpwd"];
 const MAX_TRIES = 5;
 const WAIT_MS = 30000;
 
-const defaultSpawn: Spawn = (command, args, input) => {
-  const result = spawnSync(command, args, { input });
-  const error = result.error as NodeJS.ErrnoException | undefined;
-  return {
-    status: typeof result.status === "number" ? result.status : null,
-    error: error?.code,
-  };
-};
+const defaultSpawn: Spawn = (command, args, input) => runSync(command, args, { stdin: input });
 
 export interface AuthOptions {
   /** The check itself; tests inject one instead of running unix_chkpwd. */
@@ -69,9 +57,9 @@ export class Auth {
       ((pin) => {
         for (const command of paths) {
           const result = spawn(command, [user, "nullok"], pin + "\0");
-          if (result.error === "ENOENT") continue;
-          if (result.error !== undefined) return false;
-          return result.status === 0;
+          if (result.timedOut) return false;
+          if (result.code === -1) continue;
+          return result.code === 0;
         }
         throw new NoHelper("unix_chkpwd not found");
       });
@@ -122,3 +110,13 @@ export class Auth {
     return { ok: false, wait: 0 };
   }
 }
+
+export const authService = (auth: Auth): Service =>
+  defineService({
+    name: "auth",
+    methods: [
+      method("pinRequired", [], () => auth.pinRequired()),
+      method("unlock", ["string"], (args) => auth.unlock(args.str(0))),
+    ],
+    events: [],
+  });

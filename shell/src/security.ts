@@ -7,6 +7,9 @@
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { SecurityState } from "../contract.ts";
+import { recordOf } from "../host/check.ts";
+import { readJson } from "../host/json-file.ts";
+import { defineService, method, type Service } from "../host/service.ts";
 
 export interface SecurityOptions {
   /** Where root-run requests are left (kiosk's, 0700). */
@@ -19,9 +22,6 @@ export interface SecurityOptions {
 
 /** A PIN is 4 to 32 digits; "" means none (the TPM alone). */
 export const validPin = (pin: string): boolean => pin === "" || /^[0-9]{4,32}$/.test(pin);
-
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 
 const unlockOf = (value: unknown): SecurityState["unlock"] =>
   value === "tpm" || value === "tpm+pin" ? value : "none";
@@ -42,12 +42,7 @@ export class Security {
 
   /** What the runner last reported; before its first report, nothing is known to be on. */
   status(): SecurityState {
-    let record: Record<string, unknown> | null = null;
-    try {
-      record = recordOf(JSON.parse(readFileSync(this.stateFile, "utf8")));
-    } catch {
-      record = null;
-    }
+    const record = recordOf(readJson(this.stateFile));
     if (record === null) return { encrypted: false, unlock: "none", recoveryKey: false, state: "idle", message: "" };
     return {
       encrypted: record["encrypted"] === true,
@@ -110,3 +105,16 @@ export class Security {
     renameSync(temporary, join(this.requestsDir, action));
   }
 }
+
+export const securityService = (security: Security): Service =>
+  defineService({
+    name: "security",
+    methods: [
+      method("security", [], () => security.status()),
+      method("setPin", ["string", "string"], (args) => security.setPin(args.str(0), args.str(1))),
+      method("createRecoveryKey", ["string"], (args) => security.createRecoveryKey(args.str(0))),
+      method("takeRecoveryKey", [], () => security.takeRecoveryKey()),
+      method("powerwash", [], () => security.powerwash()),
+    ],
+    events: [],
+  });

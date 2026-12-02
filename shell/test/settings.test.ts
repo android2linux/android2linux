@@ -3,9 +3,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { readBlocking, readScreenSettings, Settings, type Run, type RunAsync, type RunResult } from "../src/settings.ts";
+import { Args } from "../host/service.ts";
+import { RunResult } from "../host/run.ts";
+import { readBlocking, readScreenSettings, Settings, settingsService, type Run, type RunAsync } from "../src/settings.ts";
 
-const result = (stdout: string, status = 0, stderr = ""): RunResult => ({ status, stdout, stderr });
+const result = (stdout: string, status = 0, stderr = ""): RunResult => new RunResult(status, stdout, stderr, false);
 
 const withRoot = async (run: (root: string) => void | Promise<void>): Promise<void> => {
   const root = mkdtempSync(join(tmpdir(), "carlos-settings-"));
@@ -327,8 +329,6 @@ describe("settings", () => {
       const installing = settings.installUpdate();
       assert.equal(installing.state, "installing");
       assert.equal(readFileSync(join(requestsDir, "install"), "utf8"), "999\n");
-      assert.equal(settings.restart(), true);
-      assert.equal(readFileSync(join(requestsDir, "restart"), "utf8"), "999\n");
 
       rmSync(updateState);
       assert.deepEqual(
@@ -388,6 +388,31 @@ describe("settings", () => {
       assert.equal(about.uptime, 123.5);
       assert.deepEqual(about.memory, { total: 16384000 * 1024, available: 8192000 * 1024 });
       assert.deepEqual(about.storage, { total: 1000, free: 400 });
+    });
+  });
+
+  it("exposes the settings service and reaches the module through it", async () => {
+    await withRoot(async (root) => {
+      const settings = new Settings({ settingsFile: join(root, "settings.json") });
+      const service = settingsService(settings);
+      assert.equal(service.name, "settings");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "network",
+        "display",
+        "setScale",
+        "setMode",
+        "privacy",
+        "setBlocking",
+        "screenSettings",
+        "setScreenOffSeconds",
+        "setLockOn",
+        "updates",
+        "checkUpdates",
+        "installUpdate",
+        "about",
+      ]);
+      const privacy = await service.methods[5]?.invoke(new Args([false]));
+      assert.deepEqual(privacy, { ...settings.privacy(), blocking: false });
     });
   });
 });

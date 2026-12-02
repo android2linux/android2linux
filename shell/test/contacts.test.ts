@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Contacts } from "../src/contacts.ts";
+import { Contacts, contactsService } from "../src/contacts.ts";
+import { Args } from "../host/service.ts";
 import type { Contact } from "../contract.ts";
 
 interface Store {
@@ -178,5 +179,32 @@ describe("contacts", () => {
       assert.deepEqual(third.delete(id), []);
       assert.deepEqual(new Contacts({ dir, home }).contacts(), []);
     });
+  });
+});
+
+describe("contacts service", () => {
+  it("answers its name, methods, and a call reaches the module", async () => {
+    const root = mkdtempSync(join(tmpdir(), "os-contacts-"));
+    try {
+      const home = join(root, "home");
+      const dir = join(home, ".local/share/carlos");
+      mkdirSync(dir, { recursive: true });
+      const service = contactsService(new Contacts({ dir, home }));
+      assert.equal(service.name, "contacts");
+      assert.deepEqual(service.methods.map((entry) => entry.name), [
+        "contacts",
+        "saveContact",
+        "deleteContact",
+        "importContacts",
+      ]);
+      assert.deepEqual(service.events, []);
+      const saved = await service.methods[1]?.invoke(
+        new Args([contact("Eve", [{ number: "+55 21 5550-0150", kind: "mobile" }])]),
+      );
+      assert.equal((saved as Contact[]).length, 1);
+      assert.equal((saved as Contact[])[0]?.name, "Eve");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

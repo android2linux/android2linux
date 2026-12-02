@@ -7,6 +7,7 @@
  * `DesktopApp` where it applies.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { hostname, release, uptime } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import type { ChildProcess } from "node:child_process";
 import { initScript } from "@lightstart/light/native/desktop/init.js";
@@ -18,7 +19,8 @@ import type { Camera } from "./camera.ts";
 import type { Music } from "./music.ts";
 import { readBlocking } from "./settings.ts";
 import { NOTIFY_BINDING, notificationShim, siteNotification } from "./notify.ts";
-import type { GpuInfo } from "../contract.ts";
+import { defineService, method, type Service } from "../host/service.ts";
+import type { GpuInfo, SystemInfo } from "../contract.ts";
 
 /** One method the page may call. */
 export class Route {
@@ -428,33 +430,6 @@ export class ChromiumApp {
     this.blockedHosts = readBlocklist(options.blocklist);
     this.notifyHosts = [];
     this.settingsPath = options.settings ?? argValue("--settings") ?? "/var/lib/carlos/settings.json";
-    // The page holds the Set and decides per request itself: a bridge round trip per request
-    // would sit on the page's critical path. An empty list is still answered, so the page knows
-    // blocking is off rather than waiting on a method that does not exist.
-    this.handle("blocklist", () => Promise.resolve(readBlocking(this.settingsPath) ? this.blockedHosts : []));
-    // The Camera app's viewfinder is a page on the shell's own loopback server, shown in a
-    // controlled frame; it watches the backend's camera with the key only this answer carries.
-    this.handle("cameraUrl", () => {
-      const camera = this.camera;
-      return Promise.resolve(camera !== undefined && this.iwaServer !== null && this.serverOrigin.length > 0 ? this.serverOrigin + "/camera/?k=" + camera.token : "");
-    });
-    // A track's audio URL on the same loopback server, keyed like the camera stream; the page's
-    // <audio> loads it across origins, so the key in the URL is what guards it.
-    this.handle("musicStream", (args) => {
-      const music = this.music;
-      const id = typeof args[0] === "string" ? args[0] : "";
-      return Promise.resolve(music !== undefined && this.iwaServer !== null && this.serverOrigin.length > 0 ? music.url(id, this.serverOrigin) : "");
-    });
-    // The pinned sites whose notifications are caught; the page names them at startup, before
-    // it opens its first tab, so every frame gets the right list in its shim.
-    this.handle("setNotifyHosts", (args) => {
-      this.setNotifyHosts(arr(args, 0));
-      return Promise.resolve(true);
-    });
-    // The shell's own keyboard (on a phone) types through the browser's input, as a hardware
-    // keyboard would: what has focus gets trusted input, in the shell's page or in a tab.
-    this.handle("insertText", (args) => this.insertText(typeof args[0] === "string" ? args[0] : ""));
-    this.handle("pressKey", (args) => this.pressKey(typeof args[0] === "string" ? args[0] : ""));
   }
 
   /** @param name @param invoke */
@@ -1263,3 +1238,36 @@ export class ChromiumApp {
     cdp.send("Runtime.evaluate", { expression }, sessionId).then(undefined, () => undefined);
   }
 }
+
+export const shellService = (app: ChromiumApp): Service =>
+  defineService({
+    name: "shell",
+    methods: [
+      method("blocklist", [], () => {
+        const value: unknown = readBlocking(app.settingsPath) ? app.blockedHosts : [];
+        return Promise.resolve(value);
+      }),
+      method("cameraUrl", [], () => {
+        const camera = app.camera;
+        return Promise.resolve(camera !== undefined && app.iwaServer !== null && app.serverOrigin.length > 0 ? app.serverOrigin + "/camera/?k=" + camera.token : "");
+      }),
+      method("musicStream", ["string"], (args) => {
+        const music = app.music;
+        const id = args.str(0);
+        return Promise.resolve(music !== undefined && app.iwaServer !== null && app.serverOrigin.length > 0 ? music.url(id, app.serverOrigin) : "");
+      }),
+      method("setNotifyHosts", ["strings"], (args) => {
+        app.setNotifyHosts(args.strings(0));
+        return Promise.resolve(true);
+      }),
+      method("insertText", ["string"], (args) => app.insertText(args.str(0))),
+      method("pressKey", ["string"], (args) => app.pressKey(args.str(0))),
+      method("gpuInfo", [], () => app.gpuInfo()),
+      method("systemInfo", [], () => {
+        const info: SystemInfo = { hostname: hostname(), uptime: uptime(), kernel: release() };
+        const value: unknown = info;
+        return Promise.resolve(value);
+      }),
+    ],
+    events: ["open", "download", "siteNotification", "screen", "powerHold", "tick"],
+  });

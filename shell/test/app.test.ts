@@ -7,8 +7,10 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
-import { ChromiumApp, FRAME_READY } from "../src/app.ts";
+import { ChromiumApp, FRAME_READY, shellService } from "../src/app.ts";
 import type { Cdp } from "../src/cdp.ts";
+import { ServiceHost } from "../host/host.ts";
+import { Args } from "../host/service.ts";
 import { pageDir } from "../tools/page.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -124,6 +126,30 @@ describe("ChromiumApp", () => {
 
   after(() => {
     rmSync(launcher, { force: true });
+  });
+
+  it("exposes the shell's methods and events through shellService", async () => {
+    const userDataDir = mkdtempSync(join(tmpdir(), "carlos-shell-service-"));
+    try {
+      const app = chromiumApp(userDataDir);
+      const service = shellService(app);
+
+      assert.equal(service.name, "shell");
+      assert.deepEqual(
+        service.methods.map((entry) => entry.name),
+        ["blocklist", "cameraUrl", "musicStream", "setNotifyHosts", "insertText", "pressKey", "gpuInfo", "systemInfo"],
+      );
+      assert.deepEqual(service.events, ["open", "download", "siteNotification", "screen", "powerHold", "tick"]);
+
+      const info = (await service.methods[7]!.invoke(new Args([]))) as Record<string, unknown>;
+      assert.equal(info["hostname"], hostname());
+      assert.equal(info["kernel"], release());
+
+      const hosted = await service.methods[3]!.invoke(new Args([["127.0.0.1"]]));
+      assert.equal(hosted, true);
+    } finally {
+      rmSync(userDataDir, { recursive: true, force: true });
+    }
   });
 
   it("carries light's bridge over the DevTools pipe", { timeout: 90000 }, async () => {
@@ -676,7 +702,7 @@ describe("ChromiumApp", () => {
       flags: ["--headless=new", "--no-proxy-server", "--host-resolver-rules=MAP *.test.local 127.0.0.1"],
       iwa: true,
     });
-    app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
+    new ServiceHost([shellService(app)]).register(app);
     const logs: string[] = [];
     app.onLog = (level, text) => {
       logs.push(level + " " + text);
