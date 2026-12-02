@@ -35,7 +35,7 @@ bw /bin/sh -euc '
       cd /work/carlos/$pkg
       case " $(set +u; CARCH=$target; . ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
       makedeps=$(set +u; CARCH=$target; . ./APKBUILD; echo $makedepends)
-      [ -z "$makedeps" ] || apk add -q $makedeps
+      [ -z "$makedeps" ] || apk add -q build-base $makedeps
       CARCH=$target abuild -F checksum
       CARCH=$target abuild -F -d
     done
