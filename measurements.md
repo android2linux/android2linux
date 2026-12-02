@@ -119,3 +119,28 @@ live elements; the rest are the icons, each a small SVG document behind lc-icon'
 documents against 6), and template nodes not yet collected. Opening an app costs a little more
 (its views are built from templates on first open); going home and the switcher cost less. No step
 drops a frame on the laptop; the phone's numbers come after the cut-over.
+
+## No login screen: Phrog, Phosh and GNOME's pieces out (2026-12-02)
+
+carlOS's autologin ran greetd with Phrog, postmarketOS's login screen, behind it, and Phrog brought
+Phosh, phoc, GNOME's settings daemon, gnome-session, UPower, the GNOME keyring and their schemas,
+none of which carlOS shows. Now greetd logs the user straight into carlOS at boot and whenever the
+session ends, and carlOS's lock screen keeps the device (d748395, b451e5e). Measured on the Redmi
+Note 9 Pro Max from a fresh image each time (carlOS 0.1.6 at its first-use screen; memory 45 minutes
+after a boot before, 10 minutes after), and on Alpine 3.24 with OpenRC in a VM on the Mac (a fresh
+cloud image, then `apk add carlos carlos-autologin`).
+
+| | Phone before | Phone after | Alpine before | Alpine after |
+|---|---|---|---|---|
+| Packages | 839 | 608 | 747 | 537 |
+| Root filesystem used | 2006 MiB | 1652 MiB | 1759 MiB | 1467 MiB |
+| `/usr` | 1937 MiB | 1585 MiB | 1259 MiB | 968 MiB |
+| Memory used at rest | 529 MiB | 532 MiB | | |
+| Processes | 268 | 269 | | |
+| Page shown after boot | 32 s | 31 s | | |
+
+Disk is what changes: 231 packages and about 350 MiB on the phone, 210 and about 290 MiB on Alpine.
+Phrog never ran beside carlOS, so the session's memory stays the same; of its pieces only the GNOME
+keyring daemon and upowerd ran, and both are gone. Alpine gains polkit (4 packages), which Phosh
+brought before and elogind needs to grant the session the power key. A logout or a crash brings
+carlOS back in about 15 s on both, through one restart of greetd.
