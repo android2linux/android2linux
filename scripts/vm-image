@@ -79,6 +79,9 @@ cp -R "$(dirname "$0")/../packaging/apk/postmarketos-ui-carlos" "$work/cache_git
 cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarketos-ui-carlos/"
 
 echo "building the image (pmbootstrap asks for the VM user's password)"
+# A fresh rootfs each time, so the packages are the newest published (the caches stay).
+pmb -y zap
+pmb chroot -- true
 pmb install
 pmb export /tmp/carlos-vm-export
 mkdir -p "$out"
