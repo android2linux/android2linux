@@ -154,3 +154,6 @@ lc-footer ul { list-style: none; margin: 0; padding: 0; }
 .install-ways code { font: 500 .92em ui-monospace, "DejaVu Sans Mono", monospace; background: rgba(41,34,31,.08); padding: 1px 5px; }
 .install-ways p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .install-ways pre { overflow-x: auto; padding: 14px 16px; background: rgba(41,34,31,.08); font-size: 12.5px; line-height: 1.6; } .install-ways pre code { background: none; padding: 0; }
+
+/* The footer has no copyright line: Light's footer would draw its row empty. */
+lc-footer .footer-copyright { display: none; }

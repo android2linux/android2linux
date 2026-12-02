@@ -29,7 +29,7 @@ class SiteRoot extends View {
         <a class="go" href="/#top" data-no-router>Try it</a>
       </header>
       <app-container></app-container>
-      <lc-footer .brand=${footerBrand} .columns=${footerColumns} copyright="A personal project. Set in Montserrat by Julieta Ulanovsky and others."></lc-footer>
+      <lc-footer .brand=${footerBrand} .columns=${footerColumns}></lc-footer>
     `;
   }
 }
