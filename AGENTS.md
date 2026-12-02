@@ -17,7 +17,6 @@ commit.
 | The interface (a Light app) | `shell/app/` | `pnpm test`, `pnpm typecheck`, `pnpm check`; `npx light serve` and `?backend=demo` for the page in a tab |
 | The backend (Chromium, the system) | `shell/` | `pnpm test` (headless Chromium), `pnpm typecheck` |
 | carlOS on a postmarketOS phone | `phone/` | `phone/build.sh`, then `phone/smoke.sh` on the phone (an ssh host alias named `phone`) |
-| carlOS's images | `nixos/`, `pkgs/`, `kernel/`, `scripts/` | `scripts/builder build <image>`, `scripts/boot-check.py` |
 | The website | `website/` | `pnpm test:e2e`; `scripts/deploy.sh` publishes it |
 | The design | `design/` | `light design:build` from the root renders the canvases |
 | Guides, phones, apps, the skill | `skills/carlos/`, `phones/`, `apps/` | `CONTRIBUTING.md` |
@@ -32,10 +31,9 @@ behaviour in controllers, drawing in views with `html` templates, `lc-*` compone
 - The interface and the backend build anywhere with Node and pnpm.
 - The phone's backend cross-compiles for aarch64 with scriptc and zig; `phone/build.sh` runs that on
   a Mac (`CARLOS_MAC=user@host`), in a clone of its own.
-- The images are arm64 NixOS, built by `scripts/builder` in a Linux builder VM on a Mac
-  (`darwin/workshop.nix` is that Mac's nix-darwin configuration). A sealed image is signed with
-  carlOS's Secure Boot keys (`scripts/make-keys` makes a set): the private keys never enter the
-  repository, the Nix store or a log; the public ones are in `keys/`.
+- The packages and the phone and VM images build in an Alpine VM on a Mac (`scripts/pmb-vm`,
+  `scripts/build-packages`, `scripts/phone-image-mac`). The Mac's nix-darwin configuration,
+  `darwin/workshop.nix`, is only Nix with flakes.
 
 ## Changes
 

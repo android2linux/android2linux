@@ -59,8 +59,7 @@ Then restart: `carlos-autologin` starts the device straight in carlOS; without i
 |---|---|
 | [`shell/`](shell/) | carlOS's interface: [`shell/app/`](shell/app/) is the page (a [Light](https://github.com/alantriesagain/lightstart) app), the rest is the backend that runs Chromium and talks to the system |
 | [`phone/`](phone/) | carlOS on a phone: the build, the session and the checks |
-| [`nixos/`](nixos/), [`pkgs/`](pkgs/), [`kernel/`](kernel/), [`keys/`](keys/) | carlOS's own images: NixOS, sealed and signed, with Secure Boot on carlOS's keys |
-| [`scripts/`](scripts/) | Building, signing, booting and checking the images |
+| [`scripts/`](scripts/) | Building and publishing the packages, and the phone and VM images |
 | [`website/`](website/) | [trycarlos.dev](https://trycarlos.dev), with the live demo |
 | [`design/`](design/) | The guidelines, the design system and the screens' canvases |
 | [`skills/carlos/`](skills/carlos/SKILL.md) | An agent skill for putting Linux on a phone: the method, the safety rules, and which guide to read when |
@@ -138,7 +137,7 @@ Many services have no Linux app, only a web app made for a desktop screen. Each 
 
 ## Building carlOS
 
-[DEVELOPMENT.md](DEVELOPMENT.md) covers working on carlOS: the interface in a browser, the backend, the phone build, carlOS's own images and the website.
+[DEVELOPMENT.md](DEVELOPMENT.md) covers working on carlOS: the interface in a browser, the backend, the phone build, the packages and the website.
 
 ## Contributing
 

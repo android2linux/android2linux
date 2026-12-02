@@ -1,6 +1,6 @@
 # Developing carlOS
 
-How to work on carlOS itself: its interface, its backend, the phone build, its own images and the
+How to work on carlOS itself: its interface, its backend, the phone build, the packages and the
 website. To install carlOS, see [Install](README.md#install); to propose a change, see
 [CONTRIBUTING.md](CONTRIBUTING.md). [`PLAN.md`](PLAN.md) is what is being built and why,
 [`ROADMAP.md`](ROADMAP.md) what comes next, and [`measurements.md`](measurements.md) what it costs.
@@ -12,7 +12,6 @@ website. To install carlOS, see [Install](README.md#install); to propose a chang
 - [The backend](#the-backend)
 - [On a phone](#on-a-phone)
 - [Virtual machines](#virtual-machines)
-- [carlOS's own images](#carloss-own-images)
 - [The website](#the-website)
 - [The design](#the-design)
 - [Releases](#releases)
@@ -22,7 +21,7 @@ website. To install carlOS, see [Install](README.md#install); to propose a chang
 - Node.js 22 or later and pnpm.
 - [Light](https://github.com/alantriesagain/lightstart), the framework the interface is built on, checked out beside this repository: `git clone https://github.com/alantriesagain/lightstart ../light`, then `pnpm install` in it. The interface, the backend and the website link Light's packages from there.
 - Chromium, for the browser tests and the screenshot tools.
-- For the phone and the images: an arm64 machine or a Mac (see [On a phone](#on-a-phone) and [carlOS's own images](#carloss-own-images)).
+- For the phone and the packages: a Mac (see [On a phone](#on-a-phone) and [Virtual machines](#virtual-machines)).
 
 ## The interface
 
@@ -103,7 +102,7 @@ listeners in TypeScript.
 
 The phone build is tried on a phone that runs [postmarketOS](https://postmarketos.org) with Phosh kept beside carlOS, so a log out leads back to a working phone while carlOS is in progress. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
 
-- `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no builder VM is needed. The result is `phone/dist/carlos-phone.tgz`.
+- `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no Linux VM is needed. The result is `phone/dist/carlos-phone.tgz`.
 - `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
 - `phone/smoke.sh HOST` checks a build on the phone, nested inside Phosh: the page is ready, a tab loads, the GPU is hardware, and what a website sees. Run it from Phosh, not from the carlOS session.
 - `scripts/phone-image-mac excalibur [--ssh KEYS.pub]` builds carlOS's image for the Redmi Note 9 Pro Max on a Mac (`scripts/pmb-vm`, an Alpine VM with pmbootstrap, native arm64) from postmarketOS's device packages and carlOS's published packages, into `images/carlos-VERSION-excalibur/`; its `flash.sh` flashes it with fastboot and erases the phone.
@@ -114,18 +113,6 @@ Putting Linux on a phone in the first place is what the guides and [`skills/carl
 ## Virtual machines
 
 `scripts/vm-image amd64|aarch64 [--phone]` builds carlOS's VM image on a Linux PC with pmbootstrap, for its QEMU devices, from carlOS's published packages, so the VM runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `images/carlos-VERSION-ARCH[-phone].qcow2` here. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
-
-## carlOS's own images
-
-carlOS also builds sealed NixOS images (arm64): Secure Boot on carlOS's own keys, the data partition released by the TPM to a signed kernel only. They build on a Mac in a Linux builder VM.
-
-```sh
-scripts/builder build vm-sealed-gpu "what changed"   # result-vm-sealed-gpu/vm-sealed-gpu.qcow2
-scripts/boot-check.py result-vm-sealed-gpu/vm-sealed-gpu.qcow2 --out OUT --expect "page ready" --run "journalctl -b | grep carlos-shell"
-scripts/screenshots.py IMAGE --out OUT URL...
-```
-
-The images are the flake's outputs (`vm-chromium`, `vm-sealed`, `vm-sealed-gpu`, `vm-release`); `darwin/workshop.nix` is the Mac's nix-darwin configuration with the builder. A sealed image is signed with keys made once by `scripts/make-keys`: the private keys never enter the repository, the Nix store or a log, and the public ones are in [`keys/`](keys/).
 
 ## The website
 

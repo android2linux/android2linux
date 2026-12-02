@@ -1,4 +1,0 @@
-#!/bin/sh
-# scripts/serve-updates <dir>: serve a published update to VMs (see scripts/publish).
-set -eu
-exec python3 -m http.server 8000 --bind 0.0.0.0 --directory "${1:?usage: scripts/serve-updates <dir>}"

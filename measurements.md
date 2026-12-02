@@ -1,3 +1,5 @@
+The image rows below are of the NixOS track, dropped on 2026-12-02.
+
 | date | commit | image | closure | paths | disk | note |
 |---|---|---|---|---|---|---|
 | 2026-11-19 | first | vm-webkit | 2756 MiB | 750 | 3554 MiB | baseline: WebKitGTK kiosk under cage, sandboxed, boots to the page |

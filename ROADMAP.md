@@ -8,6 +8,7 @@ the phone. The riskiest unknowns are tried first, before any screen is drawn for
 
 - [Where things stand](#where-things-stand)
 - [Progress](#progress)
+- [Later, on Alpine](#later-on-alpine)
 - [1. Calls and contacts](#1-calls-and-contacts)
 - [2. Photos](#2-photos)
 - [3. The Store](#3-the-store)
@@ -50,6 +51,17 @@ the phone. The riskiest unknowns are tried first, before any screen is drawn for
     apps in `~/.local/share/carlos/installed.json`, uninstall clearing the site's data, and
     "Add a site" reading a page's manifest, icons and theme colour. The page side (the Store app,
     install into All apps and Start, Search) is not built yet.
+
+## Later, on Alpine
+
+The sealed NixOS track was dropped on 2026-12-02; it lives under the git tag `nixos-final`. These
+are the things it had that Alpine could grow, one line each:
+
+- Verified boot: the store under dm-verity, its root hash in the kernel image.
+- Disk encryption with the TPM and a PIN: the data partition unlocked only by a signed kernel.
+- Powerwash: erase the key and the data partition, and make a new one at the next boot.
+- A/B updates that roll back: a new version beside the running one, blessed once it boots.
+- Secure Boot on carlOS's keys: the firmware starts only what carlOS signed.
 
 ## 1. Calls and contacts
 
