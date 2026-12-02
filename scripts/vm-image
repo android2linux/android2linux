@@ -68,6 +68,8 @@ sudo cp "$fetched"/*.apk "$local/"
 sudo chown -R 12345:12345 "$local"
 sudo cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/config_apk_keys/carlos-packages.rsa.pub"
 [ -n "$version" ] || { echo "no carlos package for $arch at $repo" >&2; exit 1; }
+# The native chroot up first (after a shutdown its mounts are gone, and index does not remount them).
+pmb chroot -- true
 pmb index
 
 # pmbootstrap reads the UI's recipe from pmaports (its options choose systemd), even though the
