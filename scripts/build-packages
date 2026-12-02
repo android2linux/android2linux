@@ -1,9 +1,9 @@
 #!/bin/sh
 # scripts/build-packages OUT [TARBALL-AARCH64 TARBALL-X86_64]: builds carlOS's apk packages
 # (packaging/apk) for both architectures from the release tarballs phone/build.sh leaves on the Mac
-# (/tmp/phone-exp.tgz and /tmp/phone-exp-x86_64.tgz by default), on the Mac: in the builder VM, in an Alpine userland
+# (/tmp/phone-exp.tgz and /tmp/phone-exp-x86_64.tgz by default), on the Mac: in carlOS's Alpine VM (scripts/pmb-vm), in an Alpine userland
 # of the phone's release (packaging/abuild-in-alpine.sh), signed with the package key from
-# ~/.carlos-keys/apk (scripts/make-package-key), which goes into the builder for the run and leaves
+# ~/.carlos-keys/apk (scripts/make-package-key), which goes into the VM for the run and leaves
 # with it. The signed repository (carlos/aarch64/*.apk and APKINDEX.tar.gz) lands in OUT.
 set -eu
 cd "$(dirname "$0")/.."
@@ -23,14 +23,14 @@ cp phone/session.sh "$stage/carlos/carlos/session.sh"
 cp "$arm" "$stage/src/carlos-$version-aarch64.tar.gz"
 cp "$x86" "$stage/src/carlos-$version-x86_64.tar.gz"
 cp "$key" "$key.pub" "$stage/"
-scripts/builder up >/dev/null
-COPYFILE_DISABLE=1 tar --no-xattrs -c -C "$stage" . | scripts/builder ssh 'rm -rf /tmp/carlos-apk && mkdir -m 700 /tmp/carlos-apk && tar -x -C /tmp/carlos-apk'
+scripts/pmb-vm up >/dev/null
+COPYFILE_DISABLE=1 tar --no-xattrs -c -C "$stage" . | scripts/pmb-vm ssh 'rm -rf /tmp/carlos-apk && mkdir -m 700 /tmp/carlos-apk && tar -x -C /tmp/carlos-apk'
 status=0
-scripts/builder ssh 'sh -s' < packaging/abuild-in-alpine.sh || status=$?
+scripts/pmb-vm ssh 'sh -s' < packaging/abuild-in-alpine.sh || status=$?
 if [ "$status" -eq 0 ]; then
   rm -rf "$out" && mkdir -p "$out"
-  scripts/builder ssh 'tar -c -C /tmp/carlos-apk/repo .' | tar -x -C "$out"
+  scripts/pmb-vm ssh 'tar -c -C /tmp/carlos-apk/repo .' | tar -x -C "$out"
   cp "$key.pub" "$out/carlos-packages.rsa.pub"
 fi
-scripts/builder ssh 'rm -rf /tmp/carlos-apk'
+scripts/pmb-vm ssh 'rm -rf /tmp/carlos-apk'
 [ "$status" -eq 0 ] && echo "packages in $out" || { echo "the package build failed" >&2; exit "$status"; }

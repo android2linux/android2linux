@@ -1,18 +1,17 @@
 #!/bin/sh
-# Runs in the builder VM (scripts/build-packages pipes it there): builds the packages in
-# /tmp/carlos-apk/carlos/ with abuild, in an Alpine userland of the phone's release, made with
-# bubblewrap in a user namespace (no root needed), and signs them and the index with the key in
+# Runs in carlOS's Alpine VM on the Mac (scripts/build-packages pipes it there, scripts/pmb-vm):
+# builds the packages in /tmp/carlos-apk/carlos/ with abuild, in an Alpine userland of the phone's
+# release, made with bubblewrap in a user namespace, and signs them and the index with the key in
 # /tmp/carlos-apk/, for aarch64 and x86_64. carlOS's own packages repack prebuilt files, so one
-# build machine serves both; a package that compiles (tqftpserv) lists only aarch64, the builder's
-# own architecture, and is skipped for the other. The repository lands in
-# /tmp/carlos-apk/repo/carlos/<arch>/.
+# build machine serves both; a package that compiles (tqftpserv) lists only aarch64, the VM's own
+# architecture, and is skipped for the other. The repository lands in /tmp/carlos-apk/repo/carlos/<arch>/.
 set -eu
 alpine=${ALPINE:-3.24}
 root=$HOME/alpine-$alpine
 work=/tmp/carlos-apk
+command -v bwrap >/dev/null || doas apk add -q bubblewrap
 bw() {
-  nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#bubblewrap -c \
-    bwrap --unshare-user --uid 0 --gid 0 --bind "$root" / --dev /dev --proc /proc --tmpfs /tmp \
+  bwrap --unshare-user --uid 0 --gid 0 --bind "$root" / --dev /dev --proc /proc --tmpfs /tmp \
       --ro-bind /etc/resolv.conf /etc/resolv.conf --bind "$work" /work --setenv HOME /root \
       --setenv PATH /usr/sbin:/usr/bin:/sbin:/bin "$@"
 }
