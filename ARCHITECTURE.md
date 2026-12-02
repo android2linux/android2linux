@@ -47,9 +47,9 @@ carlOS is a Linux distribution built from Alpine: Alpine Linux and postmarketOS 
 packages on top. Its own sealed NixOS images were dropped on 2026-12-02; they are kept under the
 tag `nixos-final`.
 
-- **Packages** (`packaging/apk/`): `carlos` (the backend, the page, `chromium-launch`, the session
-  script and its desktop entry), `carlos-autologin` with `-openrc` and `-systemd` variants chosen by
-  `install_if`, `carlos-openrc` (elogind, D-Bus, greetd and udev for Alpine), `carlos-phone-screen`,
+- **Packages** (`packaging/apk/`), on OpenRC only (carlOS has no systemd path): `carlos` (the
+  backend, the page, `chromium-launch`, the session script and its desktop entry, with elogind,
+  polkit, D-Bus, greetd and udev), `carlos-autologin` (no login screen), `carlos-phone-screen`,
   `carlos-release` (names the system carlOS in `os-release`), `carlos-bootsplash`, the device package
   `carlos-xiaomi-excalibur`, `postmarketos-ui-carlos`, and `tqftpserv` (a newer one for Qualcomm
   modems). They are built and signed in an Alpine VM on the Mac (`scripts/pmb-vm`,
