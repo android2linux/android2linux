@@ -7,7 +7,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.2
-pkgrel=0
+pkgrel=1
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -63,8 +63,8 @@ package() {
 }
 
 openrc() {
-	pkgdesc="carlOS on OpenRC (Alpine): elogind, D-Bus and greetd's services, enabled"
-	depends="$pkgname=$pkgver-r$pkgrel elogind elogind-openrc dbus-openrc greetd-openrc"
+	pkgdesc="carlOS on OpenRC (Alpine): elogind, D-Bus and greetd's services, enabled, and udev as the device manager"
+	depends="$pkgname=$pkgver-r$pkgrel elogind elogind-openrc dbus-openrc greetd-openrc eudev udev-init-scripts udev-init-scripts-openrc"
 	install_if="$pkgname=$pkgver-r$pkgrel openrc"
 	mkdir -p "$subpkgdir"
 }
