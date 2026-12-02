@@ -14,6 +14,7 @@ Alpine 3.24, and `v26.06/carlos` holds the same files for phones set up before),
 | `carlos-phone-screen` | A phone's screen in a virtual machine: QEMU's display at 540x1200, so carlOS shows its phone layout (`scripts/vm-image ARCH --phone` builds a VM with it). |
 | `carlos-bootsplash` | The boot splash: a Plymouth theme with the mustache, cream on cobalt. Installing it sets it as Plymouth's theme and makes the initramfs again; removing it goes back to postmarketOS's. |
 | `postmarketos-ui-carlos` | What pmbootstrap installs to build carlOS's images (phones and virtual machines); pmbootstrap wants this name for it. It points greetd at Phrog (as Phosh's UI package does) and trusts carlOS's repository: its public key in `/etc/apk/keys` and its line in `/etc/apk/repositories`, so `apk upgrade` keeps carlOS current. |
+| `tqftpserv` | tqftpserv 1.3 (aarch64), as Alpine edge packages it, in place of the 1.1.1 that Alpine 3.24 and postmarketOS v26.06 ship: with 1.1.1 a Qualcomm phone's modem never goes online. It is the one package here that compiles; drop it once Alpine's release has 1.3. |
 
 The packages repack what `phone/build.sh` builds (all static): nothing is compiled by abuild.
 

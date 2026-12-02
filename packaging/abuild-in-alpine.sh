@@ -2,8 +2,10 @@
 # Runs in the builder VM (scripts/build-packages pipes it there): builds the packages in
 # /tmp/carlos-apk/carlos/ with abuild, in an Alpine userland of the phone's release, made with
 # bubblewrap in a user namespace (no root needed), and signs them and the index with the key in
-# /tmp/carlos-apk/, for aarch64 and x86_64 (a repack: nothing is compiled, so one build machine
-# serves both). The repository lands in /tmp/carlos-apk/repo/carlos/<arch>/.
+# /tmp/carlos-apk/, for aarch64 and x86_64. carlOS's own packages repack prebuilt files, so one
+# build machine serves both; a package that compiles (tqftpserv) lists only aarch64, the builder's
+# own architecture, and is skipped for the other. The repository lands in
+# /tmp/carlos-apk/repo/carlos/<arch>/.
 set -eu
 alpine=${ALPINE:-3.24}
 root=$HOME/alpine-$alpine
@@ -27,13 +29,16 @@ bw /bin/sh -euc '
   cp "$key.pub" /etc/apk/keys/
   export PACKAGER="carlOS <packages@trycarlos.dev>" PACKAGER_PRIVKEY="$key" REPODEST=/work/repo SRCDEST=/work/src
   cp "$key.pub" /work/carlos/postmarketos-ui-carlos/
-  for arch in aarch64 x86_64; do
-    [ -f /work/src/carlos-*-$arch.tar.gz ] || { echo "no tarball for $arch" >&2; exit 1; }
+  for target in aarch64 x86_64; do
+    [ -f /work/src/carlos-*-$target.tar.gz ] || { echo "no tarball for $target" >&2; exit 1; }
     for pkg in $(ls /work/carlos); do
       cd /work/carlos/$pkg
-      CARCH=$arch abuild -F checksum
-      CARCH=$arch abuild -F -d
+      case " $(. ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
+      makedeps=$(. ./APKBUILD; echo $makedepends)
+      [ -z "$makedeps" ] || apk add -q $makedeps
+      CARCH=$target abuild -F checksum
+      CARCH=$target abuild -F -d
     done
-    ls -l /work/repo/carlos/$arch
+    ls -l /work/repo/carlos/$target
   done
 '
