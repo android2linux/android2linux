@@ -82,6 +82,12 @@ describe("cdp framing", () => {
     await assert.rejects(pending, /method not found/);
   });
 
+  it("rejects a command that does not answer within its timeout", async () => {
+    const fake = make();
+    const pending = fake.cdp.send("Target.getTargets", undefined, undefined, 20);
+    await assert.rejects(pending, /Target.getTargets did not answer within 20 ms/);
+  });
+
   it("rejects everything pending when the stream closes", async () => {
     const fake = make();
     const first = fake.cdp.send("A");

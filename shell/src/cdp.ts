@@ -6,14 +6,16 @@
  */
 import type { Readable, Writable } from "node:stream";
 
-/** One command waiting for its reply. */
+/** One command waiting for its reply; a timeout, when one is set, fails it if the reply never comes. */
 class Pending {
   resolve: (result: Record<string, unknown>) => void;
   reject: (error: Error) => void;
+  timer: ReturnType<typeof setTimeout> | null;
 
   constructor(resolve: (result: Record<string, unknown>) => void, reject: (error: Error) => void) {
     this.resolve = resolve;
     this.reject = reject;
+    this.timer = null;
   }
 }
 
@@ -60,12 +62,14 @@ export class Cdp {
   }
 
   /**
-   * Send one command and answer its result. A CDP error rejects with its message.
+   * Send one command and answer its result. A CDP error rejects with its message. With a timeout
+   * above zero, a reply that never comes rejects too.
    * @param method
    * @param params
    * @param sessionId
+   * @param timeoutMs
    */
-  send(method: string, params?: Record<string, unknown>, sessionId?: string): Promise<Record<string, unknown>> {
+  send(method: string, params?: Record<string, unknown>, sessionId?: string, timeoutMs = 0): Promise<Record<string, unknown>> {
     if (this.closed) return Promise.reject(new Error("CDP connection closed"));
     const id = this.nextId;
     this.nextId += 1;
@@ -73,7 +77,15 @@ export class Cdp {
     if (params !== undefined) message["params"] = params;
     if (sessionId !== undefined) message["sessionId"] = sessionId;
     const promise = new Promise<Record<string, unknown>>((resolve, reject) => {
-      this.pending.set(id, new Pending(resolve, reject));
+      const pending = new Pending(resolve, reject);
+      this.pending.set(id, pending);
+      if (timeoutMs > 0) {
+        pending.timer = setTimeout(() => {
+          if (this.pending.get(id) !== pending) return;
+          this.pending.delete(id);
+          reject(new Error(method + " did not answer within " + String(timeoutMs) + " ms"));
+        }, timeoutMs);
+      }
     });
     this.writable.write(JSON.stringify(message) + "\u0000");
     return promise;
@@ -116,6 +128,7 @@ export class Cdp {
       const pending = this.pending.get(id);
       if (pending === undefined) return;
       this.pending.delete(id);
+      if (pending.timer !== null) clearTimeout(pending.timer);
       const error = message["error"];
       if (typeof error === "object" && error !== null && !Array.isArray(error)) {
         const text = (error as Record<string, unknown>)["message"];
@@ -141,6 +154,9 @@ export class Cdp {
     this.closed = true;
     const pending = [...this.pending.values()];
     this.pending.clear();
-    for (const entry of pending) entry.reject(new Error("CDP connection closed"));
+    for (const entry of pending) {
+      if (entry.timer !== null) clearTimeout(entry.timer);
+      entry.reject(new Error("CDP connection closed"));
+    }
   }
 }
