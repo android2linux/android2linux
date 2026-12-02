@@ -20,6 +20,7 @@ node_modules/
 .light/
 .deployed/
 dist/
+images/
 __pycache__/
 boot-check/
 design/renders/

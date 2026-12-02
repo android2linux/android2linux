@@ -1,0 +1,54 @@
+#!/bin/sh
+# scripts/phone-image-mac excalibur [--ssh KEYS.pub]: builds carlOS's image for a phone on the Mac,
+# in scripts/pmb-vm's Alpine VM (pmbootstrap, natively for arm64), and fetches it into images/ here.
+# CARLOS_MAC must be set to the Mac, as user@host. It copies only what scripts/phone-image needs to
+# the Mac (never its checkout, which other jobs use) and runs there as the job /tmp/phone-image.sh.
+#
+# Then, with the phone in fastboot mode: sh images/carlos-VERSION-PHONE/flash.sh
+set -eu
+mac=${CARLOS_MAC:?set CARLOS_MAC to the Mac that builds, user@host}
+phone=${1:?usage: scripts/phone-image-mac excalibur [--ssh KEYS.pub]}
+keys=""
+if [ "${2:-}" = --ssh ]; then keys=${3:?--ssh needs a file of public keys}; fi
+here=$(cd "$(dirname "$0")/.." && pwd)
+ssh_mac() { ssh -o BatchMode=yes "$mac" "$@"; }
+
+if ssh_mac 'pgrep -f "sh /tmp/phone-image.sh" >/dev/null'; then
+  echo "a phone image is already being built on the Mac: ssh $mac tail /tmp/phone-image.log" >&2
+  exit 1
+fi
+
+# The scripts and files phone-image uses, staged and sent as one tarball.
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+mkdir "$stage/src"
+tar -C "$here" -c scripts/pmb-vm scripts/phone-image keys/carlos-packages.rsa.pub \
+  packaging/apk/postmarketos-ui-carlos skills/carlos/scripts/pmbootstrap-small-boot.patch \
+  skills/carlos/scripts/uboot-match-patch.py | tar -x -C "$stage/src"
+args=$phone
+if [ -n "$keys" ]; then cp "$keys" "$stage/src/ssh-keys.pub"; args="$phone --ssh carlos/ssh-keys.pub"; fi
+cat > "$stage/job.sh" <<EOF
+export PATH=\$HOME/.local/bin:/run/current-system/sw/bin:/opt/homebrew/bin:\$PATH
+set -eu
+src=/tmp/phone-image-src
+sh \$src/scripts/pmb-vm up
+tar -C \$src -c . | sh \$src/scripts/pmb-vm ssh 'rm -rf carlos && mkdir carlos && tar -x -C carlos'
+sh \$src/scripts/pmb-vm ssh 'sh carlos/scripts/phone-image $args'
+echo DONE
+EOF
+COPYFILE_DISABLE=1 tar -C "$stage/src" -c . | ssh_mac 'rm -rf /tmp/phone-image-src && mkdir /tmp/phone-image-src && tar -x -C /tmp/phone-image-src'
+scp -q "$stage/job.sh" "$mac:/tmp/phone-image.sh"
+ssh_mac 'nohup caffeinate -i sh /tmp/phone-image.sh > /tmp/phone-image.log 2>&1 < /dev/null &'
+echo "building on the Mac (ssh $mac tail -f /tmp/phone-image.log)"
+while ssh_mac 'pgrep -f "sh /tmp/phone-image.sh" >/dev/null'; do sleep 15; done
+ssh_mac 'tail -1 /tmp/phone-image.log' | grep -q DONE || { ssh_mac 'grep -E "ERROR|error" /tmp/phone-image.log | tail -5' >&2; echo "the build failed: ssh $mac cat /tmp/phone-image.log" >&2; exit 1; }
+
+# The image, compressed on the way (the root image is mostly empty space).
+name=$(ssh_mac 'sed -n "s|^made .*/images/||p" /tmp/phone-image.log' | tail -1)
+[ -n "$name" ] || { echo "no image named in the Mac's log" >&2; exit 1; }
+mkdir -p "$here/images"
+rm -rf "${here:?}/images/$name"
+ssh_mac "sh /tmp/phone-image-src/scripts/pmb-vm ssh 'tar -C carlos/images -c $name | zstd -T0 -3 -q'" | zstd -d -q | tar -x -C "$here/images"
+(cd "$here/images/$name" && sha256sum -c SHA256SUMS >/dev/null)
+ssh_mac 'sh /tmp/phone-image-src/scripts/pmb-vm down' >/dev/null
+echo "images/$name: sh images/$name/flash.sh, with the phone in fastboot mode"

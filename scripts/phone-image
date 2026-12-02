@@ -2,10 +2,11 @@
 # scripts/phone-image excalibur [--ssh KEYS.pub]: carlOS's image for a phone, built with pmbootstrap
 # from postmarketOS's device packages (kernel, firmware, modem) and carlOS's published, signed
 # packages, so the phone then updates from packages.trycarlos.dev. Runs on Linux with pmbootstrap
-# (scripts/pmb-vm's VM on the Mac, natively for arm64) and sudo or doas.
+# (scripts/pmb-vm's VM on the Mac, natively for arm64) and sudo or doas; scripts/phone-image-mac
+# runs it there from the laptop.
 #
-# Output: ~/carlos-phone/carlos-VERSION-PHONE/ with the images, the patched U-Boot, SHA256SUMS and
-# flash.sh, the fastboot steps (scripts/flash-phone runs them from a PC).
+# Output: images/carlos-VERSION-PHONE/ in this repository (ignored by git) with the images, the
+# patched U-Boot, SHA256SUMS and flash.sh, the fastboot steps.
 #
 # The phone's user is `user`, without a password, as the VM's: carlOS's lock is a swipe and sudo
 # asks for nothing. --ssh adds openssh-server with those public keys (a test image); without it
@@ -96,7 +97,7 @@ pmb install --password 000000
 pmb shutdown
 
 name=carlos-$version-$phone
-out=$HOME/carlos-phone/$name
+out=$here/images/$name
 rm -rf "$out" && mkdir -p "$out"
 rootfs=$work/chroot_native/home/pmos/rootfs
 $as_root cp "$rootfs/$device-boot.img" "$out/boot.img"

@@ -13,7 +13,7 @@
 # your own pmbootstrap configuration (your phone's) untouched: the VM's lives in
 # ~/.config/pmbootstrap_carlos-vm.cfg, sharing pmbootstrap's work folder and caches.
 #
-# Output: ~/carlos-vm/carlos-VERSION-ARCH.qcow2 (compressed), to open in virt-manager or GNOME Boxes
+# Output: images/carlos-VERSION-ARCH[-phone].qcow2 in this repository (ignored by git, compressed), to open in virt-manager or GNOME Boxes
 # (UEFI firmware, a virtio disk) or UTM on a Mac.
 set -eu
 case "${1:-}" in
@@ -28,7 +28,7 @@ if [ "${2:-}" = --phone ]; then extra=carlos-phone-screen; suffix=-phone; fi
 channel=v26.06
 repo=https://packages.trycarlos.dev
 cfg=$HOME/.config/pmbootstrap_carlos-vm.cfg
-out=$HOME/carlos-vm
+out=$(cd "$(dirname "$0")/.." && pwd)/images
 pmb() { pmbootstrap -c "$cfg" "$@"; }
 
 command -v pmbootstrap >/dev/null || { echo "pmbootstrap is not installed" >&2; exit 1; }

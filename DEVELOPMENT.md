@@ -58,13 +58,14 @@ The phone build is tried on a phone that runs [postmarketOS](https://postmarketo
 - `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no builder VM is needed. The result is `phone/dist/carlos-phone.tgz`.
 - `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
 - `phone/smoke.sh HOST` checks a build on the phone, nested inside Phosh: the page is ready, a tab loads, the GPU is hardware, and what a website sees. Run it from Phosh, not from the carlOS session.
+- `scripts/phone-image-mac excalibur [--ssh KEYS.pub]` builds carlOS's image for the Redmi Note 9 Pro Max on a Mac (`scripts/pmb-vm`, an Alpine VM with pmbootstrap, native arm64) from postmarketOS's device packages and carlOS's published packages, into `images/carlos-VERSION-excalibur/`; its `flash.sh` flashes it with fastboot and erases the phone.
 - The fast loop for the interface: `shell/app/build.sh DIR`, then `CARLOS_WEB=DIR phone/smoke.sh HOST` lays the new page over the installed build without a new backend.
 
 Putting Linux on a phone in the first place is what the guides and [`skills/carlos/`](skills/carlos/SKILL.md) cover, and [`phones/`](phones/) has each phone's notes.
 
 ## Virtual machines
 
-`scripts/vm-image amd64|aarch64 [--phone]` builds carlOS's VM image on a Linux PC with pmbootstrap, for its QEMU devices, from carlOS's published packages, so the VM runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `~/carlos-vm/carlos-VERSION-ARCH[-phone].qcow2`. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
+`scripts/vm-image amd64|aarch64 [--phone]` builds carlOS's VM image on a Linux PC with pmbootstrap, for its QEMU devices, from carlOS's published packages, so the VM runs what a phone runs. It needs sudo, keeps your own pmbootstrap configuration untouched (the VM's is `~/.config/pmbootstrap_carlos-vm.cfg`) and writes `images/carlos-VERSION-ARCH[-phone].qcow2` here. `--phone` adds `carlos-phone-screen`, a phone's screen. The VM's user has no password and passwordless sudo, as a live system's; `CARLOS_VM_PIN=DIGITS` builds one with a PIN instead. `aarch64` builds under emulation and is slow.
 
 ## carlOS's own images
 
