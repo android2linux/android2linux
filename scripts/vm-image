@@ -70,6 +70,12 @@ sudo cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/config_apk_keys
 [ -n "$version" ] || { echo "no carlos package for $arch at $repo" >&2; exit 1; }
 pmb index
 
+# pmbootstrap reads the UI's recipe from pmaports (its options choose systemd), even though the
+# package itself comes from the local repository above: carlOS's goes in main/, untracked.
+rm -rf "$work/cache_git/pmaports/main/postmarketos-ui-carlos"
+cp -R "$(dirname "$0")/../packaging/apk/postmarketos-ui-carlos" "$work/cache_git/pmaports/main/"
+cp "$(dirname "$0")/../keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarketos-ui-carlos/"
+
 echo "building the image (pmbootstrap asks for the VM user's password)"
 pmb install
 pmb export /tmp/carlos-vm-export
