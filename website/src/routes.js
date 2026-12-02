@@ -3,7 +3,7 @@ export default {
     name: "home",
     view: "site-home",
     image: "/social.png",
-    description: "carlOS replaces Android on the phone you already have: no Google account, and no company deciding which apps you can or can't install.",
+    description: "A web-first mobile OS built on Linux, where websites and PWAs feel like native apps: an open-source ChromeOS for phones.",
   },
   "/install": {
     name: "install",

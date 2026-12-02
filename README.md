@@ -2,7 +2,7 @@
 
 <a href="https://trycarlos.dev"><img src="docs/images/carlos-hero.webp" alt="trycarlos.dev: carlOS running live in a phone beside the headline Give your old Android a second life"></a>
 
-Your phone is a computer you paid for, and Google still decides what runs on it. carlOS takes it back: no Google account, and no company deciding which apps you can or can't install.
+carlOS is a web-first mobile operating system, built on Linux. Its interface makes websites and Progressive Web Apps look and feel like native apps, with no app store between you and them. Think of it as an open-source ChromeOS for phones, without the Google account.
 
 > **Experimental.** carlOS is a prototype, meant for advanced users for now. Try it in your browser at [trycarlos.dev](https://trycarlos.dev), and put it on a phone you can spare.
 

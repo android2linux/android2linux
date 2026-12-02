@@ -16,7 +16,7 @@ class SiteHome extends View {
         <div class="right">
           <site-mark class="big"></site-mark>
           <h1 class="h1"><span class="nowrap">Give your old Android</span><br><strong>a second life.</strong></h1>
-          <p class="lead">Your phone is a computer you paid for, and Google still decides what runs on it. <strong>carlOS</strong> takes it back: no Google account, and no company deciding which apps you can or can't install.</p>
+          <p class="lead"><strong>carlOS</strong> is a web-first mobile operating system, built on Linux. Its interface makes websites and Progressive Web Apps look and feel like native apps, with no app store between you and them. Think of it as an open-source ChromeOS for phones, without the Google account.</p>
           <dl class="spec">
             <dt>replaces</dt><dd>Android, on phones you already own.</dd>
             <dt>theme</dt><dd>Something new, or something you already know.</dd>
