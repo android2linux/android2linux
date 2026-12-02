@@ -95,7 +95,7 @@ export class Devices {
     // device's range, so a low setting can never make the screen go black.
     const lowest = Math.max(1, Math.ceil(found.max / 100));
     const raw = Math.max(lowest, Math.min(found.max, Math.round((asked / 100) * found.max)));
-    await this.run("busctl", [
+    const set = await this.run("busctl", [
       "call",
       "org.freedesktop.login1",
       "/org/freedesktop/login1/session/auto",
@@ -106,6 +106,18 @@ export class Devices {
       found.name,
       String(raw),
     ]);
+    // busctl comes with systemd; with elogind (Alpine with OpenRC) the same call goes by dbus-send.
+    if (set.status !== 0)
+      await this.run("dbus-send", [
+        "--system",
+        "--print-reply",
+        "--dest=org.freedesktop.login1",
+        "/org/freedesktop/login1/session/auto",
+        "org.freedesktop.login1.Session.SetBrightness",
+        "string:backlight",
+        "string:" + found.name,
+        "uint32:" + String(raw),
+      ]);
     return this.brightness();
   }
 

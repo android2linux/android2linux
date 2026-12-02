@@ -37,4 +37,14 @@ describe("session power", () => {
     const broken: Run = () => Promise.reject(new Error("no systemctl"));
     assert.equal(await powerOff({ run: broken }), false);
   });
+
+  it("asks elogind through loginctl where systemctl is missing (Alpine with OpenRC)", async () => {
+    const calls: string[] = [];
+    const run: Run = (command, args) => {
+      calls.push(command + " " + args.join(" "));
+      return Promise.resolve(result(command === "loginctl" ? 0 : null));
+    };
+    assert.equal(await powerOff({ run }), true);
+    assert.deepEqual(calls, ["systemctl poweroff", "loginctl poweroff"]);
+  });
 });

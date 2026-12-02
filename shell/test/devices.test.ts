@@ -59,6 +59,24 @@ describe("devices", () => {
     });
   });
 
+  it("sets the backlight through dbus-send where busctl is missing (elogind)", async () => {
+    await withRoot(async (root) => {
+      mkdirSync(join(root, "intel_backlight"));
+      writeFileSync(join(root, "intel_backlight", "max_brightness"), "100\n");
+      writeFileSync(join(root, "intel_backlight", "brightness"), "50\n");
+      const calls: string[] = [];
+      const run: Run = async (command, args) => {
+        calls.push(command);
+        if (command === "busctl") return { status: null, stdout: "", stderr: "" };
+        writeFileSync(join(root, "intel_backlight", "brightness"), (args[args.length - 1] ?? "").replace("uint32:", "") + "\n");
+        return result("");
+      };
+      const devices = new Devices({ run, backlightRoot: root });
+      assert.deepEqual(await devices.setBrightness(30), { present: true, level: 30 });
+      assert.deepEqual(calls, ["busctl", "dbus-send"]);
+    });
+  });
+
   it("reads the volume and mute from wpctl", async () => {
     const run: Run = async (command, args) => {
       if (command === "wpctl" && args[0] === "get-volume") return result("Volume: 0.75 [MUTED]\n");

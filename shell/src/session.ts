@@ -104,15 +104,21 @@ export const setScreen = async (on: boolean): Promise<boolean> => {
 /** Ends the session: sway exits, and the login screen comes back. */
 export const leaveSession = (): boolean => swaymsg(["exit"]);
 
-/** Asks logind for an action; its permission for the active session's user needs no root. */
+/**
+ * Asks logind for an action; its permission for the active session's user needs no root. systemd
+ * answers through systemctl; elogind (Alpine with OpenRC) has no systemctl, and loginctl asks it.
+ */
 const askLogind = async (action: string, options: SessionOptions): Promise<boolean> => {
   const run = options.run ?? defaultRun;
-  try {
-    const result = await run("systemctl", [action]);
-    return result.status === 0;
-  } catch {
-    return false;
+  for (const tool of ["systemctl", "loginctl"]) {
+    try {
+      const result = await run(tool, [action]);
+      if (result.status === 0) return true;
+    } catch {
+      // Not installed: the next tool.
+    }
   }
+  return false;
 };
 
 /**
