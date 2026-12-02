@@ -1,0 +1,22 @@
+# carlOS's boot splash: the mustache, cream, centred on cobalt (the Azulejo colours of carlOS's
+# icon), fading in. A third of the screen's width at most, a sixth of its height.
+
+Window.SetBackgroundTopColor(0.141, 0.341, 0.773);
+Window.SetBackgroundBottomColor(0.141, 0.341, 0.773);
+
+logo = Image("mustache.png");
+width = Math.Min(Window.GetWidth() / 3, Window.GetHeight() / 6 * logo.GetWidth() / logo.GetHeight());
+height = width * logo.GetHeight() / logo.GetWidth();
+sprite = Sprite(logo.Scale(width, height));
+sprite.SetX(Window.GetX() + (Window.GetWidth() - width) / 2);
+sprite.SetY(Window.GetY() + (Window.GetHeight() - height) / 2);
+sprite.SetOpacity(0);
+
+opacity = 0;
+fun refresh() {
+  if (opacity < 1) {
+    opacity = Math.Min(1, opacity + 0.05);
+    sprite.SetOpacity(opacity);
+  }
+}
+Plymouth.SetRefreshFunction(refresh);

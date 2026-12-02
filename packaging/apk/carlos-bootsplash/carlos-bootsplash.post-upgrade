@@ -1,0 +1,14 @@
+#!/bin/sh
+# carlOS's theme for Plymouth (the boot splash), set in the administrator's file, and the initramfs
+# made again so the next boot shows it.
+conf=/etc/plymouth/plymouthd.conf
+mkdir -p /etc/plymouth
+if grep -q '^Theme=' "$conf" 2>/dev/null; then
+  sed -i 's/^Theme=.*/Theme=carlos/' "$conf"
+elif grep -q '^\[Daemon\]' "$conf" 2>/dev/null; then
+  sed -i 's/^\[Daemon\]$/[Daemon]\nTheme=carlos/' "$conf"
+else
+  printf '\n[Daemon]\nTheme=carlos\n' >> "$conf"
+fi
+command -v mkinitfs >/dev/null && mkinitfs >/dev/null 2>&1
+exit 0

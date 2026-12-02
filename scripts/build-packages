@@ -18,7 +18,7 @@ version=$(sed -n 's/^pkgver=//p' packaging/apk/carlos/APKBUILD)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/carlos" "$stage/src"
-cp -R packaging/apk/carlos packaging/apk/postmarketos-ui-carlos "$stage/carlos/"
+cp -R packaging/apk/* "$stage/carlos/"
 cp phone/session.sh "$stage/carlos/carlos/session.sh"
 cp "$arm" "$stage/src/carlos-$version-aarch64.tar.gz"
 cp "$x86" "$stage/src/carlos-$version-x86_64.tar.gz"

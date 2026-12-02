@@ -1,0 +1,4 @@
+#!/bin/sh
+# Back to postmarketOS's own theme (Plymouth's defaults) at the next initramfs.
+sed -i '/^Theme=carlos$/d' /etc/plymouth/plymouthd.conf 2>/dev/null
+exit 0

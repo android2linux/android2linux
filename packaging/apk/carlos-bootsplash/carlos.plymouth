@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=carlOS
+Description=The carlOS mustache, cream on cobalt
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/carlos
+ScriptFile=/usr/share/plymouth/themes/carlos/carlos.script

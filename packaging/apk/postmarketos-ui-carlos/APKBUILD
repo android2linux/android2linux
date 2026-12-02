@@ -7,12 +7,12 @@
 # (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="carlOS: a phone interface with live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
-depends="carlos carlos-autologin postmarketos-base-ui postmarketos-base-ui-networkmanager"
+depends="carlos carlos-autologin carlos-bootsplash postmarketos-base-ui postmarketos-base-ui-networkmanager"
 install="$pkgname.post-install $pkgname.pre-deinstall"
 source="carlos-packages.rsa.pub carlos-phrog.conf"
 options="!check pmb:drm pmb:default-systemd pmb:support-systemd"

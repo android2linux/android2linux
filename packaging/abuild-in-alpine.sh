@@ -29,7 +29,7 @@ bw /bin/sh -euc '
   cp "$key.pub" /work/carlos/postmarketos-ui-carlos/
   for arch in aarch64 x86_64; do
     [ -f /work/src/carlos-*-$arch.tar.gz ] || { echo "no tarball for $arch" >&2; exit 1; }
-    for pkg in carlos postmarketos-ui-carlos; do
+    for pkg in $(ls /work/carlos); do
       cd /work/carlos/$pkg
       CARCH=$arch abuild -F checksum
       CARCH=$arch abuild -F -d

@@ -1,0 +1,24 @@
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
+#
+# carlOS's boot splash: a Plymouth theme with the mustache, cream on cobalt. Installing it makes it
+# Plymouth's theme (in /etc/plymouth/plymouthd.conf) and makes the initramfs again, which takes
+# all of /usr/share/plymouth and /etc/plymouth; removing it goes back to postmarketOS's theme.
+pkgname=carlos-bootsplash
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="carlOS's boot splash: the mustache, cream on cobalt"
+url="https://trycarlos.dev"
+arch="noarch"
+license="MIT"
+depends="plymouth"
+install="$pkgname.post-install $pkgname.post-upgrade $pkgname.pre-deinstall $pkgname.post-deinstall"
+source="carlos.plymouth carlos.script mustache.png"
+options="!check"
+
+package() {
+	local dir="$pkgdir"/usr/share/plymouth/themes/carlos
+	install -Dm644 "$srcdir"/carlos.plymouth "$dir"/carlos.plymouth
+	install -Dm644 "$srcdir"/carlos.script "$dir"/carlos.script
+	install -Dm644 "$srcdir"/mustache.png "$dir"/mustache.png
+}
