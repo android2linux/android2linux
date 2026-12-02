@@ -21,7 +21,7 @@ const refuses = (headers) => {
 };
 
 const allowed = [];
-for (const url of urls) {
+for (const url of urls)
   try {
     const response = await fetch(url, { headers: { "user-agent": AGENT }, redirect: "follow", signal: AbortSignal.timeout(15000) });
     const host = new URL(response.url).hostname;
@@ -31,7 +31,6 @@ for (const url of urls) {
   } catch (error) {
     console.log("unknown ", url, String(error));
   }
-}
 
 const hosts = [...new Set(allowed)].sort();
 writeFileSync(new URL("../src/lib/frameable.js", import.meta.url), `/**
