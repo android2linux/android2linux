@@ -106,6 +106,7 @@ The phone build is tried on a phone that runs [postmarketOS](https://postmarketo
 - `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
 - `phone/smoke.sh HOST` checks a build on the phone, nested inside Phosh: the page is ready, a tab loads, the GPU is hardware, and what a website sees. Run it from Phosh, not from the carlOS session.
 - `scripts/phone-image-mac excalibur [--ssh KEYS.pub]` builds carlOS's image for the Redmi Note 9 Pro Max on a Mac (`scripts/pmb-vm`, an Alpine VM with pmbootstrap, native arm64) from postmarketOS's device packages and carlOS's published packages, into `images/carlos-VERSION-excalibur/`; its `flash.sh` flashes it with fastboot and erases the phone.
+- The phone runs OpenRC: its logs are `sudo logread` (postmarketOS's logbookd; `/var/log/messages` on Alpine), carlOS's under `carlos-session`. [`phone/reboot-bootloader.c`](phone/reboot-bootloader.c), built static with `zig cc -target aarch64-linux-musl -static`, restarts it into fastboot for a flash, as OpenRC's `reboot` takes no argument.
 - The fast loop for the interface: `shell/app/build.sh DIR`, then `CARLOS_WEB=DIR phone/smoke.sh HOST` lays the new page over the installed build without a new backend.
 
 Putting Linux on a phone in the first place is what the guides and [`skills/carlos/`](skills/carlos/SKILL.md) cover, and [`phones/`](phones/) has each phone's notes.
