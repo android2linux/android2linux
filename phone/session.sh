@@ -46,20 +46,38 @@ UNIT
 systemctl --user daemon-reload 2>/dev/null || true
 systemctl --user stop carlos-session.target 2>/dev/null || true
 
+# The shell's window fitted to the screen, whatever its size (a phone's panel, a PC's window, a
+# virtual machine's): floating, the screen's logical width, 25 px taller than it and 25 px above
+# its top edge, so Chromium's own title bar on an app window lies above the screen and the page
+# fills it (a fullscreen window would show its "exit full screen" notice instead). Run by sway at
+# start, it fits again whenever an output changes (a VM's window resized).
+fit=$XDG_RUNTIME_DIR/carlos-fit
+cat > "$fit" <<'FIT'
+#!/bin/sh
+fit() {
+  set -- $(swaymsg -r -t get_outputs 2>/dev/null | awk '/"rect": \{/ { r = 1 } r && /"width":/ { gsub(/[^0-9]/, "", $2); w = $2 } r && /"height":/ { gsub(/[^0-9]/, "", $2); print w, $2; exit }')
+  [ $# -eq 2 ] || return 0
+  rule="floating enable, border none, resize set $1 px $(($2 + 25)) px, move absolute position 0 -25"
+  swaymsg "for_window [app_id=\"^chrome-\"] $rule" >/dev/null
+  swaymsg "[app_id=\"^chrome-\"] $rule" >/dev/null 2>&1
+}
+fit
+swaymsg -t subscribe -m '["output"]' 2>/dev/null | while read -r _; do fit; done
+FIT
+chmod +x "$fit"
+
 config=$XDG_RUNTIME_DIR/carlos-sway.conf
 cat > "$config" <<CONF
 default_border none
 default_floating_border none
-# The shell is the screen. Chromium draws its own title bar (25 px) on an app window, and a
-# fullscreen window shows its "exit full screen" notice instead; so the window floats, 25 px taller
-# than the screen and 25 px above it: the bar lies above the top edge and the page fills the screen.
+# The shell is the screen: its window floats, fitted by carlos-fit (above).
 floating_maximum_size -1 x -1
-for_window [app_id="^chrome-"] floating enable, border none, resize set 540 px 1225 px, move absolute position 0 -25
+exec $fit
 focus_follows_mouse no
-# The phone's 1080x2400 panel as 540x1200 logical pixels: Chromium won't make an installed app's
-# window narrower than 500, so the shell gets 540 and zooms its page to the phone's 360
-# (shell/app/src/lib/size.js).
-output * scale 2
+# The phone's 1080x2400 panel (DSI-1) as 540x1200 logical pixels: Chromium won't make an installed
+# app's window narrower than 500, so the shell gets 540 and zooms its page to the phone's 360
+# (shell/app/src/lib/size.js). Any other screen (a PC, a virtual machine) stays at its own size.
+output DSI-1 scale 2
 exec "systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start carlos-session.target"
 # Chromium keeps its own password store (basic): with the graphical session up it could reach GNOME's
 # keyring, which asks to be unlocked, and cookies saved under the basic store would no longer read.
@@ -151,6 +169,6 @@ if [ "$nested" -eq 1 ]; then
   export WLR_BACKENDS=wayland
   # phoc gives sway a window 720 pixels wide (Phosh's 360 at the 2x buffer phoc asks of a
   # nested client): 4/3 makes it 540 logical pixels, as on the phone's own screen.
-  sed -i 's/^output \* scale 2$/output * scale 1.333333/' "$config"
+  echo 'output * scale 1.333333' >> "$config"
 fi
 exec sway --config "$config"
