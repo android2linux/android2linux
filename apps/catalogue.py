@@ -3,42 +3,209 @@
 
 Usage: python3 apps/catalogue.py   (rewrites the lines between the two CATALOGUE markers, and the JSON)
 
-catalogue.json is for programs: an app store (LightOS's Store) or an installer reads it from the
-repository instead of every folder. Each entry has the app's id, name, description, url, icon_url,
-color, categories, status, whether it has an extension, and when it was last tested.
+catalogue.json is for programs: an app store (carlOS's Store) or an installer reads it from the
+repository instead of every folder. It carries the catalogue's base address and every app record in
+the same shape as app.json, with `source` set to "catalogue".
 """
 import json
 import pathlib
+import re
+import sys
+import urllib.parse
 
 here = pathlib.Path(__file__).resolve().parent
-rows = []
+base = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/"
+ID = re.compile(r'^[a-z0-9-]{1,40}$')
+COLOR = re.compile(r'^#[0-9a-f]{6}$')
+USE = re.compile(r'^[a-z]+(:[a-z*-]+)?$')
+KINDS = {"shell", "site", "pwa", "light"}
+
+
+def text_of(value):
+    return value if isinstance(value, str) else ""
+
+
+def is_https(value):
+    try:
+        parts = urllib.parse.urlsplit(value)
+    except ValueError:
+        return False
+    return parts.scheme == "https" and bool(parts.netloc)
+
+
+def relative_of(value):
+    text = text_of(value)
+    if text == "":
+        return ""
+    if len(text) > 200:
+        return None
+    if "\0" in text or "\\" in text or text.startswith("/"):
+        return None
+    if ".." in text.split("/"):
+        return None
+    return text
+
+
+def https_or_empty(value):
+    text = text_of(value)
+    if text == "":
+        return ""
+    return text if is_https(text) else ""
+
+
+def color_of(value):
+    text = text_of(value).strip().lower()
+    return text if COLOR.fullmatch(text) else ""
+
+
+def categories_of(value):
+    if not isinstance(value, list):
+        return []
+    return [item[:40] for item in value if isinstance(item, str)][:10]
+
+
+def layouts_of(value):
+    if not isinstance(value, list):
+        return ["phone", "desktop"]
+    result = []
+    for item in value:
+        if item in ("phone", "desktop") and item not in result:
+            result.append(item)
+    return result
+
+
+def uses_of(value):
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str) and USE.fullmatch(item)][:20]
+
+
+def positive_int_of(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if 1 <= value <= 10000 else None
+
+
+def window_of(value):
+    if not isinstance(value, dict):
+        return None
+    width = positive_int_of(value.get("width"))
+    height = positive_int_of(value.get("height"))
+    if width is None or height is None:
+        return None
+    return {"width": width, "height": height, "bare": value.get("bare") is True}
+
+
+def adapter_of(value):
+    if not isinstance(value, dict):
+        return None
+    run_at = value.get("runAt")
+    if run_at not in ("document-idle", "document-start"):
+        run_at = "document-idle"
+    return {
+        "css": relative_of(value.get("css")) or "",
+        "js": relative_of(value.get("js")) or "",
+        "runAt": run_at,
+    }
+
+
+def icon_of(value):
+    if not isinstance(value, dict):
+        return {"name": "", "url": "", "file": "", "text": "", "ink": False}
+    return {
+        "name": text_of(value.get("name")),
+        "url": https_or_empty(value.get("url")),
+        "file": relative_of(value.get("file")) or "",
+        "text": text_of(value.get("text")),
+        "ink": value.get("ink") is True,
+    }
+
+
+def tested_of(value):
+    if not isinstance(value, list):
+        return []
+    result = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        result.append({
+            "date": text_of(item.get("date")),
+            "device": text_of(item.get("device")),
+            "os": text_of(item.get("os")),
+        })
+    return result[:10]
+
+
+def entry_of(kind, value):
+    text = text_of(value)
+    if kind == "shell":
+        return "" if text == "" else None
+    if kind in ("site", "pwa"):
+        return text if is_https(text) else None
+    return text if is_https(text) else relative_of(value)
+
+
+def app_of(raw, where):
+    item = raw if isinstance(raw, dict) else {}
+    app_id = text_of(item.get("id"))
+
+    def refuse(field):
+        print(f"{app_id or where.parent.name}: {field}", file=sys.stderr)
+        raise SystemExit(1)
+
+    if not ID.fullmatch(app_id):
+        refuse("id")
+    kind = text_of(item.get("kind"))
+    if kind not in KINDS:
+        refuse("kind")
+    name = text_of(item.get("name")).strip()
+    if not 1 <= len(name) <= 60:
+        refuse("name")
+    entry = entry_of(kind, item.get("entry"))
+    if entry is None:
+        refuse("entry")
+    return {
+        "id": app_id,
+        "kind": kind,
+        "name": name,
+        "description": text_of(item.get("description"))[:300],
+        "icon": icon_of(item.get("icon")),
+        "color": color_of(item.get("color")),
+        "categories": categories_of(item.get("categories")),
+        "layouts": layouts_of(item.get("layouts")),
+        "entry": entry,
+        "window": window_of(item.get("window")),
+        "adapter": adapter_of(item.get("adapter")),
+        "uses": uses_of(item.get("uses")),
+        "version": text_of(item.get("version"))[:40],
+        "source": "catalogue",
+        "tested": tested_of(item.get("tested")),
+    }
+
+
 entries = []
 for manifest in sorted(here.glob('*/app.json')):
-    app = json.loads(manifest.read_text())
-    tested_list = app.get('tested', [])
-    entries.append({
-        'id': app['id'],
-        'name': app['name'],
-        'description': app.get('description', ''),
-        'url': app['url'],
-        'icon_url': app.get('icon_url', ''),
-        'color': app.get('color', ''),
-        'categories': app.get('categories', []),
-        'status': app.get('status', ''),
-        'extension': bool(app.get('extension')),
-        'tested': tested_list[-1].get('date', '') if tested_list else '',
-    })
-    tested = app.get('tested', [])
-    last = tested[-1] if tested else {}
-    where = f"{last.get('device', '?')}, {last.get('os', '?')} ({last.get('date', '?')})" if last else 'not tested yet'
-    rows.append(f"| [{app['name']}]({manifest.parent.name}/) | {app.get('description', '')} | {app.get('status', '?')} | {where} |")
+    entries.append(app_of(json.loads(manifest.read_text()), manifest))
+entries.sort(key=lambda app: app["id"])
 
-table = ['| App | What it is | Status | Last tested on |', '|---|---|---|---|', *rows]
+rows = []
+for app in entries:
+    tested = app["tested"]
+    last = tested[0] if tested else {}
+    where = f"{last.get('device', '?')}, {last.get('os', '?')} ({last.get('date', '?')})" if last else 'not tested yet'
+    rows.append(
+        f"| [{app['name']}]({app['id']}/) | {app['description']} | {app['kind']} | "
+        f"{', '.join(app['layouts'])} | {where} |"
+    )
+
+table = ['| App | What it is | Kind | Layouts | Last tested on |', '|---|---|---|---|---|', *rows]
 readme = here / 'README.md'
 text = readme.read_text()
 start, end = '<!-- CATALOGUE:START -->', '<!-- CATALOGUE:END -->'
 before, rest = text.split(start, 1)
 _, after = rest.split(end, 1)
 readme.write_text(f"{before}{start}\n{chr(10).join(table)}\n{end}{after}")
-(here / 'catalogue.json').write_text(json.dumps({'apps': entries}, ensure_ascii=False, indent=2) + '\n')
+(here / 'catalogue.json').write_text(
+    json.dumps({'base': base, 'apps': entries}, ensure_ascii=False, indent=2) + '\n'
+)
 print(f"{len(rows)} app(s) in the catalogue")

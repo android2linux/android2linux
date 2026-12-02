@@ -44,15 +44,21 @@ for arg in "$@"; do
 done
 
 # Read the fields we need from app.json.
-field() { python3 -c 'import json,sys; v=json.load(open(sys.argv[1])).get(sys.argv[2], ""); print(";".join(v) if isinstance(v, list) else v)' "$app_dir/app.json" "$1"; }
+field() { python3 -c 'import json,sys
+v=json.load(open(sys.argv[1]))
+for k in sys.argv[2].split("."):
+  v=v.get(k) if isinstance(v,dict) else None
+v="" if v is None else v
+print(";".join(v) if isinstance(v,list) else v)' "$app_dir/app.json" "$1"; }
 id=$(field id)
 name=$(field name)
-url=$(field url)
+entry=$(field entry)
 description=$(field description)
-extension=$(field extension)
-icon_url=$(field icon_url)
+adapter_js=$(field adapter.js)
+icon_url=$(field icon.url)
+icon_rel=$(field icon.file)
 categories=$(field categories)
-[ -n "$id" ] && [ -n "$name" ] && [ -n "$url" ] || { echo "app.json needs id, name and url" >&2; exit 1; }
+[ -n "$id" ] && [ -n "$name" ] && [ -n "$entry" ] || { echo "app.json needs id, name and entry" >&2; exit 1; }
 
 base="$HOME/.local/share/carlos/apps/$id"
 launcher="$HOME/.local/bin/carlos-$id"
@@ -71,11 +77,14 @@ chromium=/usr/lib/chromium/chromium-launcher.sh
 
 mkdir -p "$base/profile" "$HOME/.local/bin" "$HOME/.local/share/applications"
 
-# The extension, if the app has one.
+# The extension, if the app has one: the folder that holds adapter.js, and its manifest.json.
 ext_option=
-if [ -n "$extension" ]; then
+ext_dir=
+if [ -n "$adapter_js" ]; then
+  ext_dir="$app_dir/$(dirname "$adapter_js")"
+  [ -f "$ext_dir/manifest.json" ] || { echo "the adapter's folder has no manifest.json: $ext_dir" >&2; exit 1; }
   rm -rf "$base/extension"
-  cp -r "$app_dir/$extension" "$base/extension"
+  cp -r "$ext_dir" "$base/extension"
   ext_option="--load-extension=$base/extension"
 fi
 
@@ -111,16 +120,16 @@ EOF
 cat > "$launcher" <<EOF
 #!/bin/sh
 # Starts $name as a phone app (installed by carlOS apps/install).
-exec "$chromium" --user-data-dir="$base/profile" --app=$url $ext_option \\
+exec "$chromium" --user-data-dir="$base/profile" --app=$entry $ext_option \\
   --ozone-platform=wayland --no-first-run "\$@"
 EOF
 chmod +x "$launcher"
 
-# The icon: the app's own icon.png, else its icon_url, else the icon of a web app for the same site installed earlier.
+# The icon: the app's own icon.file, else its icon.url, else the icon of a web app for the same site installed earlier.
 icon=web-browser
-if [ -f "$app_dir/icon.png" ]; then
+if [ -n "$icon_rel" ] && [ -f "$app_dir/$icon_rel" ]; then
   mkdir -p "$(dirname "$icon_file")"
-  cp "$app_dir/icon.png" "$icon_file"
+  cp "$app_dir/$icon_rel" "$icon_file"
   icon="$icon_file"
 elif [ -n "$icon_url" ]; then
   # Fetched from the site at install time, as Chromium does for a web app; the repository doesn't carry it.
@@ -128,7 +137,7 @@ elif [ -n "$icon_url" ]; then
   if command -v curl >/dev/null; then fetch="curl -fsSL -o"; else fetch="wget -q -O"; fi
   if $fetch "$icon_file" "$icon_url"; then icon="$icon_file"; else rm -f "$icon_file"; echo "could not fetch the icon; using a generic one" >&2; fi
 fi
-host=$(printf '%s' "$url" | sed -E 's#^[a-z]+://([^/]+).*#\1#')
+host=$(printf '%s' "$entry" | sed -E 's#^[a-z]+://([^/]+).*#\1#')
 for f in "$HOME"/.local/share/applications/chrome-*-Default.desktop; do
   [ -f "$f" ] || continue
   if grep -q "^Name=$name" "$f" || grep -q "$host" "$f"; then

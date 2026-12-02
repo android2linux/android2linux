@@ -8,14 +8,25 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { InstalledApp, StoreApp, StoreCatalogue } from "../contract.ts";
+import type {
+  App,
+  AppAdapter,
+  AppIcon,
+  AppTest,
+  AppWindow,
+  Catalogue,
+  Installed,
+} from "../contract.ts";
 
 export const CATALOGUE_URL = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/catalogue.json";
 const HOUR = 60 * 60 * 1000;
 const PAGE_LIMIT = 2 * 1024 * 1024;
 const MANIFEST_LIMIT = 256 * 1024;
-const INSTALLED_ID = /^[a-z0-9-]{1,40}$/;
-const COLOR = /^#[0-9a-fA-F]{6}$/;
+const ID = /^[a-z0-9-]{1,40}$/;
+const COLOR = /^#[0-9a-f]{6}$/;
+const KINDS = new Set(["shell", "site", "pwa", "light"]);
+const SOURCES = new Set(["shell", "catalogue", "site", "made"]);
+const USE = /^[a-z]+(:[a-z*-]+)?$/;
 
 /** Fetch a text body over HTTPS, following redirects and refusing anything longer than `limit` bytes. */
 export type FetchText = (url: string, limit: number) => Promise<string>;
@@ -27,7 +38,7 @@ export interface StoreOptions {
   cache?: string;
   fetchText?: FetchText;
   clock?: () => number;
-  emitInstalled?: (apps: InstalledApp[]) => void;
+  emitInstalled?: (apps: Installed[]) => void;
   /** Clear a site's stored data; failures are logged, not thrown. */
   clearSiteData?: (origin: string) => Promise<void>;
 }
@@ -49,6 +60,11 @@ const stringsOf = (value: unknown): string[] => {
 const finiteOf = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 
+const positiveIntOf = (value: unknown): number | null => {
+  const number = finiteOf(value);
+  return number !== null && Number.isInteger(number) && number > 0 && number <= 10000 ? number : null;
+};
+
 const isHttps = (value: string): boolean => {
   try {
     return new URL(value).protocol === "https:";
@@ -57,62 +73,204 @@ const isHttps = (value: string): boolean => {
   }
 };
 
-const copyCatalogue = (catalogue: StoreCatalogue): StoreCatalogue => ({
-  apps: catalogue.apps.map((app) => ({ ...app, categories: [...app.categories] })),
+/** "" or a relative path without a leading "/", a "\\", a ".." segment or a NUL; null otherwise. */
+const relativeOf = (value: unknown): string | null => {
+  const text = textOf(value);
+  if (text.length === 0) return "";
+  if (text.length > 200) return null;
+  if (text.includes("\0")) return null;
+  if (text.startsWith("/") || text.includes("\\")) return null;
+  if (text.split("/").includes("..")) return null;
+  return text;
+};
+
+const httpsOrEmpty = (value: unknown): string => {
+  const text = textOf(value);
+  return text.length === 0 || isHttps(text) ? text : "";
+};
+
+const colorOf = (value: unknown): string => {
+  const text = textOf(value).trim().toLowerCase();
+  return COLOR.test(text) ? text : "";
+};
+
+const categoriesOf = (value: unknown): string[] => {
+  const list: string[] = [];
+  if (!Array.isArray(value)) return list;
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    list.push(entry.slice(0, 40));
+    if (list.length === 10) break;
+  }
+  return list;
+};
+
+const layoutsOf = (value: unknown): ("phone" | "desktop")[] => {
+  if (!Array.isArray(value)) return ["phone", "desktop"];
+  const list: ("phone" | "desktop")[] = [];
+  for (const entry of value) {
+    if ((entry === "phone" || entry === "desktop") && !list.includes(entry)) list.push(entry);
+  }
+  return list;
+};
+
+const usesOf = (value: unknown): string[] => {
+  const list: string[] = [];
+  if (!Array.isArray(value)) return list;
+  for (const entry of value) {
+    if (typeof entry !== "string" || !USE.test(entry)) continue;
+    list.push(entry);
+    if (list.length === 20) break;
+  }
+  return list;
+};
+
+const windowOf = (value: unknown): AppWindow | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const width = positiveIntOf(item["width"]);
+  const height = positiveIntOf(item["height"]);
+  if (width === null || height === null) return null;
+  return { width, height, bare: item["bare"] === true };
+};
+
+const adapterOf = (value: unknown): AppAdapter | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const runAt =
+    item["runAt"] === "document-start" || item["runAt"] === "document-idle"
+      ? item["runAt"]
+      : "document-idle";
+  return {
+    css: relativeOf(item["css"]) ?? "",
+    js: relativeOf(item["js"]) ?? "",
+    runAt,
+  };
+};
+
+const iconOf = (value: unknown): AppIcon => {
+  const item = recordOf(value);
+  if (item === null) return { name: "", url: "", file: "", text: "", ink: false };
+  return {
+    name: textOf(item["name"]),
+    url: httpsOrEmpty(item["url"]),
+    file: relativeOf(item["file"]) ?? "",
+    text: textOf(item["text"]),
+    ink: item["ink"] === true,
+  };
+};
+
+const testedOf = (value: unknown): AppTest[] => {
+  const list: AppTest[] = [];
+  if (!Array.isArray(value)) return list;
+  for (const entry of value) {
+    const item = recordOf(entry);
+    if (item === null) continue;
+    list.push({
+      date: textOf(item["date"]),
+      device: textOf(item["device"]),
+      os: textOf(item["os"]),
+    });
+    if (list.length === 10) break;
+  }
+  return list;
+};
+
+const sourceOf = (value: unknown): App["source"] => {
+  const text = textOf(value);
+  return SOURCES.has(text) ? (text as App["source"]) : "catalogue";
+};
+
+const entryOf = (kind: App["kind"], value: unknown): string | null => {
+  const text = textOf(value);
+  if (kind === "shell") return text.length === 0 ? "" : null;
+  if (kind === "site" || kind === "pwa") return isHttps(text) ? text : null;
+  if (isHttps(text)) return text;
+  const path = relativeOf(value);
+  return path !== null && path.length > 0 ? path : null;
+};
+
+/** One app record, from the catalogue or from installed.json; a bad id, kind, name or entry is refused. */
+const appOf = (value: unknown): App | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const id = textOf(item["id"]);
+  if (!ID.test(id)) return null;
+  const kind = textOf(item["kind"]);
+  if (!KINDS.has(kind)) return null;
+  const name = textOf(item["name"]).trim();
+  if (name.length === 0 || name.length > 60) return null;
+  const entry = entryOf(kind as App["kind"], item["entry"]);
+  if (entry === null) return null;
+  return {
+    id,
+    kind: kind as App["kind"],
+    name,
+    description: textOf(item["description"]).slice(0, 300),
+    icon: iconOf(item["icon"]),
+    color: colorOf(item["color"]),
+    categories: categoriesOf(item["categories"]),
+    layouts: layoutsOf(item["layouts"]),
+    entry,
+    window: windowOf(item["window"]),
+    adapter: adapterOf(item["adapter"]),
+    uses: usesOf(item["uses"]),
+    version: textOf(item["version"]).slice(0, 40),
+    source: sourceOf(item["source"]),
+    tested: testedOf(item["tested"]),
+  };
+};
+
+const grantOf = (granted: string[], uses: string[]): string[] =>
+  granted.filter((use) => uses.includes(use));
+
+/** One installed app as the store may keep it; anything invalid is refused. */
+const installedOf = (value: unknown, fallbackAddedAt: number): Installed | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const app = appOf(item);
+  if (app === null) return null;
+  const addedAt = finiteOf(item["addedAt"]) ?? fallbackAddedAt;
+  return {
+    ...app,
+    granted: grantOf(stringsOf(item["granted"]), app.uses),
+    start: item["start"] === true,
+    notifications: item["notifications"] === true,
+    addedAt,
+    updatedAt: finiteOf(item["updatedAt"]) ?? addedAt,
+  };
+};
+
+const copyApp = (app: App): App => ({
+  ...app,
+  icon: { ...app.icon },
+  categories: [...app.categories],
+  layouts: [...app.layouts],
+  window: app.window === null ? null : { ...app.window },
+  adapter: app.adapter === null ? null : { ...app.adapter },
+  uses: [...app.uses],
+  tested: app.tested.map((entry) => ({ ...entry })),
+});
+
+const copyCatalogue = (catalogue: Catalogue): Catalogue => ({
+  base: catalogue.base,
+  apps: catalogue.apps.map(copyApp),
   fetchedAt: catalogue.fetchedAt,
   offline: catalogue.offline,
 });
 
-const copyApps = (apps: InstalledApp[]): InstalledApp[] => apps.map((app) => ({ ...app }));
-
-/** One catalogue row, from the network's snake_case or from the cache's camelCase. */
-const storeAppOf = (value: unknown): StoreApp | null => {
-  const item = recordOf(value);
-  if (item === null) return null;
-  const url = textOf(item["url"]);
-  if (!isHttps(url)) return null;
-  const id = textOf(item["id"]);
-  if (id.length === 0) return null;
-  const icon = textOf(item["icon_url"]) || textOf(item["iconUrl"]);
-  return {
-    id,
-    name: textOf(item["name"]),
-    description: textOf(item["description"]),
-    url,
-    iconUrl: icon,
-    color: textOf(item["color"]),
-    categories: stringsOf(item["categories"]),
-    status: textOf(item["status"]),
-    extension: item["extension"] === true,
-    tested: textOf(item["tested"]),
-  };
-};
-
-/** One installed app as the store may keep it; anything invalid is refused. */
-const installedAppOf = (value: unknown, fallbackAddedAt: number): InstalledApp | null => {
-  const item = recordOf(value);
-  if (item === null) return null;
-  const id = textOf(item["id"]);
-  if (!INSTALLED_ID.test(id)) return null;
-  const name = textOf(item["name"]).trim();
-  if (name.length === 0 || name.length > 60) return null;
-  const url = textOf(item["url"]);
-  if (!isHttps(url)) return null;
-  const iconUrl = textOf(item["iconUrl"]);
-  if (iconUrl.length > 0 && !isHttps(iconUrl)) return null;
-  const color = textOf(item["color"]);
-  if (color.length > 0 && !COLOR.test(color)) return null;
-  return {
-    id,
-    name,
-    url,
-    iconUrl,
-    color,
-    start: item["start"] === true,
-    notifications: item["notifications"] === true,
-    addedAt: finiteOf(item["addedAt"]) ?? fallbackAddedAt,
-  };
-};
+const copyApps = (apps: Installed[]): Installed[] =>
+  apps.map((app) => ({
+    ...app,
+    icon: { ...app.icon },
+    categories: [...app.categories],
+    layouts: [...app.layouts],
+    window: app.window === null ? null : { ...app.window },
+    adapter: app.adapter === null ? null : { ...app.adapter },
+    uses: [...app.uses],
+    tested: app.tested.map((entry) => ({ ...entry })),
+    granted: [...app.granted],
+  }));
 
 /** Every `<link>` and `<meta>` tag's attributes, lowercased names. */
 const tagAttributes = (tag: string): Map<string, string> => {
@@ -302,10 +460,10 @@ export class Store {
   cacheFile: string;
   fetchText: FetchText;
   clock: () => number;
-  private emitInstalled: ((apps: InstalledApp[]) => void) | null;
+  private emitInstalled: ((apps: Installed[]) => void) | null;
   private clearSiteData: ((origin: string) => Promise<void>) | null;
-  private apps: InstalledApp[];
-  private cached: StoreCatalogue | null;
+  private apps: Installed[];
+  private cached: Catalogue | null;
 
   constructor(options: StoreOptions) {
     this.dir = options.dir;
@@ -322,7 +480,7 @@ export class Store {
     return join(this.dir, "installed.json");
   }
 
-  private loadInstalled(): InstalledApp[] {
+  private loadInstalled(): Installed[] {
     let text = "";
     try {
       text = readFileSync(this.installedFile(), "utf8");
@@ -336,9 +494,9 @@ export class Store {
       return [];
     }
     if (!Array.isArray(value)) return [];
-    const apps: InstalledApp[] = [];
+    const apps: Installed[] = [];
     for (const entry of value) {
-      const app = installedAppOf(entry, 0);
+      const app = installedOf(entry, 0);
       if (app !== null) apps.push(app);
     }
     return apps;
@@ -355,7 +513,7 @@ export class Store {
     }
   }
 
-  private loadCatalogue(): StoreCatalogue | null {
+  private loadCatalogue(): Catalogue | null {
     let text = "";
     try {
       text = readFileSync(this.cacheFile, "utf8");
@@ -373,26 +531,29 @@ export class Store {
     const fetchedAt = finiteOf(item["fetchedAt"]);
     const raw = Array.isArray(item["apps"]) ? item["apps"] : [];
     if (fetchedAt === null) return null;
-    const apps: StoreApp[] = [];
+    const apps: App[] = [];
     for (const entry of raw) {
-      const app = storeAppOf(entry);
+      const app = appOf(entry);
       if (app !== null) apps.push(app);
     }
-    return { apps, fetchedAt, offline: false };
+    return { base: textOf(item["base"]), apps, fetchedAt, offline: false };
   }
 
-  private saveCatalogue(catalogue: StoreCatalogue): void {
+  private saveCatalogue(catalogue: Catalogue): void {
     try {
       mkdirSync(join(this.cacheFile, ".."), { recursive: true });
       const temp = this.cacheFile + ".tmp";
-      writeFileSync(temp, JSON.stringify({ apps: catalogue.apps, fetchedAt: catalogue.fetchedAt }));
+      writeFileSync(
+        temp,
+        JSON.stringify({ base: catalogue.base, apps: catalogue.apps, fetchedAt: catalogue.fetchedAt }),
+      );
       renameSync(temp, this.cacheFile);
     } catch (error) {
       process.stderr.write("carlos-shell: could not save the catalogue: " + messageOf(error) + "\n");
     }
   }
 
-  private async fetchCatalogue(): Promise<StoreCatalogue> {
+  private async fetchCatalogue(): Promise<Catalogue> {
     const text = await this.fetchText(CATALOGUE_URL, PAGE_LIMIT);
     let value: unknown = null;
     try {
@@ -402,16 +563,16 @@ export class Store {
     }
     const item = recordOf(value);
     if (item === null || !Array.isArray(item["apps"])) throw new Error("the catalogue had no app list");
-    const apps: StoreApp[] = [];
+    const apps: App[] = [];
     for (const entry of item["apps"]) {
-      const app = storeAppOf(entry);
+      const app = appOf(entry);
       if (app !== null) apps.push(app);
     }
-    return { apps, fetchedAt: this.clock(), offline: false };
+    return { base: textOf(item["base"]), apps, fetchedAt: this.clock(), offline: false };
   }
 
   /** The catalogue, from the hour's cache or the network; the last good copy when that fails. */
-  async catalogue(refresh: boolean): Promise<StoreCatalogue> {
+  async catalogue(refresh: boolean): Promise<Catalogue> {
     const cached = this.cached;
     if (!refresh && cached !== null && this.clock() - cached.fetchedAt < HOUR) return copyCatalogue(cached);
     try {
@@ -422,48 +583,72 @@ export class Store {
     } catch (error) {
       process.stderr.write("carlos-shell: the catalogue could not be fetched: " + messageOf(error) + "\n");
       if (cached !== null) return copyCatalogue({ ...cached, offline: true });
-      return { apps: [], fetchedAt: 0, offline: true };
+      return { base: "", apps: [], fetchedAt: 0, offline: true };
     }
   }
 
-  list(): InstalledApp[] {
+  list(): Installed[] {
     return copyApps(this.apps);
   }
 
-  private announce(): InstalledApp[] {
+  private announce(): Installed[] {
     const apps = this.list();
     if (this.emitInstalled !== null) this.emitInstalled(apps);
     return apps;
   }
 
-  /** Add an app or replace the one with its id; an invalid app is refused unchanged. */
-  installApp(input: unknown): InstalledApp[] {
-    const existing = this.apps.find((app) => {
-      const item = recordOf(input);
-      return item !== null && textOf(item["id"]) === app.id;
-    });
-    const app = installedAppOf(input, existing !== undefined ? existing.addedAt : this.clock());
-    if (app === null) return this.list();
+  /** Add an app or replace the one with its id; an invalid app, or a shell app, is refused unchanged. */
+  installApp(input: unknown, choice: unknown): Installed[] {
+    const app = appOf(input);
+    if (app === null || app.kind === "shell") return this.list();
+    const existing = this.apps.find((entry) => entry.id === app.id);
+    const chosen = recordOf(choice);
+    const granted = grantOf(stringsOf(chosen?.["granted"]), app.uses);
+    const now = this.clock();
+    const installed: Installed = {
+      ...app,
+      granted,
+      start: chosen?.["start"] === true,
+      notifications: chosen?.["notifications"] === true,
+      addedAt: existing !== undefined ? existing.addedAt : now,
+      updatedAt: now,
+    };
     if (existing !== undefined) {
-      app.addedAt = existing.addedAt;
-      this.apps = this.apps.map((entry) => (entry.id === app.id ? app : entry));
+      this.apps = this.apps.map((entry) => (entry.id === installed.id ? installed : entry));
     } else {
-      this.apps.push(app);
+      this.apps.push(installed);
     }
     this.saveInstalled();
     return this.announce();
   }
 
+  /** Change what an installed app was allowed, its tile and its notifications. */
+  updateInstalled(id: string, choice: unknown): Installed[] {
+    const existing = this.apps.find((entry) => entry.id === id);
+    if (existing === undefined) return this.list();
+    const chosen = recordOf(choice);
+    const updated: Installed = {
+      ...existing,
+      granted: grantOf(stringsOf(chosen?.["granted"]), existing.uses),
+      start: chosen?.["start"] === true,
+      notifications: chosen?.["notifications"] === true,
+      updatedAt: this.clock(),
+    };
+    this.apps = this.apps.map((entry) => (entry.id === id ? updated : entry));
+    this.saveInstalled();
+    return this.announce();
+  }
+
   /** Remove an app and clear the site's stored data; a failed clear is logged, not thrown. */
-  uninstallApp(id: string): InstalledApp[] {
+  uninstallApp(id: string): Installed[] {
     const app = this.apps.find((entry) => entry.id === id);
     if (app === undefined) return this.list();
     this.apps = this.apps.filter((entry) => entry.id !== id);
     this.saveInstalled();
-    if (this.clearSiteData !== null) {
+    if (this.clearSiteData !== null && (app.kind === "site" || app.kind === "pwa")) {
       let origin = "";
       try {
-        origin = new URL(app.url).origin;
+        origin = new URL(app.entry).origin;
       } catch {
         origin = "";
       }
@@ -477,8 +662,8 @@ export class Store {
     return this.announce();
   }
 
-  /** Name, icon and colour of a site, from its manifest or the page itself; HTTPS only. */
-  async inspectSite(url: string): Promise<StoreApp> {
+  /** An app from a page: kind "pwa" when it links a manifest it could read, else "site". */
+  async inspectSite(url: string): Promise<App> {
     if (!isHttps(url)) throw new Error("a site must be an HTTPS address");
     const pageUrl = new URL(url).href;
     const html = await this.fetchText(pageUrl, PAGE_LIMIT);
@@ -527,15 +712,20 @@ export class Store {
 
     return {
       id: host.replace(/\./g, "-").slice(0, 40),
+      kind: manifest === null ? "site" : "pwa",
       name,
       description: "",
-      url: pageUrl,
-      iconUrl: icon,
+      icon: { name: "", url: icon, file: "", text: "", ink: false },
       color: normaliseColor(color),
       categories: [],
-      status: "site",
-      extension: false,
-      tested: "",
+      layouts: ["phone", "desktop"],
+      entry: pageUrl,
+      window: null,
+      adapter: null,
+      uses: [],
+      version: "",
+      source: "site",
+      tested: [],
     };
   }
 }

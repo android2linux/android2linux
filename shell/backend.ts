@@ -189,7 +189,8 @@ app.handle("deleteDuty", (list) => Promise.resolve().then(() => tasks.deleteDuty
 app.handle("snooze", (list) => Promise.resolve().then(() => tasks.snooze(list[0], list[1], num(list, 2))));
 app.handle("storeCatalogue", (list) => store.catalogue(flag(list, 0)));
 app.handle("installedApps", () => Promise.resolve(store.list()));
-app.handle("installApp", (list) => Promise.resolve(store.installApp(list[0])));
+app.handle("installApp", (list) => Promise.resolve(store.installApp(list[0], list[1])));
+app.handle("updateInstalled", (list) => Promise.resolve(store.updateInstalled(text(list, 0), list[1])));
 app.handle("uninstallApp", (list) => Promise.resolve(store.uninstallApp(text(list, 0))));
 app.handle("inspectSite", (list) => store.inspectSite(text(list, 0)));
 app.handle("setScreen", (list) => Promise.resolve().then(() => setScreen(flag(list, 0))));

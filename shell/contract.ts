@@ -111,15 +111,17 @@ export interface Api {
   // Store. The catalogue is cached for an hour; every change answers the installed list and the
   // backend emits "installed" with it.
   /** The apps the catalogue offers, from the hour's cache or the network; refresh fetches again. */
-  storeCatalogue(refresh: boolean): StoreCatalogue;
+  storeCatalogue(refresh: boolean): Catalogue;
   /** The apps installed on this machine, newest last. */
-  installedApps(): InstalledApp[];
-  /** Add an app or replace the one with the same id; an invalid app is refused unchanged. */
-  installApp(app: InstalledApp): InstalledApp[];
+  installedApps(): Installed[];
+  /** Add an app or replace the one with the same id (keeping its addedAt); an invalid app, or one of kind "shell", is refused unchanged. */
+  installApp(app: App, choice: InstallChoice): Installed[];
+  /** Change what an installed app was allowed, its tile and its notifications. */
+  updateInstalled(id: string, choice: InstallChoice): Installed[];
   /** Remove an app and clear the site's stored data; answers the installed list without it. */
-  uninstallApp(id: string): InstalledApp[];
-  /** What "Add a site" learns from a page: its name, icon and colour. */
-  inspectSite(url: string): StoreApp;
+  uninstallApp(id: string): Installed[];
+  /** What "Add a site" learns from a page: kind "pwa" when it has a web manifest, "site" otherwise. */
+  inspectSite(url: string): App;
   /** Turn the screen off or on (the power key, idle); false without a sway session. */
   setScreen(on: boolean): boolean;
   /** End the graphical session: back to the login screen; false without a sway session. */
@@ -545,34 +547,90 @@ export interface ReminderEvent {
   time: string;
 }
 
-export interface StoreApp {
+/** Every app carlOS knows, whatever its kind: the shell's own, a site, a PWA, a Light app. */
+export interface App {
+  /** [a-z0-9-]{1,40} */
   id: string;
+  kind: "shell" | "site" | "pwa" | "light";
+  /** 1 to 60 characters. */
   name: string;
+  /** One line; at most 300 characters. */
   description: string;
-  url: string;
-  iconUrl: string;
+  icon: AppIcon;
+  /** "#rrggbb" or "": the tile's colour, and the bars'. */
   color: string;
   categories: string[];
-  status: string;
-  extension: boolean;
-  tested: string;
+  /** The screens it suits. */
+  layouts: ("phone" | "desktop")[];
+  /** site, pwa: its https URL. light: its bundle's index, an https URL or a path relative to the catalogue's base. shell: "". */
+  entry: string;
+  /** A desktop's window for it, or null for the default. */
+  window: AppWindow | null;
+  /** A site's phone layout, injected into its frame; null when it needs none. */
+  adapter: AppAdapter | null;
+  /** What it asks carlOS for: "notifications", "location", "files:pictures", "contacts:read", ... */
+  uses: string[];
+  /** Its version, "" when it has none (a site). */
+  version: string;
+  source: "shell" | "catalogue" | "site" | "made";
+  /** Where it was last checked to work, newest first. */
+  tested: AppTest[];
 }
 
-export interface StoreCatalogue {
-  apps: StoreApp[];
-  fetchedAt: number;
-  offline: boolean;
-}
-
-export interface InstalledApp {
-  id: string;
+export interface AppIcon {
+  /** An icon of the shell's own set, e.g. "music"; "" when none. */
   name: string;
+  /** An https URL; "" when none. */
   url: string;
-  iconUrl: string;
-  color: string;
+  /** A file beside the app's record (relative, e.g. "icon.png"); "" when none. */
+  file: string;
+  /** A letter or two drawn on the colour when there is no picture; "" when none. */
+  text: string;
+  /** Draw the letter dark (the colour is light). */
+  ink: boolean;
+}
+
+export interface AppWindow {
+  width: number;
+  height: number;
+  bare: boolean;
+}
+
+export interface AppAdapter {
+  /** Paths relative to the app's folder in the catalogue; "" when none. */
+  css: string;
+  js: string;
+  runAt: "document-idle" | "document-start";
+}
+
+export interface AppTest {
+  date: string;
+  device: string;
+  os: string;
+}
+
+/** What the person chose at install: what they allowed of `uses`, a tile on Start, notifications. */
+export interface InstallChoice {
+  granted: string[];
   start: boolean;
   notifications: boolean;
+}
+
+export interface Installed extends App {
+  granted: string[];
+  start: boolean;
+  notifications: boolean;
+  /** Milliseconds since the epoch. */
   addedAt: number;
+  updatedAt: number;
+}
+
+export interface Catalogue {
+  /** The address relative paths in the records (icon.file, adapter, a light app's entry) are resolved against: "<base><id>/<path>". */
+  base: string;
+  apps: App[];
+  fetchedAt: number;
+  offline: boolean;
 }
 
 export interface Brightness {
@@ -802,8 +860,8 @@ export interface Events {
   terminal: TerminalEvent;
   /** The whole Tasks store after a change. */
   tasks: TasksState;
-  /** The installed apps after an install or an uninstall. */
-  installed: InstalledApp[];
+  /** The installed apps after an install, an update or an uninstall. */
+  installed: Installed[];
   /** A duty or timed task whose time has come, once a day or again after a snooze. */
   reminder: ReminderEvent;
   /** The current call whenever it changes, null when there is none. */

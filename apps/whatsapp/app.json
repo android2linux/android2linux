@@ -1,21 +1,40 @@
 {
   "id": "whatsapp",
+  "kind": "site",
   "name": "WhatsApp",
   "description": "WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar.",
-  "url": "https://web.whatsapp.com/",
+  "icon": {
+    "name": "",
+    "url": "",
+    "file": "",
+    "text": "W",
+    "ink": false
+  },
   "color": "#128c4a",
-  "extension": "extension",
   "categories": [
     "Network",
     "InstantMessaging"
   ],
-  "status": "works",
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://web.whatsapp.com/",
+  "window": null,
+  "adapter": {
+    "css": "extension/adapter.css",
+    "js": "extension/adapter.js",
+    "runAt": "document-idle"
+  },
+  "uses": [
+    "notifications"
+  ],
+  "version": "2026.11.21",
   "tested": [
     {
       "date": "2026-11-21",
       "device": "Xiaomi Redmi Note 9 Pro Max (excalibur)",
-      "os": "postmarketOS v26.06, Phosh",
-      "browser": "Chromium 156"
+      "os": "postmarketOS v26.06, Phosh"
     }
   ],
   "notes": "Layout only: never reads or sends messages. WhatsApp's terms forbid modified clients; no bans reported for layout-only extensions, but the risk isn't zero."

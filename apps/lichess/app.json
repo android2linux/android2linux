@@ -1,21 +1,34 @@
 {
   "id": "lichess",
+  "kind": "site",
   "name": "Lichess",
   "description": "Free, open-source chess: play people or the computer, puzzles, study. The site already fits a phone screen.",
-  "url": "https://lichess.org/",
-  "icon_url": "https://lichess1.org/assets/logo/lichess-favicon-512.png",
+  "icon": {
+    "name": "",
+    "url": "https://lichess1.org/assets/logo/lichess-favicon-512.png",
+    "file": "",
+    "text": "",
+    "ink": false
+  },
   "color": "#f4f4f2",
   "categories": [
     "Game",
     "BoardGame"
   ],
-  "status": "works",
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "https://lichess.org/",
+  "window": null,
+  "adapter": null,
+  "uses": [],
+  "version": "",
   "tested": [
     {
       "date": "2026-11-21",
       "device": "Xiaomi Redmi Note 9 Pro Max (excalibur)",
-      "os": "postmarketOS v26.06, Phosh",
-      "browser": "Chromium 156"
+      "os": "postmarketOS v26.06, Phosh"
     }
   ],
   "notes": "No extension: the site's own mobile layout works as is."
