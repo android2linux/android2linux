@@ -293,6 +293,38 @@
       "tested": []
     },
     {
+      "id": "notes",
+      "kind": "light",
+      "name": "Notes",
+      "description": "Keep short notes: write, edit and delete them on your phone or desktop.",
+      "icon": {
+        "name": "app-notes",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#f0a30a",
+      "categories": [
+        "Make"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "bundle/",
+      "window": {
+        "width": 900,
+        "height": 700,
+        "bare": false
+      },
+      "adapter": null,
+      "uses": [],
+      "version": "1.0.0",
+      "source": "catalogue",
+      "tested": []
+    },
+    {
       "id": "proton-mail",
       "kind": "site",
       "name": "Proton Mail",

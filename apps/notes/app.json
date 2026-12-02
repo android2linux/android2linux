@@ -1,0 +1,27 @@
+{
+  "kind": "light",
+  "id": "notes",
+  "name": "Notes",
+  "description": "Keep short notes: write, edit and delete them on your phone or desktop.",
+  "icon": {
+    "name": "app-notes"
+  },
+  "color": "#f0a30a",
+  "categories": [
+    "Make"
+  ],
+  "layouts": [
+    "phone",
+    "desktop"
+  ],
+  "entry": "bundle/",
+  "window": {
+    "width": 900,
+    "height": 700,
+    "bare": false
+  },
+  "adapter": null,
+  "uses": [],
+  "version": "1.0.0",
+  "tested": []
+}

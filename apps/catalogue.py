@@ -19,6 +19,10 @@ ID = re.compile(r'^[a-z0-9-]{1,40}$')
 COLOR = re.compile(r'^#[0-9a-f]{6}$')
 USE = re.compile(r'^[a-z]+(:[a-z*-]+)?$')
 KINDS = {"shell", "site", "pwa", "light"}
+LIGHT_MAX_FILES = 500
+LIGHT_MAX_FILE = 5 * 1024 * 1024
+LIGHT_MAX_TOTAL = 30 * 1024 * 1024
+LIGHT_PATH = 200
 
 
 def text_of(value):
@@ -142,7 +146,96 @@ def entry_of(kind, value):
         return "" if text == "" else None
     if kind in ("site", "pwa"):
         return text if is_https(text) else None
-    return text if is_https(text) else relative_of(value)
+    relative = relative_of(value)
+    if relative is None or not relative.endswith("/"):
+        return None
+    return relative
+
+
+def light_file_path(value):
+    if not isinstance(value, str) or value == "" or len(value) > LIGHT_PATH:
+        return False
+    if "\\" in value or value.startswith("/"):
+        return False
+    return all(part not in ("", ".", "..") for part in value.split("/"))
+
+
+def validate_light(record, manifest):
+    app_id = record["id"]
+
+    def refuse(problem):
+        print(f"{app_id}: {problem}", file=sys.stderr)
+        raise SystemExit(1)
+
+    folder = manifest.parent / record["entry"]
+    if not folder.is_dir():
+        refuse("entry")
+    listing_file = folder / "files.json"
+    if not listing_file.is_file():
+        refuse("files.json")
+    try:
+        listing = json.loads(listing_file.read_text())
+    except (OSError, json.JSONDecodeError):
+        refuse("files.json")
+    if not isinstance(listing, dict):
+        refuse("files.json")
+    if listing.get("version") != record["version"]:
+        refuse("files.json version")
+    listed_items = listing.get("files")
+    if not isinstance(listed_items, list):
+        refuse("files.json files")
+
+    actual = {}
+    for path in folder.rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(folder).as_posix()
+        if relative == "files.json":
+            continue
+        if not light_file_path(relative):
+            refuse(f"files.json path {relative}")
+        size = path.stat().st_size
+        if size > LIGHT_MAX_FILE:
+            refuse(f"files.json size of {relative}")
+        actual[relative] = size
+    if len(actual) > LIGHT_MAX_FILES:
+        refuse("files.json files")
+    if sum(actual.values()) > LIGHT_MAX_TOTAL:
+        refuse("files.json total size")
+
+    listed = {}
+    previous = None
+    for item in listed_items:
+        if not isinstance(item, dict):
+            refuse("files.json files")
+        relative = item.get("path")
+        size = item.get("size")
+        if not light_file_path(relative):
+            refuse("files.json path")
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            refuse(f"files.json size of {relative}")
+        if relative in listed:
+            refuse(f"files.json duplicate {relative}")
+        if previous is not None and relative <= previous:
+            refuse("files.json order")
+        previous = relative
+        if size > LIGHT_MAX_FILE:
+            refuse(f"files.json size of {relative}")
+        listed[relative] = size
+    if len(listed) > LIGHT_MAX_FILES:
+        refuse("files.json files")
+    if sum(listed.values()) > LIGHT_MAX_TOTAL:
+        refuse("files.json total size")
+
+    missing = sorted(actual.keys() - listed.keys())
+    unexpected = sorted(listed.keys() - actual.keys())
+    changed = sorted(path for path in actual.keys() & listed.keys() if actual[path] != listed[path])
+    if missing:
+        refuse(f"files.json missing {missing[0]}")
+    if unexpected:
+        refuse(f"files.json unexpected {unexpected[0]}")
+    if changed:
+        refuse(f"files.json size of {changed[0]}")
 
 
 def app_of(raw, where):
@@ -164,7 +257,10 @@ def app_of(raw, where):
     entry = entry_of(kind, item.get("entry"))
     if entry is None:
         refuse("entry")
-    return {
+    version = text_of(item.get("version"))[:40]
+    if kind == "light" and version == "":
+        refuse("version")
+    record = {
         "id": app_id,
         "kind": kind,
         "name": name,
@@ -177,10 +273,13 @@ def app_of(raw, where):
         "window": window_of(item.get("window")),
         "adapter": adapter_of(item.get("adapter")),
         "uses": uses_of(item.get("uses")),
-        "version": text_of(item.get("version"))[:40],
+        "version": version,
         "source": "catalogue",
         "tested": tested_of(item.get("tested")),
     }
+    if kind == "light":
+        validate_light(record, where)
+    return record
 
 
 entries = []

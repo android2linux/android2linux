@@ -29,6 +29,7 @@ Store installs from. [`ARCHITECTURE.md`](../ARCHITECTURE.md) has the design behi
 | [Instagram](instagram/) | Instagram: photos, stories and reels from the people you follow. | site | phone, desktop | not tested yet |
 | [Lichess](lichess/) | Free, open-source chess: play people or the computer, puzzles, study. The site already fits a phone screen. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
 | [Lobsters](lobsters/) | Lobsters: a small, focused community's links on computing and technology. | site | phone, desktop | not tested yet |
+| [Notes](notes/) | Keep short notes: write, edit and delete them on your phone or desktop. | light | phone, desktop | not tested yet |
 | [Proton Mail](proton-mail/) | Proton Mail: encrypted email that keeps your messages private. | site | phone, desktop | not tested yet |
 | [Telegram](telegram/) | Telegram: fast messaging, groups and channels on the web. | site | phone, desktop | not tested yet |
 | [WhatsApp](whatsapp/) | WhatsApp Web with a phone layout: one pane at a time, a back button, a bottom bar. | site | phone, desktop | Xiaomi Redmi Note 9 Pro Max (excalibur), postmarketOS v26.06, Phosh (2026-11-21) |
@@ -46,7 +47,26 @@ branch and keeps it for an hour.
 | `shell` | A view of carlOS's own page: Files, Music, Settings | [`shell/app/`](../shell/app/), versioned with carlOS | Built |
 | `site` | A website as an app, with an adapter when it needs a phone layout | This catalogue, or Add a site | Record, install and adapter in the backend; the Store's screens and the app's own window are next |
 | `pwa` | A site with a web manifest: its own name, icon and colour | This catalogue, or Add a site | As `site` |
-| `light` | A Light app as a bundle of files, in a frame of its own | This catalogue, or made by the Workshop | Designed ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §5), not built |
+| `light` | A Light app as a bundle of files, in a frame of its own | This catalogue, or made by the Workshop | Built: a bundle in the catalogue, installed by the backend, served at its own origin |
+
+## Make a Light app
+
+A `light` record points at a folder beside it with the built app in it. [Notes](notes/) is the
+first: a Light web app made with `light new web notes`, then turned into a notes list and editor.
+
+- `apps/notes/src/` is the app: a `note` model (its text, and when it was made and changed), a
+  `notes` controller over IndexedDB, and views for the list and the editor under an amber top bar.
+- `apps/notes/app.json` is the record: kind `light`, a `version`, and `entry: "bundle/"`.
+- `apps/notes/build.sh` runs `light build` and replaces `bundle/` with the build's files.
+- `bundle/files.json` is written last: `{ "version", "files": [{ "path", "size" }] }`, every file
+  in the folder except `files.json`, paths relative and `/`-separated, sorted by path. The app is
+  served at the root of its own origin, so the build's base is `/`, and a path with no extension
+  answers `index.html`.
+
+The limits are 500 files, 5 MB each and 30 MB in total. `python3 apps/catalogue.py` checks the
+version, the folder, `files.json` and every size, and refuses the record naming the problem. Raise
+`version` in `app.json` on every change and rebuild, so an install can tell the new bundle from the
+old one.
 
 ## Add a site to the catalogue
 
@@ -87,7 +107,7 @@ branch and keeps it for an hour.
 - `color`: `#rrggbb`, the tile's and the bars' colour; `""` when the app has none.
 - `categories`: at most 10 short strings.
 - `layouts`: the screens it suits, `phone` and/or `desktop`.
-- `entry`: the site's https URL for `site` and `pwa`; the bundle's index (an https URL or a path relative to the catalogue's base) for `light`; `""` for `shell`.
+- `entry`: the site's https URL for `site` and `pwa`; the bundle's folder for `light`, relative to the app's folder and ending in `/` (e.g. `bundle/`); `""` for `shell`.
 - `window`: a desktop's `{ "width", "height", "bare" }`, or `null` for the default.
 - `adapter`: a site's phone layout, with `css` and `js` paths beside this record and `runAt` (`document-idle` or `document-start`), or `null`.
 - `uses`: what it asks carlOS for, e.g. `notifications`, `location`, `files:pictures`. The person allows each at install.
