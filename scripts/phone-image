@@ -1,0 +1,142 @@
+#!/bin/sh
+# scripts/phone-image excalibur [--ssh KEYS.pub]: carlOS's image for a phone, built with pmbootstrap
+# from postmarketOS's device packages (kernel, firmware, modem) and carlOS's published, signed
+# packages, so the phone then updates from packages.trycarlos.dev. Runs on Linux with pmbootstrap
+# (scripts/pmb-vm's VM on the Mac, natively for arm64) and sudo or doas.
+#
+# Output: ~/carlos-phone/carlos-VERSION-PHONE/ with the images, the patched U-Boot, SHA256SUMS and
+# flash.sh, the fastboot steps (scripts/flash-phone runs them from a PC).
+#
+# The phone's user is `user`, without a password, as the VM's: carlOS's lock is a swipe and sudo
+# asks for nothing. --ssh adds openssh-server with those public keys (a test image); without it
+# nothing listens on the network.
+set -eu
+phone=${1:-}
+case $phone in
+  excalibur) device=xiaomi-miatoll ;;
+  *) echo "usage: scripts/phone-image excalibur [--ssh KEYS.pub]" >&2; exit 2 ;;
+esac
+keys=""
+if [ "${2:-}" = --ssh ]; then keys=$(readlink -f "${3:?--ssh needs a file of public keys}"); fi
+here=$(cd "$(dirname "$0")/.." && pwd)
+channel=v26.06
+arch=aarch64
+repo=https://packages.trycarlos.dev
+as_root=$(command -v sudo || command -v doas)
+work=$HOME/.local/var/pmbootstrap
+cfg=$HOME/.config/pmbootstrap_carlos-phone.cfg
+pmb() { PMB_ALLOW_SMALL_BOOT=1 pmbootstrap -c "$cfg" "$@"; }
+
+# The work folder as `pmbootstrap init` leaves it, with pmaports on the release (its origin is the
+# address pmbootstrap recognises pmaports by).
+mkdir -p "$work" "$(dirname "$cfg")"
+[ -f "$work/version" ] || echo 8 > "$work/version"
+if [ ! -d "$work/cache_git/pmaports" ]; then
+  git clone -q --branch "$channel" https://gitlab.postmarketos.org/postmarketOS/pmaports.git "$work/cache_git/pmaports"
+fi
+git -C "$work/cache_git/pmaports" checkout -q "$channel"
+
+extra=carlos-autologin
+ssh_keys=False
+if [ -n "$keys" ]; then extra="$extra,openssh-server"; ssh_keys=True; fi
+# boot_size 256: the miatoll family's kernel partition is `cache`, 384 MiB (small-boot patch).
+cat > "$cfg" <<EOF
+[pmbootstrap]
+work = $work
+aports = $work/cache_git/pmaports
+device = $device
+ui = carlos
+hostname = carlos
+user = user
+timezone = UTC
+locale = en_US.UTF-8
+systemd = always
+boot_size = 256
+extra_packages = $extra
+ssh_keys = $ssh_keys
+ssh_key_glob = ${keys:-~/.ssh/id_*.pub}
+
+[providers]
+
+[mirrors]
+EOF
+
+# carlOS's packages, signed with its key, in pmbootstrap's local repository for this release
+# (owned by its build user, uid 12345), and the key among those every chroot trusts.
+echo "fetching carlOS's packages"
+fetched=$(mktemp -d)
+trap 'rm -rf "$fetched"' EXIT
+curl -fsSL "$repo/alpine/v3.24/carlos/$arch/APKINDEX.tar.gz" -o "$fetched/APKINDEX.tar.gz"
+for name in $(tar -xzOf "$fetched/APKINDEX.tar.gz" APKINDEX | awk -F: '/^P:/ { p = $2 } /^V:/ { print p "-" $2 ".apk" }'); do
+  curl -fsSL "$repo/alpine/v3.24/carlos/$arch/$name" -o "$fetched/$name"
+done
+version=$(ls "$fetched" | sed -n 's/^carlos-\([0-9][^-]*\)-r[0-9]*\.apk$/\1/p' | sort -V | tail -1)
+[ -n "$version" ] || { echo "no carlos package at $repo" >&2; exit 1; }
+local=$work/packages/$channel/$arch
+$as_root mkdir -p "$local" "$work/config_apk_keys"
+$as_root rm -f "$local"/*.apk
+$as_root cp "$fetched"/*.apk "$local/"
+$as_root chown -R 12345:12345 "$local"
+$as_root cp "$here/keys/carlos-packages.rsa.pub" "$work/config_apk_keys/"
+pmb chroot -- true
+pmb index
+
+# pmbootstrap reads the UI's recipe from pmaports (its options choose systemd); the package
+# itself comes from the local repository above.
+rm -rf "$work/cache_git/pmaports/main/postmarketos-ui-carlos"
+cp -R "$here/packaging/apk/postmarketos-ui-carlos" "$work/cache_git/pmaports/main/"
+cp "$here/keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarketos-ui-carlos/"
+
+echo "building carlOS $version for $phone ($device)"
+pmb -y zap
+pmb chroot -- true
+pmb install --password 000000
+pmb shutdown
+
+name=carlos-$version-$phone
+out=$HOME/carlos-phone/$name
+rm -rf "$out" && mkdir -p "$out"
+rootfs=$work/chroot_native/home/pmos/rootfs
+$as_root cp "$rootfs/$device-boot.img" "$out/boot.img"
+$as_root cp "$rootfs/$device-root.img" "$out/root.img"
+$as_root chown "$(id -u):$(id -g)" "$out"/*.img
+
+# No password: pmbootstrap always sets one, so the user's shadow entry is emptied and sudo asks
+# for nothing (a sudoers rule), on the root image.
+mnt=$(mktemp -d)
+$as_root mount -o loop "$out/root.img" "$mnt"
+$as_root sed -i 's/^user:[^:]*:/user::/' "$mnt/etc/shadow"
+echo 'user ALL=(ALL) NOPASSWD: ALL' | $as_root tee "$mnt/etc/sudoers.d/carlos-phone" >/dev/null
+$as_root chmod 440 "$mnt/etc/sudoers.d/carlos-phone"
+$as_root grep -q '^user::' "$mnt/etc/shadow" && echo "the phone's user has no password"
+$as_root umount "$mnt"
+rmdir "$mnt"
+
+# U-Boot, which boots the kernel from `cache`: the family's only release, patched so this phone's
+# bootloader picks the Redmi Note 9 Pro's device tree (phones/xiaomi-excalibur/README.md).
+curl -fsSL https://github.com/sm7125-mainline/u-boot/releases/download/2025-06-02/u-boot-sm7125.img -o "$fetched/u-boot.img"
+echo "6878802d0ee3c893e2a12213bca4be05da916be5dea8a2d895a803cb7f255b49  $fetched/u-boot.img" | sha256sum -c >/dev/null
+python3 "$here/skills/carlos/scripts/uboot-match-patch.py" "$fetched/u-boot.img" --from joyeuse --to excalib -o "$out/u-boot.img" >/dev/null
+echo "1909a3d3e6cacf7c34a150fcfcc4d48d0b0a65f867e8a6ee91b4728a00ce253f  $out/u-boot.img" | sha256sum -c >/dev/null
+
+cat > "$out/flash.sh" <<'EOF'
+#!/bin/sh
+# Flashes this carlOS image on a Redmi Note 9 Pro Max (excalibur) in fastboot mode: everything on
+# the phone is erased. U-Boot goes last, into `boot`; the kernel goes into `cache`, the system
+# into `userdata`. Usage: sh flash.sh [SERIAL]
+set -eu
+cd "$(dirname "$0")"
+sha256sum -c SHA256SUMS >/dev/null
+serial=${1:-}
+f() { if [ -n "$serial" ]; then fastboot -s "$serial" "$@"; else fastboot "$@"; fi; }
+product=$(f getvar product 2>&1 | sed -n 's/^product: *//p')
+[ "$product" = excalibur ] || { echo "this image is for excalibur, the phone says '$product'" >&2; exit 1; }
+f flash cache boot.img
+f flash userdata root.img
+f erase dtbo
+f flash boot u-boot.img
+f reboot
+EOF
+(cd "$out" && sha256sum boot.img root.img u-boot.img > SHA256SUMS)
+ls -l "$out"
+echo "made $out"

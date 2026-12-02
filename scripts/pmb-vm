@@ -1,0 +1,69 @@
+#!/bin/sh
+# scripts/pmb-vm up|ssh CMD|down: an Alpine Linux VM on the Mac (arm64, HVF) where pmbootstrap
+# builds carlOS's phone images natively, as root in its own VM (the builder VM has no root, and
+# nothing on the Mac itself may need it). Its state is ~/VMs/carlos-pmb: Alpine's cloud image as
+# the base, a 64 GB disk over it, a seed for cloud-init and an ssh key of its own; ssh on port 2242.
+#
+#   scripts/pmb-vm up          start it (made and set up the first time: pmbootstrap and its deps)
+#   scripts/pmb-vm ssh [CMD]   run CMD in it, as the user alpine (doas without a password)
+#   scripts/pmb-vm down        power it off
+set -eu
+export PATH=/opt/homebrew/bin:$PATH
+dir=$HOME/VMs/carlos-pmb
+port=2242
+base=alpine-3.24.2-aarch64-cloudinit-metal-r0.qcow2
+pmbootstrap_version=3.12.1
+here=$(cd "$(dirname "$0")/.." && pwd)
+
+vm() {
+  ssh -q -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ConnectTimeout=5 -o ServerAliveInterval=30 -i "$dir/key" -p "$port" alpine@127.0.0.1 "$@"
+}
+running() { [ -f "$dir/qemu.pid" ] && kill -0 "$(cat "$dir/qemu.pid")" 2>/dev/null; }
+
+make_vm() {
+  mkdir -p "$dir"
+  [ -f "$dir/$base" ] || curl -fsSL -o "$dir/$base" "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/cloud/$base"
+  [ -f "$dir/key" ] || ssh-keygen -q -t ed25519 -N "" -C carlos-pmb -f "$dir/key"
+  rm -rf "$dir/seed" && mkdir "$dir/seed"
+  printf '#cloud-config\nssh_authorized_keys:\n  - %s\n' "$(cat "$dir/key.pub")" > "$dir/seed/user-data"
+  printf 'instance-id: carlos-pmb\nlocal-hostname: carlos-pmb\n' > "$dir/seed/meta-data"
+  rm -f "$dir/seed.iso"
+  hdiutil makehybrid -quiet -iso -joliet -default-volume-name cidata -o "$dir/seed.iso" "$dir/seed"
+  qemu-img create -q -f qcow2 -b "$base" -F qcow2 "$dir/disk.qcow2" 64G
+}
+
+start() {
+  [ -f "$dir/disk.qcow2" ] || make_vm
+  qemu-system-aarch64 -machine virt -accel hvf -cpu host -smp 4 -m 4096 \
+    -bios /opt/homebrew/share/qemu/edk2-aarch64-code.fd \
+    -drive if=virtio,file="$dir/disk.qcow2" -drive if=virtio,format=raw,readonly=on,file="$dir/seed.iso" \
+    -device virtio-net-pci,netdev=n -netdev user,id=n,hostfwd=tcp:127.0.0.1:$port-:22 \
+    -device virtio-rng-pci -display none -serial file:"$dir/serial.log" \
+    -daemonize -pidfile "$dir/qemu.pid"
+  i=0
+  until vm true 2>/dev/null; do
+    i=$((i + 1)); [ $i -lt 60 ] || { echo "the VM did not answer; see $dir/serial.log" >&2; exit 1; }
+    sleep 5
+  done
+  # Set up once: pmbootstrap from git at a pinned release, with the small-boot patch carlOS's
+  # Redmi needs (its kernel's partition is 384 MiB), and what pmbootstrap runs on the host.
+  vm "[ -x pmbootstrap/pmbootstrap.py ]" || {
+    vm 'doas apk add -q git curl python3 openssl losetup multipath-tools e2fsprogs xz zstd'
+    vm "git -c advice.detachedHead=false clone -q --branch $pmbootstrap_version --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git"
+    vm 'cd pmbootstrap && git apply' < "$here/skills/carlos/scripts/pmbootstrap-small-boot.patch"
+    vm 'doas ln -sf "$HOME/pmbootstrap/pmbootstrap.py" /usr/local/bin/pmbootstrap'
+  }
+  echo "carlos-pmb up on 127.0.0.1:$port"
+}
+
+case "${1:-}" in
+  up) running && echo "carlos-pmb up on 127.0.0.1:$port" || start ;;
+  ssh) shift; running || start >/dev/null; vm "$@" ;;
+  down)
+    running || exit 0
+    vm 'doas poweroff' || true
+    i=0; while running && [ $i -lt 30 ]; do sleep 2; i=$((i + 1)); done
+    running && kill "$(cat "$dir/qemu.pid")"; echo "carlos-pmb down" ;;
+  *) echo "usage: scripts/pmb-vm up|ssh [CMD]|down" >&2; exit 2 ;;
+esac
