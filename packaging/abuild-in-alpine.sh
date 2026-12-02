@@ -33,8 +33,8 @@ bw /bin/sh -euc '
     [ -f /work/src/carlos-*-$target.tar.gz ] || { echo "no tarball for $target" >&2; exit 1; }
     for pkg in $(ls /work/carlos); do
       cd /work/carlos/$pkg
-      case " $(. ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
-      makedeps=$(. ./APKBUILD; echo $makedepends)
+      case " $(set +u; CARCH=$target; . ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
+      makedeps=$(set +u; CARCH=$target; . ./APKBUILD; echo $makedepends)
       [ -z "$makedeps" ] || apk add -q $makedeps
       CARCH=$target abuild -F checksum
       CARCH=$target abuild -F -d
