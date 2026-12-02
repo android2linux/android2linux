@@ -14,7 +14,8 @@
 set -eu
 phone=${1:-}
 case $phone in
-  excalibur) device=xiaomi-miatoll ;;
+  # The device's postmarketOS port, and carlOS's own package for the phone (its device tree's fixes).
+  excalibur) device=xiaomi-miatoll phone_package=carlos-xiaomi-excalibur ;;
   *) echo "usage: scripts/phone-image excalibur [--ssh KEYS.pub]" >&2; exit 2 ;;
 esac
 keys=""
@@ -37,7 +38,7 @@ if [ ! -d "$work/cache_git/pmaports" ]; then
 fi
 git -C "$work/cache_git/pmaports" checkout -q "$channel"
 
-extra=carlos-autologin
+extra=carlos-autologin,$phone_package
 ssh_keys=False
 if [ -n "$keys" ]; then extra="$extra,openssh-server"; ssh_keys=True; fi
 # boot_size 256: the miatoll family's kernel partition is `cache`, 384 MiB (small-boot patch).
