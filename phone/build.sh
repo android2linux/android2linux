@@ -44,6 +44,17 @@ SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos
 rm -f "$out"/bin/*.ll
 CARLOS_PAGE_INSTALL=0 app/build.sh "$out/share/carlos-shell/web"
 cp light/packages/light/native/desktop/client.js "$out/share/carlos-shell/light/native/desktop/"
+# The lock screens carlOS ships, as system packages (the backend's --system-apps, beside web/):
+# <id>/app.json, <id>/current naming the version, and <id>/<version>/ the bundle the page carries.
+for look in "$out"/share/carlos-shell/web/locks/*/; do
+  id=$(basename "$look")
+  version=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).version' "$look/app.json")
+  mkdir -p "$out/share/carlos-shell/apps/$id/$version"
+  cp -R "$look". "$out/share/carlos-shell/apps/$id/$version/"
+  mv "$out/share/carlos-shell/apps/$id/$version/app.json" "$out/share/carlos-shell/apps/$id/app.json"
+  printf '%s\n' "$version" > "$out/share/carlos-shell/apps/$id/current"
+done
+ls "$out/share/carlos-shell/apps"
 cd ..
 zig cc -target $arch-linux-musl -static -O2 pkgs/chromium-launch/launch.c -o "$out/bin/chromium-launch"
 file "$out/bin/carlos-shell" "$out/bin/chromium-launch"

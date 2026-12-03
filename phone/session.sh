@@ -68,6 +68,9 @@ focus_follows_mouse no
 # app's window narrower than 500, so the shell gets 540 and zooms its page to the phone's 360
 # (shell/app/src/lib/size.js). Any other screen (a PC, a virtual machine) stays at its own size.
 output DSI-1 scale 2
+# Behind the shell's window, and before it opens, the boot splash's cobalt: from Plymouth to the
+# lock screen the screen never turns another colour.
+output * bg #2457c5 solid_color
 # The volume keys step the output (PipeWire's default sink, which Settings' slider sets too) by 5%,
 # up to 100%, on the lock screen as well.
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
