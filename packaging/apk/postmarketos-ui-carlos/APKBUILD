@@ -5,14 +5,15 @@
 # takes a system's look from a package named postmarketos-ui-NAME, so `pmbootstrap init` offers "carlos". The phone starts in
 # carlOS, with no login screen (carlos-autologin), on OpenRC, and enables the services a phone needs
 # (enable-services), with mobile data, a clock that is right from the start and UPower's suspend at a
-# critical battery, and keeps the ADSP alive over sleep (carlos-adsp-sleep, elogind's sleep hook, stops
-# its FastRPC daemons first: a suspend otherwise crashed it and took the sound card until a reboot),
-# and keeps the modem registered over sleep (ModemManager started with quick suspend and resume,
-# through a D-Bus activation file its install scripts copy to /usr/local/share/dbus-1).
+# critical battery, lets the phone sleep (carlos-sleep, elogind's sleep hook: the ADSP's FastRPC daemons
+# stopped, or a suspend crashed the ADSP and took the sound card until a reboot; a Qualcomm Bluetooth
+# controller's driver detached, or a crashed controller failed every suspend), and keeps the modem
+# registered over sleep (ModemManager started with quick suspend and resume, through a D-Bus
+# activation file its install scripts copy to /usr/local/share/dbus-1).
 # It also trusts carlOS's package repository (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=16
+pkgrel=17
 pkgdesc="carlOS, a Linux distribution for phones and PCs: what its images are built from (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
@@ -20,11 +21,12 @@ license="MIT"
 # polkit-elogind by name, as postmarketOS's own interfaces have it: ModemManager asks for polkit, and
 # only a direct request makes the solver take the elogind build that carlos needs.
 # bluez from boot: the phone's Bluetooth chip (a WCN399x) crashed a minute after its setup when no
-# Bluetooth stack drove it; with bluetoothd running it powers up and scans.
+# Bluetooth stack drove it; with bluetoothd running it powers up and scans on most boots (on some its
+# first command still times out and it crashes; carlos-sleep keeps that from blocking suspend).
 depends="bluez bluez-openrc carlos carlos-autologin carlos-bootsplash chrony modemmanager pipewire-spa-bluez polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager upower"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.pre-deinstall"
 triggers="$pkgname.trigger=/etc/init.d"
-source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd carlos-adsp-sleep
+source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd carlos-sleep
 	org.freedesktop.ModemManager1.service"
 # feedbackd: the ringtone's vibration reaches the motor through its group.
 _pmb_groups="feedbackd"
@@ -37,7 +39,7 @@ package() {
 	install -Dm755 "$srcdir"/50-carlos-chrony "$pkgdir"/usr/lib/NetworkManager/dispatcher.d/50-carlos-chrony
 	install -Dm755 "$srcdir"/carlos-clock.initd "$pkgdir"/etc/init.d/carlos-clock
 	install -Dm755 "$srcdir"/carlos-upower.initd "$pkgdir"/etc/init.d/carlos-upower
-	install -Dm755 "$srcdir"/carlos-adsp-sleep "$pkgdir"/usr/libexec/elogind/system-sleep/carlos-adsp-sleep
+	install -Dm755 "$srcdir"/carlos-sleep "$pkgdir"/usr/libexec/elogind/system-sleep/carlos-sleep
 	install -Dm644 "$srcdir"/org.freedesktop.ModemManager1.service \
 		"$pkgdir"/usr/share/carlos/dbus-1/org.freedesktop.ModemManager1.service
 }

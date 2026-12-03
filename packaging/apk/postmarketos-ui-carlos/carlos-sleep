@@ -1,0 +1,43 @@
+#!/bin/sh
+# elogind's sleep hook (/usr/libexec/elogind/system-sleep, called with pre or post): what a phone
+# must let go of before it can sleep, taken back after it wakes.
+# - The ADSP's FastRPC daemons (hexagonrpcd), stopped: sleep freezes every process, and the ADSP,
+#   calling its frozen root daemon, took a fatal error at resume and came back without its sound
+#   card, which stayed gone until the next boot (the Redmi Note 9 Pro Max, at every suspend).
+# - A Qualcomm Bluetooth controller's driver (hci_uart_qca), detached: once the controller's
+#   firmware has crashed, the driver's suspend step times out and every suspend fails. It is
+#   attached again only if Bluetooth was powered on before: attaching a crashed controller hangs
+#   in its setup for minutes.
+# Only what was running is started again, in the same order.
+state=/run/carlos-sleep
+bt=/sys/bus/serial/drivers/hci_uart_qca
+case "${1:-}" in
+  pre)
+    : > "$state"
+    for service in /etc/init.d/hexagonrpcd-*; do
+      [ -e "$service" ] || continue
+      name=${service##*/}
+      rc-service "$name" status >/dev/null 2>&1 || continue
+      rc-service "$name" stop >/dev/null 2>&1 && echo "service $name" >> "$state"
+    done
+    powered=no
+    timeout 3 bluetoothctl show 2>/dev/null | grep -q "Powered: yes" && powered=yes
+    for device in "$bt"/serial*; do
+      [ -e "$device" ] || continue
+      name=${device##*/}
+      echo "$name" > "$bt/unbind" 2>/dev/null || continue
+      [ "$powered" = yes ] && echo "bluetooth $name" >> "$state"
+    done
+    ;;
+  post)
+    [ -f "$state" ] || exit 0
+    while read -r kind name; do
+      case "$kind" in
+        service) rc-service "$name" start >/dev/null 2>&1 ;;
+        bluetooth) echo "$name" > "$bt/bind" 2>/dev/null ;;
+      esac
+    done < "$state"
+    rm -f "$state"
+    ;;
+esac
+exit 0
