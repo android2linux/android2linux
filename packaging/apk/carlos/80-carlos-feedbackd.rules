@@ -1,0 +1,3 @@
+# carlOS: feedbackd's vibration motors writable by its group. feedbackd's own rule hands them to the
+# session through uaccess, which gives nothing on OpenRC with eudev; carlos adds the user to the group.
+SUBSYSTEM=="input", KERNEL=="event*", ENV{FEEDBACKD_TYPE}=="vibra", GROUP="feedbackd", MODE="0660"

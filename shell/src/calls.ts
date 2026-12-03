@@ -45,7 +45,7 @@ const defaultRing = ((): ((on: boolean) => void) => {
     if (on) {
       if (child !== null) return;
       try {
-        child = spawn("fbcli", ["-e", "phone-incoming-call", "-t", "60"], { stdio: "ignore" });
+        child = spawn("fbcli", ["-E", "phone-incoming-call", "-t", "60"], { stdio: "ignore" });
       } catch {
         child = null;
         return;

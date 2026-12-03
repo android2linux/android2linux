@@ -7,7 +7,7 @@
 # zig, all static), and released as carlos-$pkgver-$CARCH.tar.gz; this package lays them out
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
-pkgver=0.1.8
+pkgver=0.1.9
 pkgrel=0
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
@@ -23,6 +23,7 @@ depends="
 	elogind
 	elogind-openrc
 	eudev
+	feedbackd
 	greetd
 	greetd-openrc
 	grim
@@ -34,6 +35,7 @@ depends="
 	pipewire-pulse
 	polkit-elogind
 	pulseaudio-utils
+	sound-theme-freedesktop
 	sway
 	udev-init-scripts
 	udev-init-scripts-openrc
@@ -59,6 +61,7 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	autologin
 	greeter
 	carlos-autologin.initd
+	80-carlos-feedbackd.rules
 	phone-screen.conf
 	"
 # Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
@@ -73,6 +76,7 @@ package() {
 	install -Dm755 "$srcdir"/greeter "$pkgdir"/usr/lib/carlos/greeter
 	install -Dm755 "$srcdir"/carlos-session "$pkgdir"/usr/bin/carlos-session
 	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
+	install -Dm644 "$srcdir"/80-carlos-feedbackd.rules "$pkgdir"/usr/lib/udev/rules.d/80-carlos-feedbackd.rules
 }
 
 release() {

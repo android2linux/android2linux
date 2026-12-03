@@ -8,4 +8,9 @@ for service in dbus elogind greetd; do rc-update add "$service" default >/dev/nu
 for service in mdev mdevd hwdrivers; do rc-update del "$service" sysinit >/dev/null 2>&1; done
 for service in udev udev-trigger udev-settle; do rc-update add "$service" sysinit >/dev/null 2>&1; done
 rc-update add udev-postmount default >/dev/null 2>&1
+# The device's user in feedbackd's group, so the ringtone's vibration reaches the motor (the image's
+# user gets it from pmbootstrap): postmarketOS's (uid 10000), else the first ordinary user.
+user=$(getent passwd 10000 | cut -d: -f1)
+[ -n "$user" ] || user=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /etc/passwd)
+[ -n "$user" ] && addgroup "$user" feedbackd >/dev/null 2>&1
 exit 0
