@@ -333,6 +333,7 @@ class HostApi extends Controller {
       installed: apps.installed.value,
       wallpaper: "/.carlos/wallpapers/" + backgroundFile(appearance.background.value),
       privacy: lockLook.privacy.value,
+      icons: hasControlledFrame() ? "/.carlos/icons/" : "/icons/",
     });
   }
 

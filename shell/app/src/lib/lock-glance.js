@@ -32,6 +32,7 @@ import { inkOn, markOf } from "./mark.js";
  *   installed: readonly Installed[],
  *   wallpaper: string,
  *   privacy: LockPrivacy,
+ *   icons?: string,
  * }} LockGlanceInput
  */
 
@@ -41,15 +42,16 @@ const EMPTY = { projects: [], tasks: [], duties: [], today: [], done: 0, total: 
 /**
  * @param {string} id
  * @param {readonly Installed[]} installed
+ * @param {string} icons where the shell's icons are served, ending in "/"
  * @returns {GlanceMark}
  */
-const markFor = (id, installed) => {
+const markFor = (id, installed, icons) => {
   const entry = hubApp(id, installed);
   if (entry === null) return { image: "", glyph: "", text: "?", color: "#4d5b70", ink: false };
   if (entry === HUB_MESSAGES)
-    return { image: "", glyph: "/.carlos/icons/os-app-messages.svg", text: "", color: HUB_MESSAGES.color, ink: inkOn(HUB_MESSAGES.color) };
+    return { image: "", glyph: icons + "os-app-messages.svg", text: "", color: HUB_MESSAGES.color, ink: inkOn(HUB_MESSAGES.color) };
   const mark = markOf(/** @type {Installed} */ (entry));
-  const glyph = mark.glyph.length > 0 ? "/.carlos/icons/os-" + mark.glyph + ".svg" : "";
+  const glyph = mark.glyph.length > 0 ? icons + "os-" + mark.glyph + ".svg" : "";
   const text = mark.image.length === 0 && glyph.length === 0 ? mark.text : "";
   return { image: mark.image, glyph, text, color: mark.color, ink: mark.ink };
 };
@@ -87,7 +89,7 @@ export const lockGlance = (input) => {
     })),
     hub: {
       total: hub.total,
-      apps: hub.apps.map((app) => ({ count: app.count, mark: markFor(app.id, input.installed) })),
+      apps: hub.apps.map((app) => ({ count: app.count, mark: markFor(app.id, input.installed, input.icons ?? "/.carlos/icons/") })),
     },
     weather:
       input.privacy.weather && weather !== null
