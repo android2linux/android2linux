@@ -33,6 +33,14 @@ bw /bin/sh -euc '
     for pkg in $(ls /work/carlos); do
       cd /work/carlos/$pkg
       case " $(set +u; CARCH=$target; . ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
+      # A package the last build made at this same version (the kernel, an hour to build) is reused.
+      apk=$(set +u; CARCH=$target; . ./APKBUILD; echo "$pkgname-$pkgver-r$pkgrel.apk")
+      if [ -f "/work/cache/$target/$apk" ]; then
+        mkdir -p /work/repo/carlos/$target
+        cp "/work/cache/$target/$apk" /work/repo/carlos/$target/
+        echo "$apk: reused from the last build"
+        continue
+      fi
       makedeps=$(set +u; CARCH=$target; . ./APKBUILD; echo $makedepends)
       [ -z "$makedeps" ] || apk add -q build-base $makedeps
       CARCH=$target abuild -F checksum
