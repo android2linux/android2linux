@@ -57,6 +57,20 @@ FIT
 chmod +x "$fit"
 
 config=$XDG_RUNTIME_DIR/carlos-sway.conf
+# The volume keys' script: step the sink, then SIGUSR2 to the backend, which reads the new level
+# and has the shell show it (shell/backend.ts).
+volume=$XDG_RUNTIME_DIR/carlos-volume-key
+cat > "$volume" <<'KEY'
+#!/bin/sh
+case "${1:-}" in
+  up) wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+  down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+  *) exit 0 ;;
+esac
+# BusyBox's pkill -x compares the whole command path: match the backend's own command line.
+pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
+KEY
+chmod +x "$volume"
 cat > "$config" <<CONF
 default_border none
 default_floating_border none
@@ -72,9 +86,9 @@ output DSI-1 scale 2
 # lock screen the screen never turns another colour.
 output * bg #2457c5 solid_color
 # The volume keys step the output (PipeWire's default sink, which Settings' slider sets too) by 5%,
-# up to 100%, on the lock screen as well.
-bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
-bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+# up to 100%, on the lock screen as well; the backend is told, so the shell shows the level.
+bindsym --locked XF86AudioRaiseVolume exec $volume up
+bindsym --locked XF86AudioLowerVolume exec $volume down
 exec "$session_start"
 # Chromium keeps its own password store (basic): with the graphical session up it could reach GNOME's
 # keyring, which asks to be unlocked, and cookies saved under the basic store would no longer read.
