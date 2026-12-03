@@ -3,9 +3,11 @@
  *
  * - `pulled`: how far a pull from the status bar has come, in px, or null when no pull is under way.
  * - `pullBegin`: a pull from the status bar begins; answers whether quick settings follows it.
+ * - `visible`: the panel is there at all, open or following a pull; it does not read the pull's
+ *   distance, so the panel is not drawn again as the finger moves.
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { computed, signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import windows from "./windows.js";
@@ -24,6 +26,7 @@ class Quick extends Controller {
   shown = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<number | null>} */
   pulled = signal(/** @type {number | null} */ (null));
+  visible = computed(() => this.shown.value || this.pulled.value !== null);
   /** @type {import("@lightstart/light/signals").Signal<Level>} */
   brightness = signal(/** @type {Level} */ ({ present: false, level: 0 }));
   /** @type {import("@lightstart/light/signals").Signal<Volume>} */

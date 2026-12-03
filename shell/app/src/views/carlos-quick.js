@@ -1,5 +1,6 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
+import { effect } from "@lightstart/light/signals";
 import clock from "../controllers/clock.js";
 import notifications from "../controllers/notifications.js";
 import quick from "../controllers/quick.js";
@@ -10,7 +11,6 @@ import { pad } from "../lib/time.js";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const SWIPE_CLOSE = 60;
 const SWIPE_ROW = 24;
 const APP_IDS = new Set(["browser", "files", "music", "terminal", "notes", "settings", "photos", "tasks"]);
 
@@ -61,9 +61,14 @@ const track = (level, commit) => {
     </div>`;
 };
 
+const CLOSE_SHARE = 0.2;
+const CLOSE_FLICK = 0.5;
+const FOLLOW = 8;
+
 class QuickView extends View {
-  /** @type {{ id: number, y: number } | null} */
-  _swipe = null;
+  /** @type {{ id: number, y: number, lastY: number, lastT: number, velocity: number, following: boolean } | null} */
+  _drag = null;
+  _dragged = false;
 
   connected() {
     this.classList.add("quicksettings");
@@ -77,14 +82,70 @@ class QuickView extends View {
     };
     document.addEventListener("keydown", escape);
     this.$own(() => document.removeEventListener("keydown", escape));
+    const follow = effect(() => {
+      const pulled = quick.pulled.value;
+      const shown = quick.shown.value;
+      this.hidden = !shown && pulled === null;
+      this.classList.toggle("open", shown);
+      this.style.transition = pulled === null ? "" : "none";
+      this.style.transform = pulled === null ? "" : "translateY(" + String(Math.min(0, pulled - (this.offsetHeight || innerHeight))) + "px)";
+    });
+    this.$own(() => follow.dispose());
+    this.addEventListener("pointerdown", (event) => this._down(event));
+    this.addEventListener("pointermove", (event) => this._move(event));
+    this.addEventListener("pointerup", (event) => this._up(event));
+    this.addEventListener("pointercancel", (event) => this._up(event));
+  }
+
+  /** @param {PointerEvent} event */
+  _down(event) {
+    this._dragged = false;
+    if (!quick.shown.value || this._onSlider(event) || this._inNotes(event)) return;
+    this._drag = { id: event.pointerId, y: event.clientY, lastY: event.clientY, lastT: event.timeStamp, velocity: 0, following: false };
+  }
+
+  /** @param {PointerEvent} event */
+  _move(event) {
+    const drag = this._drag;
+    if (drag === null || event.pointerId !== drag.id) return;
+    const rise = drag.y - event.clientY;
+    if (!drag.following && rise > FOLLOW) {
+      drag.following = true;
+      this.setPointerCapture(event.pointerId);
+      this.style.transition = "none";
+    }
+    drag.velocity = (drag.lastY - event.clientY) / Math.max(1, event.timeStamp - drag.lastT);
+    drag.lastY = event.clientY;
+    drag.lastT = event.timeStamp;
+    if (drag.following) this.style.transform = "translateY(" + String(-Math.max(0, rise)) + "px)";
+  }
+
+  /** @param {PointerEvent} event */
+  _up(event) {
+    const drag = this._drag;
+    if (drag === null || event.pointerId !== drag.id) return;
+    this._drag = null;
+    if (!drag.following) return;
+    this._dragged = true;
+    const rise = event.type === "pointerup" ? drag.y - event.clientY : 0;
+    this.style.transition = "";
+    this.style.transform = "";
+    if (rise > (this.offsetHeight || innerHeight) * CLOSE_SHARE || (event.type === "pointerup" && drag.velocity > CLOSE_FLICK)) quick.close();
+  }
+
+  /** @param {Event} event */
+  _onSlider(event) {
+    return event.target instanceof Element && event.target.closest(".qs-slider, .qs-track") !== null;
+  }
+
+  /** @param {Event} event */
+  _inNotes(event) {
+    return event.target instanceof Element && event.target.closest(".qs-notes.scrolls") !== null;
   }
 
   updated() {
-    const pulled = quick.pulled.value;
-    const shown = quick.shown.value;
-    this.hidden = !shown && pulled === null;
-    this.classList.toggle("open", shown);
-    this.style.transform = pulled === null ? "" : "translateY(" + Math.min(0, pulled - (this.offsetHeight || innerHeight)) + "px)";
+    const notes = this.querySelector(".qs-notes");
+    if (notes instanceof HTMLElement) notes.classList.toggle("scrolls", notes.scrollHeight > notes.clientHeight + 1);
   }
 
   /** @param {Notice} item */
@@ -123,7 +184,7 @@ class QuickView extends View {
   }
 
   render() {
-    if (!quick.shown.value && quick.pulled.value === null) return nothing;
+    if (!quick.visible.value) return nothing;
     const now = clock.now.value;
     const date = WEEKDAYS[now.getDay()] + " " + now.getDate() + " " + MONTHS[now.getMonth()];
     const battery = quick.battery.value;
@@ -133,14 +194,13 @@ class QuickView extends View {
     const items = notifications.items.value;
     return html`
       <div class="qs-body"
-        @pointerdown=${(/** @type {PointerEvent} */ e) => { this._swipe = this._onControl(e) ? null : { id: e.pointerId, y: e.clientY }; }}
-        @pointerup=${(/** @type {PointerEvent} */ e) => {
-          if (this._swipe === null || e.pointerId !== this._swipe.id) return;
-          const rise = this._swipe.y - e.clientY;
-          this._swipe = null;
-          if (rise >= SWIPE_CLOSE) quick.close();
-        }}
-        @click=${(/** @type {Event} */ e) => { if (!this._onControl(e)) quick.close(); }}>
+        @click=${(/** @type {Event} */ e) => {
+          if (this._dragged) {
+            this._dragged = false;
+            return;
+          }
+          if (!this._onControl(e)) quick.close();
+        }}>
         <div class="qs-head"><span class="qs-clock">${pad(now.getHours()) + ":" + pad(now.getMinutes())}</span><span class="qs-when">${battery.length > 0 ? date + " · " + battery : date}</span></div>
         <div class="qs-grid">
           ${tile("wifi", wifi.connected === true ? "Connected" : "Wi-Fi", wifi.on, () => void quick.toggleWifi(), !wifi.present)}

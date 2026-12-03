@@ -13,23 +13,29 @@
   z-index: 39;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   padding: calc(var(--status, 24px) + 4px) var(--margin) calc(var(--navbar-clear) + 16px);
   background: var(--ground);
   color: var(--text);
   font: var(--type-body);
-  /* Closed above the screen; shell/quicksettings.js moves it (a pull, a spring), and .open holds it. */
+  /* Closed above the screen; a finger moves it (pulled down from the status bar, pushed back up
+     from anywhere but the notifications), and .open holds it. It slides out in 150 ms and in at
+     250 ms; while a finger holds it there is no transition (the view sets it inline). The panel
+     takes every vertical drag itself; only the notifications scroll. */
   transform: translateY(-100%);
-  touch-action: pan-y;
+  transition: transform var(--motion-leave, 150ms) var(--motion-ease, ease);
+  touch-action: none;
 }
 [data-size="compact"] #quicksettings.open {
   transform: translateY(0);
+  transition-duration: var(--motion-enter, 250ms);
 }
 
 .qs-body {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 /* The date and time, large; the date beside them. */
@@ -164,6 +170,8 @@ span.qs-slider-icon {
 .qs-notifications {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 .qs-notes-head {
   display: flex;
@@ -206,6 +214,16 @@ span.qs-slider-icon {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The list takes a vertical drag only when it has something to scroll (.scrolls, set by the
+     view); otherwise a push from it moves the panel, like anywhere else. */
+  touch-action: none;
+}
+.qs-notes.scrolls {
+  touch-action: pan-y;
 }
 .qs-message {
   display: flex;
