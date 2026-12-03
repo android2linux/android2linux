@@ -151,6 +151,40 @@ input type:touch map_to_output DSI-1
 bindsym --locked --no-repeat XF86PowerOff exec $power press
 bindsym --locked --release XF86PowerOff exec $power release
 CONF
+  # Sleep: on a device with a battery (a phone, a laptop), once every screen has been off for 30 s
+  # and nothing holds it awake, it suspends; a call, a text or the power key wakes it. What holds it:
+  # sound playing or recording (a PipeWire stream not corked, Bluetooth's too), a call on the modem
+  # (one ringing turns the screen on; one whose screen the power key turned off still holds), and
+  # elogind's sleep inhibitors, which loginctl itself honours. A long gap between two looks is a
+  # sleep that just ended: the 30 s start again, so what woke it (a call ringing) has time to
+  # turn the screen on.
+  if grep -qs Battery /sys/class/power_supply/*/type; then
+    autosuspend=$XDG_RUNTIME_DIR/carlos-autosuspend
+    cat > "$autosuspend" <<'SLEEP'
+#!/bin/sh
+off_since=""
+last=$(date +%s)
+while sleep 5; do
+  now=$(date +%s)
+  [ $((now - last)) -gt 20 ] && off_since=""
+  last=$now
+  if swaymsg -r -t get_outputs | grep -q '"power": true'; then
+    off_since=""
+    continue
+  fi
+  [ -n "$off_since" ] || off_since=$now
+  [ $((now - off_since)) -ge 30 ] || continue
+  pactl list sink-inputs 2>/dev/null | grep -q "Corked: no" && continue
+  pactl list source-outputs 2>/dev/null | grep -q "Corked: no" && continue
+  mmcli -m any --voice-list-calls 2>/dev/null | grep -q /Call/ && continue
+  # An attempt an inhibitor refused waits another 30 s.
+  loginctl suspend >/dev/null 2>&1
+  off_since=$now
+done
+SLEEP
+    chmod +x "$autosuspend"
+    echo "exec $autosuspend" >> "$config"
+  fi
   # The session's D-Bus, one of its own unless one is already there.
   bus=""
   if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
