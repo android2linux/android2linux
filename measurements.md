@@ -180,3 +180,23 @@ boot.
 | | Installed at first boot (0.1.7) | Installed in the image (0.1.8) |
 |---|---|---|
 | Page shown after the first boot | 1 min 42 s | 19 s |
+
+## The lock screen and the home as packages, then themes (2026-12-03)
+
+The home became a package of its own (`home-mustache`, 0.1.9-r6) in a controlled frame beside the
+lock screen's, which means one more Chromium renderer kept alive the whole time; r7 added the system
+theme and layouts. Measured on the Redmi Note 9 Pro Max, OpenRC, on its lock screen (the home is
+loaded behind it), as the summed PSS of every Chromium process of the person's session, with
+`MemAvailable` beside it. r5 and r6 three minutes after a reboot, r7 eight; sleep held off with an
+elogind inhibitor while measuring.
+
+| | r5: tiles home in the page | r6: Mustache home package | r7: themes and layouts |
+|---|---|---|---|
+| Chromium processes | 10 | 11 | 12 |
+| Chromium PSS | 512 MiB | 494 MiB | 501 MiB |
+| `MemAvailable` | 4378 MiB | 4555 MiB | 4531 MiB |
+
+The home's renderer costs no memory overall: the page no longer draws the tiles' live views, which
+pays for the frame. On r7 the twelve are two browser processes, three zygotes, the GPU process, the
+network and storage services, two other helpers and three renderers: the shell's page, the lock's
+frame and the home's.
