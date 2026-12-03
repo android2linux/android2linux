@@ -10,8 +10,12 @@ export const sizeClasses = {
 
 export const space = [0, 4, 8, 12, 16, 24, 32, 48, 64];
 
-// Surfaces step up in lightness as they rise; the roles are the same in both themes.
-export const themes = {
+// Themes (design/GUIDELINES.md, "Colour"): one system-wide choice the lock, the home, the bars and
+// every app's page take. A theme is a seed (a ground, an ink, an accent, light or dark, and
+// optionally the apps' tile colours); every role is derived from it by mixing the ink into the
+// ground in fixed steps, and the contrast rule keeps the text readable. Night and Day keep their
+// hand-tuned roles (`roles`), which win over the derived ones.
+const nightDay = {
   night: {
     ground: "#0c0e15", // behind everything: the desktop's floor, Start's ground on a phone
     bar: "#121419", // the taskbar, the status bar, a phone's command bar
@@ -63,6 +67,115 @@ export const themes = {
     shadow4: "0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14)",
   },
 };
+
+export const seeds = {
+  cobalt: { name: "Cobalt", scheme: "dark", ground: "#2457c5", ink: "#f3ead8", accent: "#f3ead8" },
+  palette: {
+    name: "Palette",
+    scheme: "light",
+    ground: "#0abfbc",
+    ink: "#29221f",
+    accent: "#29221f",
+    // COLOURlovers no. 50, the website's: teal, deep teal, frosted red, espresso and pale yellow.
+    apps: { cobalt: "#0abfbc", cyan: "#0abfbc", teal: "#13747d", magenta: "#13747d", steel: "#13747d", crimson: "#f26b78", amber: "#f26b78", emerald: "#13747d", violet: "#29221f", mauve: "#13747d", orange: "#f26b78", lime: "#13747d" },
+  },
+  night: { name: "Night", scheme: "dark", ground: "#0c0e15", ink: "#eef0f4", accent: "#2d7dff", roles: nightDay.night },
+  day: { name: "Day", scheme: "light", ground: "#e6e8ee", ink: "#15171c", accent: "#1f6bf0", roles: nightDay.day },
+  forest: { name: "Forest", scheme: "dark", ground: "#1f5c45", ink: "#f3ead8", accent: "#f3ead8" },
+  crimson: { name: "Crimson", scheme: "dark", ground: "#9e1b32", ink: "#f3ead8", accent: "#f3ead8" },
+  graphite: { name: "Graphite", scheme: "dark", ground: "#3a3f47", ink: "#f3ead8", accent: "#f3ead8" },
+  plum: { name: "Plum", scheme: "dark", ground: "#5b2a6e", ink: "#f3ead8", accent: "#f3ead8" },
+};
+
+/** The theme a phone starts with. */
+export const defaultTheme = "cobalt";
+
+const channels = (hex) => {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+const hexOf = (rgb) => "#" + rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("");
+
+/** `weight` of `a` mixed into `b`, as "#rrggbb". */
+export const mix = (a, b, weight) => {
+  const [x, y] = [channels(a), channels(b)];
+  return hexOf(x.map((c, i) => c * weight + y[i] * (1 - weight)));
+};
+
+const luminance = (hex) => {
+  const linear = (c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = channels(hex);
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+};
+
+/** WCAG's contrast ratio between two "#rrggbb" colours, 1 to 21. */
+export const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** The contrast rule for marks: an app's colour this close to the ground loses its square, and its glyph is drawn in the ink. */
+export const MARK_CONTRAST = 1.8;
+export const markOn = (color, ground) => (contrast(color, ground) < MARK_CONTRAST ? "ink" : "square");
+
+/** The ink mixed toward the ground as far as it can go and still reach `ratio` on it. */
+const dimmed = (ink, ground, ratio) => {
+  for (let weight = 0.5; weight <= 1; weight += 0.02) {
+    const colour = mix(ink, ground, weight);
+    if (contrast(colour, ground) >= ratio) return colour;
+  }
+  return ink;
+};
+
+const alpha = (hex, a) => {
+  const [r, g, b] = channels(hex);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+};
+
+const SHADOWS = {
+  dark: nightDay.night,
+  light: nightDay.day,
+};
+
+/** Every role of a theme from its seed: surfaces step from the ground toward the ink, text dims as far as the contrast rule lets it. */
+export const derive = (seed) => {
+  const { ground, ink, accent, scheme } = seed;
+  const step = (weight) => mix(ink, ground, weight);
+  const shadows = SHADOWS[scheme];
+  const onAccent = contrast(ground, accent) >= 4.5 ? ground : ["#ffffff", "#000000"].sort((a, b) => contrast(b, accent) - contrast(a, accent))[0];
+  const derived = {
+    ground,
+    bar: step(0.025),
+    pane: step(0.04),
+    surface: step(0.06),
+    chrome: step(0.09),
+    raised: step(0.11),
+    field: mix("#000000", ground, scheme === "dark" ? 0.12 : 0.05),
+    hover: step(0.14),
+    scrim: alpha(mix("#000000", ground, 0.7), 0.6),
+    text: ink,
+    text2: dimmed(ink, ground, 4.5),
+    text3: dimmed(ink, ground, 3),
+    accent,
+    onAccent,
+    accentSoft: alpha(accent, 0.2),
+    accentText: contrast(accent, ground) >= 4.5 ? accent : ink,
+    secure: shadows.secure,
+    warning: shadows.warning,
+    danger: shadows.danger,
+    shadow1: shadows.shadow1,
+    shadow2: shadows.shadow2,
+    shadow3: shadows.shadow3,
+    shadow4: shadows.shadow4,
+  };
+  return { ...derived, ...(seed.roles ?? {}) };
+};
+
+// Each theme's roles, by id: what `css()` writes and the shell applies.
+export const themes = Object.fromEntries(Object.entries(seeds).map(([id, seed]) => [id, derive(seed)]));
 
 // Solid colours for tiles; each app owns one (`apps`), pinned sites take their own brand's.
 export const palette = {
@@ -192,7 +305,7 @@ export const css = (theme = "night", { aliases = false } = {}) => {
     `  --font: ${font.family};`,
     `  --mono: ${font.mono};`,
     ...Object.entries(t).map(([k, v]) => `  --${kebab(k)}: ${v};`),
-    ...Object.entries(palette).map(([k, v]) => `  --${k}: ${v};`),
+    ...Object.entries({ ...palette, ...(seeds[theme]?.apps ?? {}) }).map(([k, v]) => `  --${k}: ${v};`),
     ...Object.entries(apps).map(([k, v]) => `  --app-${k}: var(--${v.color});`),
     ...space.slice(1).map((v, i) => `  --s${i + 1}: ${v}px;`),
     ...Object.entries(layout).map(([k, v]) => `  --${kebab(k)}: ${v};`),
@@ -221,3 +334,46 @@ export const css = (theme = "night", { aliases = false } = {}) => {
     `    --margin: ${sizeClasses.medium.margin}px;`, `    --tile-unit: ${sizeClasses.medium.tileUnit};`, "  }", "}", "");
   return lines.join("\n");
 };
+
+/**
+ * Every theme as data for the shell (shell/app/src/lib/themes.js): its name, scheme, seed colours,
+ * roles and app palette, so the page applies any of them at run time.
+ */
+export const themesModule = () => {
+  const data = Object.fromEntries(Object.entries(seeds).map(([id, seed]) => [id, {
+    id,
+    name: seed.name,
+    scheme: seed.scheme,
+    ground: seed.ground,
+    ink: seed.ink,
+    accent: seed.accent,
+    roles: themes[id],
+    apps: { ...palette, ...(seed.apps ?? {}) },
+  }]));
+  return [
+    "/**",
+    " * @file Generated from design/system/tokens.mjs; do not edit. Every theme: its seed, the roles",
+    " * derived from it (custom properties by camel-case name) and the apps' tile colours.",
+    " */",
+    "",
+    "/** @typedef {{ id: string, name: string, scheme: \"dark\" | \"light\", ground: string, ink: string, accent: string, roles: Record<string, string>, apps: Record<string, string> }} Theme */",
+    "",
+    "/** @type {Readonly<Record<string, Theme>>} */",
+    `export const THEMES = Object.freeze(${JSON.stringify(data, null, 2)});`,
+    "",
+    `export const DEFAULT_THEME = ${JSON.stringify(defaultTheme)};`,
+    "",
+    `export const MARK_CONTRAST = ${MARK_CONTRAST};`,
+    "",
+  ].join("\n");
+};
+
+/** Every theme as a class (`.theme-cobalt`, ...) setting its roles and app palette, so a canvas draws a screen in any theme. */
+export const themeClasses = () => Object.entries(seeds).map(([id, seed]) => [
+  `.theme-${id} {`,
+  ...Object.entries(themes[id]).map(([k, v]) => `  --${kebab(k)}: ${v};`),
+  ...Object.entries({ ...palette, ...(seed.apps ?? {}) }).map(([k, v]) => `  --${k}: ${v};`),
+  "  background: var(--ground);",
+  "  color: var(--text);",
+  "}",
+].join("\n")).join("\n");

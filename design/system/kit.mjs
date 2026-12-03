@@ -174,7 +174,8 @@ body { background: var(--ground); color: var(--text); font: var(--type-body); -w
 .page img { position: absolute; top: -83px; left: 50%; transform: translateX(-50%); height: calc(100% + 119px); }
 `;
 
-const color = (name) => palette[name] ?? name;
+// A palette colour as its custom property (a theme may recolour it), falling back to its own value.
+const color = (name) => (palette[name] ? `var(--${name}, ${palette[name]})` : name);
 
 /** An app's icon: its glyph in white on its colour. */
 export const appIcon = (app, px = 32) => {

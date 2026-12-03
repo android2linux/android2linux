@@ -41,7 +41,7 @@ and in these documents.
 
 | Concept | Compact | Medium | Expanded |
 |---|---|---|---|
-| **Start**: the tiles, the apps, pinned sites | The home screen: tiles in four columns; the dock row under them on the same grid: Phone, the field across two columns, Camera | Full screen, groups of tiles scrolling across | A panel over the desktop: all apps by letter on the left, the groups of tiles on the right |
+| **Start**: the home, the apps, pinned sites | The home screen, the layout's home: Mustache's lines and apps as words, or Metro's tiles in four columns; the dock of four under it: Phone, the Browser, Messages, Camera | Full screen, groups of tiles scrolling across | A panel over the desktop: all apps by letter on the left, the groups of tiles on the right |
 | **Tile**: an app, a site or a live thing on Start | 1×1, 2×1, 2×2 of a unit a quarter of the width | Same sizes, unit 120 px | Same sizes, unit 92 px in Start |
 | **System bar**: time, status, the way home | Status bar on top; the navigation bar floating over the app at the bottom: Apps, Home, Back | Status bar on top, taskbar at the bottom | The taskbar: Start, search, running apps, the tray, the clock |
 | **Search**: apps, files, the web, a question, a request, one field (Search or ask) | Search on the navigation bar | The field in the taskbar | The field in the taskbar |
@@ -125,17 +125,36 @@ out: the lock's own clock says it.
 
 ## Colour
 
-- **Ground:** dark by default (Night), a light theme (Day) with the same roles. Surfaces step up
-  in lightness as they rise: ground, surface, raised, overlay.
-- **Accent:** one system accent, the person's choice, blue by default. It marks the one thing
-  that matters on a screen: the selection, the primary button, the active place.
-- **App colours:** each app owns one solid colour, used for its tile, its icon and nothing else
-  in the system (Browser cobalt, Files amber, Music magenta, Settings steel, Terminal night,
-  Notes violet, Photos emerald, Messages teal). Inside its own window an app may use it as its
+- **Themes.** One theme colours the whole system: the lock, the home, the bars, the keypad, the boot
+  layer and every app's page. A theme is a seed: a ground, an ink, an accent, light or dark, and
+  optionally the apps' tile colours. Every role is derived from it (`tokens.mjs` `derive`): the
+  surfaces step from the ground toward the ink (bar, pane, surface, chrome, raised, hover), the
+  field sinks below the ground, and the second and third text steps dim the ink only as far as
+  4.5:1 and 3:1 on the ground allow. Presets: Cobalt (a phone's default, the boot splash's cobalt
+  and cream), Palette (the website's teal, espresso and frosted red, the tiles recoloured), Night,
+  Day, Forest, Crimson, Graphite, Plum. Night and Day keep their hand-tuned roles.
+- **Accent:** the theme's. It marks the one thing that matters on a screen: the selection, the
+  primary button, the active place; the text on it is the ground when that reads, else white or
+  black.
+- **App colours:** each app owns one solid colour from the palette, used for its tile, its icon
+  and nothing else in the system (Browser cobalt, Files amber, Music magenta, Settings steel,
+  Terminal night, Notes violet, Photos emerald, Messages teal). A theme may recolour the palette
+  (Palette maps it to its five colours). Inside its own window an app may use its colour as its
   accent.
-- **Text:** primary, secondary and tertiary steps of the ground's opposite; text on a colour is
-  white unless the colour is light (then ink).
-- **Contrast:** body text 4.5:1 at least against what it sits on; large text and icons 3:1.
+- **The contrast rule.** Body text 4.5:1 at least against what it sits on; large text and icons
+  3:1; every preset is checked. An app's mark whose colour is within 1.8:1 of the ground loses its
+  square and draws its glyph in the ink (the Browser on Cobalt, the Store on Palette).
+- **Looks never bring colours.** A lock screen or a home draws only with the theme it is given; it
+  may suggest a theme, never impose one.
+
+## Layouts
+
+A layout is a lock screen and a home that belong together, chosen in Settings › Look beside the
+theme: **Mustache** (the mustache lock, the home of lines and words), **Metro** (Glance and the
+tiles), **Android** to come. A lock or a home can be picked apart from the layout. The status bar,
+the navigation bar, quick settings, the switcher and the apps are the same in every layout; a
+layout's own settings (Mustache's home layout and app marks, Metro's tile style and background)
+live with it.
 
 ## Type
 
@@ -223,8 +242,9 @@ and below the glyph takes half the tile.
 ## Implementation
 
 - `design/system/tokens.mjs` is the one source of every value above. Its build writes
-  `design/system/tokens.css` for the canvases and `shell/app/src/styles/tokens.css` for the shell.
-  Neither file is edited by hand.
+  `design/system/tokens.css` for the canvases, `shell/app/src/styles/tokens.css` (the shell's
+  first paint, in the default theme) and `shell/app/src/lib/themes.js` (every theme as data, which
+  the shell applies as it runs). None of them is edited by hand.
 - `design/system/kit.mjs` draws the components the canvases compose; each one names the shell
   view (or `lc-*` component) that implements it, so a screen and its code use the same pieces.
 - A new screen belongs to a band in its canvas, with a note when it decides something.

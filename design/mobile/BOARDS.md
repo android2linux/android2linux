@@ -123,6 +123,22 @@ The native AI's first job is not a chat: it cooks apps. An app of yours is a Lig
 - WorkshopApp: An app's page: its changes, who has it
 - SendApp: Launch: send it to a person
 
+## Themes and layouts · Dec 3
+
+Two choices make the whole look, both in Settings › Look and both switchable as it runs. A theme is one system-wide set of colours: a ground, an ink, an accent, light or dark, and optionally the apps' tile colours; every role (bars, panes, surfaces, fields, the three text steps, the accent's companions) is derived from those few by mixing the ink into the ground, and the text dims only as far as 4.5:1 allows. The lock, the home, the bars, the keypad, the boot layer and every app's page take it. Presets: Cobalt (a phone's default), Palette (the website's teal, espresso and frosted red, with the tiles recoloured), Night, Day, Forest, Crimson, Graphite, Plum. A layout is a lock screen and a home that belong together: Mustache (its lock, its home), Metro (Glance and the tiles), Android later; a lock or a home can still be picked apart from the layout. Packages adapt, they no longer bring colours: a look may suggest a theme, never impose one. One contrast rule decides how an app's mark is drawn: a colour within 1.8:1 of the ground loses its square, its glyph drawn in the ink.
+
+- ThemeMustachePalette: Mustache in Palette: the home
+- ThemeMustachePaletteLock: Mustache in Palette: the lock
+- ThemeSettingsPalette: Settings in Palette
+- ThemeMustacheDay: Mustache in Day: the home
+- ThemeSettingsCobalt: Settings in Cobalt
+- ThemeMetroCobalt: Metro in Cobalt: the tiles on the theme's ground
+- ThemeMetroPalette: Metro in Palette
+- ThemeMetroNight: Metro in Night
+- SettingsLook: Settings › Look: the layout, the theme, the layout's own settings
+- OnboardingLook: The first run: a layout and a theme
+- WebsiteControls: The website: the phone and its controls
+
 ## The mustache home · Dec 3
 
 Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.

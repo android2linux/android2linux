@@ -743,10 +743,377 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .mh-foot-go .mu-mark { margin-left: 86px; }
 .mh.opening .navbar .nb:nth-child(2) { opacity: 0.35; }
 
+/* Themes and layouts (Dec 3): every theme as a class; a screen inside one reads its roles, the
+   Mustache looks included (their own colours give way to the theme's). */
+.theme-cobalt {
+  --ground: #2457c5;
+  --bar: #295bc5;
+  --pane: #2c5dc6;
+  --surface: #3060c6;
+  --chrome: #3764c7;
+  --raised: #3b67c7;
+  --field: #204dad;
+  --hover: #416cc8;
+  --scrim: rgba(11, 26, 59, 0.6);
+  --text: #f3ead8;
+  --text2: #dad8d6;
+  --text3: #a4b2d1;
+  --accent: #f3ead8;
+  --on-accent: #2457c5;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-palette {
+  --ground: #0abfbc;
+  --bar: #0bbbb8;
+  --pane: #0bb9b6;
+  --surface: #0cb6b3;
+  --chrome: #0db1ae;
+  --raised: #0daeab;
+  --field: #0ab5b3;
+  --hover: #0ea9a6;
+  --scrim: rgba(3, 57, 56, 0.6);
+  --text: #29221f;
+  --text2: #224542;
+  --text3: #1c6461;
+  --accent: #29221f;
+  --on-accent: #0abfbc;
+  --accent-soft: rgba(41, 34, 31, 0.2);
+  --accent-text: #29221f;
+  --secure: #1f9d55;
+  --warning: #b86e00;
+  --danger: #d1343b;
+  --shadow1: 0 -4px 14px rgba(20, 24, 40, 0.08);
+  --shadow2: 0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1);
+  --shadow3: 0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12);
+  --shadow4: 0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14);
+  --cobalt: #0abfbc;
+  --emerald: #13747d;
+  --crimson: #f26b78;
+  --orange: #f26b78;
+  --magenta: #13747d;
+  --teal: #13747d;
+  --violet: #29221f;
+  --steel: #13747d;
+  --amber: #f26b78;
+  --mauve: #13747d;
+  --cyan: #0abfbc;
+  --lime: #13747d;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-night {
+  --ground: #0c0e15;
+  --bar: #121419;
+  --pane: #16181f;
+  --surface: #1b1e26;
+  --chrome: #23272f;
+  --raised: #262a35;
+  --field: #101218;
+  --hover: #2b2f39;
+  --scrim: rgba(6, 7, 12, 0.6);
+  --text: #eef0f4;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --accent: #2d7dff;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(45, 125, 255, 0.2);
+  --accent-text: #8fb6ff;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-day {
+  --ground: #e6e8ee;
+  --bar: #f4f5f8;
+  --pane: #eef0f4;
+  --surface: #ffffff;
+  --chrome: #eceef2;
+  --raised: #f5f6f9;
+  --field: #e4e7ec;
+  --hover: #e1e4ea;
+  --scrim: rgba(20, 22, 30, 0.35);
+  --text: #15171c;
+  --text2: #4b5563;
+  --text3: #8a919c;
+  --accent: #1f6bf0;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(31, 107, 240, 0.14);
+  --accent-text: #1a5ad0;
+  --secure: #1f9d55;
+  --warning: #b86e00;
+  --danger: #d1343b;
+  --shadow1: 0 -4px 14px rgba(20, 24, 40, 0.08);
+  --shadow2: 0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1);
+  --shadow3: 0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12);
+  --shadow4: 0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-forest {
+  --ground: #1f5c45;
+  --bar: #246049;
+  --pane: #27624b;
+  --surface: #2c654e;
+  --chrome: #326952;
+  --raised: #366c55;
+  --field: #1b513d;
+  --hover: #3d705a;
+  --scrim: rgba(9, 28, 21, 0.6);
+  --text: #f3ead8;
+  --text2: #c0c8b5;
+  --text3: #91a994;
+  --accent: #f3ead8;
+  --on-accent: #1f5c45;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-crimson {
+  --ground: #9e1b32;
+  --bar: #a02036;
+  --pane: #a12339;
+  --surface: #a3273c;
+  --chrome: #a62e41;
+  --raised: #a73244;
+  --field: #8b182c;
+  --hover: #aa3849;
+  --scrim: rgba(47, 8, 15, 0.6);
+  --text: #f3ead8;
+  --text2: #e0bcb3;
+  --text3: #cf9392;
+  --accent: #f3ead8;
+  --on-accent: #9e1b32;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-graphite {
+  --ground: #3a3f47;
+  --bar: #3f434b;
+  --pane: #41464d;
+  --surface: #454950;
+  --chrome: #4b4e54;
+  --raised: #4e5257;
+  --field: #33373e;
+  --hover: #54575b;
+  --scrim: rgba(17, 19, 21, 0.6);
+  --text: #f3ead8;
+  --text2: #ada9a1;
+  --text3: #979590;
+  --accent: #f3ead8;
+  --on-accent: #3a3f47;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-plum {
+  --ground: #5b2a6e;
+  --bar: #5f2f71;
+  --pane: #613272;
+  --surface: #643674;
+  --chrome: #693b78;
+  --raised: #6c3f7a;
+  --field: #502561;
+  --hover: #70457d;
+  --scrim: rgba(27, 13, 33, 0.6);
+  --text: #f3ead8;
+  --text2: #bca5b2;
+  --text3: #a78aa3;
+  --accent: #f3ead8;
+  --on-accent: #5b2a6e;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.themed.mu { background: var(--ground); --mu-ground: var(--ground); color: var(--text); }
+.themed .tile.ai { color: var(--on-accent); }
+.themed .tile.ai .eyebrow, .themed .tile.ai .name { color: var(--on-accent) !important; }
+.themed .mu-lock.ready, .themed .mu-lock.docked { background: var(--text); color: var(--ground); }
+.themed .tile.see, .themed .dock4 .sq.see { background: color-mix(in srgb, var(--text) 8%, transparent) !important; }
+.mh-g { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--text); }
+.mh-g b { font: 600 17px/1 var(--font); }
+.lookcards { display: flex; gap: 12px; padding: 12px 16px 4px; }
+.lookcards .look { flex: 1; display: flex; flex-direction: column; gap: 8px; font: var(--type-label); }
+.lookcards .thumb { position: relative; width: 104px; height: 225px; overflow: hidden; }
+.lookcards .thumb > .scaled { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.2667); transform-origin: 0 0; }
+.lookcards .look.on .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+.lookcards .look .check { position: absolute; right: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: var(--accent); color: var(--on-accent); }
+.lookcards .soon { display: grid; place-items: center; height: 100%; background: var(--surface); color: var(--text3); font: var(--type-label); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 16px 4px; }
+.swatch { display: flex; flex-direction: column; gap: 6px; font: var(--type-caption); color: var(--text2); }
+.swatch .sw { position: relative; height: 44px; display: grid; place-items: center; font: 300 22px/1 var(--font); }
+.swatch.on .sw::after { content: ""; position: absolute; inset: -3px; box-shadow: 0 0 0 2px var(--accent); }
+.seg { display: flex; background: var(--field); }
+.seg span { height: 34px; padding: 0 11px; display: grid; place-items: center; font: var(--type-label); color: var(--text2); white-space: nowrap; }
+.seg span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.optrow2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 4px; padding: 10px 14px; background: var(--raised); }
+.optrow2 .caption { color: var(--text2); }
+/* The website (trycarlos.dev): its teal and espresso, the live phone, its controls under it. */
+.web { position: absolute; inset: 0; background: #0abfbc; color: #29221f; display: grid; grid-template-columns: 420px 1fr; gap: 48px; padding: 48px 64px; }
+.web .phonebox { display: flex; flex-direction: column; gap: 14px; }
+.web .frame { width: 270px; height: 584px; padding: 6px; border: 1.5px solid #29221f; }
+.web .frame .scaledphone { position: relative; width: 270px; height: 584px; overflow: hidden; }
+.web .frame .scaledphone > div { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.6923); transform-origin: 0 0; }
+.web .live { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.web .live i { width: 8px; height: 8px; background: #fc354c; }
+.web .ctl { display: flex; flex-direction: column; gap: 8px; width: 284px; }
+.web .ctl .ey { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; }
+.web .ctl .sws { display: flex; gap: 6px; flex-wrap: wrap; }
+.web .ctl .sws span { width: 28px; height: 28px; display: grid; place-items: center; font: 300 13px/1 var(--font); }
+.web .ctl .sws span.on { outline: 2px solid #29221f; outline-offset: 2px; }
+.web .ctl .segs { display: flex; border: 1.5px solid #29221f; }
+.web .ctl .segs span { flex: 1; height: 34px; display: grid; place-items: center; font: 600 12px/1 var(--font); }
+.web .ctl .segs span.on { background: #29221f; color: #0abfbc; }
+.web .ctl .segs span.soon { color: rgba(41, 34, 31, 0.45); }
+.web .pitch { display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding-top: 150px; }
+.web .pitch .h1 { margin: 0; font: 300 52px/1.05 var(--font); color: #29221f; }
+.web .pitch .h1 b { display: block; font-weight: 700; }
+.web .pitch .p { margin: 0; max-width: 460px; font: 400 16px/1.55 var(--font); }
+
 
 </style>
 </head>
 <body class="wall">
-<div class="screen" style="background:rgba(12,13,22,.94)"><div class="status" style=""><span>14:32</span><span class="icons"><span class="signal"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tech">4G</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span class="battery">82%<span class="gauge"><i style="width:11px"></i></span></span></span></div><div style="padding:0 16px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:4px 0 16px"><span class="display" style="font-size:48px">14:32</span><span class="caption">Sat 22 Nov · 82%</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:82px;gap:6px"><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span>Home-5G</span></div><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 19v-4M12 19v-8M19 19V5"/></svg><span>Mobile data</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2v5l-2 1.5V22l3.5-1 3.5 1v-1.5L14 19v-5z"/></svg><span>Airplane mode</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span>Bluetooth</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Do not disturb</span></div><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg><span>Blocking</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Night light</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Rotation lock</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span>Power</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>All settings</span></div></div><div class="col" style="gap:14px;margin:18px 0"><div class="slider"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><div class="track"><i style="width:70%"></i></div></div><div class="slider"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><div class="track"><i style="width:45%"></i></div></div></div><div class="eyebrow" style="margin-bottom:10px">Notifications</div><div class="col" style="gap:6px"><div class="note" ><span class="kind" style="background:#00aba9"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 5h16v11h-7l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></span><div class="grow"><div class="label">Ana</div><div class="caption">Are we still on for coffee at 4?</div></div></div><div class="note" ><span class="kind" style="background:#00aba9"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div class="grow"><div class="label">nixpkgs-master.zip downloaded</div><div class="caption">101 MB · Home › Downloads</div></div></div><div class="note" ><span class="kind" style="background:#0050ef"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg></span><div class="grow"><div class="label">1,284 requests blocked today</div><div class="caption">Ads and trackers, by host</div></div></div><div class="note" ><span class="kind" style="background:#4d5b70"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div class="grow"><div class="label">System update ready</div><div class="caption">Restart to install 20261122</div></div></div></div></div><nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M17.5 4.5v15L6 12z" fill="currentColor" stroke-linejoin="round"/></svg></button><button type="button" class="nb" aria-label="Start"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><g transform="translate(0.5 6.6) scale(0.0943) translate(-6 -76)" fill="currentColor" stroke="none"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></g></svg></button><button type="button" class="nb" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></nav></div>
+<div class="screen" style="background:rgba(12,13,22,.94)"><div class="status" style=""><span>14:32</span><span class="icons"><span class="signal"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tech">4G</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span class="battery">82%<span class="gauge"><i style="width:11px"></i></span></span></span></div><div style="padding:0 16px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:4px 0 16px"><span class="display" style="font-size:48px">14:32</span><span class="caption">Sat 22 Nov · 82%</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:82px;gap:6px"><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span>Home-5G</span></div><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 19v-4M12 19v-8M19 19V5"/></svg><span>Mobile data</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2v5l-2 1.5V22l3.5-1 3.5 1v-1.5L14 19v-5z"/></svg><span>Airplane mode</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span>Bluetooth</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Do not disturb</span></div><div class="qtoggle on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg><span>Blocking</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Night light</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Rotation lock</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span>Power</span></div><div class="qtoggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>All settings</span></div></div><div class="col" style="gap:14px;margin:18px 0"><div class="slider"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><div class="track"><i style="width:70%"></i></div></div><div class="slider"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><div class="track"><i style="width:45%"></i></div></div></div><div class="eyebrow" style="margin-bottom:10px">Notifications</div><div class="col" style="gap:6px"><div class="note" ><span class="kind" style="background:var(--teal, #00aba9)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 5h16v11h-7l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></span><div class="grow"><div class="label">Ana</div><div class="caption">Are we still on for coffee at 4?</div></div></div><div class="note" ><span class="kind" style="background:var(--teal, #00aba9)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div class="grow"><div class="label">nixpkgs-master.zip downloaded</div><div class="caption">101 MB · Home › Downloads</div></div></div><div class="note" ><span class="kind" style="background:var(--cobalt, #0050ef)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg></span><div class="grow"><div class="label">1,284 requests blocked today</div><div class="caption">Ads and trackers, by host</div></div></div><div class="note" ><span class="kind" style="background:var(--steel, #4d5b70)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div class="grow"><div class="label">System update ready</div><div class="caption">Restart to install 20261122</div></div></div></div></div><nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M17.5 4.5v15L6 12z" fill="currentColor" stroke-linejoin="round"/></svg></button><button type="button" class="nb" aria-label="Start"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><g transform="translate(0.5 6.6) scale(0.0943) translate(-6 -76)" fill="currentColor" stroke="none"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></g></svg></button><button type="button" class="nb" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></nav></div>
 </body>
 </html>

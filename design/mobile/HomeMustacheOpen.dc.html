@@ -743,10 +743,377 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .mh-foot-go .mu-mark { margin-left: 86px; }
 .mh.opening .navbar .nb:nth-child(2) { opacity: 0.35; }
 
+/* Themes and layouts (Dec 3): every theme as a class; a screen inside one reads its roles, the
+   Mustache looks included (their own colours give way to the theme's). */
+.theme-cobalt {
+  --ground: #2457c5;
+  --bar: #295bc5;
+  --pane: #2c5dc6;
+  --surface: #3060c6;
+  --chrome: #3764c7;
+  --raised: #3b67c7;
+  --field: #204dad;
+  --hover: #416cc8;
+  --scrim: rgba(11, 26, 59, 0.6);
+  --text: #f3ead8;
+  --text2: #dad8d6;
+  --text3: #a4b2d1;
+  --accent: #f3ead8;
+  --on-accent: #2457c5;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-palette {
+  --ground: #0abfbc;
+  --bar: #0bbbb8;
+  --pane: #0bb9b6;
+  --surface: #0cb6b3;
+  --chrome: #0db1ae;
+  --raised: #0daeab;
+  --field: #0ab5b3;
+  --hover: #0ea9a6;
+  --scrim: rgba(3, 57, 56, 0.6);
+  --text: #29221f;
+  --text2: #224542;
+  --text3: #1c6461;
+  --accent: #29221f;
+  --on-accent: #0abfbc;
+  --accent-soft: rgba(41, 34, 31, 0.2);
+  --accent-text: #29221f;
+  --secure: #1f9d55;
+  --warning: #b86e00;
+  --danger: #d1343b;
+  --shadow1: 0 -4px 14px rgba(20, 24, 40, 0.08);
+  --shadow2: 0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1);
+  --shadow3: 0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12);
+  --shadow4: 0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14);
+  --cobalt: #0abfbc;
+  --emerald: #13747d;
+  --crimson: #f26b78;
+  --orange: #f26b78;
+  --magenta: #13747d;
+  --teal: #13747d;
+  --violet: #29221f;
+  --steel: #13747d;
+  --amber: #f26b78;
+  --mauve: #13747d;
+  --cyan: #0abfbc;
+  --lime: #13747d;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-night {
+  --ground: #0c0e15;
+  --bar: #121419;
+  --pane: #16181f;
+  --surface: #1b1e26;
+  --chrome: #23272f;
+  --raised: #262a35;
+  --field: #101218;
+  --hover: #2b2f39;
+  --scrim: rgba(6, 7, 12, 0.6);
+  --text: #eef0f4;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --accent: #2d7dff;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(45, 125, 255, 0.2);
+  --accent-text: #8fb6ff;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-day {
+  --ground: #e6e8ee;
+  --bar: #f4f5f8;
+  --pane: #eef0f4;
+  --surface: #ffffff;
+  --chrome: #eceef2;
+  --raised: #f5f6f9;
+  --field: #e4e7ec;
+  --hover: #e1e4ea;
+  --scrim: rgba(20, 22, 30, 0.35);
+  --text: #15171c;
+  --text2: #4b5563;
+  --text3: #8a919c;
+  --accent: #1f6bf0;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(31, 107, 240, 0.14);
+  --accent-text: #1a5ad0;
+  --secure: #1f9d55;
+  --warning: #b86e00;
+  --danger: #d1343b;
+  --shadow1: 0 -4px 14px rgba(20, 24, 40, 0.08);
+  --shadow2: 0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1);
+  --shadow3: 0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12);
+  --shadow4: 0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-forest {
+  --ground: #1f5c45;
+  --bar: #246049;
+  --pane: #27624b;
+  --surface: #2c654e;
+  --chrome: #326952;
+  --raised: #366c55;
+  --field: #1b513d;
+  --hover: #3d705a;
+  --scrim: rgba(9, 28, 21, 0.6);
+  --text: #f3ead8;
+  --text2: #c0c8b5;
+  --text3: #91a994;
+  --accent: #f3ead8;
+  --on-accent: #1f5c45;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-crimson {
+  --ground: #9e1b32;
+  --bar: #a02036;
+  --pane: #a12339;
+  --surface: #a3273c;
+  --chrome: #a62e41;
+  --raised: #a73244;
+  --field: #8b182c;
+  --hover: #aa3849;
+  --scrim: rgba(47, 8, 15, 0.6);
+  --text: #f3ead8;
+  --text2: #e0bcb3;
+  --text3: #cf9392;
+  --accent: #f3ead8;
+  --on-accent: #9e1b32;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-graphite {
+  --ground: #3a3f47;
+  --bar: #3f434b;
+  --pane: #41464d;
+  --surface: #454950;
+  --chrome: #4b4e54;
+  --raised: #4e5257;
+  --field: #33373e;
+  --hover: #54575b;
+  --scrim: rgba(17, 19, 21, 0.6);
+  --text: #f3ead8;
+  --text2: #ada9a1;
+  --text3: #979590;
+  --accent: #f3ead8;
+  --on-accent: #3a3f47;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.theme-plum {
+  --ground: #5b2a6e;
+  --bar: #5f2f71;
+  --pane: #613272;
+  --surface: #643674;
+  --chrome: #693b78;
+  --raised: #6c3f7a;
+  --field: #502561;
+  --hover: #70457d;
+  --scrim: rgba(27, 13, 33, 0.6);
+  --text: #f3ead8;
+  --text2: #bca5b2;
+  --text3: #a78aa3;
+  --accent: #f3ead8;
+  --on-accent: #5b2a6e;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
+  --secure: #6fcf97;
+  --warning: #f0a30a;
+  --danger: #e5484d;
+  --shadow1: 0 -6px 18px rgba(0, 0, 0, 0.22);
+  --shadow2: 0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow3: 0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow4: 0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --cobalt: #0050ef;
+  --emerald: #008a00;
+  --crimson: #a20025;
+  --orange: #fa6800;
+  --magenta: #d80073;
+  --teal: #00aba9;
+  --violet: #6a00ff;
+  --steel: #4d5b70;
+  --amber: #f0a30a;
+  --mauve: #76608a;
+  --cyan: #1ba1e2;
+  --lime: #60a917;
+  --night: #1e2433;
+  background: var(--ground);
+  color: var(--text);
+}
+.themed.mu { background: var(--ground); --mu-ground: var(--ground); color: var(--text); }
+.themed .tile.ai { color: var(--on-accent); }
+.themed .tile.ai .eyebrow, .themed .tile.ai .name { color: var(--on-accent) !important; }
+.themed .mu-lock.ready, .themed .mu-lock.docked { background: var(--text); color: var(--ground); }
+.themed .tile.see, .themed .dock4 .sq.see { background: color-mix(in srgb, var(--text) 8%, transparent) !important; }
+.mh-g { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--text); }
+.mh-g b { font: 600 17px/1 var(--font); }
+.lookcards { display: flex; gap: 12px; padding: 12px 16px 4px; }
+.lookcards .look { flex: 1; display: flex; flex-direction: column; gap: 8px; font: var(--type-label); }
+.lookcards .thumb { position: relative; width: 104px; height: 225px; overflow: hidden; }
+.lookcards .thumb > .scaled { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.2667); transform-origin: 0 0; }
+.lookcards .look.on .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+.lookcards .look .check { position: absolute; right: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: var(--accent); color: var(--on-accent); }
+.lookcards .soon { display: grid; place-items: center; height: 100%; background: var(--surface); color: var(--text3); font: var(--type-label); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 16px 4px; }
+.swatch { display: flex; flex-direction: column; gap: 6px; font: var(--type-caption); color: var(--text2); }
+.swatch .sw { position: relative; height: 44px; display: grid; place-items: center; font: 300 22px/1 var(--font); }
+.swatch.on .sw::after { content: ""; position: absolute; inset: -3px; box-shadow: 0 0 0 2px var(--accent); }
+.seg { display: flex; background: var(--field); }
+.seg span { height: 34px; padding: 0 11px; display: grid; place-items: center; font: var(--type-label); color: var(--text2); white-space: nowrap; }
+.seg span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.optrow2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 4px; padding: 10px 14px; background: var(--raised); }
+.optrow2 .caption { color: var(--text2); }
+/* The website (trycarlos.dev): its teal and espresso, the live phone, its controls under it. */
+.web { position: absolute; inset: 0; background: #0abfbc; color: #29221f; display: grid; grid-template-columns: 420px 1fr; gap: 48px; padding: 48px 64px; }
+.web .phonebox { display: flex; flex-direction: column; gap: 14px; }
+.web .frame { width: 270px; height: 584px; padding: 6px; border: 1.5px solid #29221f; }
+.web .frame .scaledphone { position: relative; width: 270px; height: 584px; overflow: hidden; }
+.web .frame .scaledphone > div { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.6923); transform-origin: 0 0; }
+.web .live { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.web .live i { width: 8px; height: 8px; background: #fc354c; }
+.web .ctl { display: flex; flex-direction: column; gap: 8px; width: 284px; }
+.web .ctl .ey { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; }
+.web .ctl .sws { display: flex; gap: 6px; flex-wrap: wrap; }
+.web .ctl .sws span { width: 28px; height: 28px; display: grid; place-items: center; font: 300 13px/1 var(--font); }
+.web .ctl .sws span.on { outline: 2px solid #29221f; outline-offset: 2px; }
+.web .ctl .segs { display: flex; border: 1.5px solid #29221f; }
+.web .ctl .segs span { flex: 1; height: 34px; display: grid; place-items: center; font: 600 12px/1 var(--font); }
+.web .ctl .segs span.on { background: #29221f; color: #0abfbc; }
+.web .ctl .segs span.soon { color: rgba(41, 34, 31, 0.45); }
+.web .pitch { display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding-top: 150px; }
+.web .pitch .h1 { margin: 0; font: 300 52px/1.05 var(--font); color: #29221f; }
+.web .pitch .h1 b { display: block; font-weight: 700; }
+.web .pitch .p { margin: 0; max-width: 460px; font: 400 16px/1.55 var(--font); }
+
 
 </style>
 </head>
 <body class="">
-<div class="screen mu mh opening"><div class="status" style=""><span></span><span class="icons"><span class="signal"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tech">4G</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span class="battery">82%<span class="gauge"><i style="width:11px"></i></span></span></span></div><div class="mh-face"><div class="mu-date">Wednesday · 2 December</div><div class="mu-clock mh-clockgo"><span>14</span><span>32</span></div><div class="mh-hi">Good afternoon, Alan</div><dl class="mu-glance"><dt>Messages</dt><dd>Mãe, Ana, Bruno <small>· 6 new</small></dd><dt>Next</dt><dd>Book the flat <small>· 14:00 · 3 of 7 done</small></dd><dt>Playing</dt><dd>Águas de Março <small>· Elis &amp; Tom</small></dd><dt>Weather</dt><dd>27° clear <small>· Rio</small></dd><dt>Suggested</dt><dd>Make an app for the Lisbon bills?</dd></dl><div class="mh-pages"><div class="mh-apps"><div class="mh-app"><span class="sq" style="background:var(--cobalt)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><span class="clip">Browser</span></div><div class="mh-app"><span class="sq" style="background:var(--amber)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="clip">Files</span></div><div class="mh-app"><span class="sq" style="background:var(--emerald)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="clip">Photos <small>· 2 new</small></span></div><div class="mh-app"><span class="sq" style="background:var(--steel)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg></span><span class="clip">Settings</span></div><div class="mh-app"><span class="sq" style="background:#ff6600"><b>Y</b></span><span class="clip">Hacker News</span></div><div class="mh-app"><span class="sq" style="background:#24292e"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></span><span class="clip">GitHub</span></div><div class="mh-app"><span class="sq" style="background:var(--cyan)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg></span><span class="clip">Runs <small>· 12.4 km</small></span></div><div class="mh-app"><span class="sq" style="background:var(--cyan)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg></span><span class="clip">Store</span></div><div class="mh-app"><span class="sq" style="background:#4b5563"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.3 6.2L4 15.9a2.1 2.1 0 0 0 3 3l5.2-5.2a4.5 4.5 0 0 0 6.2-5.3l-2.6 2.6-2.2-.7-.7-2.2z"/></svg></span><span class="clip">Workshop</span></div><div class="mh-app"><span class="sq" style="background:#0b0e14;color:#6ff0b0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 7.5l4.5 4.5L5 16.5M12 17h7"/></svg></span><span class="clip">Terminal</span></div></div><div class="mh-apps"><div class="mh-app"><span class="sq" style="background:var(--crimson)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="clip">Calendar</span></div><div class="mh-app"><span class="sq" style="background:var(--orange)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span><span class="clip">Camera</span></div><div class="mh-app"><span class="sq" style="background:var(--mauve)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></span><span class="clip">Groceries</span></div><div class="mh-app"><span class="sq" style="background:var(--mauve)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="clip">Mail <small>· 3 new</small></span></div><div class="mh-app"><span class="sq" style="background:var(--teal)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M4 5.5h16v11H9.5l-4.5 3.5v-3.5H4z" fill="rgba(255,255,255,0.22)"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span class="clip">Messages <small>· 6 new</small></span></div><div class="mh-app"><span class="sq" style="background:var(--magenta)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.6" cy="17.5" r="2.4" fill="currentColor"/><circle cx="16.6" cy="15.5" r="2.4" fill="currentColor"/></svg></span><span class="clip">Music</span></div><div class="mh-app"><span class="sq" style="background:var(--violet)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 18V6A1.5 1.5 0 0 1 7 4.5z" fill="rgba(255,255,255,0.2)"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></span><span class="clip">Notes</span></div><div class="mh-app"><span class="sq" style="background:var(--lime)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M7 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 5 5.5a2 2 0 0 1 2-2z"/></svg></span><span class="clip">Phone <small>· 1 missed</small></span></div><div class="mh-app"><span class="sq" style="background:var(--crimson)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg></span><span class="clip">Tasks <small>· 4 left</small></span></div><div class="mh-app"><span class="sq" style="background:#128c4a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.2 8.2c-.6.6-.6 1.8.3 3.3 1 1.7 2.4 2.9 3.9 3.4 1.1.4 2 .1 2.4-.5l.3-.9-1.9-1-.8.8c-1-.4-2-1.4-2.5-2.4l.7-.8-.8-2z"/></svg></span><span class="clip">WhatsApp <small>· 3 new</small></span></div></div></div></div><div class="mh-dock"><span aria-label="Phone, 1 missed call"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M7 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 5 5.5a2 2 0 0 1 2-2z"/></svg>1</span><span aria-label="Browser"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><span aria-label="Messages, 6 new"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 5h16v11h-7l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>6</span><span aria-label="Camera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span></div><div class="mh-foot-go"><svg class="mu-mark" viewBox="6 76 244 102" width="56"  aria-hidden="true"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></svg></div><nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M17.5 4.5v15L6 12z" fill="currentColor" stroke-linejoin="round"/></svg></button><button type="button" class="nb" aria-label="Start"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><g transform="translate(0.5 6.6) scale(0.0943) translate(-6 -76)" fill="currentColor" stroke="none"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></g></svg></button><button type="button" class="nb" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></nav></div>
+<div class="screen mu mh opening"><div class="status" style=""><span></span><span class="icons"><span class="signal"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tech">4G</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8" fill="currentColor"/></svg><span class="battery">82%<span class="gauge"><i style="width:11px"></i></span></span></span></div><div class="mh-face"><div class="mu-date">Wednesday · 2 December</div><div class="mu-clock mh-clockgo"><span>14</span><span>32</span></div><div class="mh-hi">Good afternoon, Alan</div><dl class="mu-glance"><dt>Messages</dt><dd>Mãe, Ana, Bruno <small>· 6 new</small></dd><dt>Next</dt><dd>Book the flat <small>· 14:00 · 3 of 7 done</small></dd><dt>Playing</dt><dd>Águas de Março <small>· Elis &amp; Tom</small></dd><dt>Weather</dt><dd>27° clear <small>· Rio</small></dd><dt>Suggested</dt><dd>Make an app for the Lisbon bills?</dd></dl><div class="mh-pages"><div class="mh-apps"><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><span class="clip">Browser</span></div><div class="mh-app"><span class="sq" style="background:var(--amber)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="clip">Files</span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="clip">Photos <small>· 2 new</small></span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="clip">Settings</span></div><div class="mh-app"><span class="sq" style="background:#ff6600"><b>Y</b></span><span class="clip">Hacker News</span></div><div class="mh-app"><span class="sq" style="background:#24292e"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></span><span class="clip">GitHub</span></div><div class="mh-app"><span class="sq" style="background:var(--cyan)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg></span><span class="clip">Runs <small>· 12.4 km</small></span></div><div class="mh-app"><span class="sq" style="background:var(--cyan)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg></span><span class="clip">Store</span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M14.5 4.5a4.5 4.5 0 0 0-5.3 6.2L4 15.9a2.1 2.1 0 0 0 3 3l5.2-5.2a4.5 4.5 0 0 0 6.2-5.3l-2.6 2.6-2.2-.7-.7-2.2z"/></svg></span><span class="clip">Workshop</span></div><div class="mh-app"><span class="sq" style="background:#0b0e14;color:#6ff0b0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M5 7.5l4.5 4.5L5 16.5M12 17h7"/></svg></span><span class="clip">Terminal</span></div></div><div class="mh-apps"><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="clip">Calendar</span></div><div class="mh-app"><span class="sq" style="background:var(--orange)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span><span class="clip">Camera</span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></span><span class="clip">Groceries</span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="clip">Mail <small>· 3 new</small></span></div><div class="mh-app"><span class="sq" style="background:var(--teal)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M4 5.5h16v11H9.5l-4.5 3.5v-3.5H4z" fill="rgba(255,255,255,0.22)"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span class="clip">Messages <small>· 6 new</small></span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="clip">Music</span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="clip">Notes</span></div><div class="mh-app"><span class="sq" style="background:var(--lime)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M7 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 5 5.5a2 2 0 0 1 2-2z"/></svg></span><span class="clip">Phone <small>· 1 missed</small></span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 12.2l2.8 2.8L16.5 9"/></svg></span><span class="clip">Tasks <small>· 4 left</small></span></div><div class="mh-app"><span class="mh-g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ></svg></span><span class="clip">WhatsApp <small>· 3 new</small></span></div></div></div></div><div class="mh-dock"><span aria-label="Phone, 1 missed call"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M7 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 5 5.5a2 2 0 0 1 2-2z"/></svg>1</span><span aria-label="Browser"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><span aria-label="Messages, 6 new"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 5h16v11h-7l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>6</span><span aria-label="Camera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span></div><div class="mh-foot-go"><svg class="mu-mark" viewBox="6 76 244 102" width="56"  aria-hidden="true"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></svg></div><nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><path d="M17.5 4.5v15L6 12z" fill="currentColor" stroke-linejoin="round"/></svg></button><button type="button" class="nb" aria-label="Start"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><g transform="translate(0.5 6.6) scale(0.0943) translate(-6 -76)" fill="currentColor" stroke="none"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></g></svg></button><button type="button" class="nb" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block" ><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></nav></div>
 </body>
 </html>

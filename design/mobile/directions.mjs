@@ -1,7 +1,7 @@
 // The mobile canvas (Compact, 390 × 844): the same OS as the desktop canvas, from the same kit and
 // the same data, laid out for a phone. Each band mirrors one of the desktop's.
 import * as k from "../system/kit.mjs";
-import { apps } from "../system/tokens.mjs";
+import { apps, markOn, palette as tilePalette, seeds, themeClasses, themes as themeRoles } from "../system/tokens.mjs";
 import { downloads, places, tabs, albums, notifications, store, shelves, storeKinds, projects, today } from "../system/data.mjs";
 
 const { icon, glyph, appIcon, pivots, commandBar, button, field, toggle, slider, progress, listRow, statusBar, navbar, notification, quickToggle } = k;
@@ -419,6 +419,54 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .mh-foot-go .mu-mark { margin-left: 86px; }
 .mh.opening .navbar .nb:nth-child(2) { opacity: 0.35; }
 
+/* Themes and layouts (Dec 3): every theme as a class; a screen inside one reads its roles, the
+   Mustache looks included (their own colours give way to the theme's). */
+${themeClasses()}
+.themed.mu { background: var(--ground); --mu-ground: var(--ground); color: var(--text); }
+.themed .tile.ai { color: var(--on-accent); }
+.themed .tile.ai .eyebrow, .themed .tile.ai .name { color: var(--on-accent) !important; }
+.themed .mu-lock.ready, .themed .mu-lock.docked { background: var(--text); color: var(--ground); }
+.themed .tile.see, .themed .dock4 .sq.see { background: color-mix(in srgb, var(--text) 8%, transparent) !important; }
+.mh-g { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--text); }
+.mh-g b { font: 600 17px/1 var(--font); }
+.lookcards { display: flex; gap: 12px; padding: 12px 16px 4px; }
+.lookcards .look { flex: 1; display: flex; flex-direction: column; gap: 8px; font: var(--type-label); }
+.lookcards .thumb { position: relative; width: 104px; height: 225px; overflow: hidden; }
+.lookcards .thumb > .scaled { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.2667); transform-origin: 0 0; }
+.lookcards .look.on .thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--accent); }
+.lookcards .look .check { position: absolute; right: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; background: var(--accent); color: var(--on-accent); }
+.lookcards .soon { display: grid; place-items: center; height: 100%; background: var(--surface); color: var(--text3); font: var(--type-label); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 16px 4px; }
+.swatch { display: flex; flex-direction: column; gap: 6px; font: var(--type-caption); color: var(--text2); }
+.swatch .sw { position: relative; height: 44px; display: grid; place-items: center; font: 300 22px/1 var(--font); }
+.swatch.on .sw::after { content: ""; position: absolute; inset: -3px; box-shadow: 0 0 0 2px var(--accent); }
+.seg { display: flex; background: var(--field); }
+.seg span { height: 34px; padding: 0 11px; display: grid; place-items: center; font: var(--type-label); color: var(--text2); white-space: nowrap; }
+.seg span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.optrow2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 4px; padding: 10px 14px; background: var(--raised); }
+.optrow2 .caption { color: var(--text2); }
+/* The website (trycarlos.dev): its teal and espresso, the live phone, its controls under it. */
+.web { position: absolute; inset: 0; background: #0abfbc; color: #29221f; display: grid; grid-template-columns: 420px 1fr; gap: 48px; padding: 48px 64px; }
+.web .phonebox { display: flex; flex-direction: column; gap: 14px; }
+.web .frame { width: 270px; height: 584px; padding: 6px; border: 1.5px solid #29221f; }
+.web .frame .scaledphone { position: relative; width: 270px; height: 584px; overflow: hidden; }
+.web .frame .scaledphone > div { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.6923); transform-origin: 0 0; }
+.web .live { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.web .live i { width: 8px; height: 8px; background: #fc354c; }
+.web .ctl { display: flex; flex-direction: column; gap: 8px; width: 284px; }
+.web .ctl .ey { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; }
+.web .ctl .sws { display: flex; gap: 6px; flex-wrap: wrap; }
+.web .ctl .sws span { width: 28px; height: 28px; display: grid; place-items: center; font: 300 13px/1 var(--font); }
+.web .ctl .sws span.on { outline: 2px solid #29221f; outline-offset: 2px; }
+.web .ctl .segs { display: flex; border: 1.5px solid #29221f; }
+.web .ctl .segs span { flex: 1; height: 34px; display: grid; place-items: center; font: 600 12px/1 var(--font); }
+.web .ctl .segs span.on { background: #29221f; color: #0abfbc; }
+.web .ctl .segs span.soon { color: rgba(41, 34, 31, 0.45); }
+.web .pitch { display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding-top: 150px; }
+.web .pitch .h1 { margin: 0; font: 300 52px/1.05 var(--font); color: #29221f; }
+.web .pitch .h1 b { display: block; font-weight: 700; }
+.web .pitch .p { margin: 0; max-width: 460px; font: 400 16px/1.55 var(--font); }
+
 `;
 
 
@@ -658,8 +706,13 @@ const mhApps = [
   { name: "Workshop", color: "#4b5563", g: "wrench" },
   { name: "Terminal", color: "#0b0e14", g: "terminal", glyphColor: "#6ff0b0" },
 ];
-const mhMark = (a, style) => style === "plain" ? ""
-  : style === "glyph" ? `<span class="g">${a.text ? `<b>${a.text}</b>` : icon(a.g, 22)}</span>`
+// An app's colour in a theme: its palette name (var(--cobalt)) through the theme's app palette.
+const hexIn = (color, theme) => {
+  const name = /^var\(--([a-z]+)\)$/.exec(color)?.[1];
+  return name ? (seeds[theme].apps?.[name] ?? tilePalette[name]) : color;
+};
+const mhMark = (a, style, theme = "cobalt") => style === "plain" ? ""
+  : style === "glyph" || markOn(hexIn(a.color, theme), themeRoles[theme].ground) === "ink" ? `<span class="mh-g">${a.text ? `<b>${a.text}</b>` : icon(a.g, 22)}</span>`
   : `<span class="sq" style="background:${a.color}${a.glyphColor ? `;color:${a.glyphColor}` : ""}">${a.text ? `<b>${a.text}</b>` : glyph(a.g, 14)}</span>`;
 const mhApps2 = [
   { name: "Calendar", color: "var(--crimson)", g: "calendar" },
@@ -673,7 +726,7 @@ const mhApps2 = [
   { name: "Tasks", color: "var(--crimson)", g: "tasks", live: "4 left" },
   { name: "WhatsApp", color: "#128c4a", g: "whatsapp", live: "3 new" },
 ];
-const mhAppRow = (a, style) => `<div class="mh-app">${mhMark(a, style)}<span class="clip">${a.name}${a.live ? ` <small>· ${a.live}</small>` : ""}</span></div>`;
+const mhAppRow = (a, style, theme) => `<div class="mh-app">${mhMark(a, style, theme)}<span class="clip">${a.name}${a.live ? ` <small>· ${a.live}</small>` : ""}</span></div>`;
 const mhLines = [["Messages", "Mãe, Ana, Bruno <small>· 6 new</small>"], ["Next", "Book the flat <small>· 14:00 · 3 of 7 done</small>"], ["Playing", "Águas de Março <small>· Elis &amp; Tom</small>"], ["Weather", "27° clear <small>· Rio</small>"], ["Suggested", "Make an app for the Lisbon bills?"]];
 const mhGlanceOf = (lines) => `<dl class="mu-glance">${lines.map(([key, value]) => `<dt>${key}</dt><dd${value.includes("mu-song") ? ' class="mu-music"' : ""}>${value}</dd>`).join("")}</dl>`;
 const mhGlance = mhGlanceOf(mhLines);
@@ -683,12 +736,27 @@ const mhDock = `<div class="mh-dock"><span aria-label="Phone, 1 missed call">${i
 const mhDate = `<div class="mu-date">Wednesday · 2 December</div>`;
 // The apps as blocks of ten, two columns each, side by side: the next block's first column shows at
 // the screen's edge, so a swipe is offered without a dot or an arrow being drawn.
-const mhBlocks = (style, second = false) => `<div class="mh-pages${second ? " second" : ""}">${[mhApps, mhApps2].map((block) => `<div class="mh-apps">${block.map((a) => mhAppRow(a, style)).join("")}</div>`).join("")}</div>`;
-const mhHome = (style = "square", cls = "", second = false, lines = mhLines) => `<div class="screen mu mh ${cls}">${statusBar()}<div class="mh-face">${mhDate}<div class="mh-hi">Good afternoon, Alan</div>${mhGlanceOf(lines)}${mhBlocks(style, second)}</div>${mhDock}${navbar()}</div>`;
+const mhBlocks = (style, second = false, theme = "cobalt") => `<div class="mh-pages${second ? " second" : ""}">${[mhApps, mhApps2].map((block) => `<div class="mh-apps">${block.map((a) => mhAppRow(a, style, theme)).join("")}</div>`).join("")}</div>`;
+const mhHome = (style = "square", cls = "", second = false, lines = mhLines, theme = "cobalt") => `<div class="screen mu mh ${cls}">${statusBar()}<div class="mh-face">${mhDate}<div class="mh-hi">Good afternoon, Alan</div>${mhGlanceOf(lines)}${mhBlocks(style, second, theme)}</div>${mhDock}${navbar()}</div>`;
 const mhWords = [["Messages", "6 new · Mãe, Ana, Bruno"], ["Today", "Book the flat · 14:00 · 3 of 7 done"], ["Music", "Águas de Março · Elis &amp; Tom"], ["Browser", ""], ["Photos", "2 new"], ["Files", ""], ["Runs", "12.4 km this week"], ["Store", ""], ["Workshop", ""]];
 const mhPoster = `<div class="screen mu mh">${statusBar()}<div class="mh-face">${mhDate}<div class="mh-poster">${mhWords.map(([word, state]) => `<div class="mh-word"><span>${word}</span>${state ? `<small>${state}</small>` : ""}</div>`).join("")}</div></div>${mhDock}${navbar()}</div>`;
 const mhTiles = `<div class="screen mu mh-tiles">${statusBar()}<div class="start">${startTiles()}</div>${dockRow}${navbar()}</div>`;
 const mhOpening = `<div class="screen mu mh opening">${statusBar({ time: "" })}<div class="mh-face">${mhDate}<div class="mu-clock mh-clockgo"><span>14</span><span>32</span></div><div class="mh-hi">Good afternoon, Alan</div>${mhGlance}${mhBlocks("square")}</div>${mhDock}<div class="mh-foot-go">${mustache(56)}</div>${navbar()}</div>`;
+
+// Themes and layouts: a screen drawn in a theme (its class on the screen's root), the Settings
+// pages as words in it, Metro's Start on the theme's ground, Settings › Look and the website.
+const themed = (theme, markup) => markup.replace('class="screen', `class="theme-${theme} themed screen`);
+const settingsList = () => `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Settings</div>${pivots(["system", "privacy"], 0)}</div><div style="padding-top:10px">${[["cobalt", "wifi", "network", "Home-5G · connected"], ["violet", "gridview", "look", "Mustache · Cobalt"], ["violet", "lock", "lock screen", "what it shows"], ["magenta", "volume", "sound", "speaker · 45%"], ["teal", "download", "updates", "20261122 ready · restart to install"], ["crimson", "settings", "about", "carlOS 20261121 · sealed"]].map(([c, i, t, sub]) => `<div class="setrow"><span class="k2" style="background:var(--${c})">${icon(i, 20)}</span><div><div style="font:300 20px/1.2 var(--font)">${t}</div><div class="caption">${sub}</div></div></div>`).join("")}</div>${navbar()}</div>`;
+const metroOnGround = () => `<div class="screen">${statusBar()}<div class="start">${startTiles()}</div>${dockRow}${navbar()}</div>`;
+const themeOrder = ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"];
+const swatches = (on) => `<div class="swatches">${themeOrder.map((id) => `<div class="swatch${id === on ? " on" : ""}"><span class="sw" style="background:${seeds[id].ground};color:${seeds[id].ink}">Aa</span>${seeds[id].name}</div>`).join("")}</div>`;
+const lookCard = (name, inner, on) => `<div class="look${on ? " on" : ""}"><div class="thumb">${inner}${on ? `<span class="check">${icon("check", 16)}</span>` : ""}</div>${name}</div>`;
+const layoutCards = (theme, on = "mustache") => `<div class="lookcards">${lookCard("Mustache", `<div class="scaled">${themed(theme, mhHome("square", "", false, mhLines, theme))}</div>`, on === "mustache")}${lookCard("Metro", `<div class="scaled">${themed(theme, metroOnGround())}</div>`, on === "metro")}${lookCard("Android", `<div class="soon">Coming</div>`, false)}</div>`;
+const seg = (choices, on) => `<div class="seg">${choices.map((c) => `<span${c === on ? ' class="on"' : ""}>${c}</span>`).join("")}</div>`;
+const settingsLook = (theme = "cobalt") => `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Settings</div><div class="title" style="font:300 34px/1.15 var(--font)">look</div></div><div class="eyebrow" style="margin:12px 16px 0">Layout</div>${layoutCards(theme)}<div class="eyebrow" style="margin:14px 16px 0">Theme</div>${swatches(theme)}<div class="eyebrow" style="margin:14px 16px 8px">Mustache</div><div class="optrow2"><div>Home</div>${seg(["Lines and apps", "Words"], "Lines and apps")}</div><div class="optrow2"><div>App marks</div>${seg(["Colours", "Glyphs", "Names"], "Colours")}</div><div class="optrow2"><div><div>Lock screen and home</div><div class="caption">Mustache's, or any other</div></div>${icon("chevron", 18)}</div>${navbar()}</div>`;
+const onboardingLook = (theme = "palette") => `<div class="screen">${statusBar()}<div style="padding:24px 16px 0"><div class="eyebrow">Step 3 of 4</div><div style="font:300 34px/1.15 var(--font);margin-top:6px">Your look</div><div class="caption" style="margin-top:6px">A layout and a theme; both change any time in Settings › Look.</div></div><div class="eyebrow" style="margin:18px 16px 0">Layout</div>${layoutCards(theme)}<div class="eyebrow" style="margin:16px 16px 0">Theme</div>${swatches(theme)}<div style="flex:1"></div><div style="display:flex;justify-content:flex-end;padding:0 16px 18px">${button("Next", { primary: true, touch: true })}</div>${navbar()}</div>`;
+const siteControls = `<div class="ctl"><span class="ey">Theme</span><div class="sws">${themeOrder.map((id) => `<span${id === "palette" ? ' class="on"' : ""} style="background:${seeds[id].ground};color:${seeds[id].ink}" title="${seeds[id].name}">Aa</span>`).join("")}</div><span class="ey" style="margin-top:6px">Layout</span><div class="segs"><span class="on">Mustache</span><span>Metro</span><span class="soon">Android · soon</span></div></div>`;
+const websiteBoard = `<div class="web"><div class="phonebox"><div class="frame"><div class="scaledphone"><div>${themed("palette", mhHome("square", "", false, mhLines, "palette"))}</div></div></div><div class="live"><i></i>Running in this tab · tap around</div>${siteControls}</div><div class="pitch"><div style="font:600 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#29221f">carlOS · experimental</div><div class="h1">Give your old Android <b>a second life.</b></div><div class="p">carlOS is a web-first mobile operating system, built on Linux. Pick a layout and a theme under the phone: it changes as it runs, in this tab.</div></div></div>`;
 
 export default (tokensCss) => {
   const B = (file, title, body, note, wall = false) => ({ file, title, w: W, h: H, note, html: k.board({ title, tokensCss, body, css, bodyClass: wall ? "wall" : "" }) });
@@ -779,6 +847,19 @@ export default (tokensCss) => {
         B("Workshop.dc.html", "Workshop: the apps you made", workshop, "Every app made here, with how many changes, when, and where it is (on Start, sent). Making shows what is being made now; Shared what was sent or put in the store. New app opens the field."),
         B("WorkshopApp.dc.html", "An app's page: its changes, who has it", workshopApp, "The app's colour fills the top, as the store's pages do. Its changes newest first, each with where it was asked; a tap on one goes back to it. Shared lists who has it. Open, Ask, Send and Store are its commands."),
         B("SendApp.dc.html", "Launch: send it to a person", sendAsk, "“send runs to ana” in the field: the plan says what she gets (an app she installs with a tap, no store, no account), what her phone will ask her, and that later changes are offered, never pushed. Send sends it in Messages."),
+      ] },
+      { title: "Themes and layouts", date: "Dec 3", note: "Two choices make the whole look, both in Settings › Look and both switchable as it runs. A theme is one system-wide set of colours: a ground, an ink, an accent, light or dark, and optionally the apps' tile colours; every role (bars, panes, surfaces, fields, the three text steps, the accent's companions) is derived from those few by mixing the ink into the ground, and the text dims only as far as 4.5:1 allows. The lock, the home, the bars, the keypad, the boot layer and every app's page take it. Presets: Cobalt (a phone's default), Palette (the website's teal, espresso and frosted red, with the tiles recoloured), Night, Day, Forest, Crimson, Graphite, Plum. A layout is a lock screen and a home that belong together: Mustache (its lock, its home), Metro (Glance and the tiles), Android later; a lock or a home can still be picked apart from the layout. Packages adapt, they no longer bring colours: a look may suggest a theme, never impose one. One contrast rule decides how an app's mark is drawn: a colour within 1.8:1 of the ground loses its square, its glyph drawn in the ink.", boards: [
+        B("ThemeMustachePalette.dc.html", "Mustache in Palette: the home", themed("palette", mhHome("square", "", false, mhLines, "palette")), "The website's colours as a theme: teal ground, espresso ink and accent. The apps' squares take the theme's app palette (Files frosted red, Music and Settings deep teal); the Browser and the Store, teal on teal, lose their squares by the contrast rule and show their glyphs in espresso."),
+        B("ThemeMustachePaletteLock.dc.html", "Mustache in Palette: the lock", themed("palette", muScreen()), "The same lock, no colour of its own: the clock and the lines in espresso on teal, the lock filled in the ink as the mustache reaches it."),
+        B("ThemeSettingsPalette.dc.html", "Settings in Palette", themed("palette", settingsList()), "Every app's page takes the theme's ground and accent: Settings on teal, its rows a shade darker, its words espresso; each page's own icon squares keep the app palette."),
+        B("ThemeMustacheDay.dc.html", "Mustache in Day: the home", themed("day", mhHome("square", "", false, mhLines, "day")), "A light theme: the hand-tuned Day roles, ink on pale grey; every square keeps its colour, since each stands clear of the ground."),
+        B("ThemeSettingsCobalt.dc.html", "Settings in Cobalt", themed("cobalt", settingsList()), "Cobalt reaches the apps too: the pages on cobalt, the rows a step lighter, cream words; the cream accent marks the one thing that matters on a page."),
+        B("ThemeMetroCobalt.dc.html", "Metro in Cobalt: the tiles on the theme's ground", themed("cobalt", metroOnGround()), "Metro is the tiles' layout: live tiles in the app palette, the doors and the dock a faint step of the ink over the ground instead of glass over a picture (Metro's background can still be a picture, its own setting)."),
+        B("ThemeMetroPalette.dc.html", "Metro in Palette", themed("palette", metroOnGround()), "The tiles recoloured by the theme's app palette, as the website's look did: teal, deep teal, frosted red and espresso on teal."),
+        B("ThemeMetroNight.dc.html", "Metro in Night", themed("night", metroOnGround()), "Night is the shell as it was: the tiles in their own colours on near black."),
+        B("SettingsLook.dc.html", "Settings › Look: the layout, the theme, the layout's own settings", themed("cobalt", settingsLook("cobalt")), "One page for the whole look. Layout: each layout as a preview of its home, the chosen one framed in the accent; Android listed as coming. Theme: the presets as swatches of their ground and ink. Then the chosen layout's own settings (Mustache: its home's layout and how it marks the apps; Metro: the tiles' style and the background picture), and a way into picking a lock or a home apart from the layout. Lock screen keeps what the lock may show."),
+        B("OnboardingLook.dc.html", "The first run: a layout and a theme", themed("palette", onboardingLook("palette")), "The onboarding's look step asks the same two things, with the same previews, so the first choice and the later one are the same screen."),
+        { file: "WebsiteControls.dc.html", title: "The website: the phone and its controls", w: 1100, h: 900, note: "trycarlos.dev keeps its teal and espresso, and its live phone opens in the Palette theme with the Mustache layout, so the phone is part of the page. Under it, two controls in the site's own language (square, espresso on teal, the eyebrows in capitals): Theme, the presets as swatches, and Layout, Mustache · Metro · Android (soon). They change the running phone as it runs, in the tab, without reloading it; nothing is saved.", html: k.board({ title: "The website: the phone and its controls", tokensCss, body: websiteBoard, css }) },
       ] },
       { title: "The mustache home", date: "Dec 3", note: "Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.", boards: [
         B("HomeMustache.dc.html", "The lock, opened: the lines as doors, the apps as words", mhHome("square"), "The date's eyebrow and the lines sit exactly where the lock had them; the clock has shrunk into the status bar's time and the greeting stands in its place at Headline. Every line is a door: Messages opens the hub, Next opens Tasks, Playing opens Music (its controls stay, as on the lock), Suggested opens the plan. Under them the first block of apps, each with a 24 px square in its colour and its white glyph, the icon rule, the one place colour appears; a live app says its state after its name. At the right edge the next block begins: a column of marks cut by the screen, the only hint that there is more. The dock is the four glyphs in the ink, no squares. Note the Browser's cobalt square on the cobalt ground: the mark vanishes and only the glyph is left, which argues for the glyph-in-ink variant."),
