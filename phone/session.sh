@@ -68,6 +68,10 @@ focus_follows_mouse no
 # app's window narrower than 500, so the shell gets 540 and zooms its page to the phone's 360
 # (shell/app/src/lib/size.js). Any other screen (a PC, a virtual machine) stays at its own size.
 output DSI-1 scale 2
+# The volume keys step the output (PipeWire's default sink, which Settings' slider sets too) by 5%,
+# up to 100%, on the lock screen as well.
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 exec "$session_start"
 # Chromium keeps its own password store (basic): with the graphical session up it could reach GNOME's
 # keyring, which asks to be unlocked, and cookies saved under the basic store would no longer read.
