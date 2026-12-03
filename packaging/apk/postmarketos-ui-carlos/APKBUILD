@@ -13,7 +13,7 @@
 # It also trusts carlOS's package repository (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=17
+pkgrel=18
 pkgdesc="carlOS, a Linux distribution for phones and PCs: what its images are built from (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
@@ -30,6 +30,9 @@ source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carl
 	org.freedesktop.ModemManager1.service"
 # feedbackd: the ringtone's vibration reaches the motor through its group.
 _pmb_groups="feedbackd"
+# Sample music for Music on a fresh phone: pmbootstrap installs it in images, and it can be removed
+# with apk del (a dependency would take carlOS with it).
+_pmb_recommends="carlos-sample-music"
 options="!check pmb:drm"
 
 package() {
