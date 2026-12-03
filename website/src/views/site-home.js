@@ -21,7 +21,7 @@ class SiteHome extends View {
             <dt>replaces</dt><dd>Android, on the phone you already own.</dd>
             <dt>apps</dt><dd>Any website or web app, made to feel native.</dd>
             <dt>security</dt><dd>Every app in Chromium's battle-tested sandbox.</dd>
-            <dt>looks</dt><dd>Live tiles, solid or glass, in your colours.</dd>
+            <dt>looks</dt><dd>Two layouts, eight themes: try them under the phone.</dd>
             <dt>next</dt><dd>Ask the phone for an app, and it makes one.</dd>
             <dt>status</dt><dd>Experimental. For advanced users, for now.</dd>
           </dl>

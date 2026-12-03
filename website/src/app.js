@@ -12,6 +12,7 @@ export default defineApp({
   stores: { main: { adapter: "memory" } },
   args: {
     os: { default: "https://os.trycarlos.dev/", description: "Where the live phone's OS is served: the carlOS app's build" },
-    phone: { choices: ["mustache", "palette"], default: "mustache", description: "The live phone's look: Mustache, the lock and the home in the splash's cobalt and cream, or the site's palette" },
+    theme: { choices: ["palette", "cobalt", "night", "day", "forest", "crimson", "graphite", "plum"], default: "palette", description: "The live phone's theme: its colours" },
+    layout: { choices: ["mustache", "metro"], default: "mustache", description: "The live phone's layout: Mustache (its lock and home) or Metro (the tiles)" },
   },
 });

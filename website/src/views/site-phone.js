@@ -1,24 +1,50 @@
 /**
  * @file The live phone: the carlOS app (its own build, at the `os` argument's address,
  * os.trycarlos.dev unless the query names another) in a flat frame, sized to the window's height,
- * opened on the demo backend, set up and in the look `phone` names. The prerendered page carries the
- * default address; once it runs, the frame follows the page's own arguments.
+ * opened on the demo backend, set up and in the theme and layout the page's arguments name. Under
+ * the frame are two controls that switch its look live: eight theme swatches and a segmented
+ * layout. A choice sets the view's own state and posts `{ carlos: "look", theme, layout }` to the
+ * iframe, which the running OS applies without a reload; the frame's src depends only on the
+ * arguments, so it is never reset by a choice and the phone keeps its state. The same message goes
+ * out on the frame's `load`, so a phone that reloaded on its own catches up.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
+import { signal } from "@lightstart/light/signals";
 import app from "../app.js";
 
-const ACCENT = "0abfbc";
+/** @typedef {{ id: string, name: string, ground: string, ink: string }} Theme */
+
+/** @type {Theme[]} */
+const THEMES = [
+  { id: "palette", name: "Palette", ground: "#0abfbc", ink: "#29221f" },
+  { id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8" },
+  { id: "night", name: "Night", ground: "#0c0e15", ink: "#eef0f4" },
+  { id: "day", name: "Day", ground: "#e6e8ee", ink: "#15171c" },
+  { id: "forest", name: "Forest", ground: "#1f5c45", ink: "#f3ead8" },
+  { id: "crimson", name: "Crimson", ground: "#9e1b32", ink: "#f3ead8" },
+  { id: "graphite", name: "Graphite", ground: "#3a3f47", ink: "#f3ead8" },
+  { id: "plum", name: "Plum", ground: "#5b2a6e", ink: "#f3ead8" },
+];
+
+const LAYOUTS = [
+  { id: "mustache", name: "Mustache" },
+  { id: "metro", name: "Metro" },
+];
 
 class SitePhone extends View {
   _scale = 0.64;
 
+  theme = signal(app.args.string("theme") ?? "palette");
+
+  layout = signal(app.args.string("layout") ?? "mustache");
+
   connected() {
     if (typeof window === "undefined") return;
     const fit = () => {
-      const room = window.innerWidth <= 900 ? Math.min(window.innerHeight * 0.9, 760) : window.innerHeight * 0.64;
+      const room = window.innerWidth <= 900 ? Math.min(window.innerHeight * 0.9, 760) : window.innerHeight * 0.56;
       this._scale = Math.max(0.45, Math.min(1, room / 844));
-      this.style.setProperty("--s", String(this._scale));
+      this.style.setProperty("--phone-scale", String(this._scale));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -33,15 +59,74 @@ class SitePhone extends View {
 
   source() {
     const base = app.args.string("os") ?? "https://os.trycarlos.dev/";
-    const look = app.args.string("phone") === "palette" ? "&theme=solid&look=palette" : "&theme=mustache";
-    return base + "?backend=demo&setup=skip&unlock=auto&accent=" + ACCENT + look;
+    const theme = app.args.string("theme") ?? "palette";
+    const layout = app.args.string("layout") ?? "mustache";
+    return base + "?backend=demo&setup=skip&unlock=auto&theme=" + theme + "&layout=" + layout;
+  }
+
+  /** @param {string} id */
+  chooseTheme(id) {
+    this.theme.value = id;
+    this.post();
+  }
+
+  /** @param {string} id */
+  chooseLayout(id) {
+    this.layout.value = id;
+    this.post();
+  }
+
+  post() {
+    const frame = this.querySelector("iframe");
+    if (frame === null || frame.contentWindow === null) return;
+    const base = app.args.string("os") ?? "https://os.trycarlos.dev/";
+    const targetOrigin = new URL(base).origin;
+    const theme = this.theme.value;
+    const layout = this.layout.value;
+    frame.contentWindow.postMessage({ carlos: "look", theme, layout }, targetOrigin);
   }
 
   render() {
+    const theme = this.theme.value;
+    const layout = this.layout.value;
     return html`
-      <div class="phone" id="phone">
-        <div class="screen"><iframe title="carlOS, running" src=${this.source()} loading="lazy"></iframe></div>
-        <div class="live"><i></i>Running in this tab · tap around</div>
+      <div class="panel">
+        <div class="phone" id="phone">
+          <div class="screen"><iframe title="carlOS, running" src=${this.source()} loading="lazy" @load=${() => this.post()}></iframe></div>
+          <div class="live"><i></i>Running in this tab · tap around</div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="eyebrow">Theme</div>
+            <div class="swatches">
+              ${THEMES.map(
+                (t) => html`
+                  <button
+                    class="swatch"
+                    style=${"background: " + t.ground + "; color: " + t.ink}
+                    aria-label=${t.name}
+                    aria-pressed=${theme === t.id ? "true" : "false"}
+                    @click=${() => this.chooseTheme(t.id)}
+                  >Aa</button>
+                `,
+              )}
+            </div>
+          </div>
+          <div class="control">
+            <div class="eyebrow">Layout</div>
+            <div class="segmented">
+              ${LAYOUTS.map(
+                (l) => html`
+                  <button
+                    aria-pressed=${layout === l.id ? "true" : "false"}
+                    @click=${() => this.chooseLayout(l.id)}
+                  >${l.name}</button>
+                `,
+              )}
+              <button aria-disabled="true" disabled>Android · soon</button>
+            </div>
+          </div>
+        </div>
       </div>
     `;
   }

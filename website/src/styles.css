@@ -34,12 +34,27 @@ svg, img { display: block; }
 
 /* The phone, flat: the screen at a real 390 x 844, scaled, in a square espresso frame with a hard
    shadow in the deep teal. */
-.phone { --s: .8; position: relative; padding: 6px; border: 1.5px solid var(--espresso); }
+.phone { --s: var(--phone-scale, .8); position: relative; padding: 6px; border: 1.5px solid var(--espresso); }
 .screen { width: calc(390px * var(--s)); height: calc(844px * var(--s)); overflow: hidden; background: #000; }
 .screen iframe { width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; display: block; }
 .live { position: absolute; left: 0; bottom: -30px; white-space: nowrap; font: 600 10.5px Montserrat; letter-spacing: .14em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
 .live i { width: 8px; height: 8px; background: var(--red); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
+
+/* The look controls under the phone: eight square theme swatches and a segmented layout, the same
+   width as the frame and clear of the live line above them. */
+.panel { display: flex; flex-direction: column; }
+.controls { margin-top: 48px; }
+.controls .eyebrow { color: var(--espresso); margin-bottom: 10px; }
+.controls .control + .control { margin-top: 18px; }
+.swatches { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.swatch { flex: 0 1 28px; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; font: 600 11px Montserrat; cursor: pointer; }
+.swatch[aria-pressed="true"] { outline: 2px solid var(--espresso); outline-offset: 2px; }
+.segmented { display: flex; border: 1.5px solid var(--espresso); }
+.segmented button { flex: 1; min-width: 0; padding: 9px 6px; border: 0; border-radius: 0; background: transparent; color: var(--espresso); font: 600 10.5px Montserrat; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.segmented button + button { border-left: 1.5px solid var(--espresso); }
+.segmented button[aria-pressed="true"] { background: var(--espresso); color: var(--teal); }
+.segmented button:disabled { color: rgba(41, 34, 31, .45); cursor: default; }
 
 .eyebrow { font: 600 11.5px Montserrat; letter-spacing: .16em; text-transform: uppercase; color: var(--deep); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
 .eyebrow b { display: inline-grid; place-items: center; width: 28px; height: 28px; background: var(--espresso); color: var(--pale); letter-spacing: 0; font-size: 13px; }
