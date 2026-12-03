@@ -146,6 +146,26 @@ follows this method with you.
   installed app, so the app keeps working offline and changes only when it is installed again.
 - Uninstalling removes the record, the adapter and the site's stored data.
 
+## Make a lock screen
+
+A lock screen is a package of kind `lockscreen`, made like a Light app (`apps/lock-mustache/` and
+`apps/lock-glance/` are the two carlOS ships). It draws the face and its gesture; carlOS owns
+locking. It asks through `window.carlos`, and only for the lock's methods: `lock.info` (its theme
+and font, what the person lets the lock show), `lock.lines` or `lock.glance` (what waits, already
+filtered), `lock.shown` once its first frame is drawn, `lock.unlock` (carlOS answers `"open"`, or
+`"pin"` and takes the PIN with its own keypad, the package's `mark` at the top), and `lock.opened`
+once its leaving animation is done; events `lock.pin`, `lock.wake`, `lock.theme`. If it never says
+`lock.shown` within 3 s, carlOS shows its own fallback lock.
+
+- `app.json` has `lock`: its colour presets (`themes`, each readable at 4.5:1), `defaultTheme`,
+  `mark` (an SVG in its bundle) and `preview` (a 195 × 422 picture for Settings).
+- One screen, no router, and relative asset paths, so the bundle works at the root of its origin
+  on carlOS and under `/locks/<id>/` in the shell's page in a tab; `build.sh` also copies it there.
+- `src/dev-carlos.js` is a stand-in carlOS for working on it alone: open the built bundle from any
+  static server.
+- Try it in the shell in a tab: `npx light serve` in `shell/app`, then
+  `?backend=demo&setup=skip&boot=fast&lock=<id>&lockColor=1f5c45&lockFont=sora`.
+
 ## On Phosh
 
 Before carlOS had its own interface, these folders made phone apps for postmarketOS's Phosh: the
