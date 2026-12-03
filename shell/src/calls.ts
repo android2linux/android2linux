@@ -38,33 +38,48 @@ export interface CallsOptions {
   emitLog?: (log: CallLogEntry[]) => void;
 }
 
-/** The ringtone: feedbackd's phone-incoming-call event, stopped when the call is taken or ends. */
+/**
+ * The ringtone: feedbackd's phone-incoming-call event, stopped when the call is taken or ends. fbcli
+ * ends the feedback when its input ends (its "press RETURN" stop), so its input stays open while it
+ * rings, and a line on it stops the ring before the process goes.
+ */
 const defaultRing = ((): ((on: boolean) => void) => {
   let child: ChildProcess | null = null;
   return (on: boolean): void => {
     if (on) {
       if (child !== null) return;
+      let started: ChildProcess;
       try {
-        child = spawn("fbcli", ["-E", "phone-incoming-call", "-t", "60"], { stdio: "ignore" });
+        started = spawn("fbcli", ["-E", "phone-incoming-call", "-t", "60"], { stdio: ["pipe", "ignore", "ignore"] });
       } catch {
-        child = null;
         return;
       }
-      child.on("exit", () => {
-        child = null;
+      child = started;
+      started.stdin?.on("error", () => {
+        // fbcli already ended (its 60 s, or feedbackd's answer).
       });
-      child.on("error", () => {
-        child = null;
-      });
+      const gone = (): void => {
+        if (child === started) child = null;
+      };
+      started.on("exit", gone);
+      started.on("error", gone);
       return;
     }
     if (child === null) return;
+    const ringing = child;
+    child = null;
     try {
-      child.kill("SIGTERM");
+      ringing.stdin?.end("\n");
     } catch {
       // Already gone.
     }
-    child = null;
+    setTimeout(() => {
+      try {
+        ringing.kill("SIGTERM");
+      } catch {
+        // Already gone.
+      }
+    }, 500);
   };
 })();
 
