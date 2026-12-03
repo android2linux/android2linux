@@ -5,6 +5,11 @@ import lock from "../controllers/lock.js";
 import { lockDate } from "../lib/lock.js";
 import { clockText } from "../lib/time.js";
 
+/** The shell's own lock has no leaving to wait for: with no PIN it opens at once. */
+const unlock = async () => {
+  if ((await lock.go()) === "open") lock.opened();
+};
+
 class LockFallback extends View {
   render() {
     const now = clock.now.value;
@@ -12,7 +17,7 @@ class LockFallback extends View {
       <div class="lock-fallback">
         <div class="lock-fallback-time">${clockText(now)}</div>
         <div class="lock-fallback-date">${lockDate(now)}</div>
-        <button type="button" class="lock-fallback-unlock" @click=${() => void lock.go()}>Unlock</button>
+        <button type="button" class="lock-fallback-unlock" @click=${() => void unlock()}>Unlock</button>
       </div>
     `;
   }
