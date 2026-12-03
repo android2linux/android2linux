@@ -54,11 +54,17 @@ class HomeFace extends View {
   mark(app, marks) {
     if (marks === "plain") return nothing;
     const mark = app.mark;
+    const letter = (mark.text.length > 0 ? mark.text : app.name.charAt(0)).slice(0, 2);
     const inner = mark.image.length > 0
-      ? html`<img src=${mark.image} alt="">`
+      ? html`<img src=${mark.image} alt="" @error=${(/** @type {Event} */ event) => {
+        const image = /** @type {HTMLImageElement} */ (event.currentTarget);
+        const fallback = document.createElement("b");
+        fallback.textContent = letter;
+        image.replaceWith(fallback);
+      }}>`
       : mark.glyph.length > 0
         ? html`<i style=${"-webkit-mask-image:url(\"" + mark.glyph + "\");mask-image:url(\"" + mark.glyph + "\")"}></i>`
-        : html`<b>${mark.text.slice(0, 2)}</b>`;
+        : html`<b>${letter}</b>`;
     if (marks === "glyph" || mark.on === "ink") return html`<span class="mh-glyph">${inner}</span>`;
     return html`<span class="mh-sq" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#ffffff")}>${inner}</span>`;
   }
