@@ -5,11 +5,12 @@
 # takes a system's look from a package named postmarketos-ui-NAME, so `pmbootstrap init` offers "carlos". The phone starts in
 # carlOS, with no login screen (carlos-autologin), on OpenRC, and enables the services a phone needs
 # (enable-services), with mobile data, a clock that is right from the start and UPower's suspend at a
-# critical battery. It also trusts carlOS's package repository
-# (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
+# critical battery, and keeps the ADSP alive over sleep (carlos-adsp-sleep, elogind's sleep hook, stops
+# its FastRPC daemons first: a suspend otherwise crashed it and took the sound card until a reboot).
+# It also trusts carlOS's package repository (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=14
+pkgrel=15
 pkgdesc="carlOS, a Linux distribution for phones and PCs: what its images are built from (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
@@ -21,7 +22,7 @@ license="MIT"
 depends="bluez bluez-openrc carlos carlos-autologin carlos-bootsplash chrony modemmanager pipewire-spa-bluez polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager upower"
 install="$pkgname.post-install $pkgname.pre-deinstall"
 triggers="$pkgname.trigger=/etc/init.d"
-source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd"
+source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd carlos-adsp-sleep"
 # feedbackd: the ringtone's vibration reaches the motor through its group.
 _pmb_groups="feedbackd"
 options="!check pmb:drm"
@@ -33,4 +34,5 @@ package() {
 	install -Dm755 "$srcdir"/50-carlos-chrony "$pkgdir"/usr/lib/NetworkManager/dispatcher.d/50-carlos-chrony
 	install -Dm755 "$srcdir"/carlos-clock.initd "$pkgdir"/etc/init.d/carlos-clock
 	install -Dm755 "$srcdir"/carlos-upower.initd "$pkgdir"/etc/init.d/carlos-upower
+	install -Dm755 "$srcdir"/carlos-adsp-sleep "$pkgdir"/usr/libexec/elogind/system-sleep/carlos-adsp-sleep
 }
