@@ -9,7 +9,13 @@ grep -q '^https://packages.trycarlos.dev/' /etc/apk/repositories 2>/dev/null ||
 # main file for this.
 conf=/etc/UPower/UPower.conf
 if [ -f "$conf" ]; then
-  sed -i -e 's/^CriticalPowerAction=.*/CriticalPowerAction=Suspend/' -e 's/^AllowRiskyCriticalPowerAction=.*/AllowRiskyCriticalPowerAction=true/' "$conf"
+  sed -i 's/^CriticalPowerAction=.*/CriticalPowerAction=Suspend/' "$conf"
+  # Suspend counts as risky; Alpine's file may not name the setting at all.
+  if grep -q '^AllowRiskyCriticalPowerAction=' "$conf"; then
+    sed -i 's/^AllowRiskyCriticalPowerAction=.*/AllowRiskyCriticalPowerAction=true/' "$conf"
+  else
+    sed -i '/^CriticalPowerAction=/i AllowRiskyCriticalPowerAction=true' "$conf"
+  fi
 fi
 # The services the phone needs (and the trigger, for those a later package adds).
 /usr/lib/carlos/enable-services
