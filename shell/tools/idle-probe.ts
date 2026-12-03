@@ -6,6 +6,7 @@
  * at the phone's 360x800 (pixel ratio 3, touch) into /tmp/flat-shots-phone instead. SHOT_OUT names
  * another folder (for runs side by side).
  */
+import "../test/desktop-isolation.ts";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

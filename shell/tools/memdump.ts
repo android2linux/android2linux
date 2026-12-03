@@ -4,6 +4,7 @@
  * Files implementation, then drives window.__shell over CDP and captures 1920x1200 screenshots.
  * Run from shell/: `node tools/shot.ts`.
  */
+import "../test/desktop-isolation.ts";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

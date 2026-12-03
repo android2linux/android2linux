@@ -11,6 +11,7 @@
  * switch to the new home as the glass theme comes on with its Now playing tile, then back),
  * `teaser` (video 1 in one take: design/video/phone-30s.md).
  */
+import "../test/desktop-isolation.ts";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -4,6 +4,7 @@
  * real Terminals relay pointed at it, opens Terminal, types a command and checks what the
  * terminal shows. Writes /tmp/terminal-shot.png. Run from shell/: `node tools/terminal-shot.ts`.
  */
+import "../test/desktop-isolation.ts";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, release, tmpdir, uptime } from "node:os";

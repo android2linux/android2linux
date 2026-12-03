@@ -3,6 +3,7 @@
  * it opens the page, sets a PIN, makes a recovery key and opens Powerwash's question, with a
  * screenshot after each in /tmp/security-shots. Run from shell/: `node tools/security-shot.ts`.
  */
+import "../test/desktop-isolation.ts";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, release, tmpdir, uptime } from "node:os";
