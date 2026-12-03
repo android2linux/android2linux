@@ -59,7 +59,7 @@ class LockLook extends Controller {
   }
 
   /**
-   * @param {Partial<Pick<Setting, "lockLook" | "lockTheme" | "lockFont" | "lockMessages" | "lockTask" | "lockWeather" | "lockMusic">>} changes
+   * @param {Partial<Pick<Setting, "lockLook" | "lockTheme" | "lockFont" | "lockMessages" | "lockTask" | "lockWeather" | "lockMusic" | "homeLook" | "homeTheme" | "homeOptions">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {

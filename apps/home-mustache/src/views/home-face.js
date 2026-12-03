@@ -1,0 +1,154 @@
+/**
+ * @file The Mustache home (design/mobile, "The mustache home"): the lock opened. The date's eyebrow
+ * and the greeting where the lock's clock was; in the Lines layout, the lock's lines, each a door,
+ * and under them the apps as words in blocks of ten, the next block's first column showing at the
+ * screen's edge, swiped in and back; in the Words layout, every line and app a big light word, in
+ * pages. The dock's four glyphs at the foot. Every colour comes from the theme carlOS gives.
+ */
+import View from "@lightstart/light";
+import { html, key, nothing, svg } from "@lightstart/light/html";
+import home from "../controllers/home.js";
+import { BLOCK, SELAWIK, WORDS, blocksOf, dateText, fontFace, greeting, lineApp, lineWord, songAt, timeLeft } from "../lib/look.js";
+
+/** @import { HomeApp, Line, Music } from "../controllers/home.js" */
+
+const PREVIOUS = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M18 6L9 12l9 6z" fill="currentColor"></path><path d="M6 6v12"></path>`}</svg>`;
+const NEXT = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M6 6l9 6-9 6z" fill="currentColor"></path><path d="M18 6v12"></path>`}</svg>`;
+const PAUSE = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>`}</svg>`;
+const PLAY = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<path d="M7 5l12 7-12 7z"></path>`}</svg>`;
+
+class HomeFace extends View {
+  _shownOnce = false;
+
+  updated() {
+    const theme = home.theme.value;
+    const insets = home.insets.value;
+    const root = document.documentElement;
+    root.style.setProperty("--ground", theme.ground);
+    root.style.setProperty("--ink", theme.ink);
+    root.style.setProperty("--ink-dim", theme.inkDim);
+    root.style.setProperty("--font", theme.font);
+    root.style.setProperty("--top", String(insets.top) + "px");
+    root.style.setProperty("--bottom", String(insets.bottom) + "px");
+    let style = document.getElementById("mh-font");
+    if (style === null) {
+      style = document.createElement("style");
+      style.id = "mh-font";
+      document.head.append(style);
+    }
+    const rule = SELAWIK + "\n" + fontFace(theme.font, theme.fontUrl);
+    if (style.textContent !== rule) style.textContent = rule;
+    if (home.ready.value && !this._shownOnce) {
+      this._shownOnce = true;
+      requestAnimationFrame(() => home.shown());
+    }
+  }
+
+  /**
+   * An app's mark, as the home's setting says: its colour with its glyph, its glyph in the ink, or nothing.
+   * @param {HomeApp} app
+   * @param {string} marks
+   */
+  mark(app, marks) {
+    if (marks === "plain") return nothing;
+    const mark = app.mark;
+    const inner = mark.image.length > 0
+      ? html`<img src=${mark.image} alt="">`
+      : mark.glyph.length > 0
+        ? html`<i style=${"-webkit-mask-image:url(\"" + mark.glyph + "\");mask-image:url(\"" + mark.glyph + "\")"}></i>`
+        : html`<b>${mark.text.slice(0, 2)}</b>`;
+    if (marks === "glyph") return html`<span class="mh-glyph">${inner}</span>`;
+    return html`<span class="mh-sq" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#ffffff")}>${inner}</span>`;
+  }
+
+  /** @param {HomeApp} app @param {string} marks */
+  app(app, marks) {
+    return html`<button type="button" class="mh-app" @click=${() => home.open(app.id)}>
+      ${this.mark(app, marks)}<span class="mh-name">${app.name}${app.live.length > 0 ? html` <small>· ${app.live}</small>` : nothing}</span>
+    </button>`;
+  }
+
+  /** @param {Music} music @param {Date} now */
+  music(music, now) {
+    const at = songAt(music, now.getTime());
+    const share = music.duration > 0 ? Math.min(100, (at / music.duration) * 100) : 0;
+    return html`
+      <dt>${music.playing ? "Playing" : "Paused"}</dt>
+      <dd class="mh-music">
+        <button type="button" class="mh-line" @click=${() => home.open("music")}>${music.title}${music.artist.length > 0 ? html` <small>· ${music.artist}</small>` : nothing}</button>
+        ${music.duration > 0 ? html`<div class="mh-progress"><span class="line"><i style=${"width:" + share.toFixed(1) + "%"}></i></span><span>${timeLeft(at, music.duration)}</span></div>` : nothing}
+        <div class="mh-controls">
+          <button type="button" aria-label="Previous" @click=${() => void home.control("previous")}>${PREVIOUS}</button>
+          <button type="button" class="pp" aria-label=${music.playing ? "Pause" : "Play"} @click=${() => void home.control("toggle")}>${music.playing ? PAUSE : PLAY}</button>
+          <button type="button" aria-label="Next" @click=${() => void home.control("next")}>${NEXT}</button>
+        </div>
+      </dd>`;
+  }
+
+  /** @param {Line[]} lines @param {Music | null} music @param {Date} now */
+  glance(lines, music, now) {
+    const shown = music === null ? lines : lines.filter((line) => line.kind !== "playing");
+    return html`<dl class="mh-glance">
+      ${shown.map((line) => {
+        const app = lineApp(line.kind);
+        const words = html`${line.text}${line.detail.length > 0 ? html` <small>· ${line.detail}</small>` : nothing}`;
+        return html`<dt>${line.label}</dt><dd>${app.length > 0 ? html`<button type="button" class="mh-line" @click=${() => home.open(app)}>${words}</button>` : html`<span class="mh-line">${words}</span>`}</dd>`;
+      })}
+      ${music === null ? nothing : this.music(music, now)}
+    </dl>`;
+  }
+
+  /** @param {HomeApp[][]} blocks @param {string} marks */
+  blocks(blocks, marks) {
+    return html`<div class="mh-pages" aria-label="Apps">
+      ${blocks.map((block, index) => key(index, html`<div class="mh-block">${block.map((app) => this.app(app, marks))}</div>`))}
+    </div>`;
+  }
+
+  /** @param {Line[]} lines @param {HomeApp[]} pinned @param {HomeApp[]} others */
+  words(lines, pinned, others) {
+    const items = [
+      ...lines.map(lineWord).filter((item) => item.app.length > 0),
+      ...pinned.map((app) => ({ word: app.name, caption: app.live, app: app.id })),
+    ];
+    const rest = others.map((app) => ({ word: app.name, caption: app.live, app: app.id }));
+    return html`<div class="mh-pages words" aria-label="Apps">
+      ${blocksOf(items, rest, WORDS).map((page, index) => key(index, html`<div class="mh-block">
+        ${page.map((item) => html`<button type="button" class="mh-word" @click=${() => home.open(item.app)}><span>${item.word}</span>${item.caption.length > 0 ? html`<small>${item.caption}</small>` : nothing}</button>`)}
+      </div>`))}
+    </div>`;
+  }
+
+  /** @param {HomeApp[]} dock */
+  dock(dock) {
+    return html`<div class="mh-dock">
+      ${dock.map((app) => html`<button type="button" aria-label=${app.live.length > 0 ? app.name + ", " + app.live : app.name} @click=${() => home.open(app.id)}>
+        ${app.mark.glyph.length > 0 ? html`<i style=${"-webkit-mask-image:url(\"" + app.mark.glyph + "\");mask-image:url(\"" + app.mark.glyph + "\")"}></i>` : html`<b>${app.mark.text}</b>`}
+        ${app.live.length > 0 ? html`<span>${app.live.split(" ")[0]}</span>` : nothing}
+      </button>`)}
+    </div>`;
+  }
+
+  render() {
+    const now = home.now.value;
+    const options = home.options.value;
+    const layout = options.layout === "words" ? "words" : "lines";
+    const marks = options.marks === "glyph" || options.marks === "plain" ? options.marks : "square";
+    const apps = home.apps.value;
+    const lines = home.lines.value;
+    return html`
+      <div class=${"mh " + layout + (home.ready.value ? " ready" : "")}>
+        <div class="mh-face">
+          <div class="mh-date">${dateText(now)}</div>
+          <div class="mh-hi">${greeting(now, home.name.value)}</div>
+          ${layout === "words"
+            ? this.words(lines, apps.pinned, apps.others)
+            : html`${this.glance(lines, home.music.value, now)}${this.blocks(blocksOf(apps.pinned, apps.others, BLOCK), marks)}`}
+        </div>
+        ${this.dock(apps.dock)}
+      </div>
+    `;
+  }
+}
+
+View.register("home-face", HomeFace);

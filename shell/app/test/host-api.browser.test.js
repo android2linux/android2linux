@@ -41,6 +41,7 @@ const lightApp = {
   uses: ["system:battery", "notifications"],
   version: "1.0.0",
   lock: null,
+  home: null,
   source: /** @type {const} */ ("catalogue"),
   tested: [],
 };

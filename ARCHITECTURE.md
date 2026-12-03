@@ -97,8 +97,8 @@ content never reaches it: only the page's own context at the page's origin may c
   shell's fonts, icons and wallpapers under `/.carlos/`, same-origin.
 - **System packages**: bundles shipped with carlOS in `--system-apps` (beside the page's folder),
   in the installed layout, served like installed ones and never uninstalled; the built-in lock
-  screens are these (`phone/build.sh` lays out the page's `locks/` as `share/carlos-shell/apps/`).
-  `lockLooks()` lists the lockscreen packages.
+  screens and homes are these (`phone/build.sh` lays out the page's `locks/` and `homes/` as
+  `share/carlos-shell/apps/`). `lockLooks()` and `homeLooks()` list the lockscreen and home packages.
 - **Music** reads `~/Music` and a read-only system folder (`--music-system`, default
   `/usr/share/carlos/music`, where `carlos-sample-music` installs), one album per folder with
   its cover beside; the person's albums come first, and every stream is held inside the folder its
@@ -140,7 +140,14 @@ os.trycarlos.dev serves) and in the tests.
   it (on the look's ground) until the lock look has drawn its first frame or the fallback shows.
   The shell answers a look's `lock.shown` once that layer is gone, so Mustache, which starts on the
   splash's picture, glides the mustache to its foot only when it can be seen.
-- **Start** is data (`src/lib/home.js`): tiles by kind and size, with places the apps pinned to
+- **The home.** On a phone, Start shows the chosen home package (`carlos-home-frame`, in a controlled
+  frame on carlOS, an iframe from `/homes/<id>/` in a tab, like the lock), under the status and
+  navigation bars, which stay the shell's; a home that has not called `home.shown` within 4 s gives
+  way to the shell's own home, the tiles. Mustache's home is the default where it is installed.
+  Settings › Home (`carlos-settings-home`) chooses the home (or Tiles), its preset (by default the
+  lock's, so a Mustache home follows a Mustache lock) and its own settings, which the package
+  declares; with Tiles, their style (Solid, Glass, Tinted, Dark glass, Mustache).
+- **The tiles** are data (`src/lib/home.js`): tiles by kind and size, with places the apps pinned to
   Start fill in order.
 - **Controlled frames** (`src/lib/frame.js`, shared by the Browser and installed apps): permission
   requests denied, new windows opened in the Browser. The backend pauses every controlled frame as
@@ -159,6 +166,7 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 | `pwa` | A site with a web manifest | the catalogue, or Add a site |
 | `light` | A Light app as a bundle of files, on an origin of its own | the catalogue (Notes, `apps/notes/`) |
 | `lockscreen` | A lock screen's look, a bundle like a Light app, with its colour presets (`lock` in its record) | built into carlOS (`--system-apps`): Mustache (`apps/lock-mustache`) and Glance (`apps/lock-glance`) |
+| `home` | A home, a bundle like a Light app, with its colour presets and its own settings (`home` in its record: options with their choices, such as a layout) | built into carlOS (`--system-apps`): Mustache (`apps/home-mustache`) |
 
 - **The catalogue** is `apps/<id>/app.json`, gathered by `apps/catalogue.py` into
   `apps/catalogue.json`. The backend fetches it from GitHub's `main` and keeps it for an hour;
@@ -199,9 +207,18 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   digit, and `lock.opened` finishes only an opening the shell granted. The chosen look, its preset,
   font and privacy are the `setting` row's `lock*` fields (the `lock-look` controller), and the
   address bar's `lock`, `lockColor`, `lockInk` and `lockFont` override them without saving.
-- **A lock screen package** is built like Notes, with no router (one screen) and relative asset
-  paths, so its bundle works at the root of its own origin on carlOS and under `/locks/<id>/` in a
-  tab; its build also copies it there into the page. It waits for `window.carlos` (a tab injects it
+- **The home API.** A `home` package may call only `app.info` and `home.*`, and no other kind may
+  call `home.*`: `home.info` (its theme with the lock's font, its settings as chosen, the heights
+  the bars take, the person's name; pushed again when any changes), `home.lines` (the lock's lines,
+  unfiltered: a home is behind the lock), `home.apps` (its first block: the shell's set order, then
+  the apps on Start; every other app by name; the dock's four; each with its mark as a URL and what
+  it has to say, `src/lib/home-apps.js`), `home.music` with its controls, `home.open(id)`,
+  `home.search` and `home.shown`. The chosen home, its preset and settings are the `setting` row's
+  `home*` fields (the `home-look` controller); `home`, `homeColor`, `homeInk` and `homeOptions`
+  (`layout:words,marks:glyph`) in the address bar override them without saving.
+- **A lock screen or home package** is built like Notes, with no router (one screen) and relative
+  asset paths, so its bundle works at the root of its own origin on carlOS and under `/locks/<id>/`
+  or `/homes/<id>/` in a tab; its build also copies it there into the page. It waits for `window.carlos` (a tab injects it
   on load) and has a stand-in for working on it alone (`src/dev-carlos.js`).
 - **The Store** (`carlos-app-store` and its parts, the `store` controller) follows its boards:
   discover, categories, installed, an app's page, the install sheet. Search finds catalogue apps.
@@ -211,8 +228,10 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **Lock screens, by finger on the phone**: Mustache's slide, the PIN and the music block
-   checked on the device; the Store leaves lock screens out (they are chosen in Settings).
+1. **Lock screens and homes, by finger on the phone**: Mustache's slide, the PIN, the music block
+   and the home's blocks checked on the device; the unlock as one movement when the lock and the
+   home are both Mustache (design/mobile HomeMustacheOpen); the tiles as a home package too; the
+   Store leaves lock screens and homes out (they are chosen in Settings).
 2. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
    pictures, location; per-request prompts for what was not granted at install.
 3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed

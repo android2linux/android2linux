@@ -83,3 +83,37 @@
   background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--wallpaper) var(--wp-pos, center) / var(--wp-size, cover) no-repeat;
   color: #fff;
 }
+
+/* Mustache: Start's tiles in the home's preset (design/mobile HomeMustacheTiles): its ground behind
+   them, every tile in its ink at a sixth, the doors and the dock at a twelfth, the words and glyphs
+   in the ink, no shadow; the person's photo and an album cover keep their pictures (content). */
+:root[data-size="compact"][data-theme="mustache"] #wallpaper {
+  background: var(--mustache-ground, #2457c5);
+}
+:root[data-size="compact"][data-theme="mustache"] .menu {
+  color: var(--mustache-ink, #f3ead8);
+}
+:root[data-size="compact"][data-theme="mustache"] .menu :is(.tile, .today-strip):not([data-role="content"]) {
+  --tile: color-mix(in srgb, var(--mustache-ink, #f3ead8) 16%, transparent) !important;
+  --mark: var(--mustache-ink, #f3ead8) !important;
+  color: var(--mustache-ink, #f3ead8) !important;
+  text-shadow: none !important;
+}
+:root[data-size="compact"][data-theme="mustache"] .menu .tile[data-role="door"],
+:root[data-size="compact"][data-theme="mustache"] .menu .dock4 .sq {
+  --tile: color-mix(in srgb, var(--mustache-ink, #f3ead8) 8%, transparent) !important;
+  --mark: var(--mustache-ink, #f3ead8) !important;
+  background: color-mix(in srgb, var(--mustache-ink, #f3ead8) 8%, transparent);
+  color: var(--mustache-ink, #f3ead8);
+}
+:root[data-size="compact"][data-theme="mustache"] .menu :is(.tile, .today-strip, .dock4 .sq):not([data-role="content"]) :is(svg, .glyph, lc-icon) {
+  color: var(--mustache-ink, #f3ead8) !important;
+}
+/* The hub and Today paint their own colours (teal, crimson): Mustache turns them to the ink too, and
+   the small squares and bars inside them as well. */
+:root[data-size="compact"][data-theme="mustache"] .menu :is(.tile.hub, .tile.hub .face, .today-strip) {
+  background: color-mix(in srgb, var(--mustache-ink, #f3ead8) 16%, transparent) !important;
+}
+:root[data-size="compact"][data-theme="mustache"] .menu :is(.today-strip, .tile.hub) :is(.proj, .appct, .hub-app, .sq, .add, .bar) {
+  background: color-mix(in srgb, var(--mustache-ink, #f3ead8) 14%, transparent) !important;
+}

@@ -27,6 +27,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -56,6 +57,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -85,6 +87,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -116,6 +119,7 @@
       ],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -145,6 +149,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -174,6 +179,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -203,6 +209,125 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "home-mustache",
+      "kind": "home",
+      "name": "Mustache",
+      "description": "The lock opened: what waits in a few lines, and the apps as words in blocks you swipe, on the lock's cobalt and cream.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#2457c5",
+      "categories": [
+        "Homes"
+      ],
+      "layouts": [
+        "phone"
+      ],
+      "entry": "bundle/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "1.0.0",
+      "lock": null,
+      "home": {
+        "themes": [
+          {
+            "id": "cobalt",
+            "name": "Cobalt",
+            "ground": "#2457c5",
+            "ink": "#f3ead8",
+            "inkDim": "#dedbd6",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "night",
+            "name": "Night",
+            "ground": "#14161c",
+            "ink": "#f3ead8",
+            "inkDim": "#ddd5c5",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "forest",
+            "name": "Forest",
+            "ground": "#1f5c45",
+            "ink": "#f3ead8",
+            "inkDim": "#dedcc9",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "crimson",
+            "name": "Crimson",
+            "ground": "#9e1b32",
+            "ink": "#f3ead8",
+            "inkDim": "#ead5c7",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "graphite",
+            "name": "Graphite",
+            "ground": "#3a3f47",
+            "ink": "#f3ead8",
+            "inkDim": "#e1d9ca",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "plum",
+            "name": "Plum",
+            "ground": "#5b2a6e",
+            "ink": "#f3ead8",
+            "inkDim": "#e4d7cd",
+            "accent": "#f3ead8"
+          }
+        ],
+        "defaultTheme": "cobalt",
+        "options": [
+          {
+            "id": "layout",
+            "name": "Layout",
+            "choices": [
+              {
+                "id": "lines",
+                "name": "Lines and apps"
+              },
+              {
+                "id": "words",
+                "name": "Words"
+              }
+            ],
+            "default": "lines"
+          },
+          {
+            "id": "marks",
+            "name": "App marks",
+            "choices": [
+              {
+                "id": "square",
+                "name": "Colours"
+              },
+              {
+                "id": "glyph",
+                "name": "Glyphs"
+              },
+              {
+                "id": "plain",
+                "name": "Names"
+              }
+            ],
+            "default": "square"
+          }
+        ],
+        "preview": "preview.png"
+      },
       "source": "catalogue",
       "tested": []
     },
@@ -234,6 +359,7 @@
       ],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -264,6 +390,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": [
         {
@@ -299,6 +426,7 @@
       "uses": [],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -342,6 +470,7 @@
         "mark": "mark.svg",
         "preview": "preview.png"
       },
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -425,6 +554,7 @@
         "mark": "mark.svg",
         "preview": "preview.png"
       },
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -458,6 +588,7 @@
       "uses": [],
       "version": "1.0.0",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -489,6 +620,7 @@
       ],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -520,6 +652,7 @@
       ],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     },
@@ -556,6 +689,7 @@
       ],
       "version": "2026.11.21",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": [
         {
@@ -593,6 +727,7 @@
       ],
       "version": "",
       "lock": null,
+      "home": null,
       "source": "catalogue",
       "tested": []
     }

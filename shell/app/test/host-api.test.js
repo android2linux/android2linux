@@ -152,6 +152,27 @@ describe("the host API's methods and capabilities", () => {
     assert.equal(refusal(mustache, "steal"), "carlos does not offer steal");
   });
 
+  it("keeps the home's methods for a home, and a home out of everything else", () => {
+    const home = { name: "Mustache", granted: [], kind: "home" };
+    const notes = { name: "Notes", granted: ["notifications"], kind: "light" };
+    const lock = { name: "Glance", granted: [], kind: "lockscreen" };
+    assert.equal(refusal(home, "home.apps"), null);
+    assert.equal(refusal(home, "home.open"), null);
+    assert.equal(refusal(home, "app.info"), null);
+    assert.equal(refusal(home, "lock.lines"), "Mustache may only use the home's methods");
+    assert.equal(refusal(home, "notify"), "Mustache may only use the home's methods");
+    assert.equal(refusal(notes, "home.apps"), "Notes is not a home");
+    assert.equal(refusal(lock, "home.lines"), "Glance may only use the lock screen's methods");
+  });
+
+  it("lets home.open take one app id and nothing else", () => {
+    assert.equal(argumentError("home.open", ["music"]), null);
+    assert.equal(argumentError("home.open", []), "home.open takes an app's id");
+    assert.equal(argumentError("home.open", ["../x"]), "home.open takes an app's id");
+    assert.equal(argumentError("home.open", ["music", "files"]), "home.open takes an app's id");
+    assert.equal(argumentError("home.apps", []), null);
+  });
+
   it("checks notify's one object, its title and its body", () => {
     assert.deepEqual(readNotify([{ title: " Hello ", body: "World" }]), { value: { title: "Hello", body: "World" } });
     assert.deepEqual(readNotify([{ title: "Hello" }]), { value: { title: "Hello", body: "" } });

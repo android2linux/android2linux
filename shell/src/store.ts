@@ -21,6 +21,9 @@ import type {
   Catalogue,
   CatalogueDefault,
   Installed,
+  HomeChoice,
+  HomeLook,
+  HomeOption,
   LockLook,
   LockTheme,
 } from "../contract.ts";
@@ -36,7 +39,7 @@ const FILE_COUNT_LIMIT = 500;
 const ID = /^[a-z0-9-]{1,40}$/;
 const LOCK_ID = /^[a-z0-9-]{1,40}$/;
 const COLOR = /^#[0-9a-f]{6}$/;
-const KINDS = new Set(["shell", "site", "pwa", "light", "lockscreen"]);
+const KINDS = new Set(["shell", "site", "pwa", "light", "lockscreen", "home"]);
 const SOURCES = new Set(["shell", "catalogue", "site", "made"]);
 const USE = /^[a-z]+(:[a-z*-]+)?$/;
 
@@ -271,6 +274,64 @@ const lockOf = (value: unknown, kind: App["kind"]): LockLook | null => {
   };
 };
 
+const choiceOf = (value: unknown): HomeChoice | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const id = textOf(item["id"]);
+  const name = textOf(item["name"]).trim();
+  if (!LOCK_ID.test(id) || name.length === 0 || name.length > 40) return null;
+  return { id, name };
+};
+
+/** One of a home's settings; a bad choice is left out, fewer than two refuse the option, a bad default names the first. */
+const homeOptionOf = (value: unknown): HomeOption | null => {
+  const item = recordOf(value);
+  if (item === null) return null;
+  const id = textOf(item["id"]);
+  const name = textOf(item["name"]).trim();
+  if (!LOCK_ID.test(id) || name.length === 0 || name.length > 40) return null;
+  const choices: HomeChoice[] = [];
+  for (const entry of Array.isArray(item["choices"]) ? item["choices"] : []) {
+    const choice = choiceOf(entry);
+    if (choice !== null && !choices.some((known) => known.id === choice.id)) choices.push(choice);
+    if (choices.length === 8) break;
+  }
+  if (choices.length < 2) return null;
+  const chosen = textOf(item["default"]);
+  return { id, name, choices, default: choices.some((choice) => choice.id === chosen) ? chosen : choices[0]!.id };
+};
+
+/** A home record's look: the same presets as a lock screen's, its own settings (bad ones left out, at most 8), a bad default theme names the first. */
+const homeOf = (value: unknown, kind: App["kind"]): HomeLook | null => {
+  if (kind !== "home") return null;
+  const item = recordOf(value);
+  if (item === null) return null;
+  const themes: LockTheme[] = [];
+  const raw = Array.isArray(item["themes"]) ? item["themes"] : [];
+  for (const entry of raw) {
+    const theme = lockThemeOf(entry);
+    if (theme !== null) themes.push(theme);
+    if (themes.length === 20) break;
+  }
+  if (themes.length === 0) return null;
+  const defaultTheme = textOf(item["defaultTheme"]);
+  const options: HomeOption[] = [];
+  for (const entry of Array.isArray(item["options"]) ? item["options"] : []) {
+    const option = homeOptionOf(entry);
+    if (option !== null && !options.some((known) => known.id === option.id)) options.push(option);
+    if (options.length === 8) break;
+  }
+  return {
+    themes,
+    defaultTheme: themes.some((theme) => theme.id === defaultTheme) ? defaultTheme : themes[0]!.id,
+    options,
+    preview: relativeOf(item["preview"]) ?? "",
+  };
+};
+
+/** Whether a kind is a bundle served on its own origin: a Light app, a lock screen, a home. */
+const bundled = (kind: App["kind"]): boolean => kind === "light" || kind === "lockscreen" || kind === "home";
+
 const defaultsOf = (value: unknown): CatalogueDefault[] => {
   const list: CatalogueDefault[] = [];
   if (!Array.isArray(value)) return list;
@@ -321,7 +382,7 @@ const entryOf = (kind: App["kind"], value: unknown): string | null => {
   const text = textOf(value);
   if (kind === "shell") return text.length === 0 ? "" : null;
   if (kind === "site" || kind === "pwa") return isHttps(text) ? text : null;
-  if (kind === "light" || kind === "lockscreen") {
+  if (bundled(kind)) {
     if (isHttps(text)) return null;
     const path = relativeOf(value);
     return path !== null && path.length > 0 ? path : null;
@@ -345,8 +406,10 @@ const appOf = (value: unknown): App | null => {
   if (entry === null) return null;
   const lock = lockOf(item["lock"], kind as App["kind"]);
   if (kind === "lockscreen" && lock === null) return null;
+  const home = homeOf(item["home"], kind as App["kind"]);
+  if (kind === "home" && home === null) return null;
   const version = textOf(item["version"]).slice(0, 40);
-  if (kind === "lockscreen" && version.length === 0) return null;
+  if ((kind === "lockscreen" || kind === "home") && version.length === 0) return null;
   return {
     id,
     kind: kind as App["kind"],
@@ -362,6 +425,7 @@ const appOf = (value: unknown): App | null => {
     uses: usesOf(item["uses"]),
     version,
     lock,
+    home,
     source: sourceOf(item["source"]),
     tested: testedOf(item["tested"]),
   };
@@ -397,6 +461,16 @@ const copyLock = (lock: LockLook | null): LockLook | null =>
         preview: lock.preview,
       };
 
+const copyHome = (home: HomeLook | null): HomeLook | null =>
+  home === null
+    ? null
+    : {
+        themes: home.themes.map((theme) => ({ ...theme })),
+        defaultTheme: home.defaultTheme,
+        options: home.options.map((option) => ({ ...option, choices: option.choices.map((choice) => ({ ...choice })) })),
+        preview: home.preview,
+      };
+
 const copyApp = (app: App): App => ({
   ...app,
   icon: { ...app.icon },
@@ -406,6 +480,7 @@ const copyApp = (app: App): App => ({
   adapter: app.adapter === null ? null : { ...app.adapter },
   uses: [...app.uses],
   lock: copyLock(app.lock),
+  home: copyHome(app.home),
   tested: app.tested.map((entry) => ({ ...entry })),
 });
 
@@ -427,6 +502,7 @@ const copyApps = (apps: Installed[]): Installed[] =>
     adapter: app.adapter === null ? null : { ...app.adapter },
     uses: [...app.uses],
     lock: copyLock(app.lock),
+    home: copyHome(app.home),
     tested: app.tested.map((entry) => ({ ...entry })),
     granted: [...app.granted],
   }));
@@ -680,7 +756,7 @@ export class Store {
       if (raw === null) continue;
       raw["source"] = "shell";
       const app = appOf(raw);
-      if (app === null || (app.kind !== "light" && app.kind !== "lockscreen")) continue;
+      if (app === null || !bundled(app.kind)) continue;
       apps.push(app);
     }
     return apps;
@@ -930,7 +1006,7 @@ export class Store {
     const app = appOf(input);
     if (app === null || app.kind === "shell") return this.list();
     if (this.systemApp(app.id) !== undefined) return this.list();
-    if (app.kind === "light" || app.kind === "lockscreen") {
+    if (bundled(app.kind)) {
       if (app.source !== "catalogue" || bundlePathOf(app.version) === null) return this.list();
       await this.installLight(app);
     }
@@ -996,10 +1072,10 @@ export class Store {
     }
   }
 
-  /** Whether an installed or system app of kind "light" or "lockscreen" has a current version on disk. */
+  /** Whether an installed or system bundle (a Light app, a lock screen, a home) has a current version on disk. */
   isLightApp(id: string): boolean {
     const app = this.apps.find((entry) => entry.id === id);
-    if (app !== undefined && (app.kind === "light" || app.kind === "lockscreen")) {
+    if (app !== undefined && bundled(app.kind)) {
       return this.hasCurrent(join(this.dir, "apps", id));
     }
     return this.systemApp(id) !== undefined && this.hasCurrent(join(this.systemDir, id));
@@ -1013,15 +1089,19 @@ export class Store {
 
   /** Every lockscreen package this machine has: the system's first, then the person's, each once. */
   lockLooks(): App[] {
+    return this.looksOf("lockscreen");
+  }
+
+  /** Every home package this machine has: the system's first, then the person's, each once. */
+  homeLooks(): App[] {
+    return this.looksOf("home");
+  }
+
+  private looksOf(kind: "lockscreen" | "home"): App[] {
     const looks: App[] = [];
     const seen = new Set<string>();
-    for (const app of this.systemApps) {
-      if (app.kind !== "lockscreen" || seen.has(app.id)) continue;
-      seen.add(app.id);
-      looks.push(copyApp(app));
-    }
-    for (const app of this.apps) {
-      if (app.kind !== "lockscreen" || seen.has(app.id)) continue;
+    for (const app of [...this.systemApps, ...this.apps]) {
+      if (app.kind !== kind || seen.has(app.id)) continue;
       seen.add(app.id);
       looks.push(copyApp(app));
     }
@@ -1133,6 +1213,7 @@ export class Store {
       uses: [],
       version: "",
       lock: null,
+      home: null,
       source: "site",
       tested: [],
     };
@@ -1161,6 +1242,10 @@ export const storeService = (store: Store): Service =>
       method("appOrigin", ["string"], (args) => store.appOrigin(args.str(0))),
       method("lockLooks", [], () => {
         const value: unknown = store.lockLooks();
+        return Promise.resolve(value);
+      }),
+      method("homeLooks", [], () => {
+        const value: unknown = store.homeLooks();
         return Promise.resolve(value);
       }),
       asyncMethod("inspectSite", ["string"], (args) => store.inspectSite(args.str(0))),

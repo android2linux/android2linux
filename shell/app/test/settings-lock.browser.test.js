@@ -44,6 +44,7 @@ const lookRecord = (id, name, ground, ink) => ({
   adapter: null,
   uses: [],
   version: "1.0.0",
+  home: null,
   lock: {
     themes: [{ id: "one", name: "One", ground, ink, inkDim: ink, accent: ink }],
     defaultTheme: "one",

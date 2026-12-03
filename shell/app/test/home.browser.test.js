@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { openPage } from "@lightstart/app/web/test";
+import manifest from "../.light/app.js";
+import homeLook from "../src/controllers/home-look.js";
+import lock from "../src/controllers/lock.js";
+import system from "../src/controllers/system.js";
+import windows from "../src/controllers/windows.js";
+import { TILES } from "../src/lib/home-look.js";
+
+/** @type {Awaited<ReturnType<typeof openPage>> | null} */
+let page = null;
+
+const opened = () => {
+  if (page === null) throw new Error("the page is not open");
+  return page;
+};
+
+/**
+ * @param {() => boolean} check
+ * @param {number} [timeout]
+ * @returns {Promise<void>}
+ */
+const until = async (check, timeout = 6000) => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (check()) return;
+    if (Date.now() >= end) throw new Error("timed out waiting");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+};
+
+/** @returns {Document | null} */
+const homeDocument = () => {
+  const found = document.querySelector("carlos-home-frame iframe");
+  return found instanceof HTMLIFrameElement ? found.contentDocument : null;
+};
+
+describe("a home package on Start, on the demo backend", () => {
+  before(async () => {
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" } });
+    system.size.value = "compact";
+    await until(() => homeLook.homes.value.some((home) => home.id === "home-mustache"));
+    lock.unlock();
+  });
+
+  after(async () => {
+    await page?.stop();
+  });
+
+  it("shows Mustache by default, drawn in its frame with the apps carlOS lists", async () => {
+    await until(() => homeDocument()?.querySelector(".mh.ready") !== null && homeDocument() !== null);
+    await until(() => homeLook.shownId.value === "home-mustache");
+    const doc = /** @type {Document} */ (homeDocument());
+    await until(() => doc.querySelectorAll(".mh-block .mh-app").length > 0);
+    const names = [...doc.querySelectorAll(".mh-block:first-child .mh-name")].map((name) => name.textContent?.trim() ?? "");
+    assert.ok(names.some((name) => name.startsWith("Files")), names.join(", "));
+  });
+
+  it("lets the next block show at the edge, a swipe away", async () => {
+    const doc = /** @type {Document} */ (homeDocument());
+    const blocks = [...doc.querySelectorAll(".mh-block")];
+    assert.ok(blocks.length >= 2, "more than one block");
+    const width = doc.documentElement.clientWidth;
+    const second = blocks[1].getBoundingClientRect();
+    assert.ok(second.left < width && second.left > width - 60, "the next block starts at the edge (" + String(second.left) + " of " + String(width) + ")");
+    const strip = /** @type {HTMLElement} */ (doc.querySelector(".mh-pages"));
+    strip.scrollTo({ left: strip.scrollWidth, behavior: "instant" });
+    await until(() => blocks[1].getBoundingClientRect().left < 40);
+    strip.scrollTo({ left: 0, behavior: "instant" });
+  });
+
+  it("opens an app when it is tapped", async () => {
+    const doc = /** @type {Document} */ (homeDocument());
+    const files = [...doc.querySelectorAll(".mh-app")].find((button) => button.textContent?.trim().startsWith("Files"));
+    assert.ok(files !== undefined, "Files is listed");
+    /** @type {HTMLElement} */ (files).click();
+    await until(() => windows.list.value.some((win) => win.id === "files"));
+    windows.home();
+  });
+
+  it("follows a setting at once, and gives way to the tiles when chosen", async () => {
+    await homeLook.setOption("layout", "words");
+    const doc = /** @type {Document} */ (homeDocument());
+    await until(() => doc.querySelector(".mh.words") !== null);
+    await homeLook.setOption("layout", "lines");
+    await homeLook.setHome(TILES);
+    await until(() => document.querySelector("carlos-home-frame") === null && document.querySelector("carlos-start .start-pages") !== null);
+    await homeLook.setHome("home-mustache");
+    await until(() => document.querySelector("carlos-home-frame iframe") !== null);
+  });
+
+  it("gives way to the tiles when a home never draws", async () => {
+    const mustache = /** @type {import("../../contract.ts").App} */ (homeLook.homes.value.find((home) => home.id === "home-mustache"));
+    homeLook.homes.value = [{ ...mustache, id: "home-missing", entry: "/test/fixtures/home-missing/index.html" }];
+    await homeLook.setHome("home-missing");
+    await until(() => document.querySelector("carlos-home-frame iframe") !== null);
+    await until(() => document.querySelector("carlos-start .start-pages") !== null, 7000);
+    assert.equal(homeLook.failedId.value, "home-missing");
+    await opened().settle();
+  });
+});

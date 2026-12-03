@@ -1,7 +1,9 @@
 import View from "@lightstart/light";
 import backdrop from "../controllers/backdrop.js";
 import { element, html, key, nothing } from "@lightstart/light/html";
+import homeLook from "../controllers/home-look.js";
 import hub from "../controllers/hub.js";
+import system from "../controllers/system.js";
 import start from "../controllers/start.js";
 import apps from "../controllers/apps.js";
 import { appById } from "../lib/apps.js";
@@ -100,7 +102,13 @@ class StartView extends View {
     start.grid.value = { unit, step, out };
   }
 
+  /** The home package Start shows on a phone, or null for the tiles. */
+  _package() {
+    return system.size.value === "compact" ? homeLook.shown.value : null;
+  }
+
   render() {
+    if (this._package() !== null) return html`<carlos-home-frame></carlos-home-frame>`;
     return html`
       <div class="start-pages" @pointerdown=${(/** @type {PointerEvent} */ e) => this._down(e)} @pointerup=${(/** @type {PointerEvent} */ e) => this._up(e)} @pointercancel=${() => { this._drag = null; }}>
         <div class="start-page start-page-list"><div class="list"><div class="head">All apps</div>${this.list()}</div></div>
@@ -121,6 +129,7 @@ class StartView extends View {
 
   updated() {
     this.classList.toggle("list-shown", start.listShown.value);
+    this.classList.toggle("packaged", this._package() !== null);
   }
 }
 

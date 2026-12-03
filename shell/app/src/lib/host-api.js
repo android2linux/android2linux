@@ -35,6 +35,16 @@ export const CAPABILITIES = Object.freeze({
   "lock.music.toggle": null,
   "lock.music.next": null,
   "lock.music.previous": null,
+  "home.info": null,
+  "home.lines": null,
+  "home.apps": null,
+  "home.music": null,
+  "home.music.toggle": null,
+  "home.music.next": null,
+  "home.music.previous": null,
+  "home.open": null,
+  "home.search": null,
+  "home.shown": null,
 });
 
 /** @typedef {{ id: number, method: string, args: unknown[] }} Request */
@@ -107,9 +117,16 @@ export const readRequest = (value) => {
 export const isLockMethod = (method) => method.startsWith("lock.");
 
 /**
+ * Whether the method belongs to a home's API.
+ * @param {string} method
+ * @returns {boolean}
+ */
+export const isHomeMethod = (method) => method.startsWith("home.");
+
+/**
  * Why the app may not call this method, or null when it may: carlos must offer it, a lockscreen
- * may use only the lock's methods and its info, every other app none of the lock's, and the app must
- * have been granted the method's capability.
+ * may use only the lock's methods and its info, a home only the home's, every other app none of
+ * either, and the app must have been granted the method's capability.
  * @param {{ name: string, granted: string[], kind?: string }} app
  * @param {string} method
  * @returns {string | null}
@@ -118,7 +135,10 @@ export const refusal = (app, method) => {
   if (!isMethod(method)) return "carlos does not offer " + method;
   if (app.kind === "lockscreen")
     return method === "app.info" || isLockMethod(method) ? null : app.name + " may only use the lock screen's methods";
+  if (app.kind === "home")
+    return method === "app.info" || isHomeMethod(method) ? null : app.name + " may only use the home's methods";
   if (isLockMethod(method)) return app.name + " is not a lock screen";
+  if (isHomeMethod(method)) return app.name + " is not a home";
   const capability = capabilityOf(method);
   if (capability !== null && !app.granted.includes(capability)) return app.name + " may not use " + capability;
   return null;
@@ -156,6 +176,8 @@ export const argumentError = (method, args) => {
     const read = readNotify(args);
     return "error" in read ? read.error : null;
   }
+  if (method === "home.open")
+    return args.length === 1 && typeof args[0] === "string" && /^[a-z0-9-]{1,40}$/.test(args[0]) ? null : "home.open takes an app's id";
   return args.length === 0 ? null : method + " takes no arguments";
 };
 
@@ -207,7 +229,7 @@ export const CLIENT_CODE = `(() => {
       const set = listeners.get(name) === undefined ? new Set() : listeners.get(name);
       listeners.set(name, set);
       set.add(fn);
-      if (name === "system.battery" || name === "lock.lines" || name === "lock.glance" || name === "lock.music") send(name, []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
+      if (name === "system.battery" || name === "lock.lines" || name === "lock.glance" || name === "lock.music" || name === "home.lines" || name === "home.apps" || name === "home.music") send(name, []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
       return () => {
         set.delete(fn);
         if (set.size === 0) listeners.delete(name);

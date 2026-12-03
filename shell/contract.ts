@@ -126,6 +126,8 @@ export interface Api {
   appOrigin(id: string): string;
   /** Every lockscreen package this machine has: the system's first, then the person's, each once. */
   lockLooks(): App[];
+  /** Every home package this machine has: the system's first, then the person's, each once. */
+  homeLooks(): App[];
   /** What "Add a site" learns from a page: kind "pwa" when it has a web manifest, "site" otherwise. */
   inspectSite(url: string): App;
   /** Turn the screen off or on (the power key, idle); false without a sway session. */
@@ -555,7 +557,7 @@ export interface ReminderEvent {
 export interface App {
   /** [a-z0-9-]{1,40} */
   id: string;
-  kind: "shell" | "site" | "pwa" | "light" | "lockscreen";
+  kind: "shell" | "site" | "pwa" | "light" | "lockscreen" | "home";
   /** 1 to 60 characters. */
   name: string;
   /** One line; at most 300 characters. */
@@ -578,6 +580,8 @@ export interface App {
   version: string;
   /** A lock screen's look; null for every other kind. */
   lock: LockLook | null;
+  /** A home's look; null for every other kind. */
+  home: HomeLook | null;
   source: "shell" | "catalogue" | "site" | "made";
   /** Where it was last checked to work, newest first. */
   tested: AppTest[];
@@ -591,7 +595,33 @@ export interface LockLook {
   preview: string;
 }
 
-/** One colour preset of a lock screen, as "#rrggbb". */
+/** A home's look: its colour presets (a lock screen's kind), which one it starts with, the choices it offers in Settings › Home (its layout, how it marks an app, ...), and a preview picture in its bundle for Settings. */
+export interface HomeLook {
+  themes: LockTheme[];
+  defaultTheme: string;
+  options: HomeOption[];
+  preview: string;
+}
+
+/** One of a home's own settings: an id, its name in Settings, its choices and the one it starts with. */
+export interface HomeOption {
+  /** [a-z0-9-]{1,40} */
+  id: string;
+  /** 1 to 40 characters. */
+  name: string;
+  /** 2 to 8 choices. */
+  choices: HomeChoice[];
+  default: string;
+}
+
+export interface HomeChoice {
+  /** [a-z0-9-]{1,40} */
+  id: string;
+  /** 1 to 40 characters. */
+  name: string;
+}
+
+/** One colour preset of a lock screen or a home, as "#rrggbb". */
 export interface LockTheme {
   id: string;
   name: string;

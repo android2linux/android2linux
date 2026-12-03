@@ -21,6 +21,9 @@ import {
   wireCode,
 } from "../lib/host-api.js";
 import { backgroundFile } from "../lib/appearance.js";
+import { appById } from "../lib/apps.js";
+import { hasControlledFrame } from "../lib/frame.js";
+import { homeApps, homeLive } from "../lib/home-apps.js";
 import { lockGlance } from "../lib/lock-glance.js";
 import { lockLines } from "../lib/lock-lines.js";
 import { lockMusic, musicChanged } from "../lib/lock-music.js";
@@ -28,6 +31,7 @@ import appearance from "./appearance.js";
 import apps from "./apps.js";
 import boot, { CAP_MS } from "./boot.js";
 import device from "./device.js";
+import homeLook from "./home-look.js";
 import hub from "./hub.js";
 import lock from "./lock.js";
 import lockLook from "./lock-look.js";
@@ -35,6 +39,7 @@ import music from "./music.js";
 import notifications from "./notifications.js";
 import person from "./person.js";
 import power from "./power.js";
+import start from "./start.js";
 import tasks from "./tasks.js";
 import weather from "./weather.js";
 
@@ -51,9 +56,25 @@ import weather from "./weather.js";
  *   lines: boolean,
  *   glance: boolean,
  *   music: boolean,
+ *   apps: boolean,
  *   send: (name: string, detail: string) => void,
  * }} HostSession
  */
+
+/**
+ * The heights a home keeps clear at the top and the bottom: the status bar's and the navigation
+ * bar's, which float over it.
+ * @returns {{ top: number, bottom: number }}
+ */
+const insets = () => {
+  if (typeof document === "undefined") return { top: 44, bottom: 76 };
+  const style = getComputedStyle(document.documentElement);
+  const read = (/** @type {string} */ name, /** @type {number} */ fallback) => {
+    const value = parseFloat(style.getPropertyValue(name));
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  };
+  return { top: read("--status", 44), bottom: read("--navbar-clear", 76) };
+};
 
 class HostApi extends Controller {
   /** @type {Map<string, HostSession>} */
@@ -144,6 +165,49 @@ class HostApi extends Controller {
     });
     this.$own(() => themeChanges.dispose());
 
+    /**
+     * Pushes a home's value to every home that asked for it, when it changes.
+     * @param {string} name
+     * @param {() => unknown} read
+     * @param {(session: HostSession) => boolean} asked
+     */
+    const homeEvent = (name, read, asked) => {
+      let ready = false;
+      let json = "";
+      const changes = effect(() => {
+        const value = read();
+        const next = JSON.stringify(value);
+        if (!ready) {
+          ready = true;
+          json = next;
+          return;
+        }
+        if (next === json) return;
+        json = next;
+        for (const session of this._homeSessions()) if (asked(session)) this._run(session, EVENT_EVENT, eventPayload(name, value));
+      });
+      this.$own(() => changes.dispose());
+    };
+    homeEvent("home.lines", () => this._homeLinesValue(), (session) => session.lines);
+    homeEvent("home.apps", () => this._homeAppsValue(), (session) => session.apps);
+    homeEvent("home.info", () => ({ ...this._homeInfoValue(), now: 0 }), () => true);
+
+    /** @type {import("../lib/lock-music.js").LockMusic | null} */
+    let homeMusicSent = null;
+    let homeMusicReady = false;
+    const homeMusicChanges = effect(() => {
+      const value = this._homeMusicValue();
+      if (!homeMusicReady) {
+        homeMusicReady = true;
+        homeMusicSent = value;
+        return;
+      }
+      if (!musicChanged(homeMusicSent, value)) return;
+      homeMusicSent = value;
+      for (const session of this._homeSessions()) if (session.music) this._run(session, EVENT_EVENT, eventPayload("home.music", value));
+    });
+    this.$own(() => homeMusicChanges.dispose());
+
     const pinChanges = effect(() => {
       const event = lock.pinEvent.value;
       if (event === null) return;
@@ -179,7 +243,7 @@ class HostApi extends Controller {
         Promise.resolve(frame.executeScript({ code: wireCode(name, detail) })).catch(() => {});
       } catch {}
     });
-    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, music: false, send: deliver });
+    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, music: false, apps: false, send: deliver });
     return { token, scripts: hostScripts(origin, token) };
   }
 
@@ -191,6 +255,51 @@ class HostApi extends Controller {
   /** @returns {HostSession[]} */
   _lockSessions() {
     return [...this._sessions.values()].filter((session) => session.record.kind === "lockscreen");
+  }
+
+  /** @returns {HostSession[]} */
+  _homeSessions() {
+    return [...this._sessions.values()].filter((session) => session.record.kind === "home");
+  }
+
+  /** A home sees everything a lock may show, unfiltered: it is behind the lock. */
+  _homeLinesValue() {
+    return lockLines({
+      messages: { count: hub.summary.value.total, senders: hub.summary.value.senders },
+      tasks: tasks.state.value,
+      weather: weather.current.value,
+      playing: music.nowPlaying.value,
+      battery: device.battery.value,
+      privacy: { messages: "names", task: "title", weather: true, music: true },
+    });
+  }
+
+  _homeMusicValue() {
+    return lockMusic({
+      hasTrack: music.hasTrack.value,
+      title: music.title.value,
+      artist: music.artist.value,
+      playing: music.playing.value,
+      position: music.position.value,
+      duration: music.duration.value,
+    }, true, Date.now());
+  }
+
+  _homeAppsValue() {
+    const state = tasks.state.value;
+    const entries = [
+      ...apps.shell.value.map((record) => ({ id: record.id, record, start: false })),
+      ...apps.installed.value.filter((record) => record.kind !== "lockscreen" && record.kind !== "home").map((record) => ({ id: record.id, record, start: record.start })),
+    ];
+    return homeApps({
+      entries,
+      live: homeLive({ hub: hub.summary.value.apps, missed: start.missedCalls.value, tasksLeft: Math.max(0, state.total - state.done) }),
+      icons: hasControlledFrame() ? "/.carlos/icons/" : "/icons/",
+    });
+  }
+
+  _homeInfoValue() {
+    return { theme: homeLook.theme.value, options: homeLook.options.value, insets: insets(), person: { name: person.name.value }, now: Date.now() };
   }
 
   _linesValue() {
@@ -329,6 +438,38 @@ class HostApi extends Controller {
       // Answered once the boot layer is gone, so a look starts moving only when it can be seen.
       lock.shown();
       await Promise.race([boot.whenDone(), new Promise((resolve) => setTimeout(resolve, CAP_MS))]);
+      value = null;
+    } else if (request.method === "home.info") value = this._homeInfoValue();
+    else if (request.method === "home.lines") {
+      session.lines = true;
+      value = this._homeLinesValue();
+    } else if (request.method === "home.apps") {
+      session.apps = true;
+      value = this._homeAppsValue();
+    } else if (request.method === "home.music") {
+      session.music = true;
+      value = this._homeMusicValue();
+    } else if (request.method === "home.music.toggle" || request.method === "home.music.next" || request.method === "home.music.previous") {
+      if (this._homeMusicValue() !== null)
+        if (request.method === "home.music.toggle") await music.toggle();
+        else if (request.method === "home.music.next") music.next();
+        else music.previous();
+      value = this._homeMusicValue();
+    } else if (request.method === "home.open") {
+      const id = /** @type {string} */ (request.args[0]);
+      if (appById(id) !== null) start.launch(id);
+      else if (apps.installed.value.some((record) => record.id === id && record.kind !== "lockscreen" && record.kind !== "home")) void apps.open(id);
+      else {
+        this._log(session, request.method, "no app " + id);
+        this._reply(session, request.id, false, "carlOS has no app " + id);
+        return;
+      }
+      value = null;
+    } else if (request.method === "home.search") {
+      await start.search();
+      value = null;
+    } else if (request.method === "home.shown") {
+      homeLook.drawn(session.record.id);
       value = null;
     } else if (request.method === "system.battery") {
       session.battery = true;

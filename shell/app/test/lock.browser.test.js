@@ -22,6 +22,7 @@ const plain = {
   adapter: null,
   uses: [],
   version: "1.0.0",
+  home: null,
   lock: {
     themes: [{ id: "cobalt", name: "Cobalt", ground: "#123456", ink: "#ffffff", inkDim: "#dddddd", accent: "#ffffff" }],
     defaultTheme: "cobalt",

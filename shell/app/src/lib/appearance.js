@@ -10,6 +10,7 @@ export const THEMES = Object.freeze([
   { id: "glass", name: "Glass" },
   { id: "tinted", name: "Tinted" },
   { id: "dark", name: "Dark glass" },
+  { id: "mustache", name: "Mustache" },
 ]);
 
 export const DEFAULT_THEME = "solid";

@@ -38,6 +38,7 @@ const music = {
   uses: [],
   version: "1.0.0",
   lock: null,
+  home: null,
   source: "catalogue",
   tested: [],
   granted: [],

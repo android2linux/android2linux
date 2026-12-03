@@ -170,6 +170,7 @@ export interface DemoData {
   music: DemoAlbumSeed[] | null;
   catalogue: DemoCatalogue;
   locks: App[];
+  homes: App[];
 }
 
 /** A prepared set of photos: real files already turned into URLs, or the gradients when null. */
@@ -1128,6 +1129,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       uses: [],
       version: "",
       lock: null,
+      home: null,
       source: "site",
       tested: [],
     };
@@ -1140,6 +1142,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("appAdapter", () => Promise.resolve({ css: "", js: "", runAt: "document-idle" })); // The demo carries no adapter code.
   app.handle("appOrigin", () => Promise.resolve("")); // The demo serves no Light apps.
   app.handle("lockLooks", () => Promise.resolve(env.data.locks));
+  app.handle("homeLooks", () => Promise.resolve(env.data.homes));
   app.handle("inspectSite", (args: unknown[]) => Promise.resolve(inspectSite(str(args, 0))));
 
   // The demo has no terminal, security or session controls, and nothing to snooze: answer "not

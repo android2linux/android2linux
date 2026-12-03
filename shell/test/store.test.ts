@@ -147,6 +147,26 @@ const lockRecord = (overrides: Record<string, unknown> = {}): Record<string, unk
     ...overrides,
   });
 
+const homeRecord = (overrides: Record<string, unknown> = {}): Record<string, unknown> =>
+  validApp({
+    id: "home-mustache",
+    kind: "home",
+    name: "Mustache",
+    entry: "bundle/",
+    version: "1.0.0",
+    source: "catalogue",
+    adapter: null,
+    home: {
+      themes: [lockTheme(), lockTheme({ id: "night", name: "Night" })],
+      defaultTheme: "cobalt",
+      options: [
+        { id: "layout", name: "Layout", choices: [{ id: "lines", name: "Lines and apps" }, { id: "words", name: "Words" }], default: "lines" },
+      ],
+      preview: "preview.png",
+    },
+    ...overrides,
+  });
+
 const writeSystem = (
   dir: string,
   record: Record<string, unknown>,
@@ -292,6 +312,7 @@ describe("store catalogue", () => {
           uses: [],
           version: "",
           lock: null,
+          home: null,
           source: "catalogue",
           tested: [],
         },
@@ -946,6 +967,62 @@ describe("store lock screens", () => {
   });
 });
 
+describe("store homes", () => {
+  it("validates a home's look: bad themes, options and choices left out, defaults corrected, a home without one refused", async () => {
+    await withStore(async (harness) => {
+      const choices = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
+      harness.bodies.set(
+        CATALOGUE_URL,
+        catalogueBody([
+          homeRecord({
+            home: {
+              themes: [lockTheme({ id: "bad", ground: "nope" }), lockTheme({ id: "good" })],
+              defaultTheme: "bad",
+              options: [
+                { id: "marks", name: "Marks", choices: [...choices, { id: "Bad Id", name: "x" }, { id: "a", name: "Again" }], default: "c" },
+                { id: "lonely", name: "Lonely", choices: [{ id: "a", name: "A" }], default: "a" },
+                { id: "", name: "No id", choices, default: "a" },
+              ],
+              preview: "../escape.png",
+            },
+          }),
+          homeRecord({ id: "no-home", home: null }),
+          homeRecord({ id: "no-version", version: "" }),
+          lockRecord({ home: { themes: [lockTheme()], defaultTheme: "cobalt", options: [], preview: "" } }),
+        ]),
+      );
+      const apps = (await harness.store().catalogue(false)).apps;
+      const home = apps.find((app) => app.id === "home-mustache")?.home;
+      assert.deepEqual(home?.themes.map((theme) => theme.id), ["good"]);
+      assert.equal(home?.defaultTheme, "good");
+      assert.deepEqual(home?.options, [{ id: "marks", name: "Marks", choices, default: "a" }]);
+      assert.equal(home?.preview, "");
+      assert.equal(apps.find((app) => app.id === "no-home"), undefined, "a home without a look is refused");
+      assert.equal(apps.find((app) => app.id === "no-version"), undefined, "a home without a version is refused");
+      assert.equal(apps.find((app) => app.id === "lock-mustache")?.home, null, "only a home has a home's look");
+    });
+  });
+
+  it("serves a system home on its own origin and lists system then installed homes, no other kind", async () => {
+    await withStore(async (harness) => {
+      writeSystem(harness.system, homeRecord({ id: "home-system", name: "System" }), "1.0.0", "system home");
+      writeSystem(harness.system, lockRecord({ id: "lock-system", name: "Lock" }), "1.0.0", "system lock");
+      harness.bodies.set(CATALOGUE_URL, catalogueBody([homeRecord({ id: "home-installed", name: "Installed" })]));
+      const store = harness.store({ systemDir: harness.system, port: 4567 });
+      await store.catalogue(false);
+      setBundle(harness, "home-installed", "1.0.0", [{ path: "index.html", body: "home" }]);
+      await store.installApp(homeRecord({ id: "home-installed", name: "Installed" }), choiceOf());
+
+      assert.equal(store.appOrigin("home-system"), "http://home-system.apps.localhost:4567/");
+      assert.equal(store.appOrigin("home-installed"), "http://home-installed.apps.localhost:4567/");
+      assert.deepEqual(store.homeLooks().map((app) => app.id), ["home-system", "home-installed"]);
+      assert.equal(store.homeLooks()[0]?.source, "shell");
+      assert.deepEqual(store.lockLooks().map((app) => app.id), ["lock-system"]);
+      assert.deepEqual(store.uninstallApp("home-system").map((app) => app.id), ["home-installed"], "a system home is never uninstalled");
+    });
+  });
+});
+
 describe("store updateInstalled", () => {
   it("changes the grants, the tile and the notifications, keeping addedAt", async () => {
     await withStore(async (harness) => {
@@ -1117,6 +1194,7 @@ describe("store inspectSite", () => {
         uses: [],
         version: "",
         lock: null,
+        home: null,
         source: "site",
         tested: [],
       });
@@ -1252,7 +1330,7 @@ describe("store service", () => {
       assert.equal(service.name, "store");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "lockLooks", "inspectSite"],
+        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "lockLooks", "homeLooks", "inspectSite"],
       );
       assert.deepEqual(service.events, ["installed"]);
 

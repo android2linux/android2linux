@@ -29,6 +29,7 @@ const app = (changes) => ({
   uses: [],
   version: "",
   lock: null,
+  home: null,
   source: "catalogue",
   tested: [],
   ...changes,

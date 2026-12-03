@@ -29,6 +29,7 @@ const mustache = {
   adapter: null,
   uses: [],
   version: "1.0.0",
+  home: null,
   lock: {
     themes: [
       { id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f4ecd8", inkDim: "#dccdb6", accent: "#f4ecd8" },

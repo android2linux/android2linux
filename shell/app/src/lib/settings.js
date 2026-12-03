@@ -17,6 +17,7 @@ export const PAGES = Object.freeze([
   { id: "network", name: "Network", icon: "globe", tint: "cobalt", caption: "What this machine is connected to, and how.", view: "carlos-settings-network", order: 1 },
   { id: "display", name: "Display", icon: "gridview", tint: "violet", caption: "The screens and how they are laid out.", view: "carlos-settings-display", order: 2 },
   { id: "lock", name: "Lock screen", icon: "lock", tint: "violet", caption: "How the lock screen looks, and what it shows.", view: "carlos-settings-lock", order: 3 },
+  { id: "home", name: "Home", icon: "home", tint: "violet", caption: "The home the phone opens on, its colours and its layout.", view: "carlos-settings-home", order: 3 },
   { id: "look", name: "Look", icon: "gridview", tint: "violet", caption: "The background, theme and typeface of the phone.", view: "carlos-settings-look", order: 3, hidden: true },
   { id: "sound", name: "Sound", icon: "volume", tint: "amber", caption: "The speaker and how loud it is.", view: "carlos-settings-sound", order: 4 },
   { id: "privacy", name: "Privacy", icon: "shield", tint: "magenta", caption: "What sites may ask for, and what the system blocks before they load.", view: "carlos-settings-privacy", order: 5 },

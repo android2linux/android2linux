@@ -34,9 +34,10 @@ const json = async (path: string): Promise<unknown> => {
   return response.json();
 };
 
-const lockPackage = async (id: string): Promise<DemoData["locks"][number] | null> => {
+/** A look the page's build carries, from its folder: a lock screen under /locks/, a home under /homes/. */
+const lookPackage = async (folder: "locks" | "homes", id: string): Promise<DemoData["locks"][number] | null> => {
   try {
-    return (await json("/locks/" + id + "/app.json")) as DemoData["locks"][number];
+    return (await json("/" + folder + "/" + id + "/app.json")) as DemoData["locks"][number];
   } catch {
     return null;
   }
@@ -86,7 +87,7 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
   page.__desktopEmit = emit;
 
   const load = async (): Promise<Map<string, Handler>> => {
-    const [tasks, conversations, contacts, calls, files, music, catalogue, mustache, glance] = await Promise.all([
+    const [tasks, conversations, contacts, calls, files, music, catalogue, mustache, glance, homeMustache] = await Promise.all([
       json("/demo/tasks.json"),
       json("/demo/conversations.json"),
       json("/demo/contacts.json"),
@@ -94,10 +95,12 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
       json("/demo/files.json"),
       json("/demo/music.json"),
       json("/demo/catalogue.json"),
-      lockPackage("lock-mustache"),
-      lockPackage("lock-glance"),
+      lookPackage("locks", "lock-mustache"),
+      lookPackage("locks", "lock-glance"),
+      lookPackage("homes", "home-mustache"),
     ]);
     const locks = [mustache, glance].filter((entry): entry is DemoData["locks"][number] => entry !== null);
+    const homes = [homeMustache].filter((entry): entry is DemoData["homes"][number] => entry !== null);
     const data = {
       tasks,
       conversations,
@@ -107,6 +110,7 @@ export const installDemoBridge = (options: DemoOptions = {}): void => {
       music: music as DemoAlbumSeed[] | null,
       catalogue: catalogue as DemoCatalogue,
       locks,
+      homes,
     } as DemoData;
     const handlers = new Map<string, Handler>();
     createDemoHandlers(

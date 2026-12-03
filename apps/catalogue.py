@@ -18,7 +18,7 @@ base = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/"
 ID = re.compile(r'^[a-z0-9-]{1,40}$')
 COLOR = re.compile(r'^#[0-9a-f]{6}$')
 USE = re.compile(r'^[a-z]+(:[a-z*-]+)?$')
-KINDS = {"shell", "site", "pwa", "light", "lockscreen"}
+KINDS = {"shell", "site", "pwa", "light", "lockscreen", "home"}
 LIGHT_MAX_FILES = 500
 LIGHT_MAX_FILE = 5 * 1024 * 1024
 LIGHT_MAX_TOTAL = 30 * 1024 * 1024
@@ -167,6 +167,65 @@ def lock_of(value):
     return {"themes": themes, "defaultTheme": default, "mark": mark, "preview": preview}
 
 
+def home_option_of(value):
+    if not isinstance(value, dict):
+        return None
+    option_id = text_of(value.get("id"))
+    name = text_of(value.get("name")).strip()
+    if not ID.fullmatch(option_id) or not 1 <= len(name) <= 40:
+        return None
+    raw = value.get("choices")
+    if not isinstance(raw, list) or not 2 <= len(raw) <= 8:
+        return None
+    choices = []
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        choice_id = text_of(item.get("id"))
+        choice_name = text_of(item.get("name")).strip()
+        if not ID.fullmatch(choice_id) or not 1 <= len(choice_name) <= 40 or choice_id in {c["id"] for c in choices}:
+            return None
+        choices.append({"id": choice_id, "name": choice_name})
+    default = text_of(value.get("default"))
+    if default not in {choice["id"] for choice in choices}:
+        return None
+    return {"id": option_id, "name": name, "choices": choices, "default": default}
+
+
+def home_of(value):
+    if not isinstance(value, dict):
+        return None
+    raw = value.get("themes")
+    if not isinstance(raw, list):
+        return None
+    themes = []
+    for item in raw:
+        theme = lock_theme_of(item)
+        if theme is None:
+            return None
+        themes.append(theme)
+        if len(themes) > 20:
+            return None
+    if not themes:
+        return None
+    default = text_of(value.get("defaultTheme"))
+    if default not in {theme["id"] for theme in themes}:
+        return None
+    raw_options = value.get("options", [])
+    if not isinstance(raw_options, list) or len(raw_options) > 8:
+        return None
+    options = []
+    for item in raw_options:
+        option = home_option_of(item)
+        if option is None or option["id"] in {o["id"] for o in options}:
+            return None
+        options.append(option)
+    preview = relative_of(value.get("preview"))
+    if preview is None:
+        return None
+    return {"themes": themes, "defaultTheme": default, "options": options, "preview": preview}
+
+
 def tested_of(value):
     if not isinstance(value, list):
         return []
@@ -303,13 +362,18 @@ def app_of(raw, where):
     if entry is None:
         refuse("entry")
     version = text_of(item.get("version"))[:40]
-    if kind in ("light", "lockscreen") and version == "":
+    if kind in ("light", "lockscreen", "home") and version == "":
         refuse("version")
     lock = None
     if kind == "lockscreen":
         lock = lock_of(item.get("lock"))
         if lock is None:
             refuse("lock")
+    home = None
+    if kind == "home":
+        home = home_of(item.get("home"))
+        if home is None:
+            refuse("home")
     record = {
         "id": app_id,
         "kind": kind,
@@ -325,16 +389,19 @@ def app_of(raw, where):
         "uses": uses_of(item.get("uses")),
         "version": version,
         "lock": lock,
+        "home": home,
         "source": "catalogue",
         "tested": tested_of(item.get("tested")),
     }
-    if kind in ("light", "lockscreen"):
+    if kind in ("light", "lockscreen", "home"):
         listed = validate_light(record, where)
         if kind == "lockscreen":
             for field in ("mark", "preview"):
                 path = lock[field]
                 if path != "" and path not in listed:
                     refuse(f"lock {field}")
+        if kind == "home" and home["preview"] != "" and home["preview"] not in listed:
+            refuse("home preview")
     return record
 
 
