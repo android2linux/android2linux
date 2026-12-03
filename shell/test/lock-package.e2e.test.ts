@@ -5,6 +5,7 @@
  * fallback never appears), and its controlled frame must be on its origin. Read from the shell page
  * and Target.getTargets only, never by evaluating code inside the package.
  */
+import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

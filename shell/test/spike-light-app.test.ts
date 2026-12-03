@@ -4,6 +4,7 @@
  * second loopback server that answers `*.apps.localhost`, and runs the experiments, logging the
  * evidence (values and timings) so the run's output is the record.
  */
+import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";

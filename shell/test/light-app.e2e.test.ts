@@ -3,6 +3,7 @@
  * read what the app asked carlos for from its controlled frame's title over CDP (never by
  * evaluating code inside the frame). The battery is granted, the network is not.
  */
+import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
