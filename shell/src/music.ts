@@ -29,6 +29,7 @@ import { asyncMethod, defineService, type Service } from "../host/service.ts";
 
 export interface MusicOptions {
   run?: Runner;
+  system?: string;
 }
 
 const AUDIO = new Set([".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav"]);
@@ -136,6 +137,7 @@ const coverIn = (folder: string): string => {
 interface Tagged {
   path: string;
   relative: string;
+  kind: string;
   title: string;
   artist: string;
   albumArtist: string;
@@ -156,6 +158,12 @@ interface Cover {
 interface AlbumRecord {
   album: MusicAlbum;
   cover: Cover | null;
+  kind: string;
+}
+
+interface FoundFile {
+  path: string;
+  kind: string;
 }
 
 export class Music {
@@ -164,10 +172,12 @@ export class Music {
   /** Asked of every stream request: a page that does not know it gets nothing. */
   token: string;
   root: string;
+  systemRoot: string;
   albums: MusicAlbum[];
   records: Map<string, AlbumRecord>;
-  files: Map<string, string>;
+  files: Map<string, FoundFile>;
   cacheMtime: number;
+  cacheSystemMtime: number;
   cacheSet: boolean;
   scanning: Promise<void> | null;
 
@@ -178,10 +188,12 @@ export class Music {
     // source, as the camera's does.
     this.token = randomBytes(16).toString("hex");
     this.root = join(home, "Music");
+    this.systemRoot = options.system ?? "";
     this.albums = [];
     this.records = new Map();
     this.files = new Map();
     this.cacheMtime = 0;
+    this.cacheSystemMtime = 0;
     this.cacheSet = false;
     this.scanning = null;
   }
@@ -209,15 +221,18 @@ export class Music {
   }
 
   /**
-   * The real file for a track id, with symlinks resolved, or null when it is not under Music.
+   * The real file for a track id, with symlinks resolved, or null when it is not under the root it
+   * was found in.
    * @param trackId
    */
   async file(trackId: string): Promise<string | null> {
     await this.refresh();
-    const path = this.files.get(trackId);
-    if (path === undefined) return null;
+    const found = this.files.get(trackId);
+    if (found === undefined) return null;
+    const root = found.kind === "system" ? this.systemRoot : this.root;
+    if (root.length === 0) return null;
     try {
-      return this.resolve(path);
+      return this.under(root, found.path);
     } catch {
       return null;
     }
@@ -240,9 +255,20 @@ export class Music {
    * @param path
    */
   resolve(path: string): string {
-    const root = realpathSync(this.root);
-    const real = realpathSync(resolve(this.root, path));
-    if (real !== root && !real.startsWith(root + sep)) throw new Error("outside Music");
+    return this.under(this.root, path);
+  }
+
+  /** Resolve a path under the system folder, with the same check as the home folder's. */
+  resolveSystem(path: string): string {
+    if (this.systemRoot.length === 0) throw new Error("no system music");
+    return this.under(this.systemRoot, path);
+  }
+
+  /** Resolve a path under `root`, refusing one whose real location is outside it. */
+  private under(root: string, path: string): string {
+    const base = realpathSync(root);
+    const real = realpathSync(resolve(root, path));
+    if (real !== base && !real.startsWith(base + sep)) throw new Error("outside Music");
     if (!statSync(real).isFile()) throw new Error("not a file");
     if (!isAudio(real)) throw new Error("not audio");
     return real;
@@ -273,42 +299,51 @@ export class Music {
     } catch {
       mtime = 0;
     }
-    if (this.cacheSet && this.cacheMtime === mtime) return;
-    this.scanning = this.scan(mtime).finally(() => {
+    let systemMtime = 0;
+    if (this.systemRoot.length > 0) {
+      try {
+        systemMtime = statSync(this.systemRoot).mtimeMs;
+      } catch {
+        systemMtime = 0;
+      }
+    }
+    if (this.cacheSet && this.cacheMtime === mtime && this.cacheSystemMtime === systemMtime) return;
+    this.scanning = this.scan(mtime, systemMtime).finally(() => {
       this.scanning = null;
     });
     return this.scanning;
   }
 
-  private async scan(mtime: number): Promise<void> {
-    const paths = this.walk();
+  private async scan(mtime: number, systemMtime: number): Promise<void> {
+    const paths = [...this.walk(this.root, "home"), ...this.walk(this.systemRoot, "system")];
     const tagged: Tagged[] = [];
-    for (const path of paths) tagged.push(await this.tag(path));
+    for (const found of paths) tagged.push(await this.tag(found.path, found.relative, found.kind));
     const groups = new Map<string, Tagged[]>();
     for (const track of tagged) {
-      const key = track.album + "\u0000" + track.albumArtist + "\u0000" + String(track.year);
+      const key = track.kind + "\u0000" + track.album + "\u0000" + track.albumArtist + "\u0000" + String(track.year);
       const group = groups.get(key);
       if (group === undefined) groups.set(key, [track]);
       else group.push(track);
     }
     const albums: MusicAlbum[] = [];
     const records = new Map<string, AlbumRecord>();
-    const files = new Map<string, string>();
-    for (const [key, group] of groups) {
+    const files = new Map<string, FoundFile>();
+    for (const group of groups.values()) {
       group.sort((a, b) => {
         const left = a.track > 0 ? a.track : 9999;
         const right = b.track > 0 ? b.track : 9999;
         if (left !== right) return left - right;
         return a.title.localeCompare(b.title);
       });
-      const albumId = idOf(key);
+      const first = group[0];
+      const tagKey = first.album + "\u0000" + first.albumArtist + "\u0000" + String(first.year);
+      const albumId = first.kind === "system" ? idOf("system album:" + first.relative) : idOf(tagKey);
       const tracks: MusicTrack[] = [];
       for (const track of group) {
-        const trackId = idOf(track.relative);
-        files.set(trackId, track.path);
+        const trackId = track.kind === "system" ? idOf("system:" + track.relative) : idOf(track.relative);
+        files.set(trackId, { path: track.path, kind: track.kind });
         tracks.push({ id: trackId, title: track.title, artist: track.artist, track: track.track, duration: track.duration });
       }
-      const first = group[0];
       const album: MusicAlbum = {
         id: albumId,
         name: first.album,
@@ -330,9 +365,14 @@ export class Music {
         // The cover went away while the album was being read; the album stays, without one.
         cover = null;
       }
-      records.set(albumId, { album, cover });
+      records.set(albumId, { album, cover, kind: first.kind });
     }
     albums.sort((a, b) => {
+      const left = records.get(a.id);
+      const right = records.get(b.id);
+      const leftKind = left === undefined ? "home" : left.kind;
+      const rightKind = right === undefined ? "home" : right.kind;
+      if (leftKind !== rightKind) return leftKind === "home" ? -1 : 1;
       const name = a.name.localeCompare(b.name);
       return name !== 0 ? name : a.artist.localeCompare(b.artist);
     });
@@ -340,18 +380,19 @@ export class Music {
     this.records = records;
     this.files = files;
     this.cacheMtime = mtime;
+    this.cacheSystemMtime = systemMtime;
     this.cacheSet = true;
   }
 
-  private walk(): string[] {
-    if (!existsSync(this.root)) return [];
+  private walk(folder: string, kind: string): Array<{ path: string; relative: string; kind: string }> {
+    if (folder.length === 0 || !existsSync(folder)) return [];
     let root: string;
     try {
-      root = realpathSync(this.root);
+      root = realpathSync(folder);
     } catch {
       return [];
     }
-    const found: string[] = [];
+    const found: Array<{ path: string; relative: string; kind: string }> = [];
     const visit = (folder: string): void => {
       let entries: Dirent[];
       try {
@@ -371,9 +412,11 @@ export class Music {
         try {
           const real = realpathSync(path);
           if (real !== root && !real.startsWith(root + sep)) continue;
-          if (statSync(real).isFile()) found.push(real);
+          if (statSync(real).isFile()) {
+            found.push({ path: real, relative: relative(root, real).split(sep).join("/"), kind });
+          }
         } catch {
-          // A link that leads nowhere, or outside Music, is not part of the library.
+          // A link that leads nowhere, or outside the folder, is not part of the library.
         }
       }
     };
@@ -381,11 +424,11 @@ export class Music {
     return found;
   }
 
-  private async tag(path: string): Promise<Tagged> {
-    const relativePath = relative(realpathSync(this.root), path).split(sep).join("/");
+  private async tag(path: string, relativePath: string, kind: string): Promise<Tagged> {
     const fallback: Tagged = {
       path,
       relative: relativePath,
+      kind,
       title: basename(path, extname(path)),
       artist: "Unknown artist",
       albumArtist: "Unknown artist",
@@ -402,6 +445,7 @@ export class Music {
     return {
       path,
       relative: relativePath,
+      kind,
       title: titleOf(path, tags),
       artist: (tags["artist"] ?? "").trim() || albumArtist,
       albumArtist,

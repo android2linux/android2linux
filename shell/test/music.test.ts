@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { request } from "node:http";
 import {
   existsSync,
@@ -68,6 +69,16 @@ const file = (home: string, path: string, bytes: Uint8Array | string = "audio"):
   writeFileSync(full, bytes);
   return full;
 };
+
+const systemFile = (system: string, path: string, bytes: Uint8Array | string = "audio"): string => {
+  const full = join(system, path);
+  mkdirSync(join(full, ".."), { recursive: true });
+  writeFileSync(full, bytes);
+  return full;
+};
+
+/** A track id as the module writes it: the hash of its path relative to the root. */
+const idOf = (relative: string): string => createHash("sha1").update(relative).digest("hex").slice(0, 20);
 
 const runFor = (table: Map<string, string>): Runner => {
   const calls: Array<{ command: string; args: string[] }> = [];
@@ -216,6 +227,151 @@ describe("music", () => {
       utimesSync(root, new Date(), new Date(Date.now() + 5000));
       await music.library();
       assert.equal(count(run), first * 2);
+    });
+  });
+
+  it("lists the person's albums before the system folder's", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const mine = file(home, "Zebra/01-last.flac");
+        const theirs = systemFile(system, "Aardvark/01-first.flac");
+        const table = new Map<string, string>([
+          [mine, discoverer({ title: "Last", artist: "Z Band", albumArtist: "Z Band", album: "Zebra", year: "2020", track: "1" })],
+          [theirs, discoverer({ title: "First", artist: "A Band", albumArtist: "A Band", album: "Aardvark", year: "2021", track: "1" })],
+        ]);
+        const music = new Music(home, { system, run: runFor(table) });
+        const albums = await music.library();
+        assert.deepEqual(albums.map((album) => album.name), ["Zebra", "Aardvark"]);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
+    });
+  });
+
+  it("keeps home ids and gives system tracks and albums their own", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const mine = file(home, "Fields/01-first.flac");
+        const theirs = systemFile(system, "Fields/01-first.flac");
+        const table = new Map<string, string>([
+          [mine, discoverer({ title: "First", artist: "Home Band", albumArtist: "Home Band", album: "Fields", year: "2020", track: "1" })],
+          [theirs, discoverer({ title: "First", artist: "System Band", albumArtist: "System Band", album: "Fields", year: "2020", track: "1" })],
+        ]);
+        const music = new Music(home, { system, run: runFor(table) });
+        const albums = await music.library();
+        const homeAlbum = albums.find((album) => album.artist === "Home Band");
+        const systemAlbum = albums.find((album) => album.artist === "System Band");
+        assert.ok(homeAlbum !== undefined);
+        assert.ok(systemAlbum !== undefined);
+        assert.notEqual(homeAlbum.id, systemAlbum.id);
+        const homeTrack = homeAlbum.tracks[0];
+        const systemTrack = systemAlbum.tracks[0];
+        assert.ok(homeTrack !== undefined);
+        assert.ok(systemTrack !== undefined);
+        assert.equal(homeTrack.id, idOf("Fields/01-first.flac"));
+        assert.notEqual(homeTrack.id, systemTrack.id);
+        assert.notEqual(systemAlbum.id, systemTrack.id);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
+    });
+  });
+
+  it("serves a system track and refuses a symlink leaving the system folder", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const bytes = Buffer.from("system-bytes");
+        const theirs = systemFile(system, "Zoo/01-first.flac", bytes);
+        const outside = join(home, "outside.flac");
+        writeFileSync(outside, "not yours");
+        mkdirSync(join(system, "Zoo"), { recursive: true });
+        symlinkSync(outside, join(system, "Zoo/link.flac"));
+        const table = new Map<string, string>([[theirs, discoverer({ title: "First", album: "Zoo" })]]);
+        const music = new Music(home, { system, run: runFor(table) });
+        const [album] = await music.library();
+        assert.ok(album !== undefined);
+        const id = album.tracks[0]?.id ?? "";
+        assert.equal(await music.file(id), theirs);
+        assert.equal(await music.file(idOf("system:Zoo/link.flac")), null);
+        assert.throws(() => music.resolveSystem("Zoo/link.flac"), /outside Music/);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
+    });
+  });
+
+  it("lists system albums when there is no Music folder", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const theirs = systemFile(system, "Zoo/01-first.flac");
+        const table = new Map<string, string>([[theirs, discoverer({ title: "First", album: "Zoo" })]]);
+        const music = new Music(home, { system, run: runFor(table) });
+        const albums = await music.library();
+        assert.deepEqual(albums.map((album) => album.name), ["Zoo"]);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
+    });
+  });
+
+  it("changes nothing when the system folder is missing", async () => {
+    await withHome(async (home) => {
+      const track = file(home, "Fields/01-first.flac");
+      const table = new Map<string, string>([[track, discoverer({ title: "First", album: "Fields" })]]);
+      const plain = await new Music(home, { run: runFor(table) }).library();
+      const missing = await new Music(home, { system: join(home, "nope"), run: runFor(table) }).library();
+      assert.deepEqual(missing, plain);
+    });
+  });
+
+  it("rescans when the system folder's mtime changes", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const mine = file(home, "Fields/01-first.flac");
+        const theirs = systemFile(system, "Zoo/01-first.flac");
+        const table = new Map<string, string>([
+          [mine, discoverer({ title: "First", album: "Fields" })],
+          [theirs, discoverer({ title: "First", album: "Zoo" })],
+        ]);
+        const run = runFor(table);
+        const music = new Music(home, { system, run });
+        await music.library();
+        const first = count(run);
+        assert.equal(first, 2);
+        await music.library();
+        assert.equal(count(run), first);
+        utimesSync(system, new Date(), new Date(Date.now() + 5000));
+        await music.library();
+        assert.equal(count(run), first * 2);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
+    });
+  });
+
+  it("finds a system album's cover beside the files", async () => {
+    await withHome(async (home) => {
+      const system = mkdtempSync(join(tmpdir(), "os-music-system-"));
+      try {
+        const track = systemFile(system, "Zoo/01-first.flac");
+        systemFile(system, "Zoo/cover.jpg", jpeg());
+        const table = new Map<string, string>([[track, discoverer({ title: "First", album: "Zoo" })]]);
+        const music = new Music(home, { system, run: coverRun(table) });
+        const [album] = await music.library();
+        assert.ok(album !== undefined);
+        const covers = await music.covers([album.id]);
+        assert.equal(covers.length, 1);
+        assert.ok(covers[0]?.data.startsWith("data:image/jpeg;base64,"));
+        const mtime = Math.round(statSync(join(system, "Zoo/cover.jpg")).mtimeMs);
+        assert.equal(existsSync(join(home, ".cache/carlos/music/" + album.id + "-" + String(mtime) + ".jpg")), true);
+      } finally {
+        rmSync(system, { recursive: true, force: true });
+      }
     });
   });
 

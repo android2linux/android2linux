@@ -50,7 +50,8 @@ tag `nixos-final`.
 - **Packages** (`packaging/apk/`), on OpenRC only (carlOS has no systemd path): `carlos` (the
   backend, the page, `chromium-launch`, the session script and its desktop entry, with elogind,
   polkit, D-Bus, greetd and udev), `carlos-autologin` (no login screen), `carlos-phone-screen`,
-  `carlos-release` (names the system carlOS in `os-release`), `carlos-bootsplash`, the device package
+  `carlos-release` (names the system carlOS in `os-release`), `carlos-bootsplash`,
+  `carlos-sample-music` (three free albums in `/usr/share/carlos/music`, to try Music), the device package
   `carlos-xiaomi-excalibur`, `postmarketos-ui-carlos`, and `tqftpserv` (a newer one for Qualcomm
   modems). They are built and signed in an Alpine VM on the Mac (`scripts/pmb-vm`,
   `scripts/build-packages`) and published by `scripts/publish-packages` to packages.trycarlos.dev,
@@ -97,6 +98,10 @@ content never reaches it: only the page's own context at the page's origin may c
 - **System packages**: bundles shipped with carlOS in `--system-apps` (beside the page's folder),
   in the installed layout, served like installed ones and never uninstalled; the built-in lock
   screens are these. `lockLooks()` lists the lockscreen packages.
+- **Music** reads `~/Music` and a read-only system folder (`--music-system`, default
+  `/usr/share/carlos/music`, where `carlos-sample-music` installs), one album per folder with
+  its cover beside; the person's albums come first, and every stream is held inside the folder its
+  track was found in.
 - **Privilege**: the backend runs as the person. Power and brightness go through logind. Updates
   and the disk's encryption expected a root runner that only the NixOS images had: on Alpine, the
   Updates and Security pages have nothing behind them yet ([Next](#next)).

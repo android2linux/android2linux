@@ -64,7 +64,8 @@ const windowed = args.includes("--windowed");
 // The shell's own loopback port: fixed, because the installed app remembers its origin.
 const iwaPort = Number(valueAfter(args, "--iwa-port") || "8471");
 const camera = new Camera();
-const music = new Music(home);
+const musicSystemArg = valueAfter(args, "--music-system");
+const music = new Music(home, { system: musicSystemArg.length > 0 ? musicSystemArg : "/usr/share/carlos/music" });
 const app = new ChromiumApp({ web, launcher, chromium, userDataDir, downloads: downloadsArg.length > 0 ? downloadsArg : undefined, blocklist: blocklistArg.length > 0 ? blocklistArg : undefined, settings: settingsArg, flags, iwa, iwaPort, camera, music, windowed });
 const files = new Files(home);
 const photos = new Photos(home);
