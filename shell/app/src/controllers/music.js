@@ -1,6 +1,6 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
-import { backend } from "../lib/backend/index.js";
+import { backend, isNative } from "../lib/backend/index.js";
 import { randomIndex, stepIndex } from "../lib/music.js";
 
 /** @import { MusicAlbum, MusicTrack } from "../../../contract.ts" */
@@ -94,6 +94,27 @@ class Music extends Controller {
     const missing = this.albums.value.map((album) => album.id).filter((id) => !this.covers.value.has(id));
     if (missing.length > 0) await this._loadCovers(missing);
     this._checkCurrent();
+    // The demo in a tab starts with a song cued and paused part of the way in, so the home and the
+    // lock show what playing looks like; a phone starts with none until the person plays one.
+    const first = this.albums.value[0];
+    if (!isNative() && this._current === null && first !== undefined) this._cue(first, 0.38);
+  }
+
+  /**
+   * A song shown as paused at `share` of its listed length, its audio left unloaded until played.
+   * @param {MusicAlbum} album
+   * @param {number} share
+   */
+  _cue(album, share) {
+    if (!Array.isArray(album.tracks) || album.tracks.length === 0) return;
+    this._queue = album.tracks.map((track) => ({ album, track }));
+    this._index = 0;
+    this._current = this._queue[0] ?? null;
+    this._publish();
+    const duration = this._current === null ? 0 : this._current.track.duration;
+    this.duration.value = duration;
+    this.position.value = duration * share;
+    this.playing.value = false;
   }
 
   /** @param {string} albumId @param {boolean} [start] */
