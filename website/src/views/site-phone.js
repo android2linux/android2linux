@@ -33,7 +33,7 @@ class SitePhone extends View {
 
   source() {
     const base = app.args.string("os") ?? "https://os.trycarlos.dev/";
-    const look = app.args.string("phone") === "palette" ? "&theme=solid&look=palette" : "&theme=dark&background=aurora-hills";
+    const look = app.args.string("phone") === "palette" ? "&theme=solid&look=palette" : "&theme=mustache";
     return base + "?backend=demo&setup=skip&unlock=auto&accent=" + ACCENT + look;
   }
 
