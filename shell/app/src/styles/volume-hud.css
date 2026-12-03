@@ -1,0 +1,53 @@
+/* The volume keys' level (carlos-volume-hud): a narrow column at the right edge, a third of the way
+   down, beside the keys on most phones and where Android shows its own; above the lock and the power
+   sheet, gone a moment after the last press. */
+carlos-volume-hud {
+  position: absolute;
+  right: 10px;
+  top: 28%;
+  z-index: 75;
+  pointer-events: none;
+}
+.volume-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 48px;
+  padding: 12px 0;
+  background: var(--chrome);
+  color: var(--text);
+  box-shadow: var(--shadow4);
+  animation: volume-hud-in var(--motion-enter, 160ms) var(--motion-ease, ease-out);
+}
+.volume-hud-value {
+  min-height: 16px;
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+.volume-hud-track {
+  position: relative;
+  display: block;
+  width: 6px;
+  height: 140px;
+  background: var(--field);
+}
+.volume-hud-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--accent);
+  transition: height 120ms ease-out;
+}
+@keyframes volume-hud-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .volume-hud {
+    animation: none;
+  }
+}

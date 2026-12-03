@@ -17,6 +17,7 @@ import search from "./search.js";
 import settings from "./settings.js";
 import switcher from "./switcher.js";
 import system from "./system.js";
+import volumeHud from "./volume-hud.js";
 import weather from "./weather.js";
 import windows from "./windows.js";
 
@@ -55,6 +56,7 @@ import windows from "./windows.js";
  *   askPin: () => void,
  *   unlock: () => void,
  *   power: () => void,
+ *   volumeKey: (level: number) => void,
  * }} ShellHooks
  * @typedef {{ show: (page?: string) => void, page: () => string }} SettingsHooks
  * @typedef {typeof window & { __browser?: BrowserHooks, __shell?: ShellHooks, __settings?: SettingsHooks }} AutomatedWindow
@@ -116,6 +118,7 @@ class Automation extends Controller {
       askPin: () => lock.askPin(),
       unlock: () => lock.unlock(),
       power: () => power.press(),
+      volumeKey: (level) => volumeHud.show({ present: true, level, muted: level === 0 }),
     };
     hooks.__settings = {
       show: (page) => {

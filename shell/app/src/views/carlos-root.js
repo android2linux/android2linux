@@ -28,6 +28,7 @@ class Root extends View {
       <carlos-switcher></carlos-switcher>
       <carlos-lock id="lock"></carlos-lock>
       <carlos-powersheet></carlos-powersheet>
+      <carlos-volume-hud></carlos-volume-hud>
       <carlos-keyboard id="keyboard" hidden></carlos-keyboard>
       <carlos-onboarding></carlos-onboarding>
       <carlos-navbar id="navbar" class="navbar"></carlos-navbar>

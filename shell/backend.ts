@@ -210,6 +210,10 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 // The power key's hold, sent by the session's power-key script; the page opens the power sheet.
 process.on("SIGUSR1", () => emitShell("powerHold", true));
+// A volume key, after the session's volume-key script stepped the sink; the page shows the level.
+process.on("SIGUSR2", () => {
+  void devices.volume().then((volume) => emitShell("volumeKey", volume));
+});
 
 watchScreen((on) => emitShell("screen", on));
 

@@ -967,6 +967,8 @@ export interface Events {
   screen: boolean;
   /** The power key was held: the session's power-key script sends it. */
   powerHold: boolean;
+  /** A volume key changed the volume: the session's volume-key script asks for it, the page shows the level. */
+  volumeKey: Volume;
   terminal: TerminalEvent;
   /** The whole Tasks store after a change. */
   tasks: TasksState;

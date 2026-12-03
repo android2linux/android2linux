@@ -16,6 +16,7 @@
 @import "./styles/lock.css";
 @import "./styles/lock-pin.css";
 @import "./styles/powersheet.css";
+@import "./styles/volume-hud.css";
 @import "./styles/onboarding.css";
 @import "./styles/start-compact.css";
 @import "./styles/browser-compact.css";
