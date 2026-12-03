@@ -1,7 +1,8 @@
 /**
  * @file The phone's bar as gestures (design/GUIDELINES.md, "The navigation bar"): Back held opens
- * the switcher, the mustache tapped twice opens it, and so does a swipe up from the bar. Pure
- * decisions over times and distances, so they are tested without a screen.
+ * the switcher, the mustache tapped twice opens it, or once when the home is already in front with
+ * nothing over it, and so does a swipe up from the bar. Pure decisions over times, distances and
+ * what is on screen, so they are tested without a screen.
  */
 
 /** How long Back is held before it opens the switcher, in milliseconds. */
@@ -36,3 +37,11 @@ export const secondTap = (lastTapAt, now) => lastTapAt !== null && now - lastTap
  * @returns {boolean}
  */
 export const swipedUp = (dx, dy) => -dy >= SWIPE_UP && -dy > Math.abs(dx);
+
+/**
+ * Whether one tap on the mustache opens the switcher: the home is in front, with no app, search,
+ * quick settings, switcher, All apps or lock over it (Home there would do nothing).
+ * @param {{ app: boolean, search: boolean, quick: boolean, switcher: boolean, list: boolean, locked: boolean }} open
+ * @returns {boolean}
+ */
+export const homeOpensSwitcher = (open) => !open.app && !open.search && !open.quick && !open.switcher && !open.list && !open.locked;

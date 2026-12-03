@@ -32,6 +32,8 @@ class Appearance extends Controller {
   tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? oldTiles(app.args.string("theme")) ?? this.saved.value?.tiles));
   background = computed(() => backgroundOf(app.args.string("background") ?? this.saved.value?.background));
   font = computed(() => fontOf(this.saved.value?.font));
+  /** Developer: Chromium's long-press menu (Inspect) in the shell, apps and sites on a phone. */
+  devMenu = computed(() => this.saved.value?.devMenu === true);
 
   constructor() {
     super("appearance");
@@ -44,13 +46,15 @@ class Appearance extends Controller {
       root.dataset.tiles = this.tiles.value;
       root.style.setProperty("--wallpaper", 'url("' + appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)) + '")');
       root.style.setProperty("--font", fontStack(this.font.value));
+      if (this.devMenu.value) root.dataset.devmenu = "on";
+      else delete root.dataset.devmenu;
     });
     this.$own(() => applied.dispose());
     return null;
   }
 
   /**
-   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook">>} changes
+   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {

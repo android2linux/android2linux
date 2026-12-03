@@ -31,7 +31,7 @@ class System extends Controller {
     this.$own(() => window.removeEventListener("resize", measure));
     /** @param {Event} event */
     const holdMenu = (event) => {
-      if (this.size.value !== "compact") return;
+      if (this.size.value !== "compact" || document.documentElement.dataset.devmenu === "on") return;
       const target = event.target;
       if (target instanceof Element && target.closest("input, textarea, [contenteditable]") !== null) return;
       event.preventDefault();

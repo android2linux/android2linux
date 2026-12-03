@@ -7,7 +7,7 @@ import { splitAddress } from "../lib/address.js";
 import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { markOf } from "../lib/mark.js";
-import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest } from "../lib/frame.js";
+import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest, noMenuScripts } from "../lib/frame.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
 /** @import { DownloadItem } from "../lib/browser.js" */
@@ -456,7 +456,7 @@ class BrowserApp extends View {
         runAt: "document-start",
         allFrames: true,
         matchAboutBlank: true,
-      }]);
+      }, ...noMenuScripts()]);
       Promise.resolve(added).catch((error) => browser.log("warn", "could not install the shortcut listener: " + String(error)));
     } catch (error) {
       browser.log("warn", "could not install the shortcut listener: " + String(error));

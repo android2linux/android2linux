@@ -1,14 +1,15 @@
 /**
  * @file The phone's bar (design/GUIDELINES.md, "The navigation bar"), Windows Phone's order with
  * carlOS's mark: Back (held, the switcher; with the keyboard up, it closes the keyboard), the
- * mustache (Start; tapped twice, the switcher) and Search. A swipe up from the bar opens the
+ * mustache (Start; tapped twice, or once on the home itself, the switcher) and Search. A swipe up from the bar opens the
  * switcher too.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import keyboard from "../controllers/keyboard.js";
 import windows from "../controllers/windows.js";
-import { HOLD_MS, held, secondTap, swipedUp } from "../lib/navbar.js";
+import { HOLD_MS, held, homeOpensSwitcher, secondTap, swipedUp } from "../lib/navbar.js";
+import start from "../controllers/start.js";
 
 const keepFocus = (/** @type {Event} */ event) => event.preventDefault();
 
@@ -73,6 +74,18 @@ class NavBar extends View {
   _tap(which, now) {
     if (which === "back") windows.back();
     else if (which === "home") {
+      if (homeOpensSwitcher({
+        app: windows.front.value !== null,
+        search: document.querySelector("carlos-search:not([hidden])") !== null,
+        quick: document.querySelector("#quicksettings.open") !== null,
+        switcher: document.querySelector("#switcher:not([hidden])") !== null,
+        list: start.listShown.value,
+        locked: document.body.classList.contains("locked"),
+      })) {
+        this._lastHome = null;
+        void windows.switcher();
+        return;
+      }
       if (secondTap(this._lastHome, now)) {
         this._lastHome = null;
         void windows.switcher();

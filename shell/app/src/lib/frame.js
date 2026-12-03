@@ -97,3 +97,18 @@ export const adapterScripts = (entry, adapter) => {
   if (adapter.js.length > 0) scripts.push({ name: "carlos-app-adapter-js", js: { code: adapter.js }, urlPatterns, runAt });
   return scripts;
 };
+
+/** Holds back Chromium's desktop menu, which a long press opens on a touch screen, except in text fields (copy and paste). */
+const NO_MENU_CODE = "document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]:not([contenteditable=\"false\"])'))return;e.preventDefault();},true);";
+
+/**
+ * On a phone, the script every controlled frame gets so a long press opens no desktop menu (the
+ * shell's own page does the same, controllers/system.js); none on a larger screen, where the
+ * menu is the right click's, nor while Settings › About's developer switch keeps the menu (and
+ * its Inspect) on. A frame takes the switch when it next opens.
+ * @returns {unknown[]}
+ */
+export const noMenuScripts = () =>
+  typeof document !== "undefined" && document.documentElement.dataset.size === "compact" && document.documentElement.dataset.devmenu !== "on"
+    ? [{ name: "carlos-no-menu", js: { code: NO_MENU_CODE }, urlPatterns: ["http://*/*", "https://*/*"], runAt: "document-start", allFrames: true, matchAboutBlank: true }]
+    : [];
