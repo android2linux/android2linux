@@ -2,7 +2,9 @@
  * @file The Mustache lock's state: the theme and the lines carlOS gives it, the time, and where the
  * lock is in its life (entering, the face, the PIN over it, leaving). It talks to carlOS only
  * through `window.carlos`, which may arrive after this starts (the shell's iframe injects it on
- * load), so it waits for it.
+ * load), so it waits for it. It tells carlOS the first frame is drawn (lock.shown) only once it is
+ * drawn in the person's theme, so the boot layer never fades into another ground; carlOS answers
+ * once the lock can be seen, which settles `revealed`.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
@@ -97,7 +99,6 @@ class Lock extends Controller {
     await carlos.ready;
     const info = /** @type {{ theme?: Theme } | null} */ (await carlos.request("lock.info").catch(() => null));
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
-    // Shown only once drawn in the person's theme, so the boot layer never fades into another ground.
     this._carlos = carlos;
     if (this._drawn) requestAnimationFrame(() => this._tellShown(carlos));
     const lines = await carlos.request("lock.lines").catch(() => []);
@@ -124,7 +125,6 @@ class Lock extends Controller {
     }));
   }
 
-  /** The first frame is drawn: tell carlOS, which answers once the lock can be seen. */
   shown() {
     this._drawn = true;
     if (this._carlos !== null) this._tellShown(this._carlos);

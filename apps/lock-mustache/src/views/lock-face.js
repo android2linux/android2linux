@@ -2,7 +2,9 @@
  * @file The Mustache lock's face (the LockMustache boards): the date, the clock stacked, what waits,
  * and the mustache to slide along the foot into the lock. The finger leads; the lock pulls the
  * mustache in over the last stretch; let go before it and a spring brings it home. A tap on the
- * mustache or Enter does what the slide does, and to a screen reader the foot is one button.
+ * mustache or Enter does what the slide does, and to a screen reader the foot is one button. Its
+ * first entry starts on the boot splash's picture (the mustache centred) and waits until carlOS
+ * shows the lock before the mustache glides to the foot.
  */
 import View from "@lightstart/light";
 import { html, nothing, svg } from "@lightstart/light/html";
@@ -94,7 +96,6 @@ class LockFace extends View {
       lock.entered();
       return;
     }
-    // The first entry starts on the boot splash's picture and waits until carlOS shows it.
     await lock.revealed;
     const target = parts.handle.querySelector(".mu-mark");
     const from = boot.getBoundingClientRect();
