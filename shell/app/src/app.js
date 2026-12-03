@@ -15,7 +15,7 @@ export default defineApp({
     boot: { choices: ["normal", "fast", "replay"], default: "normal", description: "The boot sequence: in full, at once, or replayed without using up the first run" },
     onboarding: { flag: true, description: "Run the first-use steps, from an empty person" },
     open: { description: "An app to open once Start is up" },
-    theme: { choices: ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"], description: "A colour theme for this visit" },
+    theme: { description: "A colour theme for this visit (cobalt, palette, night, day, forest, crimson, graphite, plum); an old link's tile style (solid, glass, tinted, dark) is read as tiles" },
     themeColor: { description: "A ground colour to try this visit, as hex without the #" },
     themeInk: { description: "An ink colour to try this visit, as hex without the #" },
     layout: { choices: ["mustache", "metro"], description: "A layout for this visit: Mustache (its lock and home) or Metro (Glance and the tiles)" },

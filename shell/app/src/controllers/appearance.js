@@ -9,11 +9,18 @@ import { computed, effect } from "@lightstart/light/signals";
 import { appUrl } from "@lightstart/app";
 import app from "../app.js";
 import setting from "../models/setting.js";
-import { backgroundFile, backgroundOf, fontOf, fontStack, tileStyleOf } from "../lib/appearance.js";
+import { TILE_STYLES, backgroundFile, backgroundOf, fontOf, fontStack, tileStyleOf } from "../lib/appearance.js";
 
 /** @import { Setting } from "../models/setting.js" */
 
 const SETTINGS_ID = "device";
+
+/**
+ * Before themes, `theme` in the address named the tile style: an old link still gets its tiles.
+ * @param {string | undefined} value
+ * @returns {string | undefined}
+ */
+const oldTiles = (value) => (value !== undefined && TILE_STYLES.some((style) => style.id === value) ? value : undefined);
 
 class Appearance extends Controller {
   /** @type {import("@lightstart/light/model/binder").LiveRows<Setting>} */
@@ -22,7 +29,7 @@ class Appearance extends Controller {
   saved = computed(() => this.rows.value[0] ?? null);
 
   /** Metro's tile style. */
-  tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? this.saved.value?.tiles));
+  tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? oldTiles(app.args.string("theme")) ?? this.saved.value?.tiles));
   background = computed(() => backgroundOf(app.args.string("background") ?? this.saved.value?.background));
   font = computed(() => fontOf(this.saved.value?.font));
 
