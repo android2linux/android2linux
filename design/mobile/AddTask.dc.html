@@ -661,6 +661,16 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .mu-glance dt { font: 600 11px/1.5 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
 .mu-glance dd { margin: 0; font: 400 16px/1.4 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-glance dd small { font-size: 14px; color: var(--text2); }
+/* What is playing, when something is: the song on the line's column, a thin line of how far it is with
+   the time left, and the three controls under it, numbers and glyphs in the cream. */
+.mu-glance dd.mu-music { white-space: normal; overflow: visible; }
+.mu-song { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 400 13px/1 var(--font); color: var(--text2); font-feature-settings: "tnum"; }
+.mu-progress .line { flex: 1; height: 2px; background: rgba(243, 234, 216, 0.3); }
+.mu-progress .line i { display: block; height: 100%; background: var(--text); }
+.mu-controls { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 -10px; }
+.mu-controls span { display: grid; place-items: center; width: 44px; height: 44px; }
+.mu-controls .pp { width: 52px; height: 52px; }
 .mu-slide { position: relative; height: 64px; margin: 0 24px 44px; flex: none; }
 .mu-handle { position: absolute; left: 0; top: 0; width: 84px; height: 64px; display: flex; align-items: center; }
 .mu-hint { position: absolute; left: 84px; right: 56px; top: 0; height: 64px; display: flex; align-items: center; justify-content: center; font: 400 14px/1 var(--font); color: var(--text2); }

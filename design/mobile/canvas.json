@@ -475,8 +475,15 @@
       "h": 844,
       "title": "What it may show: counts only"
     },
-    "SettingsLock.dc.html": {
+    "LockMustacheMusic.dc.html": {
       "x": 3060,
+      "y": 18538,
+      "w": 390,
+      "h": 844,
+      "title": "Playing: the song, how far it is, and its controls"
+    },
+    "SettingsLock.dc.html": {
+      "x": 3570,
       "y": 18538,
       "w": 390,
       "h": 844,
@@ -551,6 +558,7 @@
     "LockMustacheOpen.dc.html",
     "LockMustachePin.dc.html",
     "LockMustachePrivate.dc.html",
+    "LockMustacheMusic.dc.html",
     "SettingsLock.dc.html"
   ],
   "notes": {
@@ -1125,8 +1133,14 @@
       "w": 390,
       "text": "Each line follows Settings: messages show who or only how many, the next task its title or only how many are left, music its title or nothing. Counts only is the default for messages; names are a choice."
     },
-    "SettingsLock": {
+    "LockMustacheMusic": {
       "x": 3060,
+      "y": 19412,
+      "w": 390,
+      "text": "While something plays (or sits paused), its line grows into a block on the same column: the song and the artist, a thin line of how far it is with the time left (it counts down as it plays), and previous, play or pause, next, in the cream, each a 44 px target (play a little larger). The controls act at once, with the phone still locked: playing needs no PIN. Weather gives way to keep the foot where it is. Paused, the label says Paused and the middle control is play. With Settings' What's playing off, none of this shows."
+    },
+    "SettingsLock": {
+      "x": 3570,
       "y": 19412,
       "w": 390,
       "text": "Lock screens are looks over one lock: the same PIN, the same waking, the same lines of what waits, each drawing them its own way. Mustache, the splash's; Glance, Start locked over the wallpaper; Time, the clock alone on black, kind to the battery. Under them, what any of them may show."

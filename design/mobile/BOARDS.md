@@ -133,4 +133,5 @@ One of the lock screens, chosen in Settings. The boot splash's cobalt and cream 
 - LockMustacheOpen: Open: the mustache in the lock, the face lifting away
 - LockMustachePin: With a PIN: the mustache waits at the top
 - LockMustachePrivate: What it may show: counts only
+- LockMustacheMusic: Playing: the song, how far it is, and its controls
 - SettingsLock: Settings: the lock screen's look, and what it shows
