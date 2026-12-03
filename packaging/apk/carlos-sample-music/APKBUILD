@@ -1,0 +1,80 @@
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
+#
+# A small library for trying carlOS's Music on a fresh phone: three albums, eight tracks, about
+# 28 MB as Opus. Music reads /usr/share/carlos/music beside the person's own ~/Music (the backend's
+# --music-system), one album per folder with its cover.jpg. The tracks are downloaded from their
+# archives, verified by sha512, stripped of their tags and encoded to Opus at 96 kbit/s with tags
+# written here (Ketsa's files have none). Credits and licences: CREDITS.
+pkgname=carlos-sample-music
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Sample music for carlOS: Ketsa's Jazz Hop, Juanitos' Exotica and the Eroica's last movements"
+url="https://trycarlos.dev"
+arch="noarch"
+# Ketsa: CC BY 4.0; Juanitos: CC BY 2.0 France; the Musopen Eroica: public domain (CREDITS).
+license="CC-BY-4.0 AND custom"
+makedepends="ffmpeg"
+options="!check"
+source="
+	ketsa-pacing.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/V0TJMt2OSlcMfT6Gn7DaDFBLX5aa9LkNfvCY9A8I.mp3
+	ketsa-make-it-good.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/dett02MFEogQtxmDPUjldBNOU9mact6sQiSnNvIn.mp3
+	ketsa-words.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hYGKI1gp3BMpRcCShqLN353hdWRAAq3kbKWLTYc5.mp3
+	juanitos-exotica.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Juanitos/Exotica/Juanitos_-_06_-_Exotica.mp3
+	juanitos-en-croisiere.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Juanitos/Exotica/Juanitos_-_08_-_En_Croisiere.mp3
+	juanitos-strange-italian-song.mp3::https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Juanitos/Exotica/Juanitos_-_10_-_Strange_Italian_Song.mp3
+	eroica-3-scherzo.flac::https://upload.wikimedia.org/wikipedia/commons/8/8a/Beethoven_-_Symphony_No._3_in_E_flat_major%2C_Op._55_%27Eroica%27_-_III._Scherzo._Allegro_vivace_%28Musopen_Symphony%29.flac
+	eroica-4-finale.flac::https://upload.wikimedia.org/wikipedia/commons/f/fc/Beethoven_-_Symphony_No._3_in_E_flat_major%2C_Op._55_%27Eroica%27_-_IV._Finale._Allegro_molto_%28Musopen_Symphony%29.flac
+	cover-jazz-hop.jpg
+	cover-exotica.jpg
+	cover-eroica.jpg
+	CREDITS
+	"
+
+# One track: source, album folder, file name, number, title, artist, album, album artist.
+_tracks() {
+	cat <<-'EOF'
+	ketsa-pacing.mp3|jazz-hop|01-pacing|1|Pacing|Ketsa|Jazz Hop|Ketsa
+	ketsa-make-it-good.mp3|jazz-hop|02-make-it-good|2|Make It Good|Ketsa|Jazz Hop|Ketsa
+	ketsa-words.mp3|jazz-hop|03-words|3|Words|Ketsa|Jazz Hop|Ketsa
+	juanitos-exotica.mp3|exotica|06-exotica|6|Exotica|Juanitos|Exotica|Juanitos
+	juanitos-en-croisiere.mp3|exotica|08-en-croisiere|8|En Croisière|Juanitos|Exotica|Juanitos
+	juanitos-strange-italian-song.mp3|exotica|10-strange-italian-song|10|Strange Italian Song|Juanitos|Exotica|Juanitos
+	eroica-3-scherzo.flac|eroica|03-scherzo|3|III. Scherzo. Allegro vivace|Musopen Symphony|Eroica|Ludwig van Beethoven
+	eroica-4-finale.flac|eroica|04-finale|4|IV. Finale. Allegro molto|Musopen Symphony|Eroica|Ludwig van Beethoven
+	EOF
+}
+
+build() {
+	_tracks | while IFS='|' read -r src album name number title artist albumname albumartist; do
+		mkdir -p "$builddir/$album"
+		ffmpeg -nostdin -hide_banner -loglevel error -y -i "$srcdir/$src" \
+			-map 0:a -map_metadata -1 -vn -ar 48000 -c:a libopus -b:a 96k \
+			-metadata title="$title" -metadata artist="$artist" \
+			-metadata album="$albumname" -metadata album_artist="$albumartist" \
+			-metadata track="$number" \
+			"$builddir/$album/$name.opus"
+	done
+}
+
+package() {
+	local dir="$pkgdir"/usr/share/carlos/music
+	local album
+	for album in jazz-hop exotica eroica; do
+		install -Dm644 "$builddir/$album"/*.opus -t "$dir/$album"
+		install -Dm644 "$srcdir/cover-$album.jpg" "$dir/$album/cover.jpg"
+	done
+	install -Dm644 "$srcdir"/CREDITS "$dir"/CREDITS
+	install -Dm644 "$srcdir"/CREDITS "$pkgdir"/usr/share/licenses/$pkgname/CREDITS
+}
+
+sha512sums="
+0fae8728f60de6d14d35c13db8526c3e6eecc1c8ec554e418ade346d5f1282b296598084ed58f1bb7c70401ae39c4ca2b39feacfc32135dfe5b4f2786337f198  ketsa-pacing.mp3
+a642fba6467f1d1405fe45a800145dac400ad598334f8def6219ab59b0d5a0bd3e9ee97aab01a6ccb9819af7f481e01e191ed436422a560dcc39ed6d06bb04ff  ketsa-make-it-good.mp3
+6708fd40a1a89839a441a5580f3bccc4bada9d2a71b52db19bca6993e033d43ee6fad4a05ef42f9bb06757576006f3f845078adf3e175fc91f4bc1340b313c32  ketsa-words.mp3
+4115e3b8a91517bc996cd1e85e01c9eaaf0395f511e9d0cdec92f234248355b7ff4b1b9c54e082ebd4568c666f4ec556fe1d3a10b2586be6c78e7ff47e6e096f  juanitos-exotica.mp3
+31f21d86562bdab0046789cb20b2ffa3cc9f2dcb7259a5a80443b3facde456adc5f544486cb104a06974eeb882a28f3678f1273b506f9a36934b9d9d97940efe  juanitos-en-croisiere.mp3
+51bd2e31cf0c288cf793ab797c94ed712a14f9c75885eafad0b92f1fdca01d47d0ba7d4ee1f10e74647244b12d6722af8ed1ad8a5a2ebfeaf97c268569f08ae8  juanitos-strange-italian-song.mp3
+a1e5e6e2f152931f3caeb8b0a63a1404fbbed77e1f4e77e41a73e468922dfe6d24578cc35a0361a7127b9a58b90ba3ddce49c62d81f03ddf00409bf8a772ebf4  eroica-3-scherzo.flac
+420eda57fb1ffe0a89fab6dacb35b8dddf646e100eb05323d5719979628c07d4ce116fef3faee1c096476bfe5c712f303612e760a9d60e814f3bdc39bc89ed1c  eroica-4-finale.flac
+"
