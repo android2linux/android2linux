@@ -17,6 +17,11 @@ if [ -f "$conf" ]; then
     sed -i '/^CriticalPowerAction=/i AllowRiskyCriticalPowerAction=true' "$conf"
   fi
 fi
+# ModemManager started by D-Bus with quick suspend and resume, so the modem stays registered while
+# the phone sleeps: D-Bus reads /usr/local/share/dbus-1/system-services before ModemManager's own
+# file, and an apk package may not put files under /usr/local, so the file is copied there.
+install -Dm644 /usr/share/carlos/dbus-1/org.freedesktop.ModemManager1.service \
+  /usr/local/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
 # The services the phone needs (and the trigger, for those a later package adds).
 /usr/lib/carlos/enable-services
 exit 0

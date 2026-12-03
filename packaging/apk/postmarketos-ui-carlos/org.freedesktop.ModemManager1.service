@@ -1,8 +1,9 @@
 # ModemManager as D-Bus starts it on carlOS, with the option postmarketOS gives its OpenRC service
 # (/etc/conf.d/modemmanager): a phone's modem stays registered while the phone sleeps. Without it,
 # ModemManager turned the modem off before every suspend (no call could reach the phone) and lost
-# it at resume. This directory comes before /usr/share/dbus-1/system-services, so it replaces
-# ModemManager's own file without changing it.
+# it at resume. Its install scripts copy it to /usr/local/share/dbus-1/system-services, which D-Bus
+# reads before /usr/share/dbus-1/system-services: it replaces ModemManager's own file without
+# changing it.
 [D-BUS Service]
 Name=org.freedesktop.ModemManager1
 Exec=/usr/sbin/ModemManager --test-quick-suspend-resume

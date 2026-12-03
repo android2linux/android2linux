@@ -7,7 +7,8 @@
 # (enable-services), with mobile data, a clock that is right from the start and UPower's suspend at a
 # critical battery, and keeps the ADSP alive over sleep (carlos-adsp-sleep, elogind's sleep hook, stops
 # its FastRPC daemons first: a suspend otherwise crashed it and took the sound card until a reboot),
-# and keeps the modem registered over sleep (ModemManager started with quick suspend and resume).
+# and keeps the modem registered over sleep (ModemManager started with quick suspend and resume,
+# through a D-Bus activation file its install scripts copy to /usr/local/share/dbus-1).
 # It also trusts carlOS's package repository (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
@@ -21,7 +22,7 @@ license="MIT"
 # bluez from boot: the phone's Bluetooth chip (a WCN399x) crashed a minute after its setup when no
 # Bluetooth stack drove it; with bluetoothd running it powers up and scans.
 depends="bluez bluez-openrc carlos carlos-autologin carlos-bootsplash chrony modemmanager pipewire-spa-bluez polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager upower"
-install="$pkgname.post-install $pkgname.pre-deinstall"
+install="$pkgname.post-install $pkgname.post-upgrade $pkgname.pre-deinstall"
 triggers="$pkgname.trigger=/etc/init.d"
 source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd carlos-adsp-sleep
 	org.freedesktop.ModemManager1.service"
@@ -38,5 +39,5 @@ package() {
 	install -Dm755 "$srcdir"/carlos-upower.initd "$pkgdir"/etc/init.d/carlos-upower
 	install -Dm755 "$srcdir"/carlos-adsp-sleep "$pkgdir"/usr/libexec/elogind/system-sleep/carlos-adsp-sleep
 	install -Dm644 "$srcdir"/org.freedesktop.ModemManager1.service \
-		"$pkgdir"/usr/local/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
+		"$pkgdir"/usr/share/carlos/dbus-1/org.freedesktop.ModemManager1.service
 }

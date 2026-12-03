@@ -1,3 +1,4 @@
 #!/bin/sh
 sed -i '\#^https://packages.trycarlos.dev/#d' /etc/apk/repositories
+rm -f /usr/local/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
 exit 0
