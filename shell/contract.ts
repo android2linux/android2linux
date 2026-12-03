@@ -166,6 +166,10 @@ export interface Api {
   mobileData(): MobileData;
   /** Bring the modem's data connection up or down. */
   setMobileData(on: boolean): MobileData;
+  /** The access points the provider database lists for the SIM's home carrier. */
+  mobileApns(): MobileApns;
+  /** Choose the access point: carlOS's automatic choice, one from the list, or the person's own. */
+  setMobileApn(choice: MobileApnChoice): MobileData;
   /** Every radio is off (Wi-Fi and the modem's wwan radio). */
   airplane(): Airplane;
   /** Turn every radio off or on. */
@@ -745,7 +749,54 @@ export interface MobileData {
   present: boolean;
   /** The modem's data connection is up. */
   on: boolean;
+  /**
+   * Why data is not up, when it cannot be: no SIM; the SIM waits for its PIN; no access point
+   * known for the carrier (the person picks or types one); several carriers share the SIM's network
+   * and none is known to be this one (the person picks); the modem is waiting before it tries again
+   * after failed attempts; the connection failed otherwise. "" when it is up, or off by choice.
+   */
+  problem: "" | "no-sim" | "sim-locked" | "no-apn" | "choose-apn" | "throttled" | "failed";
+  /** The SIM's home carrier, never the network it roams on: its name and MCC+MNC ("" for none). */
+  carrier: MobileCarrier;
+  /** The access point the connection uses. */
+  apn: MobileApn;
 }
+
+export interface MobileCarrier {
+  name: string;
+  /** MCC and MNC, as "72405". */
+  code: string;
+}
+
+export interface MobileApn {
+  /** "auto": carlOS chooses from the SIM's home carrier; "manual": the person chose or typed it. */
+  mode: "auto" | "manual";
+  /** The APN, "" when none is set. */
+  name: string;
+  username: string;
+  /** Whether a password is set; the password itself never leaves the backend. */
+  hasPassword: boolean;
+  /** "" leaves it to NetworkManager (both, falling back). */
+  ipType: "" | "ipv4" | "ipv6" | "ipv4v6";
+}
+
+/** An access point the provider database lists. Its username and password are the carrier's published ones. */
+export interface MobileApnEntry {
+  /** The provider's name as the database has it (several may share one MCC+MNC). */
+  provider: string;
+  apn: string;
+  username: string;
+  password: string;
+}
+
+export interface MobileApns {
+  carrier: MobileCarrier;
+  entries: MobileApnEntry[];
+}
+
+export type MobileApnChoice =
+  | { mode: "auto" }
+  | { mode: "manual"; apn: string; username: string; password: string; ipType: "" | "ipv4" | "ipv6" | "ipv4v6" };
 
 export interface Airplane {
   present: boolean;

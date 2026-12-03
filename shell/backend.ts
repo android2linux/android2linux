@@ -71,7 +71,7 @@ const files = new Files(home);
 const photos = new Photos(home);
 const settings = new Settings({ settingsFile: settingsArg, requestsDir: requestsArg, updateState: updateStateArg, blocklist: blocklistArg.length > 0 ? blocklistArg : undefined, home });
 const devices = new Devices();
-const network = new Network();
+const network = new Network({ stateFile: join(stateDir, "mobile-apn.json") });
 const auth = new Auth();
 const me = new Me({ home, stateDir });
 

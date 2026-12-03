@@ -732,7 +732,13 @@ const main = async (): Promise<void> => {
       { ssid: "Office", signal: 74, secure: true, active: false, known: true },
     ],
   };
-  let fakeMobile = { present: true, on: true };
+  let fakeMobile = {
+    present: true,
+    on: true,
+    problem: "",
+    carrier: { name: "Claro BR", code: "72405" },
+    apn: { mode: "auto", name: "claro.com.br", username: "claro", hasPassword: true, ipType: "" },
+  };
   let fakeAirplane = { present: true, on: false };
   app.handle("wifiNetworks", () => Promise.resolve(fakeWifiNetworks));
   app.handle("joinWifi", (args: unknown[]) => {

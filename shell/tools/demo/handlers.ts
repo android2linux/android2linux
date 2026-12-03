@@ -19,6 +19,8 @@ import type {
   Entry,
   Listing,
   Message,
+  MobileApns,
+  MobileData,
   MusicAlbum,
   MusicCover,
   Network,
@@ -865,7 +867,20 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       { ssid: "Guest", signal: 26, secure: false, active: false, known: false },
     ],
   };
-  let mobile = { present: true, on: true };
+  let mobile: MobileData = {
+    present: true,
+    on: true,
+    problem: "",
+    carrier: { name: "Claro BR", code: "72405" },
+    apn: { mode: "auto", name: "claro.com.br", username: "claro", hasPassword: true, ipType: "" },
+  };
+  let mobileApns: MobileApns = {
+    carrier: { name: "Claro BR", code: "72405" },
+    entries: [
+      { provider: "Claro", apn: "claro.com.br", username: "claro", password: "claro" },
+      { provider: "Claro", apn: "bandalarga.claro.com.br", username: "claro", password: "claro" },
+    ],
+  };
   let airplane = { present: true, on: false };
   app.handle("wifiNetworks", () => Promise.resolve({ ...wifiNetworks, networks: wifiNetworks.networks.map((entry) => ({ ...entry })) }));
   app.handle("joinWifi", (args: unknown[]) => {
@@ -883,10 +898,27 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     };
     return Promise.resolve({ ok: true, error: "" });
   });
-  app.handle("mobileData", () => Promise.resolve({ ...mobile }));
+  app.handle("mobileData", () => Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } }));
   app.handle("setMobileData", (args: unknown[]) => {
     mobile = { ...mobile, on: args[0] === true };
-    return Promise.resolve({ ...mobile });
+    return Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } });
+  });
+  app.handle("mobileApns", () =>
+    Promise.resolve({ carrier: { ...mobileApns.carrier }, entries: mobileApns.entries.map((entry) => ({ ...entry })) }),
+  );
+  app.handle("setMobileApn", (args: unknown[]) => {
+    const choice = recordOf(args[0]);
+    if (choice["mode"] === "auto") {
+      mobile = { ...mobile, apn: { ...mobile.apn, mode: "auto" } };
+    } else if (choice["mode"] === "manual") {
+      const apn = typeof choice["apn"] === "string" ? choice["apn"] : "";
+      const username = typeof choice["username"] === "string" ? choice["username"] : "";
+      const password = typeof choice["password"] === "string" ? choice["password"] : "";
+      const ip = choice["ipType"];
+      const ipType = ip === "ipv4" || ip === "ipv6" || ip === "ipv4v6" ? ip : "";
+      mobile = { ...mobile, apn: { mode: "manual", name: apn, username, hasPassword: password.length > 0, ipType } };
+    }
+    return Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } });
   });
   app.handle("airplane", () => Promise.resolve({ ...airplane }));
   app.handle("setAirplane", (args: unknown[]) => {

@@ -90,6 +90,14 @@ content never reaches it: only the page's own context at the page's origin may c
   `gdbus`) for the modem, SMS and calls, PipeWire or PulseAudio for sound, logind or elogind for
   power and brightness, sway's IPC for the screen, GStreamer and libcamera for the camera and
   thumbnails, sysfs for the battery. A missing tool makes its feature answer `present: false`.
+- **Mobile data's access point** (`shell/src/apn.ts`, `shell/src/network.ts`): NetworkManager's own
+  lookup goes by the network the phone is on and fails when the carrier is missing, so the backend
+  resolves the APN itself from the SIM's home carrier (ModemManager's SIM operator code, and its
+  GID1 where the provider database lists one) in mobile-broadband-provider-info, and writes it into
+  the gsm connection; several carriers on one code, or none, ask the person instead of guessing.
+  Settings › Network shows why data is down and the access point in use, and takes one from the
+  carrier's list or typed (the password goes to nmcli on stdin). The connection retries twice, as
+  each failure lengthens the modem's back-off.
 - **The loopback server** (`shell/src/iwa.ts`, port 8471) serves the page for the IWA install on
   Host `127.0.0.1`, the camera's and music's streams behind a per-run key, and each installed Light
   app's current bundle on Host `<id>.apps.localhost` (a route without an extension is

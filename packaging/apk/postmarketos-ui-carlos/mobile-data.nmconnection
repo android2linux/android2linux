@@ -1,11 +1,13 @@
 # carlOS: the modem's data connection, there from the start, so the Mobile data switch has
-# something to turn on. The APN comes from mobile-broadband-provider-info for the network the SIM
-# registers to (gsm.auto-config); with no modem it never activates.
+# something to turn on. auto-config is only the first boot's: carlOS's backend writes the APN it
+# resolves from the SIM's home carrier in mobile-broadband-provider-info, so roaming and MVNOs get
+# the right one. With no modem it never activates, and two tries keep the modem's back-off short.
 [connection]
 id=Mobile data
 uuid=4a6f3c2e-7d1b-4e58-9c0a-ca7105da7a01
 type=gsm
 autoconnect=true
+autoconnect-retries=2
 
 [gsm]
 auto-config=true
