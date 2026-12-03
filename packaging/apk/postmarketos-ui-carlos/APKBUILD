@@ -9,14 +9,16 @@
 # (its public key and its line in /etc/apk/repositories), so `apk upgrade` keeps carlOS current.
 pkgname=postmarketos-ui-carlos
 pkgver=0.1.0
-pkgrel=12
+pkgrel=13
 pkgdesc="carlOS, a Linux distribution for phones and PCs: what its images are built from (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
 # polkit-elogind by name, as postmarketOS's own interfaces have it: ModemManager asks for polkit, and
 # only a direct request makes the solver take the elogind build that carlos needs.
-depends="carlos carlos-autologin carlos-bootsplash chrony modemmanager polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager upower"
+# bluez from boot: the phone's Bluetooth chip (a WCN399x) crashed a minute after its setup when no
+# Bluetooth stack drove it; with bluetoothd running it powers up and scans.
+depends="bluez bluez-openrc carlos carlos-autologin carlos-bootsplash chrony modemmanager pipewire-spa-bluez polkit-elogind postmarketos-base-ui postmarketos-base-ui-networkmanager upower"
 install="$pkgname.post-install $pkgname.pre-deinstall"
 triggers="$pkgname.trigger=/etc/init.d"
 source="carlos-packages.rsa.pub enable-services mobile-data.nmconnection 50-carlos-chrony carlos-clock.initd carlos-upower.initd"
