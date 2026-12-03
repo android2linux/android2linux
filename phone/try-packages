@@ -1,0 +1,23 @@
+#!/bin/sh
+# phone/try-packages HOST NAME...: installs the packages the Mac last built (scripts/build-packages,
+# in ~/carlos-packages) on a phone, to try a change before it is published: no release, no image, no
+# flash. NAME is a package name (carlos, linux-postmarketos-qcom-sm7125, ...); the newest build of
+# each is copied over and added with apk, which trusts it as carlOS's key signed it. A kernel needs
+# a restart to run. CARLOS_MAC must be set to the Mac, as user@host.
+set -eu
+mac=${CARLOS_MAC:?set CARLOS_MAC to the Mac that builds, user@host}
+host=${1:?usage: phone/try-packages HOST NAME...}
+shift
+[ $# -gt 0 ] || { echo "usage: phone/try-packages HOST NAME..." >&2; exit 2; }
+repo='~/carlos-packages/alpine/v3.24/carlos/aarch64'
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+for name in "$@"; do
+  file=$(ssh -o BatchMode=yes "$mac" "cd $repo && ls $name-[0-9]*.apk 2>/dev/null | sort -V | tail -1")
+  [ -n "$file" ] || { echo "no build of $name on the Mac: run scripts/build-packages" >&2; exit 1; }
+  scp -q "$mac:$repo/$file" "$work/"
+  echo "$file"
+done
+ssh -o BatchMode=yes "$host" 'rm -rf /tmp/try-packages && mkdir /tmp/try-packages'
+scp -q "$work"/*.apk "$host:/tmp/try-packages/"
+ssh -o BatchMode=yes "$host" 'sudo apk add --upgrade /tmp/try-packages/*.apk && rm -rf /tmp/try-packages'
