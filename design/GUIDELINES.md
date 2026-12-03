@@ -72,10 +72,14 @@ order Windows Phone had them:
   under the field. It is the only search on the phone; Start has no field of its own.
 
 A swipe up from the bar opens the switcher as well, for a thumb already at the bottom. The bar is
-transparent, as on Android: only its three icons, in the text colour, over whatever is behind them
-(the app's own ground, Start's wallpaper); no surface and no shadow. It sits 12 px from the sides
-and the bottom, 52 px tall; the app runs to the bottom edge behind it and keeps its last 76 px
-clear, so the icons sit on the app's own colour. While the keyboard is up, the bar sits under the
+transparent, as on Android: only its three icons over whatever is behind them; no surface. It sits
+12 px from the sides and the bottom, 52 px tall. **Apps run edge to edge**: an app fills the
+screen to the bottom and the bar floats over its content, which scrolls on behind the buttons; a
+list ends with the bar's room (`--navbar-clear`, 76 px) so its last row can come up above them,
+and fixed bottom controls (a command bar, a player) sit just above the bar. The buttons read over
+anything on a soft scrim: the theme's ink over a gradient of the theme's ground on the shell's own
+apps, white over a neutral dark gradient on a site, whose colours carlOS cannot know. A site is
+given the bar's room at the end of its page. While the keyboard is up, the bar sits under the
 keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard. Each
 button is a 44 px target at least, an icon only, with its name for screen readers ("Back, hold for
 the switcher", "Start", "Search"). Back is a solid triangle pointing left; the mustache is drawn a
@@ -84,18 +88,13 @@ magnifier.
 
 ## The bars take the app's colour (Compact)
 
-The status bar and the strip behind the navigation bar belong to the app in front, so the screen
-reads as the app from edge to edge:
-
-- **The status bar** takes the colour at the top of the app: the browser's site (its `theme-color`,
-  else the colour at its top), the app's own ground in Files or Settings, the app's colour on a
-  store page.
-- **The strip behind the navigation bar** takes the colour at the bottom of the app: the browser's
-  address bar, Files' command bar, the keyboard while it is up.
-- **Their text and icons** turn dark (#14161c) on a light colour and white on a dark one, chosen by
-  the colour's luminance, so the time, the battery and the three buttons stay readable on any site.
-- On Start, the lock screen, quick settings and the switcher both stay transparent over the
-  wallpaper, in white.
+The status bar belongs to the app in front, so the screen reads as the app from edge to edge. Its
+colour is **declared, never read from the screen**: a shell app's own top token (its ground by
+default), a site's `theme-color`, else the theme's bar colour. Its text and icons turn dark
+(#14161c) on a light colour and white on a dark one, by the colour's luminance, so the time and the
+battery stay readable on any site. On Start, the lock screen, quick settings and the switcher it
+stays transparent, in the theme's ink. At the bottom there is nothing to colour: the app runs on
+under the navigation bar (above).
 
 ## Scrolling (Compact)
 

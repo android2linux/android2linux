@@ -123,6 +123,15 @@ The native AI's first job is not a chat: it cooks apps. An app of yours is a Lig
 - WorkshopApp: An app's page: its changes, who has it
 - SendApp: Launch: send it to a person
 
+## Edge to edge · Dec 3
+
+An app runs to the bottom edge, and the navigation bar floats over it, as on Android: there is no strip under the bar to colour, so nothing samples what the app's bottom looks like. Content scrolls on behind the buttons, and a list ends with the bar's room so its last row can come up above them; an app's fixed controls (Files' command bar, Music's player) sit just above the bar. The buttons read over anything: the theme's ink on a soft scrim of the theme's ground over the shell's own apps, white on a neutral dark scrim over a site, whose colours carlOS cannot know. A site is given the same room at the end of its page, so nothing is left under the buttons, except a site's own fixed bar. The status bar keeps the app's top colour, now declared rather than read: a shell app's own token, a site's theme-color, else the theme's bar.
+
+- EdgeSettings: Settings, its list going on behind the bar
+- EdgeFiles: Files: the command bar sits above the bar
+- EdgeMusic: Music: the player above the bar
+- EdgeSite: A site, run to the bottom
+
 ## Themes and layouts · Dec 3
 
 Two choices make the whole look, both in Settings › Look and both switchable as it runs. A theme is one system-wide set of colours: a ground, an ink, an accent, light or dark, and optionally the apps' tile colours; every role (bars, panes, surfaces, fields, the three text steps, the accent's companions) is derived from those few by mixing the ink into the ground, and the text dims only as far as 4.5:1 allows. The lock, the home, the bars, the keypad, the boot layer and every app's page take it. Presets: Cobalt (a phone's default), Palette (the website's teal, espresso and frosted red, with the tiles recoloured), Night, Day, Forest, Crimson, Graphite, Plum. A layout is a lock screen and a home that belong together: Mustache (its lock, its home), Metro (Glance and the tiles), Android later; a lock or a home can still be picked apart from the layout. Packages adapt, they no longer bring colours: a look may suggest a theme, never impose one. One contrast rule decides how an app's mark is drawn: a colour too close to the ground to be told apart (ΔE under 30, hue counted) loses its square, its glyph drawn in the ink.

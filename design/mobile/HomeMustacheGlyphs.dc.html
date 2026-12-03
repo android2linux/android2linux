@@ -1110,6 +1110,23 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .web .pitch .h1 b { display: block; font-weight: 700; }
 .web .pitch .p { margin: 0; max-width: 460px; font: 400 16px/1.55 var(--font); }
 
+/* Edge to edge (Dec 3): an app runs to the bottom edge; the bar floats over its content, which
+   scrolls on behind it; a list ends with the bar's room; fixed controls sit above the bar. The
+   buttons read over anything on a soft scrim: the theme's ground over the shell's apps, a neutral
+   dark one over a site, whose colours carlOS cannot know. */
+.screen.e2e { padding-bottom: 0; }
+.e2e .endroom { height: var(--navbar-clear); flex: none; }
+.navscrim { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; z-index: 29; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--ground) 0%, transparent), color-mix(in srgb, var(--ground) 88%, transparent) 70%); }
+.navscrim.site { background: linear-gradient(rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.55) 72%); }
+.e2e .navbar.onsite .nb { color: #fff; }
+.e2e .cmdbar.touch.above { margin-bottom: var(--navbar-clear); box-shadow: none; padding-bottom: 6px; height: 70px; }
+.hn { flex: 1; overflow: hidden; background: #f6f6ef; color: #000; font: 13px/1.35 Verdana, sans-serif; }
+.hn .top { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px; background: #ff6600; }
+.hn .top b { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid #fff; color: #fff; font-size: 12px; }
+.hn ol { margin: 0; padding: 8px 10px 0 34px; }
+.hn li { margin-bottom: 9px; }
+.hn li small { display: block; color: #828282; font-size: 11px; }
+
 
 </style>
 </head>
