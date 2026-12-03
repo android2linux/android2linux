@@ -31,8 +31,15 @@ export const luminance = (colour) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-/** @param {string} colour */
-export const textFor = (colour) => (luminance(colour) > 0.45 ? DARK_TEXT : LIGHT_TEXT);
+/**
+ * The text that reads better on a colour: dark or white, by which contrasts more with it (Hacker
+ * News' orange takes dark, cobalt white).
+ * @param {string} colour
+ */
+export const textFor = (colour) => {
+  const light = luminance(colour) + 0.05;
+  return light / (luminance(DARK_TEXT) + 0.05) > 1.05 / light ? DARK_TEXT : LIGHT_TEXT;
+};
 
 /**
  * What the bars do for the app in front: `top` the status bar's colour and `end` the scrim's when

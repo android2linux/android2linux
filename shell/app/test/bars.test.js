@@ -13,7 +13,8 @@ describe("bars", () => {
   it("writes dark text on a light colour and white on a dark one", () => {
     assert.equal(textFor("#f6f6ef"), "#14161c");
     assert.equal(textFor("#2457c5"), "#ffffff");
-    assert.equal(textFor("rgb(255, 102, 0)"), "#ffffff");
+    assert.equal(textFor("#ff6600"), "#14161c");
+    assert.equal(textFor("rgb(36, 41, 47)"), "#ffffff");
   });
 
   it("leaves the bars alone with no app in front", () => {

@@ -71,12 +71,6 @@ const shortcutScript = (token) => `(() => {
   });
 })();`;
 
-/**
- * The page's top colour, for the frame's own paint.
- * @returns {number}
- */
-const pageZoom = () => Number(document.documentElement.style.zoom) || 1;
-
 class BrowserApp extends View {
   _addressFocused = false;
   _reloadTick = 0;
@@ -513,7 +507,7 @@ class BrowserApp extends View {
     if (!force && this._appliedZoom.get(id) === tab.zoom) return;
     this._appliedZoom.set(id, tab.zoom);
     try {
-      const applied = frame.setZoom(tab.zoom * pageZoom());
+      const applied = frame.setZoom(tab.zoom);
       Promise.resolve(applied).catch(() => undefined);
     } catch (error) {
       browser.log("warn", "zoom failed: " + String(error));
