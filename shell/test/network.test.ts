@@ -315,6 +315,18 @@ describe("network", () => {
     );
   });
 
+  it("tries data that is down once on the access point it found, and leaves working data alone", async () => {
+    const down = build();
+    await down.network.mobileData();
+    assert.equal(down.calls.filter((call) => call.args.join(" ") === "con up id Mobile").length, 1);
+    const up = build({ active: true });
+    await up.network.mobileData();
+    assert.equal(up.calls.some((call) => call.args[0] === "con" && call.args[1] === "up"), false);
+    const off = build({}, { "/state.json": JSON.stringify({ mode: "auto", off: true }) });
+    await off.network.mobileData();
+    assert.equal(off.calls.some((call) => call.args[0] === "con" && call.args[1] === "up"), false, "data the person turned off stays off");
+  });
+
   it("uses the SIM's home code even when the serving network differs", async () => {
     const test = build({ simCode: "72406", simName: "Vivo" }, { "/providers.xml": sharedProviders });
     const data = await test.network.mobileData();

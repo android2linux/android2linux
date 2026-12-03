@@ -549,7 +549,9 @@ export class Network {
     const same = !fields.autoConfig && fields.apn === entry.apn && fields.username === entry.username && fields.hasPassword === entry.password.length > 0;
     if (same) return;
     await this.writeEntry(mobile.name, entry);
-    await this.connectOnce(mobile.name);
+    // Working data stays as it is (the APN applies from its next connection); data that is down,
+    // perhaps for want of this APN, gets its one try.
+    if (!mobile.active) await this.connectOnce(mobile.name);
   }
 
   /**
