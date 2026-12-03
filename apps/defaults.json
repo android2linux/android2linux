@@ -6,6 +6,5 @@
   { "id": "claude", "start": false },
   { "id": "deepseek", "start": false },
   { "id": "whatsapp", "start": false },
-  { "id": "lobsters", "start": false },
-  { "id": "lichess", "start": false }
+  { "id": "lobsters", "start": false }
 ]

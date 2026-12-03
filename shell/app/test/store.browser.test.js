@@ -69,15 +69,15 @@ describe("the Store on the demo backend", () => {
     assert.equal(store.sheet.value, null);
   });
 
-  it("finds Lichess in the store from search", async () => {
-    await backend().call.uninstallApp("lichess");
+  it("finds Excalidraw in the store from search", async () => {
+    await backend().call.uninstallApp("excalidraw");
     system.size.value = "compact";
     search.open();
-    search.query.value = "lich";
+    search.query.value = "excal";
     await opened().settle();
     await opened().find("carlos-search");
     await opened().shows("From the store", { timeout: 5000 });
-    await opened().shows("Lichess", { timeout: 5000 });
-    assert.deepEqual(store.catalogue.value?.apps.map((app) => app.id).includes("lichess"), true);
+    await opened().shows("Excalidraw", { timeout: 5000 });
+    assert.deepEqual(store.catalogue.value?.apps.map((app) => app.id).includes("excalidraw"), true);
   });
 });
