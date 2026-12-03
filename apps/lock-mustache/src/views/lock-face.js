@@ -7,7 +7,7 @@
 import View from "@lightstart/light";
 import { html, nothing, svg } from "@lightstart/light/html";
 import lock from "../controllers/lock.js";
-import { MARK_WIDTH, SELAWIK, clockParts, dateText, fontFace, progressOf, pulled, tiltOf } from "../lib/look.js";
+import { MARK_WIDTH, SELAWIK, clockParts, dateText, fontFace, linesBeside, progressOf, pulled, songAt, tiltOf, timeLeft } from "../lib/look.js";
 
 const MUSTACHE = "M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z";
 
@@ -15,6 +15,11 @@ const MUSTACHE = "M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C20
 const mark = (width) => html`<svg class="mu-mark" viewBox="6 76 244 102" width=${width} aria-hidden="true">${svg`<path d=${MUSTACHE}></path>`}</svg>`;
 
 const LOCK = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>`}</svg>`;
+
+const PREVIOUS = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M18 6L9 12l9 6z" fill="currentColor"></path><path d="M6 6v12"></path>`}</svg>`;
+const NEXT = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M6 6l9 6-9 6z" fill="currentColor"></path><path d="M18 6v12"></path>`}</svg>`;
+const PAUSE = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>`}</svg>`;
+const PLAY = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<path d="M7 5l12 7-12 7z"></path>`}</svg>`;
 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -216,18 +221,43 @@ class LockFace extends View {
     void this._unlock(1);
   }
 
+  /**
+   * The music block (LockMustacheMusic): the song, how far it is with the time left, and the controls,
+   * which act without unlocking.
+   * @param {import("../controllers/lock.js").Music} music
+   * @param {Date} now
+   */
+  music(music, now) {
+    const at = songAt(music, now.getTime());
+    const share = music.duration > 0 ? Math.min(100, (at / music.duration) * 100) : 0;
+    const stop = (/** @type {Event} */ event) => event.stopPropagation();
+    return html`
+      <dt>${music.playing ? "Playing" : "Paused"}</dt>
+      <dd class="mu-music">
+        <div class="mu-song">${music.title}${music.artist.length > 0 ? html` <small>· ${music.artist}</small>` : nothing}</div>
+        ${music.duration > 0 ? html`<div class="mu-progress"><span class="line"><i style=${"width:" + share.toFixed(1) + "%"}></i></span><span>${timeLeft(at, music.duration)}</span></div>` : nothing}
+        <div class="mu-controls" @pointerdown=${stop}>
+          <button type="button" aria-label="Previous" @click=${() => void lock.control("previous")}>${PREVIOUS}</button>
+          <button type="button" class="pp" aria-label=${music.playing ? "Pause" : "Play"} @click=${() => void lock.control("toggle")}>${music.playing ? PAUSE : PLAY}</button>
+          <button type="button" aria-label="Next" @click=${() => void lock.control("next")}>${NEXT}</button>
+        </div>
+      </dd>`;
+  }
+
   render() {
     const now = lock.now.value;
     const [hours, minutes] = clockParts(now);
     const phase = lock.phase.value;
     const lines = lock.lines.value;
+    const music = lock.music.value;
     return html`
       <div class=${"mu " + phase}>
         <div class="mu-face">
           <div class="mu-date">${dateText(now)}</div>
           <div class="mu-clock" aria-label=${hours + ":" + minutes}><span>${hours}</span><span>${minutes}</span></div>
           <dl class="mu-glance">
-            ${lines.map((line) => html`<dt>${line.label}</dt><dd>${line.text}${line.detail.length > 0 ? html` <small>· ${line.detail}</small>` : nothing}</dd>`)}
+            ${linesBeside(lines, music !== null).map((line) => html`<dt>${line.label}</dt><dd>${line.text}${line.detail.length > 0 ? html` <small>· ${line.detail}</small>` : nothing}</dd>`)}
+            ${music === null ? nothing : this.music(music, now)}
           </dl>
         </div>
         <div class="mu-slide" role="button" tabindex="0" aria-label="Unlock" ?hidden=${phase === "pin"}

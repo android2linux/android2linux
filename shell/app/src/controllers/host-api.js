@@ -23,6 +23,7 @@ import {
 import { backgroundFile } from "../lib/appearance.js";
 import { lockGlance } from "../lib/lock-glance.js";
 import { lockLines } from "../lib/lock-lines.js";
+import { lockMusic, musicChanged } from "../lib/lock-music.js";
 import appearance from "./appearance.js";
 import apps from "./apps.js";
 import device from "./device.js";
@@ -48,6 +49,7 @@ import weather from "./weather.js";
  *   battery: boolean,
  *   lines: boolean,
  *   glance: boolean,
+ *   music: boolean,
  *   send: (name: string, detail: string) => void,
  * }} HostSession
  */
@@ -90,6 +92,23 @@ class HostApi extends Controller {
 
     });
     this.$own(() => lineChanges.dispose());
+
+    /** @type {import("../lib/lock-music.js").LockMusic | null} */
+    let musicSent = null;
+    let musicReady = false;
+    const musicChanges = effect(() => {
+      const value = this._musicValue();
+      if (!musicReady) {
+        musicReady = true;
+        musicSent = value;
+        return;
+      }
+      if (!musicChanged(musicSent, value)) return;
+      musicSent = value;
+      for (const session of this._lockSessions())
+        if (session.music) this._run(session, EVENT_EVENT, eventPayload("lock.music", value));
+    });
+    this.$own(() => musicChanges.dispose());
 
     let glanceReady = false;
     let glanceJson = "";
@@ -159,7 +178,7 @@ class HostApi extends Controller {
         Promise.resolve(frame.executeScript({ code: wireCode(name, detail) })).catch(() => {});
       } catch {}
     });
-    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, send: deliver });
+    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, music: false, send: deliver });
     return { token, scripts: hostScripts(origin, token) };
   }
 
@@ -182,6 +201,17 @@ class HostApi extends Controller {
       battery: device.battery.value,
       privacy: lockLook.privacy.value,
     });
+  }
+
+  _musicValue() {
+    return lockMusic({
+      hasTrack: music.hasTrack.value,
+      title: music.title.value,
+      artist: music.artist.value,
+      playing: music.playing.value,
+      position: music.position.value,
+      duration: music.duration.value,
+    }, lockLook.privacy.value.music, Date.now());
   }
 
   _glanceValue() {
@@ -277,6 +307,16 @@ class HostApi extends Controller {
     } else if (request.method === "lock.lines") {
       session.lines = true;
       value = this._linesValue();
+    } else if (request.method === "lock.music") {
+      session.music = true;
+      value = this._musicValue();
+    } else if (request.method === "lock.music.toggle" || request.method === "lock.music.next" || request.method === "lock.music.previous") {
+      if (this._musicValue() !== null)
+        if (request.method === "lock.music.toggle") await music.toggle();
+        else if (request.method === "lock.music.next") music.next();
+        else music.previous();
+
+      value = this._musicValue();
     } else if (request.method === "lock.glance") {
       session.glance = true;
       value = this._glanceValue();

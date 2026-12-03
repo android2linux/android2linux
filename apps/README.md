@@ -152,7 +152,8 @@ A lock screen is a package of kind `lockscreen`, made like a Light app (`apps/lo
 `apps/lock-glance/` are the two carlOS ships). It draws the face and its gesture; carlOS owns
 locking. It asks through `window.carlos`, and only for the lock's methods: `lock.info` (its theme
 and font, what the person lets the lock show), `lock.lines` or `lock.glance` (what waits, already
-filtered), `lock.shown` once its first frame is drawn, `lock.unlock` (carlOS answers `"open"`, or
+filtered), `lock.music` (the song, playing or paused, with its position and when it was read)
+and its controls `lock.music.toggle`, `.next` and `.previous`, `lock.shown` once its first frame is drawn, `lock.unlock` (carlOS answers `"open"`, or
 `"pin"` and takes the PIN with its own keypad, the package's `mark` at the top), and `lock.opened`
 once its leaving animation is done; events `lock.pin`, `lock.wake`, `lock.theme`. If it never says
 `lock.shown` within 3 s, carlOS shows its own fallback lock.

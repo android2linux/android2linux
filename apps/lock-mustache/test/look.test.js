@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import lock, { COBALT } from "../src/controllers/lock.js";
-import { PULL, clockParts, contrast, dateText, fontFace, progressOf, pulled, tiltOf } from "../src/lib/look.js";
+import { PULL, clockParts, contrast, dateText, fontFace, linesBeside, progressOf, pulled, songAt, tiltOf, timeLeft } from "../src/lib/look.js";
 
 const record = JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8"));
 
@@ -65,5 +65,26 @@ describe("the lock controller", () => {
     assert.equal(lock.phase.value, "entering");
     lock.entered();
     assert.equal(lock.phase.value, "face");
+  });
+});
+
+describe("the music block", () => {
+  const playing = { playing: true, position: 60, duration: 221, at: 0 };
+
+  it("follows a playing song by the clock and holds a paused one, inside the song", () => {
+    assert.equal(songAt(playing, 5000), 65);
+    assert.equal(songAt({ ...playing, playing: false }, 5000), 60);
+    assert.equal(songAt(playing, 999000), 221);
+  });
+
+  it("writes the time left counting down", () => {
+    assert.equal(timeLeft(60, 221), "-2:41");
+    assert.equal(timeLeft(221, 221), "-0:00");
+  });
+
+  it("makes the plain Playing line and the weather give way while it shows", () => {
+    const lines = [{ kind: "messages" }, { kind: "next" }, { kind: "weather" }, { kind: "playing" }];
+    assert.deepEqual(linesBeside(lines, true).map((line) => line.kind), ["messages", "next"]);
+    assert.deepEqual(linesBeside(lines, false).map((line) => line.kind), ["messages", "next", "weather", "playing"]);
   });
 });

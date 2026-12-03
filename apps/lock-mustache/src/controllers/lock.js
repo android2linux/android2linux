@@ -13,6 +13,7 @@ import { signal } from "@lightstart/light/signals";
  * @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme
  * @typedef {{ kind: string, label: string, text: string, detail: string }} Line
  * @typedef {"entering" | "face" | "pin" | "leaving"} Phase
+ * @typedef {{ title: string, artist: string, playing: boolean, position: number, duration: number, at: number }} Music
  */
 
 /** @type {Theme} */
@@ -36,6 +37,12 @@ const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
 
 /**
  * @param {unknown} value
+ * @returns {value is Music}
+ */
+const isMusic = (value) => typeof value === "object" && value !== null && typeof Reflect.get(value, "title") === "string" && typeof Reflect.get(value, "position") === "number";
+
+/**
+ * @param {unknown} value
  * @returns {value is Line[]}
  */
 const isLines = (value) => Array.isArray(value) && value.every((line) => typeof line === "object" && line !== null && typeof Reflect.get(line, "label") === "string");
@@ -50,6 +57,8 @@ class Lock extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<Phase>} */
   phase = signal(/** @type {Phase} */ ("entering"));
   wakes = signal(0);
+  /** @type {import("@lightstart/light/signals").Signal<Music | null>} */
+  music = signal(/** @type {Music | null} */ (null));
 
   /** @type {Carlos | null} */
   _carlos = null;
@@ -62,8 +71,9 @@ class Lock extends Controller {
   connected() {
     if (typeof window === "undefined") return null;
     const tick = setInterval(() => {
-      this.now.value = new Date();
-    }, 15000);
+      const now = new Date();
+      if (this.music.value?.playing === true || now.getMinutes() !== this.now.value.getMinutes()) this.now.value = now;
+    }, 1000);
     this.$own(() => clearInterval(tick));
     void this._start();
     return null;
@@ -81,6 +91,11 @@ class Lock extends Controller {
     if (isLines(lines)) this.lines.value = lines;
     this.$own(carlos.on("lock.lines", (/** @type {unknown} */ value) => {
       if (isLines(value)) this.lines.value = value;
+    }));
+    const music = await carlos.request("lock.music").catch(() => null);
+    this.music.value = isMusic(music) ? music : null;
+    this.$own(carlos.on("lock.music", (/** @type {unknown} */ value) => {
+      this.music.value = isMusic(value) ? value : null;
     }));
     this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
       if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
@@ -118,6 +133,14 @@ class Lock extends Controller {
     }
     this.phase.value = "pin";
     return "pin";
+  }
+
+  /** @param {"toggle" | "next" | "previous"} control */
+  async control(control) {
+    const carlos = this._carlos;
+    if (carlos === null) return;
+    const value = await carlos.request("lock.music." + control).catch(() => null);
+    if (isMusic(value)) this.music.value = value;
   }
 
   opened() {

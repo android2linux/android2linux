@@ -108,3 +108,36 @@ export const SELAWIK = [
   [400, "selawk.ttf"],
   [600, "selawksb.ttf"],
 ].map(([weight, file]) => "@font-face { font-family: Selawik; font-weight: " + String(weight) + "; src: url(\"/.carlos/fonts/" + String(file) + "\"), url(\"/assets/fonts/" + String(file) + "\"); }").join("\n");
+
+/**
+ * Where a song is now: carlOS sends its position with the moment it read it, and a playing song goes
+ * on by the clock.
+ * @param {{ playing: boolean, position: number, duration: number, at: number }} music
+ * @param {number} now ms since the epoch
+ * @returns {number} seconds
+ */
+export const songAt = (music, now) => {
+  const at = music.playing ? music.position + (now - music.at) / 1000 : music.position;
+  return music.duration > 0 ? Math.min(music.duration, Math.max(0, at)) : Math.max(0, at);
+};
+
+/**
+ * The time left, as the face writes it: "-2:41".
+ * @param {number} position seconds
+ * @param {number} duration seconds
+ * @returns {string}
+ */
+export const timeLeft = (position, duration) => {
+  const left = Math.max(0, Math.round(duration - position));
+  return "-" + String(Math.floor(left / 60)) + ":" + String(left % 60).padStart(2, "0");
+};
+
+/**
+ * The lines the face shows beside the music block: while a song is there, its plain line and the
+ * weather give way, so the foot stays where it is.
+ * @template {{ kind: string }} T
+ * @param {T[]} lines
+ * @param {boolean} music
+ * @returns {T[]}
+ */
+export const linesBeside = (lines, music) => (music ? lines.filter((line) => line.kind !== "playing" && line.kind !== "weather") : lines);

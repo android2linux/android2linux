@@ -178,7 +178,11 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 - **The lock API.** A `lockscreen` package may call only `app.info` and `lock.*`, and no other kind
   may call `lock.*`: `lock.info` (its theme with font, the privacy choices, whether a PIN is
   wanted), `lock.lines` and `lock.glance` (what waits, filtered by Settings' privacy choices in
-  `src/lib/lock-lines.js` and `lock-glance.js`, pushed again when they change), `lock.unlock`
+  `src/lib/lock-lines.js` and `lock-glance.js`, pushed again when they change), `lock.music`
+  (the song while one is loaded, with its position and the moment it was read, so a lock counts
+  the time left by its own clock; sent again only on another song, play or pause, or a seek;
+  nothing when Settings keeps music off the lock) with `lock.music.toggle`, `.next` and
+  `.previous`, which act without unlocking, `lock.unlock`
   (the shell decides: `"open"`, or `"pin"` and its own keypad), `lock.opened`, `lock.shown`, and
   the events `lock.wake`, `lock.theme`, `lock.pin`. The shell owns locking: a package never sees a
   digit, and `lock.opened` finishes only an opening the shell granted. The chosen look, its preset,

@@ -31,6 +31,10 @@ export const CAPABILITIES = Object.freeze({
   "lock.unlock": null,
   "lock.opened": null,
   "lock.shown": null,
+  "lock.music": null,
+  "lock.music.toggle": null,
+  "lock.music.next": null,
+  "lock.music.previous": null,
 });
 
 /** @typedef {{ id: number, method: string, args: unknown[] }} Request */
@@ -203,7 +207,7 @@ export const CLIENT_CODE = `(() => {
       const set = listeners.get(name) === undefined ? new Set() : listeners.get(name);
       listeners.set(name, set);
       set.add(fn);
-      if (name === "system.battery" || name === "lock.lines" || name === "lock.glance") send(name, []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
+      if (name === "system.battery" || name === "lock.lines" || name === "lock.glance" || name === "lock.music") send(name, []).then((value) => { if (set.has(fn)) fn(value); }).catch(() => {});
       return () => {
         set.delete(fn);
         if (set.size === 0) listeners.delete(name);

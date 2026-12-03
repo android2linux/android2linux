@@ -93,6 +93,59 @@ lock-face {
   color: var(--ink-dim);
 }
 
+.mu-glance dd.mu-music {
+  white-space: normal;
+  overflow: visible;
+}
+.mu-song {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mu-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font: 400 13px/1 var(--font);
+  color: var(--ink-dim);
+  font-feature-settings: "tnum";
+}
+.mu-progress .line {
+  flex: 1;
+  height: 2px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.mu-progress .line i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.mu-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0 -10px;
+}
+.mu-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.mu-controls button.pp {
+  width: 52px;
+  height: 52px;
+}
+.mu-controls button:active {
+  transform: scale(0.94);
+}
+
 .mu-slide {
   position: relative;
   height: 64px;

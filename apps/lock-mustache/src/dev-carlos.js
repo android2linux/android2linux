@@ -21,11 +21,22 @@ if (host.carlos === undefined && window.top === window) {
     { kind: "weather", label: "Weather", text: "27° clear", detail: "Rio" },
     { kind: "playing", label: "Playing", text: "Águas de Março", detail: "Elis & Tom" },
   ];
+  const music = { title: "Águas de Março", artist: "Elis & Tom", playing: true, position: 84, duration: 245, at: Date.now() };
+  /** @param {number} now */
+  const playedTo = (now) => (music.playing ? music.position + (now - music.at) / 1000 : music.position);
   /** @type {Record<string, () => unknown>} */
   const answers = {
     "app.info": () => ({ id: "lock-mustache", name: "Mustache", version: "dev", capabilities: [] }),
     "lock.info": () => ({ theme, privacy: { messages: "names", task: "title", weather: true, music: true }, pinRequired: false, now: Date.now() }),
     "lock.lines": () => lines,
+    "lock.music": () => ({ ...music }),
+    "lock.music.toggle": () => {
+      const now = Date.now();
+      Object.assign(music, { position: playedTo(now), at: now, playing: !music.playing });
+      return { ...music };
+    },
+    "lock.music.next": () => Object.assign(music, { title: "Garota de Ipanema", artist: "Stan Getz & João Gilberto", position: 0, duration: 324, at: Date.now() }) && { ...music },
+    "lock.music.previous": () => Object.assign(music, { position: 0, at: Date.now() }) && { ...music },
     "lock.unlock": () => "open",
     "lock.opened": () => null,
     "lock.shown": () => null,
