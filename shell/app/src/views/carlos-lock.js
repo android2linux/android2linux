@@ -255,7 +255,10 @@ class LockView extends View {
 
   /** @param {App | null} look */
   _content(look) {
-    if (this._phase === "fallback" || look === null) return html`<carlos-lock-fallback></carlos-lock-fallback>`;
+    if (this._phase === "fallback" || look === null) {
+      if (!lock.fellBack.value) queueMicrotask(() => (lock.fellBack.value = true));
+      return html`<carlos-lock-fallback></carlos-lock-fallback>`;
+    }
     if (this._phase === "controlled")
       return element("controlledframe", {
         class: "lock-frame",

@@ -97,7 +97,8 @@ content never reaches it: only the page's own context at the page's origin may c
   shell's fonts, icons and wallpapers under `/.carlos/`, same-origin.
 - **System packages**: bundles shipped with carlOS in `--system-apps` (beside the page's folder),
   in the installed layout, served like installed ones and never uninstalled; the built-in lock
-  screens are these. `lockLooks()` lists the lockscreen packages.
+  screens are these (`phone/build.sh` lays out the page's `locks/` as `share/carlos-shell/apps/`).
+  `lockLooks()` lists the lockscreen packages.
 - **Music** reads `~/Music` and a read-only system folder (`--music-system`, default
   `/usr/share/carlos/music`, where `carlos-sample-music` installs), one album per folder with
   its cover beside; the person's albums come first, and every stream is held inside the folder its
@@ -134,6 +135,11 @@ os.trycarlos.dev serves) and in the tests.
   has not called `lock.shown` within 3 s, and the shell's keypad (`carlos-lock-pin`, the package's
   mark at its top) takes the PIN over either. Settings › Lock screen (`carlos-settings-lock`)
   chooses the look, its preset, the font and what the lock may show.
+- **The boot** hands over without a seam: Plymouth's splash (`carlos-bootsplash`), sway's
+  background and the page's first paint are the same mustache on cobalt, and `carlos-boot` keeps
+  it (on the look's ground) until the lock look has drawn its first frame or the fallback shows.
+  The shell answers a look's `lock.shown` once that layer is gone, so Mustache, which starts on the
+  splash's picture, glides the mustache to its foot only when it can be seen.
 - **Start** is data (`src/lib/home.js`): tiles by kind and size, with places the apps pinned to
   Start fill in order.
 - **Controlled frames** (`src/lib/frame.js`, shared by the Browser and installed apps): permission
@@ -205,10 +211,8 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **Lock screens, on the phone**: the built-in packages into the `carlos` apk (`phone/build.sh`
-   builds `apps/lock-*` into the tarball's `share/carlos-shell/apps/`, the session passes
-   `--system-apps`), the boot handover from the splash to Mustache's first frame, and a check by
-   finger. The Store leaves lock screens out (they are chosen in Settings).
+1. **Lock screens, by finger on the phone**: Mustache's slide, the PIN and the music block
+   checked on the device; the Store leaves lock screens out (they are chosen in Settings).
 2. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
    pictures, location; per-request prompts for what was not granted at install.
 3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed

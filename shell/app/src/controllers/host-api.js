@@ -26,6 +26,7 @@ import { lockLines } from "../lib/lock-lines.js";
 import { lockMusic, musicChanged } from "../lib/lock-music.js";
 import appearance from "./appearance.js";
 import apps from "./apps.js";
+import boot, { CAP_MS } from "./boot.js";
 import device from "./device.js";
 import hub from "./hub.js";
 import lock from "./lock.js";
@@ -325,7 +326,9 @@ class HostApi extends Controller {
       lock.opened();
       value = null;
     } else if (request.method === "lock.shown") {
+      // Answered once the boot layer is gone, so a look starts moving only when it can be seen.
       lock.shown();
+      await Promise.race([boot.whenDone(), new Promise((resolve) => setTimeout(resolve, CAP_MS))]);
       value = null;
     } else if (request.method === "system.battery") {
       session.battery = true;

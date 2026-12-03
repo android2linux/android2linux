@@ -210,12 +210,25 @@ lock-face {
   place-items: center;
   pointer-events: none;
 }
+/* Plymouth's size: a third of the width, a sixth of the height at most. */
 .mu-boot .mu-mark {
-  width: 33.333vw;
+  width: min(33.333vw, 16.667vh * 2.392);
   height: auto;
 }
 .mu-boot[hidden] {
   display: none;
+}
+/* Entering, the first frame is the boot splash's: the mustache centred, the face not yet there. */
+.mu.entering .mu-boot {
+  display: grid;
+}
+.mu.entering .mu-face,
+.mu.entering .mu-hint,
+.mu.entering .mu-lock {
+  opacity: 0;
+}
+.mu.entering .mu-handle {
+  visibility: hidden;
 }
 .mu.pin .mu-face {
   opacity: 0;

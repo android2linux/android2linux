@@ -20,6 +20,8 @@ class Lock extends Controller {
   pinWrong = signal(false);
   pinError = signal("");
   packageShown = signal(false);
+  /** The shell's own lock shows instead of the package's (none chosen, none answering). */
+  fellBack = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<{ state: "shown" | "wrong" | "cancelled" | "done" } | null>} */
   pinEvent = signal(/** @type {{ state: "shown" | "wrong" | "cancelled" | "done" } | null} */ (null));
 
@@ -86,6 +88,7 @@ class Lock extends Controller {
   lock() {
     this._showFace();
     this.packageShown.value = false;
+    this.fellBack.value = false;
     this.locked.value = true;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }

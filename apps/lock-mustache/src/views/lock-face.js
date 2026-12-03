@@ -94,6 +94,8 @@ class LockFace extends View {
       lock.entered();
       return;
     }
+    // The first entry starts on the boot splash's picture and waits until carlOS shows it.
+    await lock.revealed;
     const target = parts.handle.querySelector(".mu-mark");
     const from = boot.getBoundingClientRect();
     const to = target instanceof Element ? target.getBoundingClientRect() : from;

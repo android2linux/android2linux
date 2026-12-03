@@ -63,6 +63,15 @@ class Lock extends Controller {
   /** @type {Carlos | null} */
   _carlos = null;
   _drawn = false;
+  /** @type {() => void} */
+  _reveal = () => {};
+  /**
+   * Settles once carlOS shows the lock (its boot layer gone), or at once without carlOS.
+   * @type {Promise<void>}
+   */
+  revealed = new Promise((resolve) => {
+    this._reveal = resolve;
+  });
 
   constructor() {
     super("lock");
@@ -81,12 +90,16 @@ class Lock extends Controller {
 
   async _start() {
     const carlos = await whenCarlos();
-    if (carlos === null) return;
-    this._carlos = carlos;
-    if (this._drawn) void carlos.request("lock.shown").catch(() => null);
+    if (carlos === null) {
+      this._reveal();
+      return;
+    }
     await carlos.ready;
     const info = /** @type {{ theme?: Theme } | null} */ (await carlos.request("lock.info").catch(() => null));
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
+    // Shown only once drawn in the person's theme, so the boot layer never fades into another ground.
+    this._carlos = carlos;
+    if (this._drawn) requestAnimationFrame(() => this._tellShown(carlos));
     const lines = await carlos.request("lock.lines").catch(() => []);
     if (isLines(lines)) this.lines.value = lines;
     this.$own(carlos.on("lock.lines", (/** @type {unknown} */ value) => {
@@ -111,9 +124,15 @@ class Lock extends Controller {
     }));
   }
 
+  /** The first frame is drawn: tell carlOS, which answers once the lock can be seen. */
   shown() {
     this._drawn = true;
-    if (this._carlos !== null) void this._carlos.request("lock.shown").catch(() => null);
+    if (this._carlos !== null) this._tellShown(this._carlos);
+  }
+
+  /** @param {Carlos} carlos */
+  _tellShown(carlos) {
+    void carlos.request("lock.shown").catch(() => null).then(() => this._reveal());
   }
 
   entered() {
