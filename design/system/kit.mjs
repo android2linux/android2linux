@@ -266,7 +266,9 @@ export const taskbar = ({ pinned = ["browser", "files", "music", "settings"], ru
 // and gauge.
 export const statusBar = ({ time = "14:32", style = "", signal = 3, tech = "4G", wifi = true, dnd = false, battery = 82 } = {}) =>
   `<div class="status" style="${style}"><span>${time}</span><span class="icons">${signal === null ? "" : `<span class="signal"><span class="bars">${[0, 1, 2, 3].map((i) => `<i${i < signal ? ' class="on"' : ""}></i>`).join("")}</span><span class="tech">${tech}</span></span>`}${wifi ? icon("wifi", 16) : ""}${dnd ? icon("moon", 15) : ""}<span class="battery">${battery}%<span class="gauge"><i style="width:${Math.round((battery / 100) * 14)}px"></i></span></span></span></div>`;
-export const navbar = ({ keyboard = false } = {}) => `<nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Apps">${icon("navRecents", 22)}</button><button type="button" class="nb" aria-label="Home">${icon("navHome", 24)}</button><button type="button" class="nb" aria-label="Back">${keyboard ? `<span style="color:var(--accent)">${icon("navDown", 22)}</span>` : icon("navBack", 22)}</button></nav>`;
+// The phone's bar: Back on the left (held, the switcher), the mustache in the middle (Start; tapped
+// twice, the switcher), Search on the right. With the keyboard up, Back closes it.
+export const navbar = ({ keyboard = false } = {}) => `<nav class="navbar" aria-label="Navigation"><button type="button" class="nb" aria-label="Back">${keyboard ? `<span style="color:var(--accent)">${icon("navDown", 22)}</span>` : icon("navBack", 22)}</button><button type="button" class="nb" aria-label="Start">${icon("navMustache", 30)}</button><button type="button" class="nb" aria-label="Search">${icon("search", 22)}</button></nav>`;
 
 export const notification = ({ kind = "steel", i = "bell", title, sub, extra = "" }) =>
   `<div class="note" ${extra}><span class="kind" style="background:${color(kind)}">${icon(i, 17)}</span><div class="grow"><div class="label">${title}</div><div class="caption">${sub}</div></div></div>`;

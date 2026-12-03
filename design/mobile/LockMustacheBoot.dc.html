@@ -595,8 +595,8 @@ body { background: var(--ground); color: var(--text); font: var(--type-body); -w
 .tile.ai .q { margin-top: 10px; font: 300 22px/1.15 var(--font); }
 .tile.ai .why { margin-top: 6px; font: var(--type-caption); opacity: 0.85; }
 .tile.ai .name { position: static; margin-top: auto; }
-/* The dock row on the tile grid: Phone in the first column, the field across the middle two, Camera in
-   the fourth; a missed call is a count on Phone. */
+/* The dock row on the tile grid: Phone, the Browser, Messages and Camera, one column each; a missed
+   call is a count on Phone, the new messages a count on Messages. Search is the bar's. */
 .dock4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tile-gap); height: 56px; margin: 0 16px -8px; flex: none; }
 .dock4 .sq { position: relative; display: grid; place-items: center; color: #fff; }
 .dock4 .sq .n { position: absolute; right: 8px; bottom: 5px; font: 300 16px/1 var(--font); }

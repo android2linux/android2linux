@@ -44,7 +44,7 @@ and in these documents.
 | **Start**: the tiles, the apps, pinned sites | The home screen: tiles in four columns; the dock row under them on the same grid: Phone, the field across two columns, Camera | Full screen, groups of tiles scrolling across | A panel over the desktop: all apps by letter on the left, the groups of tiles on the right |
 | **Tile**: an app, a site or a live thing on Start | 1×1, 2×1, 2×2 of a unit a quarter of the width | Same sizes, unit 120 px | Same sizes, unit 92 px in Start |
 | **System bar**: time, status, the way home | Status bar on top; the navigation bar floating over the app at the bottom: Apps, Home, Back | Status bar on top, taskbar at the bottom | The taskbar: Start, search, running apps, the tray, the clock |
-| **Search**: apps, files, the web, a question, a request, one field (Search or ask) | The field in Start's dock row | The field in the taskbar | The field in the taskbar |
+| **Search**: apps, files, the web, a question, a request, one field (Search or ask) | Search on the navigation bar | The field in the taskbar | The field in the taskbar |
 | **App**: one surface an app fills | Full screen | Full screen, or half beside another | A window: title bar, caption buttons, moved and resized |
 | **Places**: an app's top-level sections | Pivots: big words across the top, swiped | Pivots, or the nav pane in landscape | The nav pane on the left |
 | **Commands**: what acts on the selection | The command bar at the bottom: up to four circles with labels, then More | The command bar at the bottom | A row of flat labelled buttons under the title |
@@ -60,21 +60,27 @@ and in these documents.
 
 ## The navigation bar (Compact)
 
-The way around a phone, three buttons in a bar that floats over the app at the bottom:
+The way around a phone, three buttons in a bar that floats over the app at the bottom, in the
+order Windows Phone had them:
 
-- **Apps** (left) opens the switcher, the running apps as cards; again, it closes it.
-- **Home** (middle) puts every app away and shows Start.
-- **Back** (right) goes back one step: it closes the keyboard, a sheet, the switcher or the tabs page
+- **Back** (left) goes back one step: it closes the keyboard, a sheet, the switcher or the tabs page
   first; then the app's own last step (the browser's page, Files' folder, a Settings page); at an
-  app's first screen it goes home.
+  app's first screen it goes to Start. **Held**, it opens the switcher, the running apps as cards.
+- **The mustache** (middle), carlOS's mark, puts every app away and shows Start. **Tapped twice**,
+  it opens the switcher too.
+- **Search** (right) opens Search: an address, an app, a question or a request, every app listed
+  under the field. It is the only search on the phone; Start has no field of its own.
 
-The bar is transparent, as on Android: only its three icons, in the text colour, over whatever is
-behind them (the app's own ground, Start's wallpaper); no surface and no shadow. It sits 12 px from
-the sides and the bottom, 52 px tall; the app runs to the bottom edge behind it and keeps its last
-76 px clear, so the icons sit on the app's own colour. While the keyboard is up, the bar sits
-under the keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard.
-Each button is a 44 px target at least, an icon only, with its name for screen readers. The icons
-are Android's, solid: Apps a square, Home a dot in a ring, Back a triangle pointing left.
+A swipe up from the bar opens the switcher as well, for a thumb already at the bottom. The bar is
+transparent, as on Android: only its three icons, in the text colour, over whatever is behind them
+(the app's own ground, Start's wallpaper); no surface and no shadow. It sits 12 px from the sides
+and the bottom, 52 px tall; the app runs to the bottom edge behind it and keeps its last 76 px
+clear, so the icons sit on the app's own colour. While the keyboard is up, the bar sits under the
+keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard. Each
+button is a 44 px target at least, an icon only, with its name for screen readers ("Back, hold for
+the switcher", "Start", "Search"). Back is a solid triangle pointing left; the mustache is drawn a
+little larger than the others (30 px against 22), as the one mark on the bar; Search is the
+magnifier.
 
 ## The bars take the app's colour (Compact)
 

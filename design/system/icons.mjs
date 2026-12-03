@@ -19,6 +19,8 @@ export const paths = {
   navBack: '<path d="M17.5 4.5v15L6 12z" fill="currentColor" stroke-linejoin="round"/>',
   navHome: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>',
   navRecents: '<rect x="6" y="6" width="12" height="12" fill="currentColor" stroke-linejoin="round"/>',
+  // Home: carlOS's mustache, the boot splash's mark, filling the 24 px grid's width.
+  navMustache: '<g transform="translate(0.5 6.6) scale(0.0943) translate(-6 -76)" fill="currentColor" stroke="none"><path d="M128 114 C136 104 146 101 156 102 C170 104 182 116 195 127 C205 135 217 133 223 124 C229 114 228 99 217 93 C209 89 199 90 192 96 C199 84 214 79 228 83 C242 88 247 106 243 124 C239 146 224 161 200 168 C180 174 160 175 146 172 C138 170 132 165 128 158 Z M 128 114 C 120 104 110 101 100 102 C 86 104 74 116 61 127 C 51 135 39 133 33 124 C 27 114 28 99 39 93 C 47 89 57 90 64 96 C 57 84 42 79 28 83 C 14 88 9 106 13 124 C 17 146 32 161 56 168 C 76 174 96 175 110 172 C 118 170 124 165 128 158 Z"/></g>',
   navDown: '<path d="M4.5 8h15L12 19z" fill="currentColor" stroke-linejoin="round"/>',
   reload: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -92,6 +94,7 @@ export const appGlyphs = {
   claude: '<path d="M12 3.2v17.6M3.2 12h17.6M6 6l12 12M18 6L6 18"/>',
   deepseek: '<path d="M3 12.5C3 9.3 6.4 7 11 7c3.6 0 6.4 1.6 7.4 4L21 8.5V13c0 3.6-3.9 6-9.5 6C6.2 19 3 16.4 3 12.5z"/><path d="M5.5 14.6c1.6 1 3.6 1.2 5.6.5"/><circle cx="8" cy="11.3" r="0.9" fill="currentColor"/>',
   chatgpt: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/>',
+  store: '<path d="M4.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M3.5 9.5l1.1-4.2A1.5 1.5 0 0 1 6.1 4h11.8a1.5 1.5 0 0 1 1.5 1.3l1.1 4.2"/><path d="M3.5 9.5a2.5 2.5 0 0 0 4.3 1.7 2.5 2.5 0 0 0 4.2 0 2.5 2.5 0 0 0 4.3 0 2.5 2.5 0 0 0 4.2-1.7"/><path d="M9.5 20.5v-4a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v4"/>',
   whatsapp: '<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.2 8.2c-.6.6-.6 1.8.3 3.3 1 1.7 2.4 2.9 3.9 3.4 1.1.4 2 .1 2.4-.5l.3-.9-1.9-1-.8.8c-1-.4-2-1.4-2.5-2.4l.7-.8-.8-2z"/>',
 };
 
