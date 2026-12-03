@@ -1,5 +1,12 @@
 /* An installed site in its own window: its frame, its bars in the app's colour. */
 
+/* The site's frame fills its window: in the app's column a frame would keep its default 150 px. */
+carlos-app-site > .view {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
 /* The title bar is the app's colour, with text that reads on it. */
 .fwin[data-app^="app:"] .titlebar {
   background: var(--app-color, var(--chrome));
