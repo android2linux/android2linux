@@ -62,6 +62,9 @@ export const FALLBACK_THEME = Object.freeze({
   accent: "#f4ecd8",
 });
 
+/** The look a phone starts with, and the one chosen when the saved one is missing or unknown. */
+export const DEFAULT_LOOK = "lock-mustache";
+
 /**
  * The chosen lockscreen record, or the first one, or null when there are none.
  * @param {readonly App[]} looks
@@ -70,7 +73,7 @@ export const FALLBACK_THEME = Object.freeze({
  */
 export const lookOf = (looks, chosen) => {
   const id = typeof chosen === "string" ? chosen : "";
-  return looks.find((look) => look.id === id) ?? looks[0] ?? null;
+  return looks.find((look) => look.id === id) ?? looks.find((look) => look.id === DEFAULT_LOOK) ?? looks[0] ?? null;
 };
 
 /**

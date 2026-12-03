@@ -46,9 +46,11 @@ const mustache = {
 const glance = { ...mustache, id: "lock-glance", name: "Glance", lock: { .../** @type {import("../../contract.ts").LockLook} */ (mustache.lock), defaultTheme: "mono" } };
 
 describe("the lock's look", () => {
-  it("chooses the saved look, else the first, else none", () => {
+  it("chooses the saved look, else Mustache, else the first, else none", () => {
     assert.equal(lookOf([mustache, glance], "lock-glance")?.id, "lock-glance");
     assert.equal(lookOf([mustache, glance], "missing")?.id, "lock-mustache");
+    assert.equal(lookOf([glance, mustache], undefined)?.id, "lock-mustache", "a phone whose settings predate the lock's look starts on Mustache, whatever the folder's order");
+    assert.equal(lookOf([glance], undefined)?.id, "lock-glance");
     assert.equal(lookOf([], "lock-glance"), null);
     assert.equal(lookIdOf([mustache, glance], "lock-glance"), "lock-glance");
     assert.equal(lookIdOf([], "lock-glance"), "");
