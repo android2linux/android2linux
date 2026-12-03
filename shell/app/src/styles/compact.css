@@ -56,8 +56,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   color: var(--text);
 }
 
-/* The navigation bar (design/GUIDELINES.md): transparent, as on Android: three icons sharing its
-   width, 12 px from the sides and the bottom, 52 px, over the app's own ground or the wallpaper. */
+/* The navigation bar (design/GUIDELINES.md): Windows Phone's order, Back, the mustache, Search;
+   transparent, as on Android: three icons sharing its width, 12 px from the sides and the bottom,
+   52 px, over the app's own ground or the wallpaper. The mustache is drawn a little larger. */
 [data-size="compact"] .navbar {
   position: absolute;
   left: var(--navbar-inset);
@@ -67,7 +68,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: flex;
   height: var(--navbar);
   background: transparent;
-  touch-action: manipulation;
+  /* A swipe up from here opens the switcher: the bar takes the gesture, not the page. */
+  touch-action: none;
 }
 [data-size="compact"] .navbar button {
   flex: 1;
@@ -89,7 +91,12 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] .navbar button:active {
   background: rgba(255, 255, 255, 0.08);
 }
-[data-size="compact"] body.keyboard-open .navbar button:last-child {
+[data-size="compact"] .navbar button.nav-home svg,
+[data-size="compact"] .navbar button.nav-home lc-icon {
+  width: 30px;
+  height: 30px;
+}
+[data-size="compact"] body.keyboard-open .navbar button:first-child {
   color: var(--accent);
 }
 

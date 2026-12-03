@@ -1,6 +1,7 @@
 import View from "@lightstart/light";
 import backdrop from "../controllers/backdrop.js";
 import { element, html, key, nothing } from "@lightstart/light/html";
+import hub from "../controllers/hub.js";
 import start from "../controllers/start.js";
 import apps from "../controllers/apps.js";
 import { appById } from "../lib/apps.js";
@@ -12,7 +13,6 @@ import { markOf } from "../lib/mark.js";
 /** @typedef {{ name: string, app?: string, installed?: Installed }} ListEntry */
 
 /** @param {Event} event */
-const keepFocus = (event) => event.preventDefault();
 
 class StartView extends View {
   /** @type {{ x: number, y: number } | null} */
@@ -79,14 +79,16 @@ class StartView extends View {
 
   dock() {
     const missed = start.missedCalls.value;
+    const unread = hub.summary.value.apps.find((entry) => entry.id === "messages")?.count ?? 0;
     return html`
       <div class="dock4" slot="dock">
         <button type="button" class="sq" data-role="door" style="--mark:#8fdc4a" aria-label=${missed > 0 ? "Phone, " + missed + " missed call" + (missed === 1 ? "" : "s") : "Phone"} @click=${() => start.launch("phone")}>
           <lc-icon name="os-phone"></lc-icon>${missed > 0 ? html`<span class="n">${missed}</span>` : nothing}
         </button>
-        <label class="field" @pointerdown=${(/** @type {Event} */ e) => { keepFocus(e); void start.search(); }}>
-          <lc-icon name="os-search"></lc-icon><input type="text" placeholder="Search or ask" autocomplete="off" spellcheck="false" readonly />
-        </label>
+        <button type="button" class="sq" data-role="door" style="--mark:#7aa7ff" aria-label="Browser" @click=${() => start.launch("browser")}><lc-icon name="os-globe"></lc-icon></button>
+        <button type="button" class="sq" data-role="door" style="--mark:#4fd2c8" aria-label=${unread > 0 ? "Messages, " + unread + " new" : "Messages"} @click=${() => start.launch("messages")}>
+          <lc-icon name="os-message"></lc-icon>${unread > 0 ? html`<span class="n">${unread}</span>` : nothing}
+        </button>
         <button type="button" class="sq" data-role="door" style="--mark:#ff9a4d" aria-label="Camera" @click=${() => start.launch("camera")}><lc-icon name="os-camera"></lc-icon></button>
       </div>
     `;

@@ -786,31 +786,6 @@
   color: #fff;
   font: 300 16px/1 var(--font);
 }
-[data-size="compact"] .menu .dock4 .field {
-  grid-column: span 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  height: 56px;
-  padding: 0 12px;
-  background: var(--field);
-  color: var(--text3);
-}
-[data-size="compact"] .menu .dock4 .field svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
-[data-size="compact"] .menu .dock4 .field input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--text);
-  font: var(--type-body);
-}
 
 /* The grid (design/grid/GRID.md): lc-tile-grid measures Start's own box for the unit u, the step s
    and the capacity N, packs the home's tiles densely, takes the lowest priorities out when the
@@ -840,7 +815,6 @@
 }
 [data-size="compact"] .menu .start-page-tiles .dock-app,
 [data-size="compact"] .menu .start-page-tiles .dock4 .sq,
-[data-size="compact"] .menu .start-page-tiles .dock4 .field,
 [data-size="compact"] .menu .start-page-tiles .dock-field,
 [data-size="compact"] .menu .start-page-tiles .dock-search {
   position: relative;
@@ -874,11 +848,6 @@
 [data-size="compact"] .menu .start-page-tiles .dock4 {
   grid-template-columns: repeat(4, 1fr);
 }
-[data-size="compact"] .menu .start-page-tiles .dock4 .field {
-  grid-column: span 2;
-  height: 100%;
-  padding: 0 12px;
-}
 [data-size="compact"] .menu .start-page-tiles .dock4 .sq .n {
   right: 6px;
   bottom: 3px;
@@ -887,8 +856,7 @@
    into the gaps around them. */
 [data-size="compact"] .menu .start-page-tiles .dock-app::before,
 [data-size="compact"] .menu .start-page-tiles .dock-field .allapps-button::before,
-[data-size="compact"] .menu .start-page-tiles .dock4 .sq::before,
-[data-size="compact"] .menu .start-page-tiles .dock4 .field::before {
+[data-size="compact"] .menu .start-page-tiles .dock4 .sq::before {
   content: "";
   position: absolute;
   left: 0;

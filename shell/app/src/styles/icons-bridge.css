@@ -354,11 +354,6 @@ lc-icon {
   height: 28px;
   color: var(--mark, #fff);
 }
-[data-size="compact"] .menu .dock4 .field lc-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
 [data-size="compact"] .menu .tile.player .cover lc-icon {
   position: relative;
   width: 16px;
