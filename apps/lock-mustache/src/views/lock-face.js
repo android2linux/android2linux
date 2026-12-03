@@ -25,6 +25,23 @@ const PLAY = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentC
 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * An element's box once it has one: the lock may be drawn while carlOS still hides it (the screen
+ * off), when every box is empty and a glide measured then would scale from nothing. Null after a
+ * second without one.
+ * @param {Element | null} element
+ * @returns {Promise<DOMRect | null>}
+ */
+const laidOut = async (element) => {
+  if (element === null) return null;
+  for (let frame = 0; frame < 60; frame += 1) {
+    const box = element.getBoundingClientRect();
+    if (box.width > 0 && box.height > 0) return box;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  return null;
+};
+
 class LockFace extends View {
   /** @type {{ id: number, x: number, dx: number, at: number, speed: number } | null} */
   _drag = null;
@@ -97,25 +114,25 @@ class LockFace extends View {
       return;
     }
     await lock.revealed;
-    const target = parts.handle.querySelector(".mu-mark");
-    const from = boot.getBoundingClientRect();
-    const to = target instanceof Element ? target.getBoundingClientRect() : from;
     boot.hidden = false;
-    const scale = to.width / Math.max(1, from.width);
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    parts.handle.style.visibility = "hidden";
+    const from = await laidOut(boot.querySelector(".mu-mark"));
+    const to = await laidOut(parts.handle.querySelector(".mu-mark"));
     const lines = [...this.querySelectorAll(".mu-date, .mu-clock, .mu-glance dt, .mu-glance dd, .mu-hint, .mu-lock")];
-    for (const line of lines) if (line instanceof HTMLElement) line.style.opacity = "0";
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    await boot.animate(
-      [
-        { transform: "translate(0, 0) scale(1)" },
-        { transform: "translate(" + String(dx * 0.4) + "px, " + String(dy * 0.6) + "px) scale(" + String((1 + scale) / 2) + ")", offset: 0.5 },
-        { transform: "translate(" + String(dx) + "px, " + String(dy) + "px) scale(" + String(scale) + ")" },
-      ],
-      { duration: 350, easing: "ease-in-out", fill: "forwards" },
-    ).finished.catch(() => null);
+    if (from !== null && to !== null) {
+      const scale = to.width / from.width;
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      parts.handle.style.visibility = "hidden";
+      for (const line of lines) if (line instanceof HTMLElement) line.style.opacity = "0";
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      await boot.animate(
+        [
+          { transform: "translate(0, 0) scale(1)" },
+          { transform: "translate(" + String(dx) + "px, " + String(dy) + "px) scale(" + String(scale) + ")" },
+        ],
+        { duration: 380, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+      ).finished.catch(() => null);
+    }
     parts.handle.style.visibility = "";
     boot.hidden = true;
     boot.getAnimations().forEach((animation) => animation.cancel());
