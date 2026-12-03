@@ -433,58 +433,107 @@
       "h": 844,
       "title": "Launch: send it to a person"
     },
+    "HomeMustache.dc.html": {
+      "x": 0,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "The lock, opened: the lines as doors, the apps as words"
+    },
+    "HomeMustacheNext.dc.html": {
+      "x": 510,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Swiped: the next block of apps"
+    },
+    "HomeMustacheGlyphs.dc.html": {
+      "x": 1020,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Marks: the glyph in the ink"
+    },
+    "HomeMustachePlain.dc.html": {
+      "x": 1530,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Marks: the word alone"
+    },
+    "HomeMustacheOpen.dc.html": {
+      "x": 2040,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "The unlock mid-way: nothing replaced"
+    },
+    "HomeMustacheWords.dc.html": {
+      "x": 2550,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Not taken: poster words"
+    },
+    "HomeMustacheTiles.dc.html": {
+      "x": 3060,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Not taken: tiles recoloured"
+    },
     "LockMustacheBoot.dc.html": {
       "x": 0,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "The boot splash, and the lock's first frame"
     },
     "LockMustache.dc.html": {
       "x": 510,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "Locked: the time, what waits, the mustache to slide"
     },
     "LockMustacheSlide.dc.html": {
       "x": 1020,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "Sliding: the mustache follows the finger to the lock"
     },
     "LockMustacheOpen.dc.html": {
       "x": 1530,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "Open: the mustache in the lock, the face lifting away"
     },
     "LockMustachePin.dc.html": {
       "x": 2040,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "With a PIN: the mustache waits at the top"
     },
     "LockMustachePrivate.dc.html": {
       "x": 2550,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "What it may show: counts only"
     },
     "LockMustacheMusic.dc.html": {
       "x": 3060,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "Playing: the song, how far it is, and its controls"
     },
     "SettingsLock.dc.html": {
       "x": 3570,
-      "y": 18538,
+      "y": 20340,
       "w": 390,
       "h": 844,
       "title": "Settings: the lock screen's look, and what it shows"
@@ -552,6 +601,13 @@
     "Workshop.dc.html",
     "WorkshopApp.dc.html",
     "SendApp.dc.html",
+    "HomeMustache.dc.html",
+    "HomeMustacheNext.dc.html",
+    "HomeMustacheGlyphs.dc.html",
+    "HomeMustachePlain.dc.html",
+    "HomeMustacheOpen.dc.html",
+    "HomeMustacheWords.dc.html",
+    "HomeMustacheTiles.dc.html",
     "LockMustacheBoot.dc.html",
     "LockMustache.dc.html",
     "LockMustacheSlide.dc.html",
@@ -1087,7 +1143,7 @@
     "band-12": {
       "x": 0,
       "y": 18280,
-      "text": "The mustache lock · Dec 2",
+      "text": "The mustache home · Dec 3",
       "kind": "title1",
       "maxW": 1600
     },
@@ -1095,53 +1151,108 @@
       "x": 0,
       "y": 18360,
       "w": 900,
+      "text": "Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them."
+    },
+    "HomeMustache": {
+      "x": 0,
+      "y": 19507,
+      "w": 390,
+      "text": "The date's eyebrow and the lines sit exactly where the lock had them; the clock has shrunk into the status bar's time and the greeting stands in its place at Headline. Every line is a door: Messages opens the hub, Next opens Tasks, Playing opens Music (its controls stay, as on the lock), Suggested opens the plan. Under them the first block of apps, each with a 24 px square in its colour and its white glyph, the icon rule, the one place colour appears; a live app says its state after its name. At the right edge the next block begins: a column of marks cut by the screen, the only hint that there is more. The dock is the four glyphs in the ink, no squares. Note the Browser's cobalt square on the cobalt ground: the mark vanishes and only the glyph is left, which argues for the glyph-in-ink variant."
+    },
+    "HomeMustacheNext": {
+      "x": 510,
+      "y": 19507,
+      "w": 390,
+      "text": "The finger led the blocks left: the second block sits where the first was, the rest of the apps by name, each with its state; the first block waits off the left edge and a swipe back returns it. Nothing peeks at the right: there is no third block, and the edge says so honestly. The lines above do not move; they are the home's live part, the blocks are its doors."
+    },
+    "HomeMustacheGlyphs": {
+      "x": 1020,
+      "y": 19507,
+      "w": 390,
+      "text": "The same home with each app's stroked glyph in the ink before its name, no colour square. Nothing on the screen but the ground and the ink, as on the lock, and the Browser's mark no longer vanishes; an app is told by its shape and its name. Sites with a letter for a mark (Hacker News) show the letter in the ink. The next block peeks as a column of glyphs."
+    },
+    "HomeMustachePlain": {
+      "x": 1530,
+      "y": 19507,
+      "w": 390,
+      "text": "The same home with no marks at all: the names in the ink, two columns, the lines above them. The purest reading of the lock's rule that the words are the track, and the easiest to scan as a list; apps lose the identity the rest of the system gives them (their colour, their glyph), two columns of plain words can read as a settings page, and the next block peeks as the first letters of names, the weakest of the three hints."
+    },
+    "HomeMustacheOpen": {
+      "x": 2040,
+      "y": 19507,
+      "w": 390,
+      "text": "The slide let go: the lock's face is becoming the home. The clock shrinks and joins into the status bar's time, the greeting fades in under the date, the lines do not move at all, the app blocks rise in from below in a cascade, and the foot's mustache glides from the slide to the middle of the bar, where it stays as Start's button: the mark that began on the splash ends on the bar. 350 ms, ease-in-out; with reduced motion the two cross-fade."
+    },
+    "HomeMustacheWords": {
+      "x": 2550,
+      "y": 19507,
+      "w": 390,
+      "text": "No lines: each pinned app is a word at the clock's weight, its live state as a caption, the way the lock's clock stacks. Bolder and quieter at once, but it carries fewer apps than the blocks and says less about each, and the words compete with the clock when the lock is this look too."
+    },
+    "HomeMustacheTiles": {
+      "x": 3060,
+      "y": 19507,
+      "w": 390,
+      "text": "Start's grid, untouched, on the look's ground: every tile in the ink at a sixth of its opacity, doors and the dock at a twelfth, the counts and marks in the ink; the photo and the album cover stay, since they are content. It keeps every live tile as it is and costs a stylesheet. But it keeps the mosaic too: the boxes Mustache does away with, now all one colour, and the apps lose their colours with nothing in return."
+    },
+    "band-13": {
+      "x": 0,
+      "y": 20082,
+      "text": "The mustache lock · Dec 2",
+      "kind": "title1",
+      "maxW": 1600
+    },
+    "band-13-note": {
+      "x": 0,
+      "y": 20162,
+      "w": 900,
       "text": "One of the lock screens, chosen in Settings. The boot splash's cobalt and cream carry on into the lock, so starting the phone, waiting on it and opening it read as one movement. The clock is the poster here, stacked, over three times Display; under it what waits, in labelled lines like the site's; at the foot, the mustache to slide into the lock. Square and solid like the rest: no track is drawn, the words are the track."
     },
     "LockMustacheBoot": {
       "x": 0,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "Plymouth draws the mustache centred on cobalt (#2457c5), a third of the width. The lock draws exactly this frame first, and sway's background is the same cobalt, so the handover from boot to the session has no cut. Then the mustache glides down to its place at the foot (350 ms, ease-in-out, on a slight curve, shrinking to 76 px) while the date, the clock and the lines come in from 24 px below, 20 ms apart."
     },
     "LockMustache": {
       "x": 510,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "The date as an eyebrow over the hours and the minutes, stacked, Light, 184 px; what waits sits low, by the hand, one labelled line each: messages (who, or how many), the next task, the weather, what's playing. A line is there only when it has something to say; the battery joins only when low or charging. The status bar leaves the time out, as on every lock. Cream is 5.4:1 on this cobalt; the labels are 90% cream, 4.7:1."
     },
     "LockMustacheSlide": {
       "x": 1020,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "The finger leads: the words go as it lands, and the mustache moves with it along the foot, tilting into the slide. Near the lock, the lock turns solid, cream with the cobalt glyph, and pulls the mustache in over the last 24 px; let go before it and a spring brings the mustache home. The face dims as it goes. A tap on the mustache or Enter does what the slide does, for anyone who can't drag; to a screen reader the foot is one button, Unlock."
     },
     "LockMustacheOpen": {
       "x": 1530,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "In the lock, the mustache takes the glyph's place. With no PIN the cobalt lifts away upward at the finger's speed (smooth) and Start is underneath, as it was all along; with a PIN, the PIN comes first."
     },
     "LockMustachePin": {
       "x": 2040,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "The mustache rises from the lock to the top of the keypad and waits there over the time. The digits are numbers alone, Light, no keys drawn; each one typed fills a square. A wrong PIN shakes the mustache and clears the squares; five wrong dim the keypad for 30 s, as on the other lock. Cancel goes back to the face."
     },
     "LockMustachePrivate": {
       "x": 2550,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "Each line follows Settings: messages show who or only how many, the next task its title or only how many are left, music its title or nothing. Counts only is the default for messages; names are a choice."
     },
     "LockMustacheMusic": {
       "x": 3060,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "While something plays (or sits paused), its line grows into a block on the same column: the song and the artist, a thin line of how far it is with the time left (it counts down as it plays), and previous, play or pause, next, in the cream, each a 44 px target (play a little larger). The controls act at once, with the phone still locked: playing needs no PIN. Weather gives way to keep the foot where it is. Paused, the label says Paused and the middle control is play. With Settings' What's playing off, none of this shows."
     },
     "SettingsLock": {
       "x": 3570,
-      "y": 19412,
+      "y": 21214,
       "w": 390,
       "text": "Lock screens are looks over one lock: the same PIN, the same waking, the same lines of what waits, each drawing them its own way. Mustache, the splash's; Glance, Start locked over the wallpaper; Time, the clock alone on black, kind to the battery. Under them, what any of them may show."
     }

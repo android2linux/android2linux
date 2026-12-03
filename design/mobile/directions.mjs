@@ -374,6 +374,51 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .look-time { position: absolute; inset: 0; background: #000; color: #eef0f4; display: flex; flex-direction: column; align-items: center; padding-top: 220px; gap: 12px; }
 .look-time .t { font: 300 120px/1 var(--font); letter-spacing: -0.04em; }
 
+/* The mustache home (Dec 3): the lock's ground and ink on the other side of the lock. A: the lock
+   opened, its lines staying as doors and the pinned apps as words; B: poster words; C: the grid
+   recoloured. The dock is four glyphs in the ink; the bar is the shell's, as everywhere. */
+.mh-face { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 28px 24px 0; }
+.mh-hi { margin: 10px 0 0 -1px; font: 300 34px/1.1 var(--font); letter-spacing: -0.01em; }
+.mh .mu-glance { margin: 26px 0 0; gap: 14px 12px; }
+.mh-pages { display: flex; gap: 24px; width: max-content; margin-top: auto; padding-bottom: 6px; }
+.mh-pages.second { transform: translateX(-340px); }
+.mh-apps { display: grid; grid-template-columns: 150px 150px; gap: 0 16px; width: 316px; flex: none; align-content: start; }
+.mh-app { display: flex; align-items: center; gap: 12px; height: 48px; font: 400 16px/1.2 var(--font); white-space: nowrap; overflow: hidden; }
+.mh-app .clip { overflow: hidden; text-overflow: ellipsis; }
+.mh-app small { font-size: 13px; color: var(--text2); }
+.mh-app .sq { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: #fff; }
+.mh-app .sq b { font: 700 13px/1 var(--font); }
+.mh-app .g { display: grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.mh-app .g b { font: 600 18px/1 var(--font); }
+.mh-dock { display: flex; justify-content: space-around; align-items: center; height: 56px; margin: 0 16px -8px; flex: none; }
+.mh-dock span { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 10px; font: 300 17px/1 var(--font); }
+/* B: every pinned app a big light word, its live state as a caption; fewer apps, each a poster. */
+.mh-poster { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.mh-word span { display: block; font: 300 36px/1.05 var(--font); letter-spacing: -0.02em; }
+.mh-word small { display: block; margin-top: 1px; font: 400 13px/1.3 var(--font); color: var(--text2); }
+/* C: Start's grid as it is, every surface in the ink at steps of opacity on the ground; photos and
+   covers stay (they are content), everything the system draws loses its colour. */
+.mh-tiles .tiles, .mh-tiles .tiles * { color: var(--text) !important; }
+.mh-tiles .tile, .mh-tiles .hub, .mh-tiles .today, .mh-tiles .tile.ai, .mh-tiles .tile.np { background: rgba(243, 234, 216, 0.16) !important; }
+.mh-tiles .tile.see { background: rgba(243, 234, 216, 0.08) !important; }
+.mh-tiles .appct { background: rgba(243, 234, 216, 0.1) !important; }
+.mh-tiles .appct .sq, .mh-tiles .proj { background: rgba(243, 234, 216, 0.18) !important; }
+.mh-tiles .pdot, .mh-tiles .today .bar i, .mh-tiles .today .ft .bar i { background: var(--text) !important; }
+.mh-tiles .today .bar, .mh-tiles .today .ft .bar { background: rgba(243, 234, 216, 0.25) !important; }
+.mh-tiles .dock4 .sq { color: var(--text) !important; }
+.mh-tiles .dock4 .sq.see { background: rgba(243, 234, 216, 0.08) !important; }
+/* The unlock mid-way (A): the clock shrinking into the status bar's time, the greeting arriving under it,
+   the lines where they were, the apps rising in, the foot's mustache on its way to the bar. */
+.mh-clockgo { margin: 8px 0 0 -3px; font: 300 72px/0.9 var(--font); letter-spacing: -0.04em; opacity: 0.55; font-feature-settings: "tnum"; }
+.mh-clockgo span { display: inline; }
+.mh-clockgo span + span { margin-left: 10px; }
+.mh.opening .mh-hi { opacity: 0.45; }
+.mh.opening .mh-pages { opacity: 0.4; transform: translateY(14px); }
+.mh.opening .mh-dock { opacity: 0.4; }
+.mh-foot-go { position: absolute; left: 24px; right: 24px; bottom: 44px; height: 64px; display: flex; align-items: center; opacity: 0.7; }
+.mh-foot-go .mu-mark { margin-left: 86px; }
+.mh.opening .navbar .nb:nth-child(2) { opacity: 0.35; }
+
 `;
 
 
@@ -599,6 +644,49 @@ const madeApps = [["cyan", "pin", "Runs", "2 changes · today · on Start · sen
 const workshop = `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Workshop</div>${pivots(["apps", "making", "shared"], 0)}</div><div class="rows grow" style="overflow:hidden;padding-top:8px">${madeApps.map(([c, g, name, sub]) => `<div class="lrow rich"><span class="kind" style="background:var(--${c})">${glyph(g, 22)}</span><div class="grow"><div>${name}</div><div class="caption">${sub}</div></div></div>`).join("")}</div>${commandBar([{ icon: "plus", text: "New app" }], { touch: true })}${navbar()}</div>`;
 const workshopApp = `<div class="screen">${statusBar({ style: "background:var(--cyan);color:#fff" })}<div class="phead" style="background:var(--cyan)"><div class="eyebrow" style="color:#fff;opacity:.8">App</div><div style="font:300 34px/1.1 var(--font)">Runs</div><div class="caption" style="color:#fff;opacity:.9">Made today · 212 KB · Location · on Start</div></div><div class="eyebrow" style="margin:16px 16px 2px">Changes</div><div class="hrow"><div><div>The week as a chart</div><div class="caption">Asked inside Runs, pointing at the list</div></div><span class="when">14:41</span></div><div class="hrow"><div><div>Made: distance, time, a map</div><div class="caption">From Start's field</div></div><span class="when">14:20</span></div><div class="eyebrow" style="margin:16px 16px 2px">Shared</div><div class="hrow"><div><div>Ana Souza</div><div class="caption">Installed · gets your changes when she says yes</div></div><span class="when">14:50</span></div><div class="grow"></div>${commandBar([{ icon: "right", text: "Open" }, { icon: "message", text: "Ask" }, { icon: "send", text: "Send" }, { icon: "bag", text: "Store" }], { touch: true })}${navbar()}</div>`;
 
+// The mustache home's pieces: the pinned apps as words (a mark before each, in three styles), the
+// lines the lock had, the greeting where the clock was, and the dock as glyphs in the ink.
+const mhApps = [
+  { name: "Browser", color: "var(--cobalt)", g: "globe" },
+  { name: "Files", color: "var(--amber)", g: "folder" },
+  { name: "Photos", color: "var(--emerald)", g: "image", live: "2 new" },
+  { name: "Settings", color: "var(--steel)", g: "settings" },
+  { name: "Hacker News", color: "#ff6600", text: "Y" },
+  { name: "GitHub", color: "#24292e", g: "github" },
+  { name: "Runs", color: "var(--cyan)", g: "pin", live: "12.4 km" },
+  { name: "Store", color: "var(--cyan)", g: "bag" },
+  { name: "Workshop", color: "#4b5563", g: "wrench" },
+  { name: "Terminal", color: "#0b0e14", g: "terminal", glyphColor: "#6ff0b0" },
+];
+const mhMark = (a, style) => style === "plain" ? ""
+  : style === "glyph" ? `<span class="g">${a.text ? `<b>${a.text}</b>` : icon(a.g, 22)}</span>`
+  : `<span class="sq" style="background:${a.color}${a.glyphColor ? `;color:${a.glyphColor}` : ""}">${a.text ? `<b>${a.text}</b>` : glyph(a.g, 14)}</span>`;
+const mhApps2 = [
+  { name: "Calendar", color: "var(--crimson)", g: "calendar" },
+  { name: "Camera", color: "var(--orange)", g: "camera" },
+  { name: "Groceries", color: "var(--mauve)", g: "list" },
+  { name: "Mail", color: "var(--mauve)", g: "mail", live: "3 new" },
+  { name: "Messages", color: "var(--teal)", g: "messages", live: "6 new" },
+  { name: "Music", color: "var(--magenta)", g: "music" },
+  { name: "Notes", color: "var(--violet)", g: "notes" },
+  { name: "Phone", color: "var(--lime)", g: "phone", live: "1 missed" },
+  { name: "Tasks", color: "var(--crimson)", g: "tasks", live: "4 left" },
+  { name: "WhatsApp", color: "#128c4a", g: "whatsapp", live: "3 new" },
+];
+const mhAppRow = (a, style) => `<div class="mh-app">${mhMark(a, style)}<span class="clip">${a.name}${a.live ? ` <small>· ${a.live}</small>` : ""}</span></div>`;
+const mhLines = [["Messages", "Mãe, Ana, Bruno <small>· 6 new</small>"], ["Next", "Book the flat <small>· 14:00 · 3 of 7 done</small>"], ["Playing", "Águas de Março <small>· Elis &amp; Tom</small>"], ["Weather", "27° clear <small>· Rio</small>"], ["Suggested", "Make an app for the Lisbon bills?"]];
+const mhGlance = `<dl class="mu-glance">${mhLines.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl>`;
+const mhDock = `<div class="mh-dock"><span aria-label="Phone, 1 missed call">${icon("phone", 26)}1</span><span aria-label="Browser">${icon("globe", 26)}</span><span aria-label="Messages, 6 new">${icon("message", 26)}6</span><span aria-label="Camera">${icon("camera", 26)}</span></div>`;
+const mhDate = `<div class="mu-date">Wednesday · 2 December</div>`;
+// The apps as blocks of ten, two columns each, side by side: the next block's first column shows at
+// the screen's edge, so a swipe is offered without a dot or an arrow being drawn.
+const mhBlocks = (style, second = false) => `<div class="mh-pages${second ? " second" : ""}">${[mhApps, mhApps2].map((block) => `<div class="mh-apps">${block.map((a) => mhAppRow(a, style)).join("")}</div>`).join("")}</div>`;
+const mhHome = (style = "square", cls = "", second = false) => `<div class="screen mu mh ${cls}">${statusBar()}<div class="mh-face">${mhDate}<div class="mh-hi">Good afternoon, Alan</div>${mhGlance}${mhBlocks(style, second)}</div>${mhDock}${navbar()}</div>`;
+const mhWords = [["Messages", "6 new · Mãe, Ana, Bruno"], ["Today", "Book the flat · 14:00 · 3 of 7 done"], ["Music", "Águas de Março · Elis &amp; Tom"], ["Browser", ""], ["Photos", "2 new"], ["Files", ""], ["Runs", "12.4 km this week"], ["Store", ""], ["Workshop", ""]];
+const mhPoster = `<div class="screen mu mh">${statusBar()}<div class="mh-face">${mhDate}<div class="mh-poster">${mhWords.map(([word, state]) => `<div class="mh-word"><span>${word}</span>${state ? `<small>${state}</small>` : ""}</div>`).join("")}</div></div>${mhDock}${navbar()}</div>`;
+const mhTiles = `<div class="screen mu mh-tiles">${statusBar()}<div class="start">${startTiles()}</div>${dockRow}${navbar()}</div>`;
+const mhOpening = `<div class="screen mu mh opening">${statusBar({ time: "" })}<div class="mh-face">${mhDate}<div class="mu-clock mh-clockgo"><span>14</span><span>32</span></div><div class="mh-hi">Good afternoon, Alan</div>${mhGlance}${mhBlocks("square")}</div>${mhDock}<div class="mh-foot-go">${mustache(56)}</div>${navbar()}</div>`;
+
 export default (tokensCss) => {
   const B = (file, title, body, note, wall = false) => ({ file, title, w: W, h: H, note, html: k.board({ title, tokensCss, body, css, bodyClass: wall ? "wall" : "" }) });
   return {
@@ -688,6 +776,15 @@ export default (tokensCss) => {
         B("Workshop.dc.html", "Workshop: the apps you made", workshop, "Every app made here, with how many changes, when, and where it is (on Start, sent). Making shows what is being made now; Shared what was sent or put in the store. New app opens the field."),
         B("WorkshopApp.dc.html", "An app's page: its changes, who has it", workshopApp, "The app's colour fills the top, as the store's pages do. Its changes newest first, each with where it was asked; a tap on one goes back to it. Shared lists who has it. Open, Ask, Send and Store are its commands."),
         B("SendApp.dc.html", "Launch: send it to a person", sendAsk, "“send runs to ana” in the field: the plan says what she gets (an app she installs with a tap, no store, no account), what her phone will ask her, and that later changes are offered, never pushed. Send sends it in Messages."),
+      ] },
+      { title: "The mustache home", date: "Dec 3", note: "Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.", boards: [
+        B("HomeMustache.dc.html", "The lock, opened: the lines as doors, the apps as words", mhHome("square"), "The date's eyebrow and the lines sit exactly where the lock had them; the clock has shrunk into the status bar's time and the greeting stands in its place at Headline. Every line is a door: Messages opens the hub, Next opens Tasks, Playing opens Music (its controls stay, as on the lock), Suggested opens the plan. Under them the first block of apps, each with a 24 px square in its colour and its white glyph, the icon rule, the one place colour appears; a live app says its state after its name. At the right edge the next block begins: a column of marks cut by the screen, the only hint that there is more. The dock is the four glyphs in the ink, no squares. Note the Browser's cobalt square on the cobalt ground: the mark vanishes and only the glyph is left, which argues for the glyph-in-ink variant."),
+        B("HomeMustacheNext.dc.html", "Swiped: the next block of apps", mhHome("square", "", true), "The finger led the blocks left: the second block sits where the first was, the rest of the apps by name, each with its state; the first block waits off the left edge and a swipe back returns it. Nothing peeks at the right: there is no third block, and the edge says so honestly. The lines above do not move; they are the home's live part, the blocks are its doors."),
+        B("HomeMustacheGlyphs.dc.html", "Marks: the glyph in the ink", mhHome("glyph"), "The same home with each app's stroked glyph in the ink before its name, no colour square. Nothing on the screen but the ground and the ink, as on the lock, and the Browser's mark no longer vanishes; an app is told by its shape and its name. Sites with a letter for a mark (Hacker News) show the letter in the ink. The next block peeks as a column of glyphs."),
+        B("HomeMustachePlain.dc.html", "Marks: the word alone", mhHome("plain"), "The same home with no marks at all: the names in the ink, two columns, the lines above them. The purest reading of the lock's rule that the words are the track, and the easiest to scan as a list; apps lose the identity the rest of the system gives them (their colour, their glyph), two columns of plain words can read as a settings page, and the next block peeks as the first letters of names, the weakest of the three hints."),
+        B("HomeMustacheOpen.dc.html", "The unlock mid-way: nothing replaced", mhOpening, "The slide let go: the lock's face is becoming the home. The clock shrinks and joins into the status bar's time, the greeting fades in under the date, the lines do not move at all, the app blocks rise in from below in a cascade, and the foot's mustache glides from the slide to the middle of the bar, where it stays as Start's button: the mark that began on the splash ends on the bar. 350 ms, ease-in-out; with reduced motion the two cross-fade."),
+        B("HomeMustacheWords.dc.html", "Not taken: poster words", mhPoster, "No lines: each pinned app is a word at the clock's weight, its live state as a caption, the way the lock's clock stacks. Bolder and quieter at once, but it carries fewer apps than the blocks and says less about each, and the words compete with the clock when the lock is this look too."),
+        B("HomeMustacheTiles.dc.html", "Not taken: tiles recoloured", mhTiles, "Start's grid, untouched, on the look's ground: every tile in the ink at a sixth of its opacity, doors and the dock at a twelfth, the counts and marks in the ink; the photo and the album cover stay, since they are content. It keeps every live tile as it is and costs a stylesheet. But it keeps the mosaic too: the boxes Mustache does away with, now all one colour, and the apps lose their colours with nothing in return."),
       ] },
       { title: "The mustache lock", date: "Dec 2", note: "One of the lock screens, chosen in Settings. The boot splash's cobalt and cream carry on into the lock, so starting the phone, waiting on it and opening it read as one movement. The clock is the poster here, stacked, over three times Display; under it what waits, in labelled lines like the site's; at the foot, the mustache to slide into the lock. Square and solid like the rest: no track is drawn, the words are the track.", boards: [
         B("LockMustacheBoot.dc.html", "The boot splash, and the lock's first frame", `<div class="screen nobar mu"><div class="mu-boot">${mustache(130)}</div></div>`, "Plymouth draws the mustache centred on cobalt (#2457c5), a third of the width. The lock draws exactly this frame first, and sway's background is the same cobalt, so the handover from boot to the session has no cut. Then the mustache glides down to its place at the foot (350 ms, ease-in-out, on a slight curve, shrinking to 76 px) while the date, the clock and the lines come in from 24 px below, 20 ms apart."),

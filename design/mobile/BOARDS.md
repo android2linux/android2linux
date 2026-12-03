@@ -123,6 +123,18 @@ The native AI's first job is not a chat: it cooks apps. An app of yours is a Lig
 - WorkshopApp: An app's page: its changes, who has it
 - SendApp: Launch: send it to a person
 
+## The mustache home · Dec 3
+
+Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.
+
+- HomeMustache: The lock, opened: the lines as doors, the apps as words
+- HomeMustacheNext: Swiped: the next block of apps
+- HomeMustacheGlyphs: Marks: the glyph in the ink
+- HomeMustachePlain: Marks: the word alone
+- HomeMustacheOpen: The unlock mid-way: nothing replaced
+- HomeMustacheWords: Not taken: poster words
+- HomeMustacheTiles: Not taken: tiles recoloured
+
 ## The mustache lock · Dec 2
 
 One of the lock screens, chosen in Settings. The boot splash's cobalt and cream carry on into the lock, so starting the phone, waiting on it and opening it read as one movement. The clock is the poster here, stacked, over three times Display; under it what waits, in labelled lines like the site's; at the foot, the mustache to slide into the lock. Square and solid like the rest: no track is drawn, the words are the track.
