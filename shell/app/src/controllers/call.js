@@ -1,5 +1,6 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { effect, signal } from "@lightstart/light/signals";
+import power from "./power.js";
 import { backend } from "../lib/backend/index.js";
 
 /** @import { CallAudio, CallInfo } from "../../../contract.ts" */
@@ -69,6 +70,8 @@ class Call extends Controller {
     if (info.state === "active" || info.state === "held") this.startTicker();
     else this.stopTicker();
     if (info.state === "ended") this.scheduleHide();
+    power.hold(info.state !== "ended");
+    if (info.state === "ringing" && info.direction === "in") power.wake();
     void this.loadAudio();
   }
 
@@ -77,6 +80,7 @@ class Call extends Controller {
     this.stopTicker();
     this.call.value = null;
     this.keypadOpen.value = false;
+    power.hold(false);
   }
 
   clearHide() {

@@ -22,6 +22,7 @@ class Power extends Controller {
   /** @type {"screen-off" | "power-key"} */
   _lockOn = "power-key";
   _askedOff = false;
+  _held = false;
   /** @type {ReturnType<typeof setTimeout> | null} */
   _idle = null;
   /** @type {(() => void) | null} */
@@ -90,7 +91,7 @@ class Power extends Controller {
   }
 
   _sleep() {
-    if (!this._compact()) {
+    if (!this._compact() || this._held) {
       this.rearm();
       return;
     }
@@ -108,6 +109,22 @@ class Power extends Controller {
       lock.lock();
       void this._touchScreen(false);
     } else void this._touchScreen(true);
+  }
+
+  wake() {
+    if (!this._compact()) return;
+    if (this._screenOn) this.rearm();
+    else void this._touchScreen(true).then(() => this.rearm());
+  }
+
+  /**
+   * Keeps the screen on while something needs it (a call ringing or going on), or lets the idle timer
+   * turn it off again.
+   * @param {boolean} on
+   */
+  hold(on) {
+    this._held = on;
+    this.rearm();
   }
 
   rearm() {
