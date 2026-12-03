@@ -887,3 +887,8 @@ carlos-store-app-page {
 .search-cell .app-icon .store-glyph-text {
   font: 600 18px/1 var(--font);
 }
+
+/* Edge to edge on a phone: a page ends with the navigation bar's room. */
+[data-size="compact"] .store-page {
+  padding-bottom: calc(var(--navbar-clear) + 8px);
+}

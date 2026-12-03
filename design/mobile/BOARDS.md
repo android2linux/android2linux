@@ -130,7 +130,7 @@ An app runs to the bottom edge, and the navigation bar floats over it, as on And
 - EdgeSettings: Settings, its list going on behind the bar
 - EdgeFiles: Files: the command bar sits above the bar
 - EdgeMusic: Music: the player above the bar
-- EdgeSite: A site, run to the bottom
+- EdgeSite: A site, above a dark band
 
 ## Themes and layouts · Dec 3
 

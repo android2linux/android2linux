@@ -203,7 +203,8 @@
   flex: none;
   padding: 8px var(--margin);
   background: var(--bar);
-  box-shadow: var(--shadow1);
+  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
+  margin-bottom: var(--navbar-clear);
 }
 [data-size="compact"] .files-cmd {
   display: flex;

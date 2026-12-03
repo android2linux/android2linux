@@ -3,7 +3,7 @@ import { element, html, key, nothing } from "@lightstart/light/html";
 import system from "../controllers/system.js";
 import windows from "../controllers/windows.js";
 import apps from "../controllers/apps.js";
-import { attachBlend } from "../lib/blend.js";
+import { attachBars } from "../lib/bars.js";
 import { attachLaunchMotion } from "../lib/launch-motion.js";
 import { attachWindowDrag } from "../lib/window-drag.js";
 import { appById, appTag } from "../lib/apps.js";
@@ -17,8 +17,8 @@ class WindowsView extends View {
   _shown = null;
   /** @type {ReturnType<typeof attachLaunchMotion> | null} */
   _motion = null;
-  /** @type {ReturnType<typeof attachBlend> | null} */
-  _blend = null;
+  /** @type {ReturnType<typeof attachBars> | null} */
+  _bars = null;
   /** The drag and resize wired to each window's frame, by app id. @type {Map<string, () => void>} */
   _drags = new Map();
 
@@ -27,7 +27,7 @@ class WindowsView extends View {
     this._motion = attachLaunchMotion({ startElement: () => document.getElementById("start-menu"), compact });
     /** @param {string} id */
     const frameOf = (id) => /** @type {HTMLElement | null} */ (this.querySelector(`.fwin[data-app="${id}"]`));
-    this._blend = attachBlend({
+    this._bars = attachBars({
       root: this,
       content: () => {
         const id = windows.front.value;
@@ -46,7 +46,7 @@ class WindowsView extends View {
     this.$own(() => {
       area.disconnect();
       this._motion?.dispose();
-      this._blend?.dispose();
+      this._bars?.dispose();
       for (const undo of this._drags.values()) undo();
       this._drags.clear();
       windows.departure = null;
@@ -87,7 +87,7 @@ class WindowsView extends View {
       root.removeProperty("--app-color");
       root.removeProperty("--app-fg");
     }
-    this._blend?.schedule();
+    this._bars?.schedule();
     if (front === this._shown) return;
     this._shown = front;
     if (front === null) return;

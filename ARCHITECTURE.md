@@ -124,7 +124,14 @@ os.trycarlos.dev serves) and in the tests.
   tab read it; no list of apps or sites is written in a view.
 - **Windows.** A shell app's window is its id, drawing `carlos-app-<id>`; an installed app's is
   `app:<id>`, drawing `carlos-app-site`. On a phone every window is the whole screen and the bars
-  take the app's colour.
+  follow what the app declares, never what is on the screen (`src/lib/bars.js`): a shell app runs
+  edge to edge, its lists ending with the navigation bar's room (`--navbar-clear`) and its command
+  bars above it, the buttons on a scrim of its ground (`--app-end`), the status bar its top
+  (`--app-top`), both by default its root's background; a site ends above the bar on a black band,
+  its status bar in its colour. Settings › Display's Text size sets the phone's zoom
+  (`src/lib/size.js`); every frame is held at zoom 1. On a phone a long press opens no desktop menu
+  outside text fields, in the page and in every controlled frame, unless Settings › About's
+  developer switch keeps it, with Inspect.
 - **The look: a theme and a layout** (`controllers/look.js`, design/GUIDELINES.md "Colour" and
   "Layouts"). The theme is one system-wide choice: `design/system/tokens.mjs` derives every role
   from a preset's seed and writes them as data (`src/lib/themes.js`), and the page sets them on

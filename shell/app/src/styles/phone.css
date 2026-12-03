@@ -473,7 +473,8 @@
   height: auto;
   padding: 8px var(--margin);
   background: var(--bar);
-  box-shadow: var(--shadow1);
+  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
+  margin-bottom: var(--navbar-clear);
 }
 [data-size="compact"] .phone-cmd {
   flex-direction: column;
@@ -652,4 +653,10 @@ body.in-call .navbar {
   color: var(--text3);
   font: 600 10px/1 var(--font);
   letter-spacing: 1.5px;
+}
+
+/* Edge to edge: a list ends with the navigation bar's room; the keypad, which does not scroll, keeps
+   it below its call button. */
+[data-size="compact"] .phone-body {
+  padding-bottom: var(--navbar-clear);
 }

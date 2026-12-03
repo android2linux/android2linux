@@ -77,10 +77,10 @@ transparent, as on Android: only its three icons over whatever is behind them; n
 screen to the bottom and the bar floats over its content, which scrolls on behind the buttons; a
 list ends with the bar's room (`--navbar-clear`, 76 px) so its last row can come up above them,
 and fixed bottom controls (a command bar, a player) sit just above the bar. The buttons read over
-anything on a soft scrim: the theme's ink over a gradient of the theme's ground on the shell's own
-apps, white over a neutral dark gradient on a site, whose colours carlOS cannot know. A site is
-given the bar's room at the end of its page. While the keyboard is up, the bar sits under the
-keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard. Each
+a soft scrim: the theme's ink over a gradient of the app's ground. A site does not run to the
+edge: its own bottom bar (tabs, a message field) would sit under the buttons, so it ends above the
+bar, whose buttons are white on a black band, as Android draws apps that are not edge to edge.
+While the keyboard is up, the bar sits under the keyboard and Back shows a triangle pointing down, in the accent: it closes the keyboard. Each
 button is a 44 px target at least, an icon only, with its name for screen readers ("Back, hold for
 the switcher", "Start", "Search"). Back is a solid triangle pointing left; the mustache is drawn a
 little larger than the others (30 px against 22), as the one mark on the bar; Search is the
@@ -89,12 +89,13 @@ magnifier.
 ## The bars take the app's colour (Compact)
 
 The status bar belongs to the app in front, so the screen reads as the app from edge to edge. Its
-colour is **declared, never read from the screen**: a shell app's own top token (its ground by
-default), a site's `theme-color`, else the theme's bar colour. Its text and icons turn dark
-(#14161c) on a light colour and white on a dark one, by the colour's luminance, so the time and the
-battery stay readable on any site. On Start, the lock screen, quick settings and the switcher it
-stays transparent, in the theme's ink. At the bottom there is nothing to colour: the app runs on
-under the navigation bar (above).
+colour is **declared, never read from the screen**: a shell app's `--app-top` (its ground by
+default, the background its styles give its root), an installed site's colour (its `theme-color`),
+else the theme's bar colour. Over a shell app the text and icons are the theme's ink; over a site
+they turn dark (#14161c) on a light colour and white on a dark one, by the colour's luminance, so
+the time and the battery stay readable on any site. On Start, the lock screen, quick settings and
+the switcher it stays transparent, in the theme's ink. At the bottom there is nothing to colour:
+the app runs on under the navigation bar, whose scrim is its `--app-end` (its ground by default).
 
 ## Scrolling (Compact)
 

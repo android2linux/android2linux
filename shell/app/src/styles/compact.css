@@ -76,7 +76,27 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: grid;
   place-items: center;
   min-width: 44px;
-  color: var(--nav-fg, var(--text));
+  color: var(--text);
+}
+/* Over an app the buttons read on a scrim of its ground (lib/bars.js), from clear to nearly solid at the edge;
+   over a site's band and a clear app (the camera, a photo) they are white. */
+[data-size="compact"] .navbar::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--navbar-inset));
+  right: calc(-1 * var(--navbar-inset));
+  bottom: calc(-1 * var(--navbar-inset));
+  z-index: -1;
+  display: none;
+  height: calc(var(--navbar-clear) + 36px);
+  background: linear-gradient(color-mix(in srgb, var(--nav-scrim, var(--ground)) 0%, transparent), color-mix(in srgb, var(--nav-scrim, var(--ground)) 88%, transparent) 70%);
+  pointer-events: none;
+}
+[data-size="compact"][data-front="app"] body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar::before {
+  display: block;
+}
+[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
+  color: #fff;
 }
 [data-size="compact"] body.home .navbar button,
 [data-size="compact"] body.keyboard-open .navbar button,
@@ -106,11 +126,16 @@ html[data-size="compact"] *::-webkit-scrollbar {
   top: var(--status);
   bottom: 0;
 }
-/* The app runs to the bottom edge behind the floating bar and keeps the bar's room clear. */
+/* Edge to edge (design/GUIDELINES.md): a shell app runs to the bottom edge and the floating bar
+   sits over its content; its lists end with the bar's room (--navbar-clear) and its fixed bottom
+   controls sit above the bar. A site ends above the bar on a dark band: its own bottom bar (tabs,
+   a message field) would sit under the buttons (lib/bars.js). */
 [data-size="compact"] .fwin .win-content {
+  background: var(--ground);
+}
+[data-size="compact"] .fwin[data-app^="app:"] .win-content {
   padding-bottom: var(--navbar-clear);
-  /* The strip under the transparent bar has the colour of the app's last thing (shell/blend.js). */
-  background: var(--blend, var(--surface));
+  background: #000;
 }
 [data-size="compact"] .fwin {
   left: 0 !important;
@@ -301,6 +326,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   height: 56px;
   gap: 4px;
   padding: 0 4px;
+  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
+  margin-bottom: var(--navbar-clear);
   background: var(--bar);
 }
 [data-size="compact"] .browser-app .progress {

@@ -246,3 +246,8 @@
   color: var(--on-accent);
   font-weight: 600;
 }
+
+/* Edge to edge on a phone: the grid ends with the navigation bar's room. */
+[data-size="compact"] .photos-scroll {
+  padding-bottom: var(--navbar-clear);
+}

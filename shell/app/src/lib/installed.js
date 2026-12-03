@@ -3,7 +3,7 @@
  * shell app's id can never be), the entry a window opens with, the list All apps and Start read,
  * the door tiles a start app adds, and the text colour for an app's colour.
  */
-import { textFor } from "./blend.js";
+import { textFor } from "./bars.js";
 import { markOf } from "./mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */

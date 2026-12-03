@@ -25,3 +25,8 @@
   color: var(--text);
   font: 400 14px/1.45 var(--font);
 }
+
+/* On a phone the console stops above the navigation bar: its last line is where you type. */
+[data-size="compact"] .terminal-app {
+  padding-bottom: calc(var(--navbar-clear) + 8px);
+}

@@ -18,7 +18,7 @@
 [data-size="compact"] .settings-main {
   flex: 1;
   min-height: 0;
-  padding: 0 var(--margin) 24px;
+  padding: 0 var(--margin) calc(var(--navbar-clear) + 8px);
   overflow-y: auto;
 }
 [data-size="compact"] .settings-app.settings-list-view .settings-main {
@@ -31,7 +31,8 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding: 8px var(--margin) 24px;
+  /* Edge to edge: the list ends with the navigation bar's room. */
+  padding: 8px var(--margin) calc(var(--navbar-clear) + 8px);
   overflow-y: auto;
   background: var(--surface);
 }
