@@ -303,6 +303,132 @@
       "tested": []
     },
     {
+      "id": "lock-glance",
+      "kind": "lockscreen",
+      "name": "Glance",
+      "description": "Start, locked: the person, the time, today, what waits and the projects, as tiles over the wallpaper.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#1d2130",
+      "categories": [
+        "Lock screens"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "bundle/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "1.0.0",
+      "lock": {
+        "themes": [
+          {
+            "id": "wallpaper",
+            "name": "Wallpaper",
+            "ground": "#101114",
+            "ink": "#ffffff",
+            "inkDim": "#c8ccd6",
+            "accent": "#2d7cf6"
+          }
+        ],
+        "defaultTheme": "wallpaper",
+        "mark": "mark.svg",
+        "preview": "preview.png"
+      },
+      "source": "catalogue",
+      "tested": []
+    },
+    {
+      "id": "lock-mustache",
+      "kind": "lockscreen",
+      "name": "Mustache",
+      "description": "The time stacked large on the boot splash's cobalt, what waits in a few lines, and a mustache to slide into the lock.",
+      "icon": {
+        "name": "",
+        "url": "",
+        "file": "",
+        "text": "",
+        "ink": false
+      },
+      "color": "#2457c5",
+      "categories": [
+        "Lock screens"
+      ],
+      "layouts": [
+        "phone",
+        "desktop"
+      ],
+      "entry": "bundle/",
+      "window": null,
+      "adapter": null,
+      "uses": [],
+      "version": "1.0.0",
+      "lock": {
+        "themes": [
+          {
+            "id": "cobalt",
+            "name": "Cobalt",
+            "ground": "#2457c5",
+            "ink": "#f3ead8",
+            "inkDim": "#dedbd6",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "night",
+            "name": "Night",
+            "ground": "#14161c",
+            "ink": "#f3ead8",
+            "inkDim": "#ddd5c5",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "forest",
+            "name": "Forest",
+            "ground": "#1f5c45",
+            "ink": "#f3ead8",
+            "inkDim": "#dedcc9",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "crimson",
+            "name": "Crimson",
+            "ground": "#9e1b32",
+            "ink": "#f3ead8",
+            "inkDim": "#ead5c7",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "graphite",
+            "name": "Graphite",
+            "ground": "#3a3f47",
+            "ink": "#f3ead8",
+            "inkDim": "#e1d9ca",
+            "accent": "#f3ead8"
+          },
+          {
+            "id": "plum",
+            "name": "Plum",
+            "ground": "#5b2a6e",
+            "ink": "#f3ead8",
+            "inkDim": "#e4d7cd",
+            "accent": "#f3ead8"
+          }
+        ],
+        "defaultTheme": "cobalt",
+        "mark": "mark.svg",
+        "preview": "preview.png"
+      },
+      "source": "catalogue",
+      "tested": []
+    },
+    {
       "id": "notes",
       "kind": "light",
       "name": "Notes",

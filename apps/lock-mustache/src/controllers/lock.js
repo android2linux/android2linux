@@ -1,0 +1,128 @@
+/**
+ * @file The Mustache lock's state: the theme and the lines carlOS gives it, the time, and where the
+ * lock is in its life (entering, the face, the PIN over it, leaving). It talks to carlOS only
+ * through `window.carlos`, which may arrive after this starts (the shell's iframe injects it on
+ * load), so it waits for it.
+ */
+import { Controller } from "@lightstart/light/controller/class";
+import { signal } from "@lightstart/light/signals";
+
+/** @import { Carlos } from "../dev-carlos.js" */
+
+/**
+ * @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme
+ * @typedef {{ kind: string, label: string, text: string, detail: string }} Line
+ * @typedef {"entering" | "face" | "pin" | "leaving"} Phase
+ */
+
+/** @type {Theme} */
+export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#e3dcd4", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
+
+/**
+ * carlOS's client, once it is there: at once on carlOS, after the iframe's load in a tab.
+ * @param {number} [waitMs]
+ * @returns {Promise<Carlos | null>}
+ */
+const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
+  const started = Date.now();
+  const look = () => {
+    const found = /** @type {{ carlos?: Carlos }} */ (/** @type {unknown} */ (window)).carlos;
+    if (found !== undefined) resolve(found);
+    else if (Date.now() - started > waitMs) resolve(null);
+    else setTimeout(look, 20);
+  };
+  look();
+});
+
+/**
+ * @param {unknown} value
+ * @returns {value is Line[]}
+ */
+const isLines = (value) => Array.isArray(value) && value.every((line) => typeof line === "object" && line !== null && typeof Reflect.get(line, "label") === "string");
+
+class Lock extends Controller {
+  /** @type {import("@lightstart/light/signals").Signal<Theme>} */
+  theme = signal(COBALT);
+  /** @type {import("@lightstart/light/signals").Signal<Line[]>} */
+  lines = signal(/** @type {Line[]} */ ([]));
+  /** @type {import("@lightstart/light/signals").Signal<Date>} */
+  now = signal(new Date());
+  /** @type {import("@lightstart/light/signals").Signal<Phase>} */
+  phase = signal(/** @type {Phase} */ ("entering"));
+  wakes = signal(0);
+
+  /** @type {Carlos | null} */
+  _carlos = null;
+  _drawn = false;
+
+  constructor() {
+    super("lock");
+  }
+
+  connected() {
+    if (typeof window === "undefined") return null;
+    const tick = setInterval(() => {
+      this.now.value = new Date();
+    }, 15000);
+    this.$own(() => clearInterval(tick));
+    void this._start();
+    return null;
+  }
+
+  async _start() {
+    const carlos = await whenCarlos();
+    if (carlos === null) return;
+    this._carlos = carlos;
+    if (this._drawn) void carlos.request("lock.shown").catch(() => null);
+    await carlos.ready;
+    const info = /** @type {{ theme?: Theme } | null} */ (await carlos.request("lock.info").catch(() => null));
+    if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
+    const lines = await carlos.request("lock.lines").catch(() => []);
+    if (isLines(lines)) this.lines.value = lines;
+    this.$own(carlos.on("lock.lines", (/** @type {unknown} */ value) => {
+      if (isLines(value)) this.lines.value = value;
+    }));
+    this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
+      if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
+    }));
+    this.$own(carlos.on("lock.wake", () => {
+      this.now.value = new Date();
+      this.wakes.value += 1;
+    }));
+    this.$own(carlos.on("lock.pin", (/** @type {unknown} */ value) => {
+      const state = typeof value === "object" && value !== null ? Reflect.get(value, "state") : "";
+      if (state === "shown") this.phase.value = "pin";
+      else if (state === "cancelled") this.phase.value = "face";
+    }));
+  }
+
+  shown() {
+    this._drawn = true;
+    if (this._carlos !== null) void this._carlos.request("lock.shown").catch(() => null);
+  }
+
+  entered() {
+    if (this.phase.value === "entering") this.phase.value = "face";
+  }
+
+  /**
+   * @returns {Promise<"open" | "pin">}
+   */
+  async unlock() {
+    const carlos = this._carlos;
+    if (carlos === null) return "pin";
+    const answer = await carlos.request("lock.unlock").catch(() => "pin");
+    if (answer === "open") {
+      this.phase.value = "leaving";
+      return "open";
+    }
+    this.phase.value = "pin";
+    return "pin";
+  }
+
+  opened() {
+    void this._carlos?.request("lock.opened").catch(() => null);
+  }
+}
+
+export default new Lock();

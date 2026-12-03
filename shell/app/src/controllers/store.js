@@ -91,7 +91,8 @@ class Store extends Controller {
     this.loading.value = true;
     this.error.value = "";
     try {
-      this.catalogue.value = await backend().call.storeCatalogue(refresh);
+      const catalogue = await backend().call.storeCatalogue(refresh);
+      this.catalogue.value = { ...catalogue, apps: catalogue.apps.filter((app) => app.kind !== "lockscreen") };
     } catch (error) {
       this.error.value = messageOf(error);
     } finally {

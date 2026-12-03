@@ -147,7 +147,7 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 | `site` | A website as an app, with an adapter when it needs a phone layout | the catalogue, or Add a site |
 | `pwa` | A site with a web manifest | the catalogue, or Add a site |
 | `light` | A Light app as a bundle of files, on an origin of its own | the catalogue (Notes, `apps/notes/`) |
-| `lockscreen` | A lock screen's look, a bundle like a Light app, with its colour presets (`lock` in its record) | built into carlOS (`--system-apps`), or the catalogue |
+| `lockscreen` | A lock screen's look, a bundle like a Light app, with its colour presets (`lock` in its record) | built into carlOS (`--system-apps`): Mustache (`apps/lock-mustache`) and Glance (`apps/lock-glance`) |
 
 - **The catalogue** is `apps/<id>/app.json`, gathered by `apps/catalogue.py` into
   `apps/catalogue.json`. The backend fetches it from GitHub's `main` and keeps it for an hour;
@@ -184,6 +184,10 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   digit, and `lock.opened` finishes only an opening the shell granted. The chosen look, its preset,
   font and privacy are the `setting` row's `lock*` fields (the `lock-look` controller), and the
   address bar's `lock`, `lockColor`, `lockInk` and `lockFont` override them without saving.
+- **A lock screen package** is built like Notes, with no router (one screen) and relative asset
+  paths, so its bundle works at the root of its own origin on carlOS and under `/locks/<id>/` in a
+  tab; its build also copies it there into the page. It waits for `window.carlos` (a tab injects it
+  on load) and has a stand-in for working on it alone (`src/dev-carlos.js`).
 - **The Store** (`carlos-app-store` and its parts, the `store` controller) follows its boards:
   discover, categories, installed, an app's page, the install sheet. Search finds catalogue apps.
 
@@ -192,9 +196,10 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 Planned, in this order; each ends tested, measured where it claims to save something, and checked
 on the phone.
 
-1. **Lock screens as packages, the rest** (the plan approved on 2026-12-02): the packages Mustache
-   and Glance (`apps/lock-mustache`, `apps/lock-glance`), then packaging the built-in ones into the
-   `carlos` apk and the boot handover.
+1. **Lock screens, on the phone**: the built-in packages into the `carlos` apk (`phone/build.sh`
+   builds `apps/lock-*` into the tarball's `share/carlos-shell/apps/`, the session passes
+   `--system-apps`), the boot handover from the splash to Mustache's first frame, and a check by
+   finger. The Store leaves lock screens out (they are chosen in Settings).
 2. **More of the host API.** Files in an app's own folder (`files:own`), contacts, the person's
    pictures, location; per-request prompts for what was not granted at install.
 3. **Versions and updates.** Versions on the backend, the page and each app; the catalogue signed

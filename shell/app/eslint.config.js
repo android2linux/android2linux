@@ -2,4 +2,4 @@
 
 import recommended from "@lightstart/light/eslint/recommended.js";
 
-export default [{ ignores: ["node_modules/**", "dist/**", ".deployed/**", ".light/**", ".data/**"] }, recommended];
+export default [{ ignores: ["node_modules/**", "dist/**", ".deployed/**", ".light/**", ".data/**", "public/locks/**"] }, recommended];
