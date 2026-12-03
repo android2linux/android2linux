@@ -5,6 +5,7 @@ import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
 import look from "../controllers/look.js";
 import { FONTS } from "../lib/appearance.js";
+import { TEXT_SIZES } from "../lib/size.js";
 import { LOCK_CHOICES, SCALES, SCREEN_OFF_CHOICES, choiceLabel } from "../lib/settings.js";
 import { actionItem, endBox, group, item, slider, valueText } from "./carlos-settings-parts.js";
 /** @import { Output } from "../../../contract.ts" */
@@ -57,6 +58,14 @@ class SettingsDisplay extends View {
     const compact = system.size.value === "compact";
     return html`
       ${group(null, [this.lookItem()])}
+      ${compact ? group(null, [
+        item("Text size", "Everything on the phone, larger or smaller", html`<div class="settings-seg">
+          ${TEXT_SIZES.map((entry) => {
+            const on = entry.id === (appearance.saved.value?.textSize ?? "default");
+            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.save({ textSize: entry.id })}>${entry.name}</button>`;
+          })}
+        </div>`),
+      ]) : nothing}
       ${settings.displayError.value.length > 0 ? html`<p class="settings-error">${settings.displayError.value}</p>` : nothing}
       ${display === null ? html`
         ${settings.displayError.value.length === 0 ? html`<p class="settings-note">Checking…</p>` : nothing}

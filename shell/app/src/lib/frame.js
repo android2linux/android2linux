@@ -112,3 +112,15 @@ export const noMenuScripts = () =>
   typeof document !== "undefined" && document.documentElement.dataset.size === "compact" && document.documentElement.dataset.devmenu !== "on"
     ? [{ name: "carlos-no-menu", js: { code: NO_MENU_CODE }, urlPatterns: ["http://*/*", "https://*/*"], runAt: "document-start", allFrames: true, matchAboutBlank: true }]
     : [];
+
+/**
+ * Keeps a frame at its own size (zoom 1) inside the shell's zoomed page: Chromium remembers a zoom
+ * per site, so a frame once given another keeps it across restarts unless told otherwise.
+ * @param {FrameElement} frame
+ */
+export const resetZoom = (frame) => {
+  if (typeof frame.setZoom !== "function") return;
+  try {
+    Promise.resolve(frame.setZoom(1)).catch(() => undefined);
+  } catch {}
+};

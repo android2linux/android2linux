@@ -19,6 +19,7 @@ const setting = defineModel("setting", {
   booted: T.boolean({ defaultValue: false }),
   quiet: T.boolean({ defaultValue: false }),
   devMenu: T.boolean({ defaultValue: false }),
+  textSize: T.string({ defaultValue: "default" }),
 });
 
 /** The phone's own choices, one row kept on the device. @typedef {import("@lightstart/light/model").ModelRow<typeof setting>} Setting */

@@ -4,8 +4,9 @@
  * shell never shows; a field keeps it for cut, copy and paste, and the pages in tabs keep theirs).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
-import { sizeOf, zoomFor } from "../lib/size.js";
+import { effect, signal } from "@lightstart/light/signals";
+import appearance from "./appearance.js";
+import { layoutWidthOf, sizeOf, zoomFor } from "../lib/size.js";
 
 class System extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<"compact" | "medium" | "expanded">} */
@@ -20,13 +21,21 @@ class System extends Controller {
     if (typeof window === "undefined") return null;
     const measure = () => {
       const size = sizeOf(window.innerWidth);
-      const zoom = zoomFor(size, window.innerWidth);
+      const zoom = zoomFor(size, window.innerWidth, layoutWidthOf(appearance.textSize.peek()));
       this.size.value = size;
       this.zoom.value = zoom;
       document.documentElement.dataset.size = size;
       document.documentElement.style.zoom = zoom === 1 ? "" : String(zoom);
     };
-    measure();
+    /** @type {string | null} */
+    let measuredFor = null;
+    const textSize = effect(() => {
+      const chosen = appearance.textSize.value;
+      if (chosen === measuredFor) return;
+      measuredFor = chosen;
+      measure();
+    });
+    this.$own(() => textSize.dispose());
     window.addEventListener("resize", measure);
     this.$own(() => window.removeEventListener("resize", measure));
     /** @param {Event} event */

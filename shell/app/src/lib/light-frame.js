@@ -3,7 +3,7 @@
  * content script before it navigates, then its origin as `src`. The app's window and the lock
  * screen's host both use this one path.
  */
-import { noMenuScripts } from "./frame.js";
+import { noMenuScripts, resetZoom } from "./frame.js";
 import host from "../controllers/host-api.js";
 
 /** @import { Installed } from "../../../contract.ts" */
@@ -29,4 +29,5 @@ export const attachLightFrame = async (frame, record, origin, attached, log) => 
       log("warn", "could not install the host API: " + String(error));
     }
   if (frame.isConnected && !frame.hasAttribute("src")) frame.setAttribute("src", origin);
+  resetZoom(frame);
 };

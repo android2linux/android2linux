@@ -34,6 +34,8 @@ class Appearance extends Controller {
   font = computed(() => fontOf(this.saved.value?.font));
   /** Developer: Chromium's long-press menu (Inspect) in the shell, apps and sites on a phone. */
   devMenu = computed(() => this.saved.value?.devMenu === true);
+  /** The phone's text size (lib/size.js TEXT_SIZES). */
+  textSize = computed(() => this.saved.value?.textSize ?? "default");
 
   constructor() {
     super("appearance");
@@ -54,7 +56,7 @@ class Appearance extends Controller {
   }
 
   /**
-   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu">>} changes
+   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu" | "textSize">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {

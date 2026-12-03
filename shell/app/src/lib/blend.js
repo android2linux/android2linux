@@ -10,12 +10,17 @@ const DARK_TEXT = "#14161c";
 const LIGHT_TEXT = "#ffffff";
 
 /**
+ * The colour at a point of the app in front: the first thing there that belongs to the app (never
+ * the bars over it, whose icons are painted in the colour this sets: reading them flipped the bar's
+ * icons between dark and light every frame on the phone, where the page's zoom shifts the point
+ * onto the navigation bar), then up through its ancestors to the app's own edge.
  * @param {number} x
  * @param {number} y
  * @param {Element} stop
  */
 const colourAt = (x, y, stop) => {
-  for (let node = document.elementFromPoint(x, y); node !== null && node !== stop; node = node.parentElement) {
+  const inApp = document.elementsFromPoint(x, y).find((node) => node !== stop && stop.contains(node)) ?? null;
+  for (let node = inApp; node !== null && node !== stop; node = node.parentElement) {
     const background = getComputedStyle(node).backgroundColor;
     if (!TRANSPARENT.has(background)) return background;
   }

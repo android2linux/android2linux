@@ -6,7 +6,7 @@ import host from "../controllers/host-api.js";
 import windows from "../controllers/windows.js";
 import { backend } from "../lib/backend/index.js";
 import { opensInFrame } from "../lib/browser.js";
-import { FRAME_READY, adapterScripts, handlePermission, hasControlledFrame, newWindowRequest, noMenuScripts } from "../lib/frame.js";
+import { FRAME_READY, adapterScripts, handlePermission, hasControlledFrame, newWindowRequest, noMenuScripts, resetZoom } from "../lib/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { idOfWindow, textOn } from "../lib/installed.js";
 import { attachLightFrame } from "../lib/light-frame.js";
@@ -100,6 +100,7 @@ class AppSite extends View {
         const scripts = [...adapterScripts(record.entry, adapter), ...noMenuScripts()];
         if (scripts.length > 0) await Promise.resolve(frame.addContentScripts(scripts)).catch((error) => this._log("warn", "could not install the adapter: " + String(error)));
       }
+      resetZoom(/** @type {import("../lib/frame.js").FrameElement} */ (frame));
     } catch (error) {
       this._log("warn", "could not read the adapter: " + String(error));
     }
