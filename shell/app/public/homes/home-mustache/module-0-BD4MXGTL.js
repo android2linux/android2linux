@@ -29,7 +29,7 @@ ${i.join(`
           <button type="button" class="pp" aria-label=${e.playing?"Pause":"Play"} @click=${()=>{L.control("toggle")}}>${e.playing?mu:gu}</button>
           <button type="button" aria-label="Next" @click=${()=>{L.control("next")}}>${hu}</button>
         </div>
-      </dd>`}glance(e,n,r){let o=n===null?e:e.filter(s=>s.kind!=="playing");return E`<dl class="mh-glance">
+      </dd>`}glance(e,n,r){let o=n===null?e:e.filter(s=>s.kind!=="playing"&&s.kind!=="weather");return E`<dl class="mh-glance">
       ${o.map(s=>{let i=No(s.kind),a=E`${s.text}${s.detail.length>0?E` <small>· ${s.detail}</small>`:O}`;return E`<dt>${s.label}</dt><dd>${i.length>0?E`<button type="button" class="mh-line" @click=${()=>L.open(i)}>${a}</button>`:E`<span class="mh-line">${a}</span>`}</dd>`})}
       ${n===null?O:this.music(n,r)}
     </dl>`}blocks(e,n){return E`<div class="mh-pages" aria-label="Apps">

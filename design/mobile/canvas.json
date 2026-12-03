@@ -447,36 +447,43 @@
       "h": 844,
       "title": "Swiped: the next block of apps"
     },
-    "HomeMustacheGlyphs.dc.html": {
+    "HomeMustacheMusic.dc.html": {
       "x": 1020,
+      "y": 18633,
+      "w": 390,
+      "h": 844,
+      "title": "Playing: the song, how far it is, and its controls"
+    },
+    "HomeMustacheGlyphs.dc.html": {
+      "x": 1530,
       "y": 18633,
       "w": 390,
       "h": 844,
       "title": "Marks: the glyph in the ink"
     },
     "HomeMustachePlain.dc.html": {
-      "x": 1530,
+      "x": 2040,
       "y": 18633,
       "w": 390,
       "h": 844,
       "title": "Marks: the word alone"
     },
     "HomeMustacheOpen.dc.html": {
-      "x": 2040,
+      "x": 2550,
       "y": 18633,
       "w": 390,
       "h": 844,
       "title": "The unlock mid-way: nothing replaced"
     },
     "HomeMustacheWords.dc.html": {
-      "x": 2550,
+      "x": 3060,
       "y": 18633,
       "w": 390,
       "h": 844,
       "title": "Not taken: poster words"
     },
     "HomeMustacheTiles.dc.html": {
-      "x": 3060,
+      "x": 3570,
       "y": 18633,
       "w": 390,
       "h": 844,
@@ -603,6 +610,7 @@
     "SendApp.dc.html",
     "HomeMustache.dc.html",
     "HomeMustacheNext.dc.html",
+    "HomeMustacheMusic.dc.html",
     "HomeMustacheGlyphs.dc.html",
     "HomeMustachePlain.dc.html",
     "HomeMustacheOpen.dc.html",
@@ -1165,32 +1173,38 @@
       "w": 390,
       "text": "The finger led the blocks left: the second block sits where the first was, the rest of the apps by name, each with its state; the first block waits off the left edge and a swipe back returns it. Nothing peeks at the right: there is no third block, and the edge says so honestly. The lines above do not move; they are the home's live part, the blocks are its doors."
     },
-    "HomeMustacheGlyphs": {
+    "HomeMustacheMusic": {
       "x": 1020,
+      "y": 19507,
+      "w": 390,
+      "text": "While a song is loaded, playing or paused, its line grows into the lock's music block and comes last, under the other lines, nearest the apps and the thumb, in the same type: the song and the artist (a tap opens Music), a thin line of how far it is with the time left counting down, and previous, play or pause, next under it. The weather gives way so the apps keep their place; it comes back when nothing is loaded. On the lock the same block acts without unlocking; here it is simply the music, one tap from the home."
+    },
+    "HomeMustacheGlyphs": {
+      "x": 1530,
       "y": 19507,
       "w": 390,
       "text": "The same home with each app's stroked glyph in the ink before its name, no colour square. Nothing on the screen but the ground and the ink, as on the lock, and the Browser's mark no longer vanishes; an app is told by its shape and its name. Sites with a letter for a mark (Hacker News) show the letter in the ink. The next block peeks as a column of glyphs."
     },
     "HomeMustachePlain": {
-      "x": 1530,
+      "x": 2040,
       "y": 19507,
       "w": 390,
       "text": "The same home with no marks at all: the names in the ink, two columns, the lines above them. The purest reading of the lock's rule that the words are the track, and the easiest to scan as a list; apps lose the identity the rest of the system gives them (their colour, their glyph), two columns of plain words can read as a settings page, and the next block peeks as the first letters of names, the weakest of the three hints."
     },
     "HomeMustacheOpen": {
-      "x": 2040,
+      "x": 2550,
       "y": 19507,
       "w": 390,
       "text": "The slide let go: the lock's face is becoming the home. The clock shrinks and joins into the status bar's time, the greeting fades in under the date, the lines do not move at all, the app blocks rise in from below in a cascade, and the foot's mustache glides from the slide to the middle of the bar, where it stays as Start's button: the mark that began on the splash ends on the bar. 350 ms, ease-in-out; with reduced motion the two cross-fade."
     },
     "HomeMustacheWords": {
-      "x": 2550,
+      "x": 3060,
       "y": 19507,
       "w": 390,
       "text": "No lines: each pinned app is a word at the clock's weight, its live state as a caption, the way the lock's clock stacks. Bolder and quieter at once, but it carries fewer apps than the blocks and says less about each, and the words compete with the clock when the lock is this look too."
     },
     "HomeMustacheTiles": {
-      "x": 3060,
+      "x": 3570,
       "y": 19507,
       "w": 390,
       "text": "Start's grid, untouched, on the look's ground: every tile in the ink at a sixth of its opacity, doors and the dock at a twelfth, the counts and marks in the ink; the photo and the album cover stay, since they are content. It keeps every live tile as it is and costs a stylesheet. But it keeps the mosaic too: the boxes Mustache does away with, now all one colour, and the apps lose their colours with nothing in return."

@@ -1,7 +1,8 @@
 /**
  * @file The Mustache home (design/mobile, "The mustache home"): the lock opened. The date's eyebrow
  * and the greeting where the lock's clock was; in the Lines layout, the lock's lines, each a door,
- * and under them the apps as words in blocks of ten, the next block's first column showing at the
+ * (while a song is loaded, its line is the lock's music block with its controls, and the weather
+ * gives way), and under them the apps as words in blocks of ten, the next block's first column showing at the
  * screen's edge, swiped in and back; in the Words layout, every line and app a big light word, in
  * pages. The dock's four glyphs at the foot. Every colour comes from the theme carlOS gives.
  */
@@ -87,7 +88,7 @@ class HomeFace extends View {
 
   /** @param {Line[]} lines @param {Music | null} music @param {Date} now */
   glance(lines, music, now) {
-    const shown = music === null ? lines : lines.filter((line) => line.kind !== "playing");
+    const shown = music === null ? lines : lines.filter((line) => line.kind !== "playing" && line.kind !== "weather");
     return html`<dl class="mh-glance">
       ${shown.map((line) => {
         const app = lineApp(line.kind);

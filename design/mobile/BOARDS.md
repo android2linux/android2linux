@@ -129,6 +129,7 @@ Mustache on both sides of the lock: the home in the lock's ground, ink and type,
 
 - HomeMustache: The lock, opened: the lines as doors, the apps as words
 - HomeMustacheNext: Swiped: the next block of apps
+- HomeMustacheMusic: Playing: the song, how far it is, and its controls
 - HomeMustacheGlyphs: Marks: the glyph in the ink
 - HomeMustachePlain: Marks: the word alone
 - HomeMustacheOpen: The unlock mid-way: nothing replaced
