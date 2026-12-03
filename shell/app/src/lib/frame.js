@@ -98,7 +98,7 @@ export const adapterScripts = (entry, adapter) => {
   return scripts;
 };
 
-/** Holds back Chromium's desktop menu, which a long press opens on a touch screen, except in text fields (copy and paste). */
+/** Holds back Chromium's desktop menu, which a long press opens on a touch screen, except in text fields (copy and paste). @type {string} */
 const NO_MENU_CODE = "document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]:not([contenteditable=\"false\"])'))return;e.preventDefault();},true);";
 
 /**

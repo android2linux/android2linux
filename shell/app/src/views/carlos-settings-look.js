@@ -22,7 +22,7 @@ import { endBox, group, item } from "./carlos-settings-parts.js";
 /** @import { App, HomeOption } from "../../../contract.ts" */
 /** @import { Layout } from "../lib/layouts.js" */
 
-/** The presets in the order Settings offers them. */
+/** The presets in the order Settings offers them. @type {string[]} */
 const THEME_ORDER = ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"];
 
 const CHECK = html`<span class="lock-look-check">

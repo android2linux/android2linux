@@ -17,7 +17,7 @@ import { fontFileOf, lockFontOf } from "../lib/lock-look.js";
 import { lookMessageOf, packageThemeOf, setCurrentTheme, themeOf, themeVars } from "../lib/theme.js";
 
 class Look extends Controller {
-  /** What the website asked of the phone in this tab. */
+  /** What the website asked of the phone in this tab. @type {import("@lightstart/light/signals").Signal<{ theme: string, layout: string }>} */
   visit = signal({ theme: "", layout: "" });
 
   theme = computed(() =>
@@ -30,14 +30,14 @@ class Look extends Controller {
 
   layout = computed(() => layoutOf(this.visit.value.layout || app.args.string("layout") || appearance.saved.value?.layout));
 
-  /** The typeface lock screens and homes draw with: the lock's choice. */
+  /** The typeface lock screens and homes draw with: the lock's choice. @type {import("@lightstart/light/signals").Computed<{ font: string, fontUrl: string }>} */
   face = computed(() => {
     const id = lockFontOf(appearance.saved.value?.lockFont, app.args.string("lockFont"));
     const file = fontFileOf(id);
     return { font: fontStack(id), fontUrl: file.length > 0 ? "/.carlos/fonts/" + file : "" };
   });
 
-  /** What a lock screen or a home is given of the theme. */
+  /** What a lock screen or a home is given of the theme. @type {import("@lightstart/light/signals").Computed<import("../lib/theme.js").PackageTheme>} */
   packageTheme = computed(() => packageThemeOf(this.theme.value, this.face.value));
 
   constructor() {

@@ -19,21 +19,21 @@ import { TILES, partOf } from "../lib/layouts.js";
 class HomeLook extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<App[]>} */
   homes = signal(/** @type {App[]} */ ([]));
-  /** The home package whose first frame is drawn ("" until one says so). */
+  /** The home package whose first frame is drawn ("" until one says so). @type {import("@lightstart/light/signals").Signal<string>} */
   shownId = signal("");
-  /** The home package that did not draw in time: the tiles stand in for it until another is chosen. */
+  /** The home package that did not draw in time: the tiles stand in for it until another is chosen. @type {import("@lightstart/light/signals").Signal<string>} */
   failedId = signal("");
 
-  /** The home package to show, or null for the tiles. */
+  /** The home package to show, or null for the tiles. @type {import("@lightstart/light/signals").Computed<App | null>} */
   home = computed(() => homeOf(this.homes.value, app.args.string("home") ?? partOf(look.layout.value, "home", lockLook.saved.value?.homeLook)));
 
-  /** The home Start shows: the chosen package, unless it failed to draw; null for the tiles. */
+  /** The home Start shows: the chosen package, unless it failed to draw; null for the tiles. @type {import("@lightstart/light/signals").Computed<App | null>} */
   shown = computed(() => {
     const home = this.home.value;
     return home !== null && home.id !== this.failedId.value ? home : null;
   });
 
-  /** The home's id, "tiles" for the shell's own. */
+  /** The home's id, "tiles" for the shell's own. @type {import("@lightstart/light/signals").Computed<string>} */
   chosenId = computed(() => this.home.value?.id ?? TILES);
 
   options = computed(() => homeOptionsOf(this.home.value, savedOptionsOf(lockLook.saved.value?.homeOptions), argOptionsOf(app.args.string("homeOptions"))));

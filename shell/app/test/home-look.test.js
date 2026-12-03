@@ -5,7 +5,6 @@ import { DEFAULT_HOME, TILES, argOptionsOf, homeOf, homeOptionsOf, savedOptionsO
 
 /** @import { App } from "../../contract.ts" */
 
-
 /**
  * @param {string} id
  * @param {Partial<App>} [extra]

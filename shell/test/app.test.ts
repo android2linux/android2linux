@@ -271,7 +271,7 @@ describe("ChromiumApp", () => {
     }
   });
 
-  it("sets the root's background and font when chosen in Settings' Look page", { timeout: 90000 }, async () => {
+  it("sets the root's background and font when chosen in Settings' Look page, under Metro", { timeout: 90000 }, async () => {
     const userDataDir = mkdtempSync(join(tmpdir(), "carlos-shell-look-"));
     const app = new ChromiumApp({
       web,
@@ -315,6 +315,8 @@ describe("ChromiumApp", () => {
         });
         if (!look) return { error: "look", page: window.__settings.page() };
         const root = document.documentElement;
+        const metro = await pick('[aria-label="Use Metro"]', () => document.querySelector('.look-bg[aria-label="Veil Nebula"]') !== null);
+        if (!metro) return { error: "metro", page: window.__settings.page() };
         const veil = await until(() => document.querySelector('.look-bg[aria-label="Veil Nebula"]'));
         if (!veil) return { error: "veil", page: window.__settings.page() };
         const background = await pick('.look-bg[aria-label="Veil Nebula"]', () => root.style.getPropertyValue("--wallpaper").includes("veil-nebula"));

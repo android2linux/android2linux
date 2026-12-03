@@ -9,7 +9,7 @@ import { FONTS, backgroundFile } from "../lib/appearance.js";
 import { LAYOUTS } from "../lib/layouts.js";
 import { THEMES } from "../lib/themes.js";
 
-/** The presets in the order the first run offers them. */
+/** The presets in the order the first run offers them. @type {string[]} */
 const THEME_ORDER = ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"];
 import { animate } from "../lib/motion.js";
 import { STEP_COUNT, firstNameOf, primaryLabel } from "../lib/onboarding.js";

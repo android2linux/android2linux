@@ -230,7 +230,7 @@ export const packageThemeOf = (theme, face) => ({
   apps: { ...theme.apps },
 });
 
-/** The design palette's own colours, by value: what an app record's hex names. */
+/** The design palette's own colours, by value: what an app record's hex names. @type {Map<string, string>} */
 const PALETTE_BY_HEX = new Map(Object.entries(THEMES.night.apps).map(([name, value]) => [value.toLowerCase(), name]));
 
 /**
@@ -245,7 +245,7 @@ export const appColorIn = (color, theme) => {
   return name === undefined ? color : (theme.apps[name] ?? color);
 };
 
-/** The theme the page is in, for the app colours a record names as hex (`tint`). */
+/** The theme the page is in, for the app colours a record names as hex (`tint`). @type {import("./themes.js").Theme} */
 let current = THEMES[DEFAULT_THEME];
 
 /** @param {Theme} theme */
@@ -260,7 +260,7 @@ export const setCurrentTheme = (theme) => {
  */
 export const tint = (color) => appColorIn(color, current);
 
-/** Where the website runs the phone from: trycarlos.dev, and a machine's own server while working on it. */
+/** Where the website runs the phone from: trycarlos.dev, and a machine's own server while working on it. @type {RegExp[]} */
 const SITE_ORIGINS = [/^https:\/\/(www\.)?trycarlos\.dev$/, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
 /**

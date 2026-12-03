@@ -380,7 +380,7 @@ export const themesModule = () => {
     "/** @typedef {{ id: string, name: string, scheme: \"dark\" | \"light\", ground: string, ink: string, accent: string, roles: Record<string, string>, apps: Record<string, string> }} Theme */",
     "",
     "/** @type {Readonly<Record<string, Theme>>} */",
-    `export const THEMES = Object.freeze(${JSON.stringify(data, null, 2)});`,
+    `export const THEMES = Object.freeze(${JSON.stringify(data, null, 2).replace(/([^{[,\n])(?=\n\s*[}\]])/g, "$1,")});`,
     "",
     `export const DEFAULT_THEME = ${JSON.stringify(defaultTheme)};`,
     "",

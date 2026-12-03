@@ -28,13 +28,13 @@ class Appearance extends Controller {
 
   saved = computed(() => this.rows.value[0] ?? null);
 
-  /** Metro's tile style. */
+  /** Metro's tile style. @type {import("@lightstart/light/signals").Computed<string>} */
   tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? oldTiles(app.args.string("theme")) ?? this.saved.value?.tiles));
   background = computed(() => backgroundOf(app.args.string("background") ?? this.saved.value?.background));
   font = computed(() => fontOf(this.saved.value?.font));
-  /** Developer: Chromium's long-press menu (Inspect) in the shell, apps and sites on a phone. */
+  /** Developer: Chromium's long-press menu (Inspect) in the shell, apps and sites on a phone. @type {import("@lightstart/light/signals").Computed<boolean>} */
   devMenu = computed(() => this.saved.value?.devMenu === true);
-  /** The phone's text size (lib/size.js TEXT_SIZES). */
+  /** The phone's text size (lib/size.js TEXT_SIZES). @type {import("@lightstart/light/signals").Computed<string>} */
   textSize = computed(() => this.saved.value?.textSize ?? "default");
 
   constructor() {

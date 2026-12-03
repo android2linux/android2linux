@@ -102,7 +102,7 @@ class StartView extends View {
     start.grid.value = { unit, step, out };
   }
 
-  /** The home package Start shows on a phone, or null for the tiles. */
+  /** The home package Start shows on a phone, or null for the tiles. @returns {import("../../../contract.ts").App | null} */
   _package() {
     return system.size.value === "compact" ? homeLook.shown.value : null;
   }

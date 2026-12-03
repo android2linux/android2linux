@@ -67,7 +67,6 @@ class LockLook extends Controller {
     return this.save({ lockLook: id });
   }
 
-
   /** @param {string} id */
   setFont(id) {
     return this.save({ lockFont: id });

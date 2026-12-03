@@ -5,7 +5,7 @@ import lock from "../controllers/lock.js";
 import { lockDate } from "../lib/lock.js";
 import { clockText } from "../lib/time.js";
 
-/** The shell's own lock has no leaving to wait for: with no PIN it opens at once. */
+/** The shell's own lock has no leaving to wait for: with no PIN it opens at once. @returns {Promise<void>} */
 const unlock = async () => {
   if ((await lock.go()) === "open") lock.opened();
 };

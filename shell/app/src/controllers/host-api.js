@@ -263,7 +263,7 @@ class HostApi extends Controller {
     return [...this._sessions.values()].filter((session) => session.record.kind === "home");
   }
 
-  /** A home sees everything a lock may show, unfiltered: it is behind the lock. */
+  /** A home sees everything a lock may show, unfiltered: it is behind the lock. @returns {ReturnType<typeof lockLines>} */
   _homeLinesValue() {
     return lockLines({
       messages: { count: hub.summary.value.total, senders: hub.summary.value.senders },
@@ -438,7 +438,6 @@ class HostApi extends Controller {
       lock.opened();
       value = null;
     } else if (request.method === "lock.shown") {
-      // Answered once the boot layer is gone, so a look starts moving only when it can be seen.
       lock.shown();
       await Promise.race([boot.whenDone(), new Promise((resolve) => setTimeout(resolve, CAP_MS))]);
       value = null;

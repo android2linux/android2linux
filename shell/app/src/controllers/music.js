@@ -81,6 +81,11 @@ class Music extends Controller {
     return this.covers.value.get(album.id) ?? "";
   }
 
+  /**
+   * Reads the library again. The demo in a tab then cues a song, paused part of the way in, so the
+   * home and the lock show what playing looks like; a phone starts with none until one is played.
+   * @returns {Promise<void>}
+   */
   async refresh() {
     this.loading.value = true;
     try {
@@ -94,8 +99,6 @@ class Music extends Controller {
     const missing = this.albums.value.map((album) => album.id).filter((id) => !this.covers.value.has(id));
     if (missing.length > 0) await this._loadCovers(missing);
     this._checkCurrent();
-    // The demo in a tab starts with a song cued and paused part of the way in, so the home and the
-    // lock show what playing looks like; a phone starts with none until the person plays one.
     const first = this.albums.value[0];
     if (!isNative() && this._current === null && first !== undefined) this._cue(first, 0.38);
   }

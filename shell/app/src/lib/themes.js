@@ -37,7 +37,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -52,8 +52,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "palette": {
     "id": "palette",
@@ -85,7 +85,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -4px 14px rgba(20, 24, 40, 0.08)",
       "shadow2": "0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1)",
       "shadow3": "0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12)",
-      "shadow4": "0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14)"
+      "shadow4": "0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14)",
     },
     "apps": {
       "cobalt": "#0abfbc",
@@ -100,8 +100,8 @@ export const THEMES = Object.freeze({
       "mauve": "#13747d",
       "cyan": "#0abfbc",
       "lime": "#13747d",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "night": {
     "id": "night",
@@ -133,7 +133,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -148,8 +148,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "day": {
     "id": "day",
@@ -181,7 +181,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -4px 14px rgba(20, 24, 40, 0.08)",
       "shadow2": "0 22px 60px rgba(20, 24, 40, 0.22), 0 6px 18px rgba(20, 24, 40, 0.1)",
       "shadow3": "0 16px 44px rgba(20, 24, 40, 0.24), 0 4px 12px rgba(20, 24, 40, 0.12)",
-      "shadow4": "0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14)"
+      "shadow4": "0 30px 90px rgba(20, 24, 40, 0.3), 0 8px 24px rgba(20, 24, 40, 0.14)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -196,8 +196,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "forest": {
     "id": "forest",
@@ -229,7 +229,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -244,8 +244,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "crimson": {
     "id": "crimson",
@@ -277,7 +277,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -292,8 +292,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "graphite": {
     "id": "graphite",
@@ -325,7 +325,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -340,8 +340,8 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
+      "night": "#1e2433",
+    },
   },
   "plum": {
     "id": "plum",
@@ -373,7 +373,7 @@ export const THEMES = Object.freeze({
       "shadow1": "0 -6px 18px rgba(0, 0, 0, 0.22)",
       "shadow2": "0 22px 60px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.25)",
       "shadow3": "0 16px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3)",
-      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)"
+      "shadow4": "0 30px 90px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35)",
     },
     "apps": {
       "cobalt": "#0050ef",
@@ -388,9 +388,9 @@ export const THEMES = Object.freeze({
       "mauve": "#76608a",
       "cyan": "#1ba1e2",
       "lime": "#60a917",
-      "night": "#1e2433"
-    }
-  }
+      "night": "#1e2433",
+    },
+  },
 });
 
 export const DEFAULT_THEME = "cobalt";

@@ -20,7 +20,7 @@ class Lock extends Controller {
   pinWrong = signal(false);
   pinError = signal("");
   packageShown = signal(false);
-  /** The shell's own lock shows instead of the package's (none chosen, none answering). */
+  /** The shell's own lock shows instead of the package's (none chosen, none answering). @type {import("@lightstart/light/signals").Signal<boolean>} */
   fellBack = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<{ state: "shown" | "wrong" | "cancelled" | "done" } | null>} */
   pinEvent = signal(/** @type {{ state: "shown" | "wrong" | "cancelled" | "done" } | null} */ (null));
