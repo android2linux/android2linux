@@ -117,9 +117,30 @@ export const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** The contrast rule for marks: an app's colour this close to the ground loses its square, and its glyph is drawn in the ink. */
-export const MARK_CONTRAST = 1.8;
-export const markOn = (color, ground) => (contrast(color, ground) < MARK_CONTRAST ? "ink" : "square");
+/** A "#rrggbb" colour in CIE Lab (D65). */
+const labOf = (hex) => {
+  const value = parseInt(hex.slice(1), 16);
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = [lin((value >> 16) & 255), lin((value >> 8) & 255), lin(value & 255)];
+  const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+};
+
+/** How far apart two colours look (CIE76 ΔE): hue counts, not only lightness. */
+export const distance = (a, b) => {
+  const [p, q] = [labOf(a), labOf(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+};
+
+/** The contrast rule for marks: an app's colour this close to the ground (ΔE) loses its square, and its glyph is drawn in the ink. */
+export const MARK_DISTANCE = 30;
+export const markOn = (color, ground) => (distance(color, ground) < MARK_DISTANCE ? "ink" : "square");
 
 /** The ink mixed toward the ground as far as it can go and still reach `ratio` on it. */
 const dimmed = (ink, ground, ratio) => {
@@ -363,7 +384,7 @@ export const themesModule = () => {
     "",
     `export const DEFAULT_THEME = ${JSON.stringify(defaultTheme)};`,
     "",
-    `export const MARK_CONTRAST = ${MARK_CONTRAST};`,
+    `export const MARK_DISTANCE = ${MARK_DISTANCE};`,
     "",
   ].join("\n");
 };
