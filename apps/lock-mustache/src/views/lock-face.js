@@ -118,29 +118,31 @@ class LockFace extends View {
     const from = await laidOut(boot.querySelector(".mu-mark"));
     const to = await laidOut(parts.handle.querySelector(".mu-mark"));
     const lines = [...this.querySelectorAll(".mu-date, .mu-clock, .mu-glance dt, .mu-glance dd, .mu-hint, .mu-lock")];
+    const rise = () => lines.forEach((line, index) => {
+      if (!(line instanceof HTMLElement)) return;
+      line.style.opacity = "";
+      line.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out", delay: 40 + index * 20, fill: "backwards" });
+    });
     if (from !== null && to !== null) {
       const scale = to.width / from.width;
       const dx = to.left + to.width / 2 - (from.left + from.width / 2);
       const dy = to.top + to.height / 2 - (from.top + from.height / 2);
       parts.handle.style.visibility = "hidden";
       for (const line of lines) if (line instanceof HTMLElement) line.style.opacity = "0";
-      await new Promise((resolve) => setTimeout(resolve, 120));
-      await boot.animate(
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      const glide = boot.animate(
         [
           { transform: "translate(0, 0) scale(1)" },
           { transform: "translate(" + String(dx) + "px, " + String(dy) + "px) scale(" + String(scale) + ")" },
         ],
-        { duration: 380, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
-      ).finished.catch(() => null);
-    }
+        { duration: 360, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+      );
+      rise();
+      await glide.finished.catch(() => null);
+    } else rise();
     parts.handle.style.visibility = "";
     boot.hidden = true;
     boot.getAnimations().forEach((animation) => animation.cancel());
-    lines.forEach((line, index) => {
-      if (!(line instanceof HTMLElement)) return;
-      line.style.opacity = "";
-      line.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out", delay: index * 20, fill: "backwards" });
-    });
     lock.entered();
   }
 
