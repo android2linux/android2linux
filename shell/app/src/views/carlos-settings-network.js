@@ -3,7 +3,8 @@ import { html, key, nothing } from "@lightstart/light/html";
 import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
 import { stateWords } from "../lib/settings.js";
-import { checkIcon, group, item, signalIcon, toggle, valueText } from "./carlos-settings-parts.js";
+import { apnSummary, mobileAdvice, mobileCaption } from "../lib/mobile.js";
+import { actionItem, checkIcon, group, item, signalIcon, toggle, valueText } from "./carlos-settings-parts.js";
 /** @import { WifiNetwork } from "../../../contract.ts" */
 
 class SettingsNetwork extends View {
@@ -49,9 +50,13 @@ class SettingsNetwork extends View {
         ` : nothing}
       ` : wifi === null && settings.wifiError.value.length === 0 ? html`<p class="settings-note">Checking Wi-Fi…</p>` : nothing}
       ${settings.mobileError.value.length > 0 ? html`<p class="settings-error">${settings.mobileError.value}</p>` : nothing}
-      ${mobile !== null && mobile.present === true ? group(null, [
-        item("Mobile data", mobile.on ? "On" : "Off", toggle(mobile.on, "Mobile data", settings.mobileBusy.value, () => void settings.changeMobile())),
-      ]) : nothing}
+      ${mobile !== null && mobile.present === true ? html`
+        ${group("Mobile", [
+          item("Mobile data", mobileCaption(mobile), toggle(mobile.on, "Mobile data", settings.mobileBusy.value, () => void settings.changeMobile())),
+          mobile.problem === "no-sim" ? nothing : actionItem("Access point", "How data reaches your carrier", valueText(apnSummary(mobile.apn)), () => void settings.openApn()),
+        ])}
+        ${mobileAdvice(mobile).length > 0 ? html`<p class="settings-note">${mobileAdvice(mobile)}</p>` : nothing}
+      ` : nothing}
       ${settings.networkError.value.length > 0 ? html`<p class="settings-error">${settings.networkError.value}</p>` : nothing}
       ${network === null
         ? settings.networkError.value.length === 0 ? html`<p class="settings-note">Checking…</p>` : nothing

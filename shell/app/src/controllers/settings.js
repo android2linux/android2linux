@@ -4,12 +4,15 @@ import { backend } from "../lib/backend/index.js";
 import system from "./system.js";
 import windows from "./windows.js";
 import { PAGES, clampLevel, formatUptime, messageOf, pinError } from "../lib/settings.js";
-/** @import { About, Brightness, Display, GpuInfo, MobileData, Network, Privacy, ScreenSettings, SecurityState, Updates, Volume, WifiNetworks } from "../../../contract.ts" */
+import { apnFormError } from "../lib/mobile.js";
+/** @import { About, Brightness, Display, GpuInfo, MobileApnEntry, MobileCarrier, MobileData, Network, Privacy, ScreenSettings, SecurityState, Updates, Volume, WifiNetworks } from "../../../contract.ts" */
 /** @import { Choices } from "../lib/settings.js" */
 
 /**
  * @typedef {{ kind: "pin" | "recovery" | "powerwash", current: string, pin: string, repeat: string, error: string, setting?: boolean }} SecurityForm
  * @typedef {{ ssid: string, password: string, show: boolean, busy: boolean, error: string }} Join
+ * @typedef {{ apn: string, username: string, password: string, ipType: "" | "ipv4" | "ipv6" | "ipv4v6" }} ApnForm
+ * @typedef {{ carrier: MobileCarrier, entries: MobileApnEntry[], loading: boolean, form: ApnForm | null, busy: boolean, error: string }} ApnSheet
  * @typedef {{ title: string, options: ReadonlyArray<readonly [number | string, string]>, current: number | string, pick: (value: number | string) => Promise<void> | void }} Choice
  * @typedef {"volume" | "brightness"} LevelKind
  */
@@ -84,6 +87,8 @@ class Settings extends Controller {
   join = signal(/** @type {Join | null} */ (null));
   /** @type {import("@lightstart/light/signals").Signal<Choice | null>} */
   choice = signal(/** @type {Choice | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Signal<ApnSheet | null>} */
+  apnSheet = signal(/** @type {ApnSheet | null} */ (null));
 
   uptime = 0;
   uptimeAt = 0;
@@ -128,6 +133,7 @@ class Settings extends Controller {
     this.updatesConfirm.value = false;
     this.securityForm.value = null;
     this.join.value = null;
+    this.apnSheet.value = null;
     this.choice.value = null;
     this.stopTimers();
     void this.ensureDevices();
@@ -154,6 +160,10 @@ class Settings extends Controller {
   }
 
   back() {
+    if (this.apnSheet.value !== null) {
+      this.closeApn();
+      return true;
+    }
     if (this.join.value !== null) {
       this.closeJoin();
       return true;
@@ -168,6 +178,10 @@ class Settings extends Controller {
   }
 
   dismiss() {
+    if (this.apnSheet.value !== null) {
+      this.closeApn();
+      return true;
+    }
     if (this.join.value !== null) {
       this.closeJoin();
       return true;
@@ -187,6 +201,7 @@ class Settings extends Controller {
     if (name === "sound" && this.sound.value !== null && this.sound.value.present !== true) return;
     this.stopTimers();
     this.join.value = null;
+    this.apnSheet.value = null;
     this.choice.value = null;
     this.page.value = name;
     this.listView.value = false;
@@ -202,6 +217,7 @@ class Settings extends Controller {
     }
     this.stopTimers();
     this.join.value = null;
+    this.apnSheet.value = null;
     this.choice.value = null;
     this.listView.value = true;
     this.updatesConfirm.value = false;
@@ -278,6 +294,7 @@ class Settings extends Controller {
     this.mobileError.value = "";
     this.wifiStatus.value = "";
     this.join.value = null;
+    this.apnSheet.value = null;
     await Promise.all([
       (async () => {
         try {
@@ -434,6 +451,76 @@ class Settings extends Controller {
 
     } catch (error) {
       this.join.value = { ...join, busy: false, error: messageOf(error) };
+    }
+  }
+
+  /** Opens the access point's sheet with the carrier's access points from the provider database. @returns {Promise<void>} */
+  async openApn() {
+    const mobile = this.mobile.value;
+    if (mobile === null) return;
+    this.apnSheet.value = { carrier: mobile.carrier, entries: [], loading: true, form: null, busy: false, error: "" };
+    try {
+      const answer = await backend().call.mobileApns();
+      const sheet = this.apnSheet.value;
+      if (sheet !== null) this.apnSheet.value = { ...sheet, carrier: answer.carrier, entries: answer.entries, loading: false };
+    } catch (error) {
+      const sheet = this.apnSheet.value;
+      if (sheet !== null) this.apnSheet.value = { ...sheet, loading: false, error: messageOf(error) };
+    }
+  }
+
+  closeApn() {
+    const sheet = this.apnSheet.value;
+    if (sheet !== null && sheet.busy) return;
+    this.apnSheet.value = null;
+  }
+
+  /** Types an access point of one's own, starting from the one in use when it is the person's. @returns {void} */
+  openApnForm() {
+    const sheet = this.apnSheet.value;
+    const apn = this.mobile.value?.apn;
+    if (sheet === null) return;
+    const own = apn !== undefined && apn.mode === "manual";
+    this.apnSheet.value = { ...sheet, error: "", form: { apn: own ? apn.name : "", username: own ? apn.username : "", password: "", ipType: own ? apn.ipType : "" } };
+  }
+
+  /**
+   * @param {keyof ApnForm} field
+   * @param {string} value
+   */
+  setApnField(field, value) {
+    const sheet = this.apnSheet.value;
+    if (sheet === null || sheet.form === null) return;
+    const form = field === "ipType" ? { ...sheet.form, ipType: /** @type {ApnForm["ipType"]} */ (value) } : { ...sheet.form, [field]: value };
+    this.apnSheet.value = { ...sheet, form, error: "" };
+  }
+
+  /**
+   * Saves a choice: carlOS's automatic one, an access point from the list, or the typed one.
+   * @param {"auto" | MobileApnEntry | "form"} pick
+   */
+  async chooseApn(pick) {
+    const sheet = this.apnSheet.value;
+    if (sheet === null || sheet.busy) return;
+    /** @type {import("../../../contract.ts").MobileApnChoice} */
+    let choice = { mode: "auto" };
+    if (pick === "form") {
+      const form = sheet.form;
+      if (form === null) return;
+      const problem = apnFormError(form);
+      if (problem.length > 0) {
+        this.apnSheet.value = { ...sheet, error: problem };
+        return;
+      }
+      choice = { mode: "manual", apn: form.apn.trim(), username: form.username.trim(), password: form.password, ipType: form.ipType };
+    } else if (pick !== "auto")
+      choice = { mode: "manual", apn: pick.apn, username: pick.username, password: pick.password, ipType: "" };
+    this.apnSheet.value = { ...sheet, busy: true, error: "" };
+    try {
+      this.mobile.value = await backend().call.setMobileApn(choice);
+      this.apnSheet.value = null;
+    } catch (error) {
+      this.apnSheet.value = { ...sheet, busy: false, error: messageOf(error) };
     }
   }
 
