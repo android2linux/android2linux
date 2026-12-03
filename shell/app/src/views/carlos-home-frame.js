@@ -6,6 +6,7 @@
 import View from "@lightstart/light";
 import { element, nothing } from "@lightstart/light/html";
 import homeLook from "../controllers/home-look.js";
+import look from "../controllers/look.js";
 import host from "../controllers/host-api.js";
 import { backend } from "../lib/backend/index.js";
 import { hasControlledFrame } from "../lib/frame.js";
@@ -55,7 +56,7 @@ class HomeFrame extends View {
 
   updated() {
     const home = homeLook.shown.value;
-    this.style.background = homeLook.theme.value.ground;
+    this.style.background = look.packageTheme.value.ground;
     if (home === null) {
       this._teardown();
       return;

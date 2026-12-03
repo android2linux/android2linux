@@ -18,7 +18,7 @@ const opened = () => {
 
 describe("the page's slots", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {

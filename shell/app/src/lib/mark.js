@@ -1,8 +1,10 @@
 /**
  * @file An app's mark, in one rule: its picture when it has one, else the icon its record names,
- * else its letters, else its name's first letter, drawn on the record's colour with text that
- * reads there.
+ * else its letters, else its name's first letter, drawn on the record's colour (in the theme's
+ * app palette) with text that reads there.
  */
+
+import { tint } from "./theme.js";
 
 /** @import { App } from "../../../contract.ts" */
 
@@ -43,7 +45,7 @@ export const inkOn = (colour, ink = false) => ink === true || luminance(colour) 
  */
 export const markOf = (record) => {
   const icon = record.icon;
-  const color = typeof record.color === "string" && record.color.length > 0 ? record.color : MARK_FALLBACK;
+  const color = tint(typeof record.color === "string" && record.color.length > 0 ? record.color : MARK_FALLBACK);
   const name = typeof record.name === "string" ? record.name : "";
   const text = typeof icon.text === "string" && icon.text.length > 0 ? icon.text : (name.trim().charAt(0) || "?").toUpperCase();
   return {

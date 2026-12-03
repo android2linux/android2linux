@@ -125,46 +125,23 @@ def icon_of(value):
     }
 
 
-def lock_theme_of(value):
-    if not isinstance(value, dict):
-        return None
-    theme_id = text_of(value.get("id"))
-    name = text_of(value.get("name")).strip()
-    if not ID.fullmatch(theme_id) or not 1 <= len(name) <= 40:
-        return None
-    ground = color_of(value.get("ground"))
-    ink = color_of(value.get("ink"))
-    ink_dim = color_of(value.get("inkDim"))
-    accent = color_of(value.get("accent"))
-    if "" in (ground, ink, ink_dim, accent):
-        return None
-    return {"id": theme_id, "name": name, "ground": ground, "ink": ink, "inkDim": ink_dim, "accent": accent}
+def suggested_of(value):
+    """The system theme a look suggests: an id, "" for none, None when it is not an id."""
+    if value is None or value == "":
+        return ""
+    text = text_of(value)
+    return text if ID.fullmatch(text) else None
 
 
 def lock_of(value):
     if not isinstance(value, dict):
         return None
-    raw = value.get("themes")
-    if not isinstance(raw, list):
-        return None
-    themes = []
-    for item in raw:
-        theme = lock_theme_of(item)
-        if theme is None:
-            return None
-        themes.append(theme)
-        if len(themes) > 20:
-            return None
-    if not themes:
-        return None
-    default = text_of(value.get("defaultTheme"))
-    if default not in {theme["id"] for theme in themes}:
-        return None
+    theme = suggested_of(value.get("theme"))
     mark = relative_of(value.get("mark"))
     preview = relative_of(value.get("preview"))
-    if mark is None or preview is None:
+    if theme is None or mark is None or preview is None:
         return None
-    return {"themes": themes, "defaultTheme": default, "mark": mark, "preview": preview}
+    return {"theme": theme, "mark": mark, "preview": preview}
 
 
 def home_option_of(value):
@@ -195,24 +172,9 @@ def home_option_of(value):
 def home_of(value):
     if not isinstance(value, dict):
         return None
-    raw = value.get("themes")
-    if not isinstance(raw, list):
-        return None
-    themes = []
-    for item in raw:
-        theme = lock_theme_of(item)
-        if theme is None:
-            return None
-        themes.append(theme)
-        if len(themes) > 20:
-            return None
-    if not themes:
-        return None
-    default = text_of(value.get("defaultTheme"))
-    if default not in {theme["id"] for theme in themes}:
-        return None
+    theme = suggested_of(value.get("theme"))
     raw_options = value.get("options", [])
-    if not isinstance(raw_options, list) or len(raw_options) > 8:
+    if theme is None or not isinstance(raw_options, list) or len(raw_options) > 8:
         return None
     options = []
     for item in raw_options:
@@ -223,7 +185,7 @@ def home_of(value):
     preview = relative_of(value.get("preview"))
     if preview is None:
         return None
-    return {"themes": themes, "defaultTheme": default, "options": options, "preview": preview}
+    return {"theme": theme, "options": options, "preview": preview}
 
 
 def tested_of(value):

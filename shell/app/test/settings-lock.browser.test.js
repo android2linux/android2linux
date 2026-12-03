@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
 import manifest from "../.light/app.js";
 import lockLook from "../src/controllers/lock-look.js";
+import look from "../src/controllers/look.js";
 import settings from "../src/controllers/settings.js";
 import windows from "../src/controllers/windows.js";
 
@@ -29,8 +30,8 @@ const until = async (done, timeout = 3000) => {
   }
 };
 
-/** @param {string} id @param {string} name @param {string} ground @param {string} ink @returns {App} */
-const lookRecord = (id, name, ground, ink) => ({
+/** @param {string} id @param {string} name @param {string} ground @returns {App} */
+const lookRecord = (id, name, ground) => ({
   id,
   kind: "lockscreen",
   name,
@@ -45,32 +46,23 @@ const lookRecord = (id, name, ground, ink) => ({
   uses: [],
   version: "1.0.0",
   home: null,
-  lock: {
-    themes: [{ id: "one", name: "One", ground, ink, inkDim: ink, accent: ink }],
-    defaultTheme: "one",
-    mark: "mark.svg",
-    preview: "preview.png",
-  },
+  lock: { theme: "", mark: "mark.svg", preview: "preview.png" },
   source: "catalogue",
   tested: [],
 });
 
 const fallbackLooks = [
-  lookRecord("lock-one", "One", "#2457c5", "#f4ecd8"),
-  lookRecord("lock-two", "Two", "#111111", "#eeeeee"),
+  lookRecord("lock-one", "One", "#2457c5"),
+  lookRecord("lock-two", "Two", "#111111"),
 ];
 
 describe("Settings' Lock screen page", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
     windows.open("settings");
     await opened().find("carlos-app-settings");
     settings.setPage("lock");
     await opened().find("carlos-settings-lock");
-  });
-
-  after(async () => {
-    await page?.stop();
   });
 
   it("changes what the lock's messages show", async () => {
@@ -80,17 +72,42 @@ describe("Settings' Lock screen page", () => {
     assert.equal(lockLook.privacy.value.messages, "names");
   });
 
-  it("chooses a look when one is listed", async () => {
-    const listed = lockLook.looks.value;
-    const looks = listed.length > 1 ? listed : fallbackLooks;
-    if (listed.length < 2) {
-      lockLook.looks.value = looks;
+});
+
+describe("Settings' Look page", () => {
+  before(async () => {
+    settings.setPage("look");
+    await opened().find("carlos-settings-look");
+  });
+
+  it("switches the layout, and with it the lock screen", async () => {
+    if (lockLook.looks.value.length < 2) {
+      lockLook.looks.value = fallbackLooks.map((entry, index) => ({ ...entry, id: index === 0 ? "lock-mustache" : "lock-glance", name: index === 0 ? "Mustache" : "Glance" }));
       await opened().settle();
     }
-    const target = looks.find((look) => look.id !== lockLook.look.value?.id) ?? looks[looks.length - 1];
-    const button = await opened().find('carlos-settings-lock [aria-label="Use ' + target.name + '"]');
-    button.click();
-    await until(() => lockLook.look.value?.id === target.id);
-    assert.equal(lockLook.look.value?.id, target.id);
+    (await opened().find('carlos-settings-look [aria-label="Use Metro"]')).click();
+    await until(() => look.layout.value.id === "metro");
+    await until(() => lockLook.look.value?.id === "lock-glance");
+    (await opened().find('carlos-settings-look [aria-label="Use Mustache"]')).click();
+    await until(() => look.layout.value.id === "mustache" && lockLook.look.value?.id === "lock-mustache");
   });
+
+  it("changes the theme of the whole page", async () => {
+    (await opened().find('carlos-settings-look [aria-label="Palette"]')).click();
+    await until(() => look.theme.value.id === "palette");
+    await until(() => getComputedStyle(document.documentElement).getPropertyValue("--ground").trim() === "#0abfbc");
+    (await opened().find('carlos-settings-look [aria-label="Cobalt"]')).click();
+    await until(() => look.theme.value.id === "cobalt");
+  });
+
+  it("picks a lock screen apart from the layout, and back", async () => {
+    (await opened().find('carlos-settings-look [aria-label="Lock screen: Glance"]')).click();
+    await until(() => lockLook.look.value?.id === "lock-glance" && look.layout.value.id === "mustache");
+    (await opened().find('carlos-settings-look [aria-label="Lock screen: The layout\'s"]')).click();
+    await until(() => lockLook.look.value?.id === "lock-mustache");
+  });
+});
+
+after(async () => {
+  await page?.stop();
 });

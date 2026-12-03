@@ -25,7 +25,6 @@ import type {
   HomeLook,
   HomeOption,
   LockLook,
-  LockTheme,
 } from "../contract.ts";
 
 export const CATALOGUE_URL = "https://raw.githubusercontent.com/trycarlos/carlos/main/apps/catalogue.json";
@@ -236,39 +235,19 @@ const adapterOf = (value: unknown): AppAdapter | null => {
   };
 };
 
-const lockThemeOf = (value: unknown): LockTheme | null => {
-  const item = recordOf(value);
-  if (item === null) return null;
-  const id = textOf(item["id"]);
-  if (!LOCK_ID.test(id)) return null;
-  const name = textOf(item["name"]).trim();
-  if (name.length === 0 || name.length > 40) return null;
-  const ground = colorOf(item["ground"]);
-  const ink = colorOf(item["ink"]);
-  const inkDim = colorOf(item["inkDim"]);
-  const accent = colorOf(item["accent"]);
-  if (ground.length === 0 || ink.length === 0 || inkDim.length === 0 || accent.length === 0) return null;
-  return { id, name, ground, ink, inkDim, accent };
+/** The system theme a look suggests: an id, or "" for none (a look draws in whichever is chosen). */
+const suggestedOf = (value: unknown): string => {
+  const id = textOf(value);
+  return LOCK_ID.test(id) ? id : "";
 };
 
-/** A lockscreen record's look; themes with a bad id, name or colour are left out, a bad default names the first, and a bad file path is "". */
+/** A lockscreen record's look: the theme it suggests, and its mark and preview (a bad path is ""). */
 const lockOf = (value: unknown, kind: App["kind"]): LockLook | null => {
   if (kind !== "lockscreen") return null;
   const item = recordOf(value);
   if (item === null) return null;
-  const themes: LockTheme[] = [];
-  const raw = Array.isArray(item["themes"]) ? item["themes"] : [];
-  for (const entry of raw) {
-    const theme = lockThemeOf(entry);
-    if (theme !== null) themes.push(theme);
-    if (themes.length === 20) break;
-  }
-  if (themes.length === 0) return null;
-  const defaultTheme = textOf(item["defaultTheme"]);
-  const chosen = themes.some((theme) => theme.id === defaultTheme) ? defaultTheme : themes[0]!.id;
   return {
-    themes,
-    defaultTheme: chosen,
+    theme: suggestedOf(item["theme"]),
     mark: relativeOf(item["mark"]) ?? "",
     preview: relativeOf(item["preview"]) ?? "",
   };
@@ -301,20 +280,11 @@ const homeOptionOf = (value: unknown): HomeOption | null => {
   return { id, name, choices, default: choices.some((choice) => choice.id === chosen) ? chosen : choices[0]!.id };
 };
 
-/** A home record's look: the same presets as a lock screen's, its own settings (bad ones left out, at most 8), a bad default theme names the first. */
+/** A home record's look: the theme it suggests, its own settings (bad ones left out, at most 8) and its preview. */
 const homeOf = (value: unknown, kind: App["kind"]): HomeLook | null => {
   if (kind !== "home") return null;
   const item = recordOf(value);
   if (item === null) return null;
-  const themes: LockTheme[] = [];
-  const raw = Array.isArray(item["themes"]) ? item["themes"] : [];
-  for (const entry of raw) {
-    const theme = lockThemeOf(entry);
-    if (theme !== null) themes.push(theme);
-    if (themes.length === 20) break;
-  }
-  if (themes.length === 0) return null;
-  const defaultTheme = textOf(item["defaultTheme"]);
   const options: HomeOption[] = [];
   for (const entry of Array.isArray(item["options"]) ? item["options"] : []) {
     const option = homeOptionOf(entry);
@@ -322,8 +292,7 @@ const homeOf = (value: unknown, kind: App["kind"]): HomeLook | null => {
     if (options.length === 8) break;
   }
   return {
-    themes,
-    defaultTheme: themes.some((theme) => theme.id === defaultTheme) ? defaultTheme : themes[0]!.id,
+    theme: suggestedOf(item["theme"]),
     options,
     preview: relativeOf(item["preview"]) ?? "",
   };
@@ -451,25 +420,10 @@ const installedOf = (value: unknown, fallbackAddedAt: number): Installed | null 
   };
 };
 
-const copyLock = (lock: LockLook | null): LockLook | null =>
-  lock === null
-    ? null
-    : {
-        themes: lock.themes.map((theme) => ({ ...theme })),
-        defaultTheme: lock.defaultTheme,
-        mark: lock.mark,
-        preview: lock.preview,
-      };
+const copyLock = (lock: LockLook | null): LockLook | null => (lock === null ? null : { ...lock });
 
 const copyHome = (home: HomeLook | null): HomeLook | null =>
-  home === null
-    ? null
-    : {
-        themes: home.themes.map((theme) => ({ ...theme })),
-        defaultTheme: home.defaultTheme,
-        options: home.options.map((option) => ({ ...option, choices: option.choices.map((choice) => ({ ...choice })) })),
-        preview: home.preview,
-      };
+  home === null ? null : { ...home, options: home.options.map((option) => ({ ...option, choices: option.choices.map((choice) => ({ ...choice })) })) };
 
 const copyApp = (app: App): App => ({
   ...app,

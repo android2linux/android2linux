@@ -35,19 +35,12 @@ describe("the slide", () => {
   });
 });
 
-describe("the presets", () => {
-  it("each have their ink and their labels readable on their ground (4.5:1)", () => {
-    for (const theme of record.lock.themes) {
-      assert.ok(contrast(theme.ink, theme.ground) >= 4.5, theme.id + " ink " + contrast(theme.ink, theme.ground).toFixed(2));
-      assert.ok(contrast(theme.inkDim, theme.ground) >= 4.5, theme.id + " labels " + contrast(theme.inkDim, theme.ground).toFixed(2));
-    }
-  });
-
-  it("start with Cobalt, the board's ground and cream", () => {
-    assert.equal(record.lock.defaultTheme, "cobalt");
-    const cobalt = record.lock.themes.find((/** @type {{ id: string }} */ theme) => theme.id === "cobalt");
-    assert.equal(cobalt.ground, COBALT.ground);
-    assert.equal(cobalt.ink, COBALT.ink);
+describe("the theme", () => {
+  it("is carlOS's: the record only suggests Cobalt, and draws until carlOS answers in Cobalt, readable", () => {
+    assert.equal(record.lock.theme, "cobalt");
+    assert.equal(record.lock.themes, undefined, "a look brings no colours of its own");
+    assert.ok(contrast(COBALT.ink, COBALT.ground) >= 4.5);
+    assert.ok(contrast(COBALT.inkDim, COBALT.ground) >= 4.5);
   });
 });
 

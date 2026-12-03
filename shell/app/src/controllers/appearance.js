@@ -9,7 +9,7 @@ import { computed, effect } from "@lightstart/light/signals";
 import { appUrl } from "@lightstart/app";
 import app from "../app.js";
 import setting from "../models/setting.js";
-import { accentOf, backgroundFile, backgroundOf, fontOf, fontStack, themeOf } from "../lib/appearance.js";
+import { backgroundFile, backgroundOf, fontOf, fontStack, tileStyleOf } from "../lib/appearance.js";
 
 /** @import { Setting } from "../models/setting.js" */
 
@@ -21,11 +21,10 @@ class Appearance extends Controller {
 
   saved = computed(() => this.rows.value[0] ?? null);
 
-  theme = computed(() => themeOf(app.args.string("theme") ?? this.saved.value?.theme));
+  /** Metro's tile style. */
+  tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? this.saved.value?.tiles));
   background = computed(() => backgroundOf(app.args.string("background") ?? this.saved.value?.background));
   font = computed(() => fontOf(this.saved.value?.font));
-  accent = computed(() => accentOf(app.args.string("accent")));
-  look = computed(() => app.args.string("look") ?? "");
 
   constructor() {
     super("appearance");
@@ -35,21 +34,16 @@ class Appearance extends Controller {
     if (typeof document === "undefined") return null;
     const applied = effect(() => {
       const root = document.documentElement;
-      root.dataset.theme = this.theme.value;
+      root.dataset.tiles = this.tiles.value;
       root.style.setProperty("--wallpaper", 'url("' + appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)) + '")');
       root.style.setProperty("--font", fontStack(this.font.value));
-      const accent = this.accent.value;
-      if (accent === null) root.style.removeProperty("--accent");
-      else root.style.setProperty("--accent", accent);
-      if (this.look.value === "") delete root.dataset.look;
-      else root.dataset.look = this.look.value;
     });
     this.$own(() => applied.dispose());
     return null;
   }
 
   /**
-   * @param {Partial<Pick<Setting, "theme" | "background" | "font" | "onboarded" | "booted" | "quiet">>} changes
+   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {
@@ -58,8 +52,8 @@ class Appearance extends Controller {
   }
 
   /** @param {string} id */
-  setTheme(id) {
-    return this.save({ theme: themeOf(id) });
+  setTiles(id) {
+    return this.save({ tiles: tileStyleOf(id) });
   }
 
   /** @param {string} id */

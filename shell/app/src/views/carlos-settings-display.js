@@ -3,17 +3,16 @@ import { html, key, nothing } from "@lightstart/light/html";
 import appearance from "../controllers/appearance.js";
 import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
-import { BACKGROUNDS, FONTS, THEMES } from "../lib/appearance.js";
+import look from "../controllers/look.js";
+import { FONTS } from "../lib/appearance.js";
 import { LOCK_CHOICES, SCALES, SCREEN_OFF_CHOICES, choiceLabel } from "../lib/settings.js";
 import { actionItem, endBox, group, item, slider, valueText } from "./carlos-settings-parts.js";
 /** @import { Output } from "../../../contract.ts" */
 
 class SettingsDisplay extends View {
   lookItem() {
-    const background = BACKGROUNDS.find((entry) => entry.id === appearance.background.value) ?? BACKGROUNDS[0];
-    const theme = THEMES.find((entry) => entry.id === appearance.theme.value) ?? THEMES[0];
     const font = FONTS.find((entry) => entry.id === appearance.font.value) ?? FONTS[0];
-    const caption = [background.name, theme.name, font.name].join(" · ");
+    const caption = [look.layout.value.name, look.theme.value.name, font.name].join(" · ");
     return actionItem("Look", caption, endBox(html`<lc-icon name="os-right"></lc-icon>`), () => settings.setPage("look"));
   }
 

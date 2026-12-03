@@ -4,13 +4,12 @@
  * a colour without saving, the package-facing font and file, and WCAG contrast.
  */
 
-/** @import { App, LockTheme } from "../../../contract.ts" */
+/** @import { App } from "../../../contract.ts" */
 
-import { DEFAULT_FONT, FONTS, accentOf, fontOf, fontStack } from "./appearance.js";
+import { DEFAULT_FONT, FONTS, accentOf, fontOf } from "./appearance.js";
 import { luminance } from "./mark.js";
 
 /**
- * @typedef {LockTheme & { font: string, fontUrl: string }} PackageLockTheme
  * @typedef {{ ground?: unknown, ink?: unknown, font?: unknown }} LockOverrides
  */
 
@@ -84,25 +83,6 @@ export const lookOf = (looks, chosen) => {
 export const lookIdOf = (looks, chosen) => lookOf(looks, chosen)?.id ?? "";
 
 /**
- * The look's theme: its saved preset among its themes, else its default, with URL overrides for
- * the ground and ink (inkDim mixed 90% ink toward the ground).
- * @param {App | null} look
- * @param {unknown} savedTheme
- * @param {LockOverrides} [overrides]
- * @returns {LockTheme}
- */
-export const lockThemeOf = (look, savedTheme, overrides = {}) => {
-  const lock = look?.lock ?? null;
-  const themes = lock?.themes ?? [];
-  const saved = typeof savedTheme === "string" ? savedTheme : "";
-  const preset = themes.find((theme) => theme.id === saved) ?? themes.find((theme) => theme.id === lock?.defaultTheme) ?? themes[0] ?? FALLBACK_THEME;
-  const ground = hexOf(overrides.ground) ?? preset.ground;
-  const ink = hexOf(overrides.ink) ?? preset.ink;
-  const inkDim = hexOf(overrides.ink) !== null ? mixHex(ink, ground, 0.9) : preset.inkDim;
-  return { ...preset, ground, ink, inkDim };
-};
-
-/**
  * The chosen typeface: the URL's when it names one of the shell's, else the saved one, else the
  * shell's default.
  * @param {unknown} savedFont
@@ -123,25 +103,6 @@ export const lockFontOf = (savedFont, overrideFont) => {
 export const fontFileOf = (fontId) => {
   const id = fontOf(fontId);
   return id === DEFAULT_FONT ? "" : (FONT_FILES[id] ?? "");
-};
-
-/**
- * The theme a lockscreen package receives, font and font file included.
- * @param {App | null} look
- * @param {unknown} savedTheme
- * @param {unknown} savedFont
- * @param {LockOverrides} [overrides]
- * @returns {PackageLockTheme}
- */
-export const packageThemeOf = (look, savedTheme, savedFont, overrides = {}) => {
-  const theme = lockThemeOf(look, savedTheme, overrides);
-  const fontId = lockFontOf(savedFont, overrides.font);
-  const file = fontFileOf(fontId);
-  return {
-    ...theme,
-    font: fontStack(fontId),
-    fontUrl: file.length > 0 ? "/.carlos/fonts/" + file : "",
-  };
 };
 
 /**

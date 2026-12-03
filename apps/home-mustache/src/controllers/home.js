@@ -12,7 +12,7 @@ import { signal } from "@lightstart/light/signals";
 /**
  * @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme
  * @typedef {{ kind: string, label: string, text: string, detail: string }} Line
- * @typedef {{ image: string, glyph: string, text: string, color: string, ink: boolean }} Mark
+ * @typedef {{ image: string, glyph: string, text: string, color: string, ink: boolean, on?: "square" | "ink" }} Mark
  * @typedef {{ id: string, name: string, mark: Mark, live: string }} HomeApp
  * @typedef {{ pinned: HomeApp[], others: HomeApp[], dock: HomeApp[] }} Apps
  * @typedef {{ title: string, artist: string, playing: boolean, position: number, duration: number, at: number }} Music
@@ -20,7 +20,7 @@ import { signal } from "@lightstart/light/signals";
  */
 
 /** @type {Theme} */
-export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#e3dcd4", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
+export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#dad8d6", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
 
 /**
  * carlOS's client, once it is there: at once on carlOS, after the iframe's load in a tab.

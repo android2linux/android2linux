@@ -1,23 +1,23 @@
-/* Generated from design/system/tokens.mjs (theme night); do not edit. */
+/* Generated from design/system/tokens.mjs (theme cobalt); do not edit. */
 :root {
   --font: "Selawik", "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
   --mono: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
-  --ground: #0c0e15;
-  --bar: #121419;
-  --pane: #16181f;
-  --surface: #1b1e26;
-  --chrome: #23272f;
-  --raised: #262a35;
-  --field: #101218;
-  --hover: #2b2f39;
-  --scrim: rgba(6, 7, 12, 0.6);
-  --text: #eef0f4;
-  --text2: #9ca3af;
-  --text3: #6b7280;
-  --accent: #2d7dff;
-  --on-accent: #ffffff;
-  --accent-soft: rgba(45, 125, 255, 0.2);
-  --accent-text: #8fb6ff;
+  --ground: #2457c5;
+  --bar: #295bc5;
+  --pane: #2c5dc6;
+  --surface: #3060c6;
+  --chrome: #3764c7;
+  --raised: #3b67c7;
+  --field: #204dad;
+  --hover: #416cc8;
+  --scrim: rgba(11, 26, 59, 0.6);
+  --text: #f3ead8;
+  --text2: #dad8d6;
+  --text3: #a4b2d1;
+  --accent: #f3ead8;
+  --on-accent: #2457c5;
+  --accent-soft: rgba(243, 234, 216, 0.2);
+  --accent-text: #f3ead8;
   --secure: #6fcf97;
   --warning: #f0a30a;
   --danger: #e5484d;

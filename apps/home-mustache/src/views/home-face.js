@@ -46,7 +46,8 @@ class HomeFace extends View {
   }
 
   /**
-   * An app's mark, as the home's setting says: its colour with its glyph, its glyph in the ink, or nothing.
+   * An app's mark, as the home's setting says: its colour with its glyph, its glyph in the ink, or
+   * nothing; a colour carlOS says vanishes on the ground (the contrast rule) draws its glyph in the ink.
    * @param {HomeApp} app
    * @param {string} marks
    */
@@ -58,7 +59,7 @@ class HomeFace extends View {
       : mark.glyph.length > 0
         ? html`<i style=${"-webkit-mask-image:url(\"" + mark.glyph + "\");mask-image:url(\"" + mark.glyph + "\")"}></i>`
         : html`<b>${mark.text.slice(0, 2)}</b>`;
-    if (marks === "glyph") return html`<span class="mh-glyph">${inner}</span>`;
+    if (marks === "glyph" || mark.on === "ink") return html`<span class="mh-glyph">${inner}</span>`;
     return html`<span class="mh-sq" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#ffffff")}>${inner}</span>`;
   }
 

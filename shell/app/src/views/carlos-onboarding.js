@@ -4,7 +4,13 @@ import { appUrl } from "@lightstart/app";
 import app from "../app.js";
 import appearance from "../controllers/appearance.js";
 import onboarding from "../controllers/onboarding.js";
-import { BACKGROUNDS, FONTS, THEMES, backgroundFile } from "../lib/appearance.js";
+import look from "../controllers/look.js";
+import { FONTS, backgroundFile } from "../lib/appearance.js";
+import { LAYOUTS } from "../lib/layouts.js";
+import { THEMES } from "../lib/themes.js";
+
+/** The presets in the order the first run offers them. */
+const THEME_ORDER = ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"];
 import { animate } from "../lib/motion.js";
 import { STEP_COUNT, firstNameOf, primaryLabel } from "../lib/onboarding.js";
 
@@ -143,25 +149,23 @@ class OnboardingView extends View {
   }
 
   stepYours() {
-    const background = appearance.background.value;
-    const theme = appearance.theme.value;
+    const layout = look.layout.value.id;
+    const theme = look.theme.value.id;
     const font = appearance.font.value;
     return html`<div class="onboarding-step" data-step="yours">
       <h2 class="onboarding-heading">Make it yours</h2>
-      <div class="onboarding-preview">${this.preview(180)}</div>
       <div class="onboarding-section">
-        <div class="onboarding-eyebrow">Background</div>
-        <div class="onboarding-backgrounds">${BACKGROUNDS.map((entry) => key(entry.id, html`
-          <button type="button" class=${"onboarding-background" + (entry.id === background ? " on" : "")} data-id=${entry.id}
-            aria-label=${entry.name} aria-pressed=${entry.id === background ? "true" : "false"} @click=${() => void appearance.setBackground(entry.id)}>
-            <img src=${appUrl("/assets/wallpapers/thumbs/" + entry.file)} alt="" loading="lazy">
-          </button>`))}</div>
+        <div class="onboarding-eyebrow">Layout</div>
+        <div class="onboarding-themes">${LAYOUTS.filter((entry) => !entry.soon).map((entry) => html`
+          <button type="button" class=${"onboarding-theme" + (entry.id === layout ? " on" : "")} data-id=${entry.id}
+            aria-pressed=${entry.id === layout ? "true" : "false"} @click=${() => void look.setLayout(entry.id)}>${entry.name}</button>`)}</div>
       </div>
       <div class="onboarding-section">
         <div class="onboarding-eyebrow">Theme</div>
-        <div class="onboarding-themes">${THEMES.map((entry) => html`
-          <button type="button" class=${"onboarding-theme" + (entry.id === theme ? " on" : "")} data-id=${entry.id}
-            aria-pressed=${entry.id === theme ? "true" : "false"} @click=${() => void appearance.setTheme(entry.id)}>${entry.name}</button>`)}</div>
+        <div class="onboarding-themes">${THEME_ORDER.map((id) => html`
+          <button type="button" class=${"onboarding-theme" + (id === theme ? " on" : "")} data-id=${id}
+            style=${"background:" + THEMES[id].ground + ";color:" + THEMES[id].ink}
+            aria-pressed=${id === theme ? "true" : "false"} @click=${() => void look.setTheme(id)}>${THEMES[id].name}</button>`)}</div>
       </div>
       <div class="onboarding-section">
         <div class="onboarding-eyebrow">Type</div>

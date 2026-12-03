@@ -30,7 +30,7 @@ const until = async (done, timeout = 3000) => {
 
 describe("an installed app is an app", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {

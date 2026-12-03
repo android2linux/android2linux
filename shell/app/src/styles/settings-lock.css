@@ -184,3 +184,39 @@
 .home-tiles-preview .t1 { grid-column: span 2; grid-row: span 2; background: #00aba9; }
 .home-tiles-preview .t2 { grid-column: span 4; grid-row: span 2; background: #a20025; }
 .home-tiles-preview .t7 { grid-column: span 2; grid-row: span 2; background: #1ba1e2; }
+
+/* Settings' Look page: the layouts as the cards above (one still to come, dimmed), the themes as
+   swatches of their ground and ink, the chosen one framed in the accent. */
+.lock-look.soon {
+  opacity: 0.45;
+  cursor: default;
+}
+.look-themes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.look-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text2);
+  font: var(--type-caption);
+  text-align: left;
+  cursor: pointer;
+}
+.look-theme-swatch {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  font: 300 22px/1 var(--font);
+}
+.look-theme.on .look-theme-swatch {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--accent);
+}
+.look-theme.on .look-theme-name {
+  color: var(--text);
+}

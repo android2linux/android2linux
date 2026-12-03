@@ -281,25 +281,25 @@
 .preview .t.door {
   --c: #3a3f4b;
 }
-.preview[data-theme="glass"] .t.door,
-.preview[data-theme="tinted"] .t.door {
+.preview[data-tiles="glass"] .t.door,
+.preview[data-tiles="tinted"] .t.door {
   background: rgba(170, 230, 255, 0.13);
 }
-.preview[data-theme="tinted"] .t.live {
+.preview[data-tiles="tinted"] .t.live {
   background: color-mix(in srgb, var(--c) 66%, transparent);
 }
-.preview[data-theme="dark"] .preview-phone {
+.preview[data-tiles="dark"] .preview-phone {
   background: #05070d;
 }
 /* Dark glass shows each tile its own part of the picture: the tile's place on the screen is its
    offset, which u/preview.js knows from the grid. */
-.preview[data-theme="dark"] .t:not(.me) {
+.preview[data-tiles="dark"] .t:not(.me) {
   background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--img) var(--pos) / 390px 844px no-repeat;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-.preview[data-theme="solid"] .t.door {
+.preview[data-tiles="solid"] .t.door {
   background: var(--brand);
 }
-.preview[data-theme="solid"] .t.door .gl {
+.preview[data-tiles="solid"] .t.door .gl {
   color: #fff !important;
 }

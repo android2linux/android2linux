@@ -125,28 +125,42 @@ os.trycarlos.dev serves) and in the tests.
 - **Windows.** A shell app's window is its id, drawing `carlos-app-<id>`; an installed app's is
   `app:<id>`, drawing `carlos-app-site`. On a phone every window is the whole screen and the bars
   take the app's colour.
+- **The look: a theme and a layout** (`controllers/look.js`, design/GUIDELINES.md "Colour" and
+  "Layouts"). The theme is one system-wide choice: `design/system/tokens.mjs` derives every role
+  from a preset's seed and writes them as data (`src/lib/themes.js`), and the page sets them on
+  `<html>` with the theme's app palette, so the bars, every app's page, the boot layer, the keypad,
+  the tiles and the lock and home packages all take it; `src/lib/theme.js` derives a seed tried
+  from the address bar (`theme`, `themeColor`, `themeInk`, `accent`). The layout (`src/lib/layouts.js`)
+  names a lock screen and a home: Mustache (its lock and home), Metro (Glance and the tiles),
+  Android to come; a lock or a home picked apart from it is the `setting` row's `lockLook` /
+  `homeLook`. On the demo backend in a tab, the page also follows the website that frames it: a
+  `{ carlos: "look", theme, layout }` message from trycarlos.dev or a local server switches them
+  as it runs, unsaved.
 - **One mark rule** (`src/lib/mark.js`, `carlos-app-mark`): an app is drawn by its picture, else its
-  glyph from the shell's icon set, else its letter, on its colour.
+  glyph from the shell's icon set, else its letter, on its colour in the theme's app palette; a
+  colour too close to the ground to be told apart (ΔE under 30, `markOn`) draws as its glyph in the
+  ink.
 - **The lock** (`carlos-lock`, `#lock.lockscreen`) covers the screen while locked and hosts the
   chosen lockscreen package: in a controlled frame on carlOS (`src/lib/light-frame.js`, shared with
   Light apps), in a same-origin iframe from `/locks/<id>/` in a browser tab, where the page injects
   the client and answers on the iframe's window through the same broker. The shell's fallback
   (`carlos-lock-fallback`: the time, the date, Unlock) shows when there is no look or the package
   has not called `lock.shown` within 3 s, and the shell's keypad (`carlos-lock-pin`, the package's
-  mark at its top) takes the PIN over either. Settings › Lock screen (`carlos-settings-lock`)
-  chooses the look, its preset, the font and what the lock may show.
+  mark at its top) takes the PIN over either. Settings › Look (`carlos-settings-look`) chooses the
+  layout, the theme, the layout's own settings and a lock or a home apart from the layout;
+  Settings › Lock screen (`carlos-settings-lock`) the typeface looks draw with and what the lock
+  may show.
 - **The boot** hands over without a seam: Plymouth's splash (`carlos-bootsplash`), sway's
   background and the page's first paint are the same mustache on cobalt, and `carlos-boot` keeps
-  it (on the look's ground) until the lock look has drawn its first frame or the fallback shows.
+  it (on the theme's ground) until the lock look has drawn its first frame or the fallback shows.
   The shell answers a look's `lock.shown` once that layer is gone, so Mustache, which starts on the
   splash's picture, glides the mustache to its foot only when it can be seen.
 - **The home.** On a phone, Start shows the chosen home package (`carlos-home-frame`, in a controlled
   frame on carlOS, an iframe from `/homes/<id>/` in a tab, like the lock), under the status and
   navigation bars, which stay the shell's; a home that has not called `home.shown` within 4 s gives
-  way to the shell's own home, the tiles. Mustache's home is the default where it is installed.
-  Settings › Home (`carlos-settings-home`) chooses the home (or Tiles), its preset (by default the
-  lock's, so a Mustache home follows a Mustache lock) and its own settings, which the package
-  declares; with Tiles, their style (Solid, Glass, Tinted, Dark glass, Mustache).
+  way to the shell's own home, the tiles. Which home is the layout's (Mustache's by default);
+  its own settings, which the package declares, are in Settings › Look, and so is the tiles' style
+  (Solid, Glass, Tinted, Dark glass, Themed: the theme's ink on its ground).
 - **The tiles** are data (`src/lib/home.js`): tiles by kind and size, with places the apps pinned to
   Start fill in order.
 - **Controlled frames** (`src/lib/frame.js`, shared by the Browser and installed apps): permission
@@ -165,8 +179,8 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 | `site` | A website as an app, with an adapter when it needs a phone layout | the catalogue, or Add a site |
 | `pwa` | A site with a web manifest | the catalogue, or Add a site |
 | `light` | A Light app as a bundle of files, on an origin of its own | the catalogue (Notes, `apps/notes/`) |
-| `lockscreen` | A lock screen's look, a bundle like a Light app, with its colour presets (`lock` in its record) | built into carlOS (`--system-apps`): Mustache (`apps/lock-mustache`) and Glance (`apps/lock-glance`) |
-| `home` | A home, a bundle like a Light app, with its colour presets and its own settings (`home` in its record: options with their choices, such as a layout) | built into carlOS (`--system-apps`): Mustache (`apps/home-mustache`) |
+| `lockscreen` | A lock screen's look, a bundle like a Light app, drawing in the system theme (`lock` in its record: the theme it suggests, its mark, its preview) | built into carlOS (`--system-apps`): Mustache (`apps/lock-mustache`) and Glance (`apps/lock-glance`) |
+| `home` | A home, a bundle like a Light app, drawing in the system theme, with its own settings (`home` in its record: the theme it suggests, options with their choices, such as a layout) | built into carlOS (`--system-apps`): Mustache (`apps/home-mustache`) |
 
 - **The catalogue** is `apps/<id>/app.json`, gathered by `apps/catalogue.py` into
   `apps/catalogue.json`. The backend fetches it from GitHub's `main` and keeps it for an hour;
@@ -195,8 +209,8 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   `notify` (`notifications`; a title and a body shown as the app's notification). Anything else is
   refused with a plain reason. `shell/test/light-app.e2e.test.ts` runs the whole chain in Chromium.
 - **The lock API.** A `lockscreen` package may call only `app.info` and `lock.*`, and no other kind
-  may call `lock.*`: `lock.info` (its theme with font, the privacy choices, whether a PIN is
-  wanted), `lock.lines` and `lock.glance` (what waits, filtered by Settings' privacy choices in
+  may call `lock.*`: `lock.info` (the system theme, its few colours and app palette, with the
+  looks' typeface; the privacy choices; whether a PIN is wanted), `lock.lines` and `lock.glance` (what waits, filtered by Settings' privacy choices in
   `src/lib/lock-lines.js` and `lock-glance.js`, pushed again when they change), `lock.music`
   (the song while one is loaded, with its position and the moment it was read, so a lock counts
   the time left by its own clock; sent again only on another song, play or pause, or a seek;
@@ -204,18 +218,19 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   `.previous`, which act without unlocking, `lock.unlock`
   (the shell decides: `"open"`, or `"pin"` and its own keypad), `lock.opened`, `lock.shown`, and
   the events `lock.wake`, `lock.theme`, `lock.pin`. The shell owns locking: a package never sees a
-  digit, and `lock.opened` finishes only an opening the shell granted. The chosen look, its preset,
-  font and privacy are the `setting` row's `lock*` fields (the `lock-look` controller), and the
-  address bar's `lock`, `lockColor`, `lockInk` and `lockFont` override them without saving.
+  digit, and `lock.opened` finishes only an opening the shell granted. A lock picked apart from the
+  layout, the typeface and privacy are the `setting` row's `lock*` fields (the `lock-look`
+  controller); the address bar's `lock` and `lockFont` try them without saving.
 - **The home API.** A `home` package may call only `app.info` and `home.*`, and no other kind may
-  call `home.*`: `home.info` (its theme with the lock's font, its settings as chosen, the heights
+  call `home.*`: `home.info` (the system theme with the looks' typeface, its settings as chosen, the heights
   the bars take, the person's name; pushed again when any changes), `home.lines` (the lock's lines,
   unfiltered: a home is behind the lock), `home.apps` (its first block: the shell's set order, then
   the apps on Start; every other app by name; the dock's four; each with its mark as a URL and what
-  it has to say, `src/lib/home-apps.js`), `home.music` with its controls, `home.open(id)`,
-  `home.search` and `home.shown`. The chosen home, its preset and settings are the `setting` row's
-  `home*` fields (the `home-look` controller); `home`, `homeColor`, `homeInk` and `homeOptions`
-  (`layout:words,marks:glyph`) in the address bar override them without saving.
+  it has to say, and whether the mark rule draws it in the ink, `src/lib/home-apps.js`),
+  `home.music` with its controls, `home.open(id)`, `home.search` and `home.shown`. A home picked
+  apart from the layout and its settings are the `setting` row's `home*` fields (the `home-look`
+  controller); `home` and `homeOptions` (`layout:words,marks:glyph`) in the address bar try them
+  without saving.
 - **A lock screen or home package** is built like Notes, with no router (one screen) and relative
   asset paths, so its bundle works at the root of its own origin on carlOS and under `/locks/<id>/`
   or `/homes/<id>/` in a tab; its build also copies it there into the page. It waits for `window.carlos` (a tab injects it

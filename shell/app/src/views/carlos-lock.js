@@ -9,6 +9,7 @@ import backdrop from "../controllers/backdrop.js";
 import host from "../controllers/host-api.js";
 import lock from "../controllers/lock.js";
 import lockLook from "../controllers/lock-look.js";
+import systemLook from "../controllers/look.js";
 import { backend } from "../lib/backend/index.js";
 import { hasControlledFrame } from "../lib/frame.js";
 import { CLIENT_CODE } from "../lib/host-api.js";
@@ -278,7 +279,7 @@ class LockView extends View {
   render() {
     if (!lock.locked.value) return nothing;
     const look = lockLook.look.value;
-    const theme = lockLook.theme.value;
+    const theme = systemLook.packageTheme.value;
     this.style.setProperty("--lock-ground", theme.ground);
     this.style.setProperty("--lock-ink", theme.ink);
     this.style.setProperty("--lock-ink-dim", theme.inkDim);

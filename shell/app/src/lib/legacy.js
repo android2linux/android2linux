@@ -4,11 +4,11 @@
  * keeps its look and does not run the first-use steps again. A page without localStorage answers
  * nothing.
  */
-import { backgroundOf, fontOf, themeOf } from "./appearance.js";
+import { backgroundOf, fontOf, tileStyleOf } from "./appearance.js";
 
 /**
  * @param {{ getItem: (key: string) => string | null } | null} storage
- * @returns {{ theme: string, background: string, font: string, onboarded: boolean, booted: boolean, quiet: boolean }}
+ * @returns {{ tiles: string, background: string, font: string, onboarded: boolean, booted: boolean, quiet: boolean }}
  */
 export const legacySettings = (storage) => {
   /** @param {string} key */
@@ -20,7 +20,7 @@ export const legacySettings = (storage) => {
     }
   };
   return {
-    theme: themeOf(read("theme")),
+    tiles: tileStyleOf(read("theme")),
     background: backgroundOf(read("background")),
     font: fontOf(read("font")),
     onboarded: read("onboarded") === "1",

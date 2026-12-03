@@ -1,16 +1,14 @@
 /**
- * @file How the phone's chosen home resolves: a home package by id, or the shell's own tiles; its
- * colour preset (the saved one, else the lock's, so a Mustache home follows a Mustache lock, else the
- * home's default); and the home's own settings (its layout, how it marks an app, ...), each the saved
- * choice when the home offers it, else the home's default.
+ * @file How the phone's home resolves: a home package by id, or the shell's own tiles; and the
+ * home's own settings (its layout, how it marks an app, ...), each the saved choice when the home
+ * offers it, else the home's default. Its colours are the system theme's (lib/theme.js).
  */
 
-/** @import { App, LockTheme } from "../../../contract.ts" */
+/** @import { App } from "../../../contract.ts" */
 
-import { FALLBACK_THEME, hexOf, mixHex } from "./lock-look.js";
+import { TILES } from "./layouts.js";
 
-/** The shell's own home, Start's tiles: never a package, always there. */
-export const TILES = "tiles";
+export { TILES };
 
 /** The home a phone starts with when it has it. */
 export const DEFAULT_HOME = "home-mustache";
@@ -25,27 +23,6 @@ export const homeOf = (homes, chosen) => {
   const id = typeof chosen === "string" ? chosen : "";
   if (id === TILES) return null;
   return homes.find((home) => home.id === id) ?? homes.find((home) => home.id === DEFAULT_HOME) ?? null;
-};
-
-/**
- * A home's colour preset: the saved one among its themes, else the lock's (by id), else its
- * default, with URL overrides for the ground and ink as the lock has them.
- * @param {App | null} home
- * @param {unknown} savedTheme
- * @param {unknown} lockTheme
- * @param {{ ground?: unknown, ink?: unknown }} [overrides]
- * @returns {LockTheme}
- */
-export const homeThemeOf = (home, savedTheme, lockTheme, overrides = {}) => {
-  const look = home?.home ?? null;
-  const themes = look?.themes ?? [];
-  /** @param {unknown} id */
-  const find = (id) => (typeof id === "string" && id.length > 0 ? themes.find((theme) => theme.id === id) : undefined);
-  const preset = find(savedTheme) ?? find(lockTheme) ?? find(look?.defaultTheme) ?? themes[0] ?? FALLBACK_THEME;
-  const ground = hexOf(overrides.ground) ?? preset.ground;
-  const ink = hexOf(overrides.ink) ?? preset.ink;
-  const inkDim = hexOf(overrides.ink) !== null ? mixHex(ink, ground, 0.9) : preset.inkDim;
-  return { ...preset, ground, ink, inkDim };
 };
 
 /**

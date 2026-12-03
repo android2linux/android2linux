@@ -1,6 +1,7 @@
 /**
- * @file The lock's look: the installed lockscreen packages, the chosen one, its theme and font, and
- * the person's privacy choices. URL arguments try a look, colour or typeface without saving it.
+ * @file The lock screen: the installed lockscreen packages, the one shown (the layout's, unless the
+ * person picked another; the address bar's `lock` tries one) and the person's privacy choices. Its
+ * colours and typeface are the system theme's (controllers/look.js).
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
@@ -8,7 +9,9 @@ import { computed, signal } from "@lightstart/light/signals";
 import app from "../app.js";
 import setting from "../models/setting.js";
 import { backend } from "../lib/backend/index.js";
-import { lookOf, packageThemeOf } from "../lib/lock-look.js";
+import { partOf } from "../lib/layouts.js";
+import { lookOf } from "../lib/lock-look.js";
+import look from "./look.js";
 
 /** @import { App } from "../../../contract.ts" */
 /** @import { LockPrivacy } from "../lib/lock-lines.js" */
@@ -24,15 +27,7 @@ class LockLook extends Controller {
 
   saved = computed(() => this.rows.value[0] ?? null);
 
-  look = computed(() => lookOf(this.looks.value, app.args.string("lock") ?? this.saved.value?.lockLook ?? ""));
-
-  theme = computed(() =>
-    packageThemeOf(this.look.value, this.saved.value?.lockTheme ?? "", this.saved.value?.lockFont ?? "", {
-      ground: app.args.string("lockColor"),
-      ink: app.args.string("lockInk"),
-      font: app.args.string("lockFont"),
-    }),
-  );
+  look = computed(() => lookOf(this.looks.value, app.args.string("lock") ?? partOf(look.layout.value, "lock", this.saved.value?.lockLook)));
 
   /** @type {import("@lightstart/light/signals").Computed<LockPrivacy>} */
   privacy = computed(() => ({
@@ -59,7 +54,7 @@ class LockLook extends Controller {
   }
 
   /**
-   * @param {Partial<Pick<Setting, "lockLook" | "lockTheme" | "lockFont" | "lockMessages" | "lockTask" | "lockWeather" | "lockMusic" | "homeLook" | "homeTheme" | "homeOptions">>} changes
+   * @param {Partial<Pick<Setting, "lockLook" | "lockFont" | "lockMessages" | "lockTask" | "lockWeather" | "lockMusic" | "homeLook" | "homeOptions">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {
@@ -72,10 +67,6 @@ class LockLook extends Controller {
     return this.save({ lockLook: id });
   }
 
-  /** @param {string} id */
-  setTheme(id) {
-    return this.save({ lockTheme: id });
-  }
 
   /** @param {string} id */
   setFont(id) {

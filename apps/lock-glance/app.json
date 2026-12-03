@@ -22,17 +22,7 @@
   "window": null,
   "adapter": null,
   "lock": {
-    "themes": [
-      {
-        "id": "wallpaper",
-        "name": "Wallpaper",
-        "ground": "#101114",
-        "ink": "#ffffff",
-        "inkDim": "#c8ccd6",
-        "accent": "#2d7cf6"
-      }
-    ],
-    "defaultTheme": "wallpaper",
+    "theme": "night",
     "mark": "mark.svg",
     "preview": "preview.png"
   },

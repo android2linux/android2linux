@@ -28,7 +28,7 @@ const waitFor = async (test) => {
 
 describe("the Store on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {

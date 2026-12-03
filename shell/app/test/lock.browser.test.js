@@ -23,12 +23,7 @@ const plain = {
   uses: [],
   version: "1.0.0",
   home: null,
-  lock: {
-    themes: [{ id: "cobalt", name: "Cobalt", ground: "#123456", ink: "#ffffff", inkDim: "#dddddd", accent: "#ffffff" }],
-    defaultTheme: "cobalt",
-    mark: "",
-    preview: "",
-  },
+  lock: { theme: "", mark: "", preview: "" },
   source: "catalogue",
   tested: [],
 };
@@ -71,7 +66,7 @@ const press = (digit) => {
 
 describe("the lock's host on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {

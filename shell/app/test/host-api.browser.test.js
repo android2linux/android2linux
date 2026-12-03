@@ -48,7 +48,7 @@ const lightApp = {
 
 describe("a Light app's window", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {

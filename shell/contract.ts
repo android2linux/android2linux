@@ -587,18 +587,16 @@ export interface App {
   tested: AppTest[];
 }
 
-/** A lock screen's look: the colour presets it offers, which one it starts with, and two files in its bundle: its mark (drawn by the shell over the PIN keypad) and a preview picture for Settings. */
+/** A lock screen's look: the system theme it suggests ("" for none; it draws in whichever is chosen) and two files in its bundle: its mark (drawn by the shell over the PIN keypad) and a preview picture for Settings. */
 export interface LockLook {
-  themes: LockTheme[];
-  defaultTheme: string;
+  theme: string;
   mark: string;
   preview: string;
 }
 
-/** A home's look: its colour presets (a lock screen's kind), which one it starts with, the choices it offers in Settings › Home (its layout, how it marks an app, ...), and a preview picture in its bundle for Settings. */
+/** A home's look: the system theme it suggests ("" for none; it draws in whichever is chosen), the choices it offers in Settings › Look (its layout, how it marks an app, ...), and a preview picture in its bundle for Settings. */
 export interface HomeLook {
-  themes: LockTheme[];
-  defaultTheme: string;
+  theme: string;
   options: HomeOption[];
   preview: string;
 }
@@ -619,16 +617,6 @@ export interface HomeChoice {
   id: string;
   /** 1 to 40 characters. */
   name: string;
-}
-
-/** One colour preset of a lock screen or a home, as "#rrggbb". */
-export interface LockTheme {
-  id: string;
-  name: string;
-  ground: string;
-  ink: string;
-  inkDim: string;
-  accent: string;
 }
 
 export interface AppIcon {

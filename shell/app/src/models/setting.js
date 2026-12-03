@@ -2,18 +2,18 @@ import T from "@lightstart/light/types";
 import { defineModel } from "@lightstart/light/model";
 
 const setting = defineModel("setting", {
-  theme: T.string({ defaultValue: "solid" }),
+  theme: T.string({ defaultValue: "" }),
+  layout: T.string({ defaultValue: "" }),
+  tiles: T.string({ defaultValue: "solid" }),
   background: T.string({ defaultValue: "dunes-mist" }),
   font: T.string({ defaultValue: "selawik" }),
-  lockLook: T.string({ defaultValue: "lock-mustache" }),
-  lockTheme: T.string({ defaultValue: "" }),
+  lockLook: T.string({ defaultValue: "" }),
   lockFont: T.string({ defaultValue: "" }),
   lockMessages: T.string({ defaultValue: "count" }),
   lockTask: T.string({ defaultValue: "title" }),
   lockWeather: T.boolean({ defaultValue: true }),
   lockMusic: T.boolean({ defaultValue: true }),
   homeLook: T.string({ defaultValue: "" }),
-  homeTheme: T.string({ defaultValue: "" }),
   homeOptions: T.string({ defaultValue: "" }),
   onboarded: T.boolean({ defaultValue: false }),
   booted: T.boolean({ defaultValue: false }),

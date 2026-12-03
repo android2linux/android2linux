@@ -20,11 +20,11 @@ class SettingsPreview extends View {
 
   render() {
     const layout = previewLayout();
-    const theme = appearance.theme.value;
+    const tiles = appearance.tiles.value;
     const font = FONTS.find((entry) => entry.id === appearance.font.value) ?? FONTS[0];
     const background = appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value));
     return html`
-      <div class="preview" data-theme=${theme} style=${"width:" + WIDTH + "px;height:" + (PREVIEW_HEIGHT * SCALE) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--img:url(\"" + background + "\")"}>
+      <div class="preview" data-tiles=${tiles} style=${"width:" + WIDTH + "px;height:" + (PREVIEW_HEIGHT * SCALE) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--img:url(\"" + background + "\")"}>
         <div class="preview-phone" style=${"transform:scale(" + SCALE + ")"}>
           <div class="st"><span>14:32</span><span>4G · 82%</span></div>
           ${layout.tiles.map((tile) => key(tile.id, this.tile(tile.id, place(tile.box, "--pos:" + tile.pos))))}

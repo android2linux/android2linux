@@ -18,7 +18,7 @@ const opened = () => {
 
 describe("the shell on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", theme: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
   });
 
   after(async () => {
@@ -35,8 +35,9 @@ describe("the shell on the demo backend", () => {
     await opened().shows("4 new", { timeout: 5000 });
   });
 
-  it("takes the theme from its argument", () => {
-    assert.equal(document.documentElement.dataset.theme, "dark");
+  it("takes the tile style from its argument, and the colours of the default theme", () => {
+    assert.equal(document.documentElement.dataset.tiles, "dark");
+    assert.equal(document.documentElement.dataset.colors, "cobalt");
   });
 
   it("opens an app in a window and goes home", async () => {

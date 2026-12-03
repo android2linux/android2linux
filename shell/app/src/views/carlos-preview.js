@@ -28,12 +28,12 @@ class CarlosPreview extends View.props({
     const width = Number.isFinite(this.width) && this.width > 0 ? this.width : 200;
     const scale = width / PREVIEW_WIDTH;
     const layout = previewLayout();
-    const theme = appearance.theme.value;
+    const tiles = appearance.tiles.value;
     const font = FONTS.find((entry) => entry.id === appearance.font.value) ?? FONTS[0];
     const background = appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value));
     const picture = this.picture.length > 0 ? 'url("' + this.picture + '")' : "var(--img)";
     return html`
-      <div class="preview" data-theme=${theme} style=${"width:" + width + "px;height:" + (PREVIEW_HEIGHT * scale) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--img:url(\"" + background + "\")"}>
+      <div class="preview" data-tiles=${tiles} style=${"width:" + width + "px;height:" + (PREVIEW_HEIGHT * scale) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--img:url(\"" + background + "\")"}>
         <div class="preview-phone" style=${"transform:scale(" + scale + ")"}>
           <div class="st"><span>14:32</span><span>4G · 82%</span></div>
           ${layout.tiles.map((tile) => key(tile.id, this.tile(tile.id, place(tile.box, "--pos:" + tile.pos), picture)))}

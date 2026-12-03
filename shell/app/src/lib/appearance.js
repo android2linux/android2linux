@@ -1,19 +1,20 @@
 /**
- * @file What the phone can look like, as data: the themes, the backgrounds with their credits and the
+ * @file What the phone can look like, as data: Metro's tile styles, the backgrounds with their credits and the
  * typefaces, in the order Settings and the first-use steps offer them, and how a choice becomes the
  * page's custom properties. A value this version does not know falls back to the default, so a
  * saved choice from an older or newer shell never leaves the page unstyled.
  */
 
-export const THEMES = Object.freeze([
+/** Metro's tile styles: solid colours, glass over the background, or the theme's ink on its ground. */
+export const TILE_STYLES = Object.freeze([
   { id: "solid", name: "Solid" },
   { id: "glass", name: "Glass" },
   { id: "tinted", name: "Tinted" },
   { id: "dark", name: "Dark glass" },
-  { id: "mustache", name: "Mustache" },
+  { id: "themed", name: "Themed" },
 ]);
 
-export const DEFAULT_THEME = "solid";
+export const DEFAULT_TILES = "solid";
 export const DEFAULT_BACKGROUND = "dunes-mist";
 export const DEFAULT_FONT = "selawik";
 
@@ -53,7 +54,7 @@ const FALLBACK_FONT = '"Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif';
 const known = (list, id, fallback) => (typeof id === "string" && list.some((entry) => entry.id === id) ? id : fallback);
 
 /** @param {unknown} id */
-export const themeOf = (id) => known(THEMES, id, DEFAULT_THEME);
+export const tileStyleOf = (id) => known(TILE_STYLES, id, DEFAULT_TILES);
 /** @param {unknown} id */
 export const backgroundOf = (id) => known(BACKGROUNDS, id, DEFAULT_BACKGROUND);
 /** @param {unknown} id */

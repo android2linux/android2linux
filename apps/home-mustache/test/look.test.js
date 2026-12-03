@@ -54,13 +54,11 @@ describe("the music", () => {
 });
 
 describe("the record", () => {
-  it("is a home with the lock's presets, each readable (4.5:1), starting on Cobalt", () => {
+  it("is a home that suggests Cobalt and brings no colours of its own", () => {
     assert.equal(record.kind, "home");
-    assert.equal(record.home.defaultTheme, "cobalt");
-    for (const theme of record.home.themes) {
-      assert.ok(contrast(theme.ink, theme.ground) >= 4.5, theme.id);
-      assert.ok(contrast(theme.inkDim, theme.ground) >= 4.5, theme.id);
-    }
+    assert.equal(record.home.theme, "cobalt");
+    assert.equal(record.home.themes, undefined);
+    assert.ok(contrast("#f3ead8", "#2457c5") >= 4.5);
   });
 
   it("offers its layouts and its marks, each with a known default", () => {

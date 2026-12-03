@@ -119,16 +119,6 @@ const lightRecord = (overrides: Record<string, unknown> = {}): Record<string, un
     ...overrides,
   });
 
-const lockTheme = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
-  id: "cobalt",
-  name: "Cobalt",
-  ground: "#2457c5",
-  ink: "#f4ecd8",
-  inkDim: "#b9c6e8",
-  accent: "#f4ecd8",
-  ...overrides,
-});
-
 const lockRecord = (overrides: Record<string, unknown> = {}): Record<string, unknown> =>
   validApp({
     id: "lock-mustache",
@@ -138,12 +128,7 @@ const lockRecord = (overrides: Record<string, unknown> = {}): Record<string, unk
     version: "1.0.0",
     source: "catalogue",
     adapter: null,
-    lock: {
-      themes: [lockTheme(), lockTheme({ id: "night", name: "Night" })],
-      defaultTheme: "cobalt",
-      mark: "mark.svg",
-      preview: "preview.png",
-    },
+    lock: { theme: "cobalt", mark: "mark.svg", preview: "preview.png" },
     ...overrides,
   });
 
@@ -157,8 +142,7 @@ const homeRecord = (overrides: Record<string, unknown> = {}): Record<string, unk
     source: "catalogue",
     adapter: null,
     home: {
-      themes: [lockTheme(), lockTheme({ id: "night", name: "Night" })],
-      defaultTheme: "cobalt",
+      theme: "cobalt",
       options: [
         { id: "layout", name: "Layout", choices: [{ id: "lines", name: "Lines and apps" }, { id: "words", name: "Words" }], default: "lines" },
       ],
@@ -888,37 +872,30 @@ describe("store Light apps", () => {
 });
 
 describe("store lock screens", () => {
-  it("validates a lockscreen's look, dropping a bad theme and correcting the default", async () => {
+  it("validates a lockscreen's look: the theme it suggests, its mark and preview", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(
         CATALOGUE_URL,
         catalogueBody([
           lockRecord({
-            lock: {
-              themes: [
-                lockTheme({ id: "bad", ground: "not-a-colour" }),
-                lockTheme({ id: "good" }),
-              ],
-              defaultTheme: "bad",
-              mark: "../escape.svg",
-              preview: "preview.png",
-            },
+            lock: { theme: "Not An Id", mark: "../escape.svg", preview: "preview.png" },
           }),
+          lockRecord({ id: "lock-suggests", lock: { theme: "night", mark: "mark.svg", preview: "" } }),
           lockRecord({ id: "no-lock", lock: null }),
           validApp({
             id: "plain",
             kind: "site",
             entry: "https://plain.example/",
-            lock: { themes: [lockTheme()], defaultTheme: "cobalt", mark: "", preview: "" },
+            lock: { theme: "cobalt", mark: "", preview: "" },
           }),
         ]),
       );
       const apps = (await harness.store().catalogue(false)).apps;
       const look = apps.find((app) => app.id === "lock-mustache");
-      assert.equal(look?.lock?.themes.length, 1);
-      assert.equal(look?.lock?.themes[0]?.id, "good");
-      assert.equal(look?.lock?.defaultTheme, "good");
+      assert.equal(look?.lock?.theme, "", "a theme that is not an id suggests none");
       assert.equal(look?.lock?.mark, "");
+      assert.equal(look?.lock?.preview, "preview.png");
+      assert.equal(apps.find((app) => app.id === "lock-suggests")?.lock?.theme, "night");
       assert.equal(apps.find((app) => app.id === "no-lock"), undefined, "a lockscreen without a look is refused");
       assert.equal(apps.find((app) => app.id === "plain")?.lock, null);
     });
@@ -962,13 +939,13 @@ describe("store lock screens", () => {
       const looks = store.lockLooks();
       assert.deepEqual(looks.map((app) => app.id), ["lock-system", "lock-installed"]);
       assert.equal(looks[0]?.source, "shell");
-      assert.equal(looks[0]?.lock?.defaultTheme, "cobalt");
+      assert.equal(looks[0]?.lock?.theme, "cobalt");
     });
   });
 });
 
 describe("store homes", () => {
-  it("validates a home's look: bad themes, options and choices left out, defaults corrected, a home without one refused", async () => {
+  it("validates a home's look: the theme it suggests, bad options and choices left out, a home without one refused", async () => {
     await withStore(async (harness) => {
       const choices = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
       harness.bodies.set(
@@ -976,8 +953,7 @@ describe("store homes", () => {
         catalogueBody([
           homeRecord({
             home: {
-              themes: [lockTheme({ id: "bad", ground: "nope" }), lockTheme({ id: "good" })],
-              defaultTheme: "bad",
+              theme: "palette",
               options: [
                 { id: "marks", name: "Marks", choices: [...choices, { id: "Bad Id", name: "x" }, { id: "a", name: "Again" }], default: "c" },
                 { id: "lonely", name: "Lonely", choices: [{ id: "a", name: "A" }], default: "a" },
@@ -988,13 +964,12 @@ describe("store homes", () => {
           }),
           homeRecord({ id: "no-home", home: null }),
           homeRecord({ id: "no-version", version: "" }),
-          lockRecord({ home: { themes: [lockTheme()], defaultTheme: "cobalt", options: [], preview: "" } }),
+          lockRecord({ home: { theme: "cobalt", options: [], preview: "" } }),
         ]),
       );
       const apps = (await harness.store().catalogue(false)).apps;
       const home = apps.find((app) => app.id === "home-mustache")?.home;
-      assert.deepEqual(home?.themes.map((theme) => theme.id), ["good"]);
-      assert.equal(home?.defaultTheme, "good");
+      assert.equal(home?.theme, "palette");
       assert.deepEqual(home?.options, [{ id: "marks", name: "Marks", choices, default: "a" }]);
       assert.equal(home?.preview, "");
       assert.equal(apps.find((app) => app.id === "no-home"), undefined, "a home without a look is refused");

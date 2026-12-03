@@ -35,6 +35,7 @@ import homeLook from "./home-look.js";
 import hub from "./hub.js";
 import lock from "./lock.js";
 import lockLook from "./lock-look.js";
+import look from "./look.js";
 import music from "./music.js";
 import notifications from "./notifications.js";
 import person from "./person.js";
@@ -152,7 +153,7 @@ class HostApi extends Controller {
     let themeReady = false;
     let themeJson = "";
     const themeChanges = effect(() => {
-      const value = lockLook.theme.value;
+      const value = look.packageTheme.value;
       const json = JSON.stringify(value);
       if (!themeReady) {
         themeReady = true;
@@ -295,11 +296,12 @@ class HostApi extends Controller {
       entries,
       live: homeLive({ hub: hub.summary.value.apps, missed: start.missedCalls.value, tasksLeft: Math.max(0, state.total - state.done) }),
       icons: hasControlledFrame() ? "/.carlos/icons/" : "/icons/",
+      ground: look.theme.value.roles.ground,
     });
   }
 
   _homeInfoValue() {
-    return { theme: homeLook.theme.value, options: homeLook.options.value, insets: insets(), person: { name: person.name.value }, now: Date.now() };
+    return { theme: look.packageTheme.value, options: homeLook.options.value, insets: insets(), person: { name: person.name.value }, now: Date.now() };
   }
 
   _linesValue() {
@@ -414,7 +416,7 @@ class HostApi extends Controller {
       try {
         pinRequired = (await backend().call.pinRequired()) !== false;
       } catch {}
-      value = { theme: lockLook.theme.value, privacy: lockLook.privacy.value, pinRequired, now: Date.now() };
+      value = { theme: look.packageTheme.value, privacy: lockLook.privacy.value, pinRequired, now: Date.now() };
     } else if (request.method === "lock.lines") {
       session.lines = true;
       value = this._linesValue();

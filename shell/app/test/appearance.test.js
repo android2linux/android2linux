@@ -4,37 +4,37 @@ import {
   BACKGROUNDS,
   DEFAULT_BACKGROUND,
   DEFAULT_FONT,
-  DEFAULT_THEME,
+  DEFAULT_TILES,
   FONTS,
-  THEMES,
+  TILE_STYLES,
   backgroundFile,
   backgroundOf,
   fontOf,
   fontStack,
-  themeOf,
+  tileStyleOf,
 } from "../src/lib/appearance.js";
 
 describe("appearance", () => {
   it("starts solid, on Dunes in mist and Selawik", () => {
-    assert.equal(DEFAULT_THEME, "solid");
+    assert.equal(DEFAULT_TILES, "solid");
     assert.equal(DEFAULT_BACKGROUND, "dunes-mist");
     assert.equal(DEFAULT_FONT, "selawik");
-    assert.equal(themeOf(undefined), "solid");
+    assert.equal(tileStyleOf(undefined), "solid");
     assert.equal(backgroundOf(undefined), "dunes-mist");
     assert.equal(fontOf(undefined), "selawik");
   });
 
-  it("keeps a known theme, background and font", () => {
-    for (const theme of THEMES) assert.equal(themeOf(theme.id), theme.id);
+  it("keeps a known tile style, background and font", () => {
+    for (const style of TILE_STYLES) assert.equal(tileStyleOf(style.id), style.id);
     for (const background of BACKGROUNDS) assert.equal(backgroundOf(background.id), background.id);
     for (const font of FONTS) assert.equal(fontOf(font.id), font.id);
   });
 
   it("falls back to the defaults for an unknown choice, chosen or saved", () => {
-    assert.equal(themeOf("neon"), "solid");
+    assert.equal(tileStyleOf("neon"), "solid");
     assert.equal(backgroundOf("neon"), "dunes-mist");
     assert.equal(fontOf("comic"), "selawik");
-    assert.equal(themeOf(null), "solid");
+    assert.equal(tileStyleOf(null), "solid");
     assert.equal(backgroundOf(42), "dunes-mist");
     assert.equal(fontOf({}), "selawik");
   });

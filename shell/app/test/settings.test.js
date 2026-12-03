@@ -84,11 +84,11 @@ test("a PIN is four to thirty-two digits and both boxes match", () => {
   assert.equal(pinError("12ab", "12ab"), "A PIN is 4 to 32 digits.");
 });
 
-test("Sound is shown only when a speaker is present and Look stays hidden", () => {
+test("Sound is shown only when a speaker is present, and Look always", () => {
   assert.equal(pageAvailable("sound", null), false);
   assert.equal(pageAvailable("sound", { present: true, level: 1, muted: false }), true);
   assert.equal(visiblePages({ present: false, level: 0, muted: false }).some((entry) => entry.id === "sound"), false);
-  assert.equal(visiblePages({ present: true, level: 0, muted: false }).some((entry) => entry.id === "look"), false);
+  assert.equal(visiblePages({ present: true, level: 0, muted: false }).some((entry) => entry.id === "look"), true);
 });
 
 test("the updates line follows the update's state", () => {

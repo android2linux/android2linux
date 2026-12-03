@@ -22,57 +22,7 @@
   "window": null,
   "adapter": null,
   "lock": {
-    "themes": [
-      {
-        "id": "cobalt",
-        "name": "Cobalt",
-        "ground": "#2457c5",
-        "ink": "#f3ead8",
-        "inkDim": "#dedbd6",
-        "accent": "#f3ead8"
-      },
-      {
-        "id": "night",
-        "name": "Night",
-        "ground": "#14161c",
-        "ink": "#f3ead8",
-        "inkDim": "#ddd5c5",
-        "accent": "#f3ead8"
-      },
-      {
-        "id": "forest",
-        "name": "Forest",
-        "ground": "#1f5c45",
-        "ink": "#f3ead8",
-        "inkDim": "#dedcc9",
-        "accent": "#f3ead8"
-      },
-      {
-        "id": "crimson",
-        "name": "Crimson",
-        "ground": "#9e1b32",
-        "ink": "#f3ead8",
-        "inkDim": "#ead5c7",
-        "accent": "#f3ead8"
-      },
-      {
-        "id": "graphite",
-        "name": "Graphite",
-        "ground": "#3a3f47",
-        "ink": "#f3ead8",
-        "inkDim": "#e1d9ca",
-        "accent": "#f3ead8"
-      },
-      {
-        "id": "plum",
-        "name": "Plum",
-        "ground": "#5b2a6e",
-        "ink": "#f3ead8",
-        "inkDim": "#e4d7cd",
-        "accent": "#f3ead8"
-      }
-    ],
-    "defaultTheme": "cobalt",
+    "theme": "cobalt",
     "mark": "mark.svg",
     "preview": "preview.png"
   },

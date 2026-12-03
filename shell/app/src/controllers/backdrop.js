@@ -23,12 +23,12 @@ class Backdrop extends Controller {
    */
   watch(element) {
     const watcher = watchBackdrop(element, {
-      active: () => appearance.theme.value === "dark" && system.size.value === "compact",
+      active: () => appearance.tiles.value === "dark" && system.size.value === "compact",
       imageUrl: () => appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value)),
       viewport: () => system.viewport(),
     });
     const follow = effect(() => {
-      void appearance.theme.value;
+      void appearance.tiles.value;
       void appearance.background.value;
       void system.size.value;
       watcher.schedule();

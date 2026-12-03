@@ -1020,7 +1020,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     categories: [...entry.categories],
     layouts: [...entry.layouts],
     uses: [...entry.uses],
-    lock: entry.lock === null ? null : { themes: entry.lock.themes.map((theme) => ({ ...theme })), defaultTheme: entry.lock.defaultTheme, mark: entry.lock.mark, preview: entry.lock.preview },
+    lock: entry.lock === null ? null : { ...entry.lock },
     tested: entry.tested.map((test) => ({ ...test })),
     window: entry.window === null ? null : { ...entry.window },
     adapter: entry.adapter === null ? null : { ...entry.adapter },

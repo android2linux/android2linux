@@ -19,7 +19,7 @@ import { signal } from "@lightstart/light/signals";
  */
 
 /** @type {Theme} */
-export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#e3dcd4", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
+export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#dad8d6", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
 
 /**
  * carlOS's client, once it is there: at once on carlOS, after the iframe's load in a tab.

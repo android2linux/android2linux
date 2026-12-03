@@ -392,8 +392,8 @@ lc-icon {
   width: 19px;
   height: 19px;
 }
-:root[data-size="compact"][data-theme="glass"] .menu .dock4 .sq[data-role="door"] lc-icon,
-:root[data-size="compact"][data-theme="tinted"] .menu .dock4 .sq[data-role="door"] lc-icon,
-:root[data-size="compact"][data-theme="dark"] .menu .dock4 .sq[data-role="door"] lc-icon {
+:root[data-size="compact"][data-tiles="glass"] .menu .dock4 .sq[data-role="door"] lc-icon,
+:root[data-size="compact"][data-tiles="tinted"] .menu .dock4 .sq[data-role="door"] lc-icon,
+:root[data-size="compact"][data-tiles="dark"] .menu .dock4 .sq[data-role="door"] lc-icon {
   color: var(--mark, currentColor);
 }
