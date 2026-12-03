@@ -17,6 +17,9 @@
     }
   ],
   "permissions_policy": {
+    "autoplay": [
+      "self"
+    ],
     "controlled-frame": [
       "self"
     ],

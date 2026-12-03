@@ -1,3 +1,7 @@
+/**
+ * @file Music's player: the library, the queue and one hidden <audio>. A track that cannot load
+ * leaves play() waiting forever, so the audio's error stops the player.
+ */
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend, isNative } from "../lib/backend/index.js";
@@ -55,7 +59,10 @@ class Music extends Controller {
     const play = () => { this.playing.value = true; };
     const pause = () => { this.playing.value = false; };
     const ended = () => this._ended();
-    const error = () => void this._log("warn", "music: could not play " + String(audio.error === null ? "" : audio.error.code));
+    const error = () => {
+      this.playing.value = false;
+      void this._log("warn", "music: could not play " + String(audio.error === null ? "" : audio.error.code + " " + audio.error.message));
+    };
     audio.addEventListener("timeupdate", time);
     audio.addEventListener("loadedmetadata", metadata);
     audio.addEventListener("play", play);
@@ -288,15 +295,51 @@ class Music extends Controller {
     const known = this._trackUrls.get(track.id);
     if (known !== undefined) return known;
     try {
-      const url = await backend().call.musicStream(track.id);
+      const url = isNative() ? await this._blobFor(track.id) : await backend().call.musicStream(track.id);
       if (typeof url === "string" && url.length > 0) {
-        this._trackUrls.set(track.id, url);
+        this._remember(track.id, url);
         return url;
       }
     } catch (error) {
       await this._log("warn", "music: " + String(error));
     }
     return "";
+  }
+
+  /**
+   * On carlOS the page is an installed app, which may not load media from an http: address (the
+   * backend's loopback included): the track's bytes come over the bridge and play from a blob: URL.
+   * @param {string} trackId
+   * @returns {Promise<string>}
+   */
+  async _blobFor(trackId) {
+    const answer = await backend().call.musicTrack(trackId);
+    if (answer === null || typeof answer !== "object" || typeof answer.data !== "string" || answer.data.length === 0) return "";
+    const decode = /** @type {{ fromBase64?: (text: string) => Uint8Array }} */ (/** @type {unknown} */ (Uint8Array)).fromBase64;
+    let bytes;
+    if (typeof decode === "function") bytes = decode(answer.data);
+    else {
+      const binary = atob(answer.data);
+      bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    }
+    return URL.createObjectURL(new Blob([/** @type {BlobPart} */ (bytes)], { type: answer.type.length > 0 ? answer.type : "audio/ogg" }));
+  }
+
+  /**
+   * Keeps a few tracks' URLs; an older blob: one is let go, its file with it (a track is megabytes).
+   * @param {string} trackId
+   * @param {string} url
+   */
+  _remember(trackId, url) {
+    this._trackUrls.set(trackId, url);
+    const playing = this._current === null ? "" : this._current.track.id;
+    for (const [id, old] of this._trackUrls) {
+      if (this._trackUrls.size <= 3) break;
+      if (id === playing || id === trackId) continue;
+      this._trackUrls.delete(id);
+      if (old.startsWith("blob:")) URL.revokeObjectURL(old);
+    }
   }
 
   /** @param {boolean} fromPress @returns {Promise<void>} */

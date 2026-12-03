@@ -23,7 +23,7 @@ import {
 import type { Dirent } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
-import type { MusicAlbum, MusicCover, MusicTrack } from "../contract.ts";
+import type { MusicAlbum, MusicCover, MusicTrack, MusicTrackData } from "../contract.ts";
 import { run as defaultRun, type Runner } from "../host/run.ts";
 import { asyncMethod, defineService, type Service } from "../host/service.ts";
 
@@ -291,6 +291,23 @@ export class Music {
     return typeOf(path);
   }
 
+  /**
+   * A track's whole file, base64, with its media type, for the page's blob: URL; empty for a track
+   * that is not there or a file too large to send at once (over 64 MB).
+   * @param trackId
+   */
+  async track(trackId: string): Promise<MusicTrackData> {
+    const path = await this.file(trackId);
+    if (path === null) return { type: "", data: "" };
+    try {
+      const size = statSync(path).size;
+      if (size <= 0 || size > 64 * 1024 * 1024) return { type: "", data: "" };
+      return { type: typeOf(path), data: Buffer.from(this.read(path, 0, size)).toString("base64") };
+    } catch {
+      return { type: "", data: "" };
+    }
+  }
+
   private async refresh(): Promise<void> {
     if (this.scanning !== null) return this.scanning;
     let mtime = 0;
@@ -539,6 +556,7 @@ export const musicService = (music: Music): Service =>
     methods: [
       asyncMethod("musicLibrary", [], () => music.library()),
       asyncMethod("musicCovers", ["strings"], (args) => music.covers(args.strings(0))),
+      asyncMethod("musicTrack", ["string"], (args) => music.track(args.str(0))),
     ],
     events: [],
   });

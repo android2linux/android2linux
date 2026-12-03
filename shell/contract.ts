@@ -47,6 +47,11 @@ export interface Api {
   musicCovers(albumIds: string[]): MusicCover[];
   /** A loopback URL the page's <audio> can load for this track; "" when it is not there. */
   musicStream(trackId: string): string;
+  /**
+   * The track's bytes, for the page to play from a blob: URL: the installed app cannot load media
+   * from an http: address, the loopback's included. Empty data when it is not there.
+   */
+  musicTrack(trackId: string): MusicTrackData;
   /** The phone's cameras and the one in use. */
   cameras(): Cameras;
   /** Use another camera; the viewfinder comes back on it. */
@@ -864,6 +869,13 @@ export interface MusicAlbum {
 }
 
 /** An album's cover, small enough for the page. */
+export interface MusicTrackData {
+  /** Its media type, e.g. "audio/ogg". */
+  type: string;
+  /** The file, base64. */
+  data: string;
+}
+
 export interface MusicCover {
   albumId: string;
   /** A JPEG data URL, at most about 512 px on its long side. */

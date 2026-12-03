@@ -833,6 +833,8 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     return Promise.resolve(answer);
   });
   app.handle("musicStream", (args: unknown[]) => Promise.resolve(musicTracks.get(str(args, 0)) ?? ""));
+  // The demo's tracks load from their own URLs (musicStream); only the installed app needs bytes.
+  app.handle("musicTrack", () => Promise.resolve({ type: "", data: "" }));
 
   // Quick settings: fixed values, so the phone's panel is filled, and live toggles.
   let brightness: Brightness = { present: true, level: 60 };
