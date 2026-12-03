@@ -35,7 +35,7 @@ const LAYOUTS = [
 class SitePhone extends View {
   _scale = 0.64;
 
-  theme = signal(app.args.string("theme") ?? "palette");
+  theme = signal(app.args.string("theme") ?? "night");
 
   layout = signal(app.args.string("layout") ?? "mustache");
 
@@ -59,7 +59,7 @@ class SitePhone extends View {
 
   source() {
     const base = app.args.string("os") ?? "https://os.trycarlos.dev/";
-    const theme = app.args.string("theme") ?? "palette";
+    const theme = app.args.string("theme") ?? "night";
     const layout = app.args.string("layout") ?? "mustache";
     return base + "?backend=demo&setup=skip&unlock=auto&theme=" + theme + "&layout=" + layout;
   }
