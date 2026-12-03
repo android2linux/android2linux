@@ -8,15 +8,19 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.9
-pkgrel=0
+pkgrel=1
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
 license="MIT"
 # elogind and polkit: the session's seat and power key, and NetworkManager's and logind's settings,
 # granted through them (without polkit they refuse, and the session ends as it starts); udev, as
-# elogind needs its seat tags (Alpine's default device manager is mdev).
+# elogind needs its seat tags (Alpine's default device manager is mdev). alsa-utils-udev runs
+# alsactl as a sound card appears, which plays the card's UCM boot sequence: a phone's amplifier
+# starts muted without it (the Redmi Note 9 Pro Max's speaker at -110 dB).
 depends="
+	alsa-utils
+	alsa-utils-udev
 	chromium
 	dbus
 	dbus-openrc
