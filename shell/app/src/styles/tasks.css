@@ -12,49 +12,8 @@
   color: var(--text-color);
 }
 
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmdbar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  order: 0;
-  height: 48px;
-  padding: 0 8px;
-  background: var(--color-chrome);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 12px;
-  color: var(--text-color);
-  font: var(--font-body);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd:hover {
-  background: var(--color-hover);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd.primary {
-  background: var(--color-primary);
-  color: #fff;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd.primary:hover {
-  background: var(--color-primary);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd .ring {
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd .ring svg {
-  width: 18px;
-  height: 18px;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd-short {
-  display: none;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd-long {
-  display: inline;
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-command-bar {
+  --carlos-command-bar-primary-color: white;
 }
 
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-body {
@@ -463,47 +422,6 @@
    at the bottom. */
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-app {
   background: var(--canvas-background);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmdbar {
-  order: 2;
-  justify-content: space-around;
-  align-items: flex-start;
-  height: auto;
-  padding: 8px var(--layout-margin);
-  background: var(--color-bar);
-  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
-  margin-bottom: var(--layout-navbar-clear);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd {
-  flex-direction: column;
-  gap: 6px;
-  width: 72px;
-  height: auto;
-  padding: 0;
-  background: none;
-  color: var(--text-color);
-  font: var(--font-caption);
-  text-transform: lowercase;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd.primary {
-  background: none;
-  color: var(--text-color);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd .ring {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text-color);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd .ring svg {
-  width: 19px;
-  height: 19px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd-short {
-  display: inline;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd-long {
-  display: none;
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-body {
   display: flex;

@@ -1,0 +1,130 @@
+:where(.carlos-command-bar, carlos-command-bar) {
+  display: flex;
+  flex: none;
+  min-height: 0;
+  order: var(--carlos-command-bar-order, 0);
+  margin-bottom: var(--carlos-command-bar-margin-bottom, 0);
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[hidden] {
+  display: none;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar] {
+  display: flex;
+  align-items: center;
+  justify-content: var(--carlos-command-bar-justify, flex-start);
+  gap: var(--carlos-command-bar-gap, 2px);
+  flex: none;
+  width: 100%;
+  height: var(--carlos-command-bar-height, 48px);
+  padding: var(--carlos-command-bar-padding, 0 8px);
+  background: var(--carlos-command-bar-background, var(--color-chrome));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
+  display: flex;
+  align-items: center;
+  gap: var(--carlos-command-bar-item-gap, 8px);
+  height: var(--carlos-command-bar-item-height, 34px);
+  padding: var(--carlos-command-bar-item-padding, 0 12px);
+  color: var(--carlos-command-bar-color, var(--text-color));
+  background: var(--carlos-command-bar-item-background, transparent);
+  font: var(--carlos-command-bar-font, var(--font-body));
+  cursor: pointer;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:hover {
+  background: var(--carlos-command-bar-hover-background, var(--color-hover));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary {
+  background: var(--carlos-command-bar-primary-background, var(--color-primary));
+  color: var(--carlos-command-bar-primary-color, var(--color-on-primary));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary:hover {
+  background: var(--carlos-command-bar-primary-background, var(--color-primary));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].active {
+  background: var(--carlos-command-bar-active-background, var(--color-primary-soft));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:disabled {
+  opacity: var(--carlos-command-bar-disabled-opacity, 0.5);
+  cursor: default;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] svg {
+  width: var(--carlos-command-bar-icon-size, 18px);
+  height: var(--carlos-command-bar-icon-size, 18px);
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].short {
+  display: none;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].long {
+  display: inline;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) {
+  order: var(--carlos-command-bar-order-compact, 2);
+  margin-bottom: var(--carlos-command-bar-margin-bottom-compact, var(--layout-navbar-clear));
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar] {
+  justify-content: var(--carlos-command-bar-justify-compact, space-around);
+  align-items: var(--carlos-command-bar-align-compact, flex-start);
+  height: var(--carlos-command-bar-height-compact, auto);
+  padding: var(--carlos-command-bar-padding-compact, 8px var(--layout-margin));
+  background: var(--carlos-command-bar-background-compact, var(--color-bar));
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
+  flex-direction: var(--carlos-command-bar-direction-compact, column);
+  gap: var(--carlos-command-bar-item-gap-compact, 6px);
+  width: var(--carlos-command-bar-item-width-compact, 72px);
+  min-width: var(--carlos-command-bar-item-min-width-compact, 0);
+  height: var(--carlos-command-bar-item-height-compact, auto);
+  padding: var(--carlos-command-bar-item-padding-compact, 0);
+  background: var(--carlos-command-bar-item-background-compact, none);
+  color: var(--carlos-command-bar-color-compact, var(--text-color));
+  font: var(--carlos-command-bar-font-compact, var(--font-caption));
+  font-size: var(--carlos-command-bar-font-size-compact, 12px);
+  text-align: var(--carlos-command-bar-text-align-compact, initial);
+  text-transform: var(--carlos-command-bar-text-transform-compact, lowercase);
+  white-space: var(--carlos-command-bar-white-space-compact, normal);
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary {
+  background: var(--carlos-command-bar-primary-background-compact, none);
+  color: var(--carlos-command-bar-primary-color-compact, var(--text-color));
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] {
+  width: var(--carlos-command-bar-ring-size-compact, 44px);
+  height: var(--carlos-command-bar-ring-size-compact, 44px);
+  border-radius: var(--carlos-command-bar-ring-radius-compact, 50%);
+  box-shadow: var(--carlos-command-bar-ring-shadow-compact, inset 0 0 0 2px var(--text-color));
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] svg {
+  width: var(--carlos-command-bar-icon-size-compact, 19px);
+  height: var(--carlos-command-bar-icon-size-compact, 19px);
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].short {
+  display: inline;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].long {
+  display: none;
+}

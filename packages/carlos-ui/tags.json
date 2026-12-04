@@ -1,1 +1,19 @@
-{}
+{
+  "carlos-command-bar": {
+    "module": "command-bar/command-bar.js",
+    "style": "command-bar/command-bar.css",
+    "extends": null,
+    "uses": ["lc-icon"],
+    "loads": [],
+    "doc": {
+      "description": "An app's commands: a bar on the desktop, ringed circles over short labels on a phone",
+      "parts": [
+        { "name": "carlos-command-bar-bar", "description": "The bar the items sit on" },
+        { "name": "carlos-command-bar-item", "description": "One command" },
+        { "name": "carlos-command-bar-ring", "description": "The circle around a phone's glyph" },
+        { "name": "carlos-command-bar-label", "description": "A command's short or long label" }
+      ],
+      "slots": []
+    }
+  }
+}

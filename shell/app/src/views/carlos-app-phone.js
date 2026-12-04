@@ -249,30 +249,32 @@ class PhoneApp extends View {
     `;
   }
 
-  commands() {
+  commandItems() {
     const view = phone.view.value;
     const person = phone.currentPerson.value;
     if (view === "person" && person !== null)
-      return html`
-        <button class="phone-cmd" type="button" aria-label="Edit" @click=${() => phone.openContact(person)}>
-          <span class="ring"><lc-icon name="os-settings"></lc-icon></span><span class="phone-cmd-short">edit</span><span class="phone-cmd-long">Edit</span>
-        </button>
-        <button class="phone-cmd" type="button" aria-label="Delete" @click=${() => phone.openDelete(person)}>
-          <span class="ring"><lc-icon name="os-trash"></lc-icon></span><span class="phone-cmd-short">delete</span><span class="phone-cmd-long">Delete</span>
-        </button>
-      `;
+      return [
+        { id: "edit", icon: "os-settings", short: "edit", long: "Edit" },
+        { id: "delete", icon: "os-trash", short: "delete", long: "Delete" },
+      ];
 
     if (view === "people")
-      return html`
-        <button class="phone-cmd" type="button" aria-label="New person" @click=${() => phone.openContact(null)}>
-          <span class="ring"><lc-icon name="os-plus"></lc-icon></span><span class="phone-cmd-short">new person</span><span class="phone-cmd-long">New person</span>
-        </button>
-        <button class="phone-cmd" type="button" aria-label="Import contacts" @click=${() => phone.openImport()}>
-          <span class="ring"><lc-icon name="os-download"></lc-icon></span><span class="phone-cmd-short">import contacts</span><span class="phone-cmd-long">Import contacts</span>
-        </button>
-      `;
+      return [
+        { id: "new-person", icon: "os-plus", short: "new person", long: "New person" },
+        { id: "import", icon: "os-download", short: "import contacts", long: "Import contacts" },
+      ];
 
-    return nothing;
+    return [];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    const id = event.detail.id;
+    const person = phone.currentPerson.value;
+    if (id === "edit" && person !== null) phone.openContact(person);
+    else if (id === "delete" && person !== null) phone.openDelete(person);
+    else if (id === "new-person") phone.openContact(null);
+    else if (id === "import") phone.openImport();
   }
 
   hasCommands() {
@@ -412,7 +414,7 @@ class PhoneApp extends View {
           ${view === "keypad" ? this.keypad() : nothing}
           ${view === "person" ? this.person() : nothing}
         </div>
-        <div class="phone-cmdbar" ?hidden=${!this.hasCommands()}>${this.commands()}</div>
+        <carlos-command-bar .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)} ?hidden=${!this.hasCommands()}></carlos-command-bar>
         ${this.overlayView()}
       </div>
     `;

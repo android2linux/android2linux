@@ -80,39 +80,38 @@ class TasksApp extends View {
     `;
   }
 
-  /**
-   * @param {string} glyph
-   * @param {string} short
-   * @param {string} long
-   * @param {boolean} primary
-   * @param {() => void} action
-   */
-  command(glyph, short, long, primary, action) {
-    return html`
-      <button type="button" class=${"tasks-cmd" + (primary ? " primary" : "")} aria-label=${long} @click=${action}>
-        <span class="ring"><lc-icon name=${"os-" + (glyph)}></lc-icon></span>
-        <span class="tasks-cmd-short">${short}</span>
-        <span class="tasks-cmd-long">${long}</span>
-      </button>
-    `;
-  }
-
-  cmdbar() {
+  commandItems() {
     const view = tasks.view.value;
     if (view === "today")
-      return html`${this.command("plus", "add", "Add task", true, () => tasks.openAddSheet(null))}${this.command("list", "plan", "Plan the day", false, () => tasks.openPlanSheet())}`;
+      return [
+        { id: "add", icon: "os-plus", short: "add", long: "Add task", primary: true },
+        { id: "plan", icon: "os-list", short: "plan", long: "Plan the day" },
+      ];
 
     if (view === "projects")
-      return this.command("plus", "new project", "New project", true, () => tasks.openProjectSheet());
+      return [{ id: "new-project", icon: "os-plus", short: "new project", long: "New project", primary: true }];
 
     if (view === "duties")
-      return this.command("plus", "add duty", "Add duty", true, () => tasks.openDutySheet());
+      return [{ id: "add-duty", icon: "os-plus", short: "add duty", long: "Add duty", primary: true }];
 
     const id = tasks.currentProject.value;
     if (view === "project" && id !== null)
-      return html`${this.command("plus", "add", "Add task", true, () => tasks.openAddSheet(id))}${this.command("settings", "edit", "Edit", false, () => tasks.openEditSheet(id))}`;
+      return [
+        { id: "add", icon: "os-plus", short: "add", long: "Add task", primary: true },
+        { id: "edit", icon: "os-settings", short: "edit", long: "Edit" },
+      ];
 
-    return nothing;
+    return [];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    const id = event.detail.id;
+    if (id === "add") tasks.openAddSheet(tasks.view.value === "project" ? tasks.currentProject.value : null);
+    else if (id === "plan") tasks.openPlanSheet();
+    else if (id === "new-project") tasks.openProjectSheet();
+    else if (id === "add-duty") tasks.openDutySheet();
+    else if (id === "edit" && tasks.currentProject.value !== null) tasks.openEditSheet(tasks.currentProject.value);
   }
 
   /**
@@ -378,7 +377,7 @@ class TasksApp extends View {
     const view = tasks.view.value;
     return html`
       <div class="tasks-app" data-view=${view}>
-        <div class="tasks-cmdbar">${this.cmdbar()}</div>
+        <carlos-command-bar .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>
         <div class="tasks-body">
           <div class="tasks-nav">${this.nav()}</div>
           <div class="tasks-main">
