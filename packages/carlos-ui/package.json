@@ -1,0 +1,16 @@
+{
+  "name": "@carlos/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "carlOS's look, shared by the shell, its apps and the design boards: the theme (colour maths, the roles derived from a seed) and carlOS's own tags, built the way @lightstart/components builds lc-*.",
+  "exports": {
+    "./*": "./*"
+  },
+  "light": {
+    "tags": "tags.json"
+  },
+  "dependencies": {
+    "@lightstart/light": "link:../../../light/packages/light"
+  }
+}

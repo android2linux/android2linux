@@ -2,6 +2,8 @@
 // them into custom properties; build.mjs writes design/system/tokens.css for the canvases and
 // shell/app/src/styles/tokens.css for the shell. Neither file is edited by hand.
 
+import { MARK_DISTANCE, contrast, deriveRoles, distance, markOn, mix } from "../../packages/carlos-ui/theme/colour.js";
+
 export const sizeClasses = {
   compact: { max: 599, baseline: [390, 844], margin: 16, tileUnit: "calc((100% - 3 * 6px) / 4)" },
   medium: { min: 600, max: 1199, baseline: [1024, 768], margin: 24, tileUnit: "120px" },
@@ -90,110 +92,15 @@ export const seeds = {
 /** The theme a phone starts with. */
 export const defaultTheme = "cobalt";
 
-const channels = (hex) => {
-  const value = parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-};
-const hexOf = (rgb) => "#" + rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("");
-
-/** `weight` of `a` mixed into `b`, as "#rrggbb". */
-export const mix = (a, b, weight) => {
-  const [x, y] = [channels(a), channels(b)];
-  return hexOf(x.map((c, i) => c * weight + y[i] * (1 - weight)));
-};
-
-const luminance = (hex) => {
-  const linear = (c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = channels(hex);
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-};
-
-/** WCAG's contrast ratio between two "#rrggbb" colours, 1 to 21. */
-export const contrast = (a, b) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-
-/** A "#rrggbb" colour in CIE Lab (D65). */
-const labOf = (hex) => {
-  const value = parseInt(hex.slice(1), 16);
-  const lin = (c) => {
-    const v = c / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = [lin((value >> 16) & 255), lin((value >> 8) & 255), lin(value & 255)];
-  const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
-  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
-  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
-};
-
-/** How far apart two colours look (CIE76 ΔE): hue counts, not only lightness. */
-export const distance = (a, b) => {
-  const [p, q] = [labOf(a), labOf(b)];
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-};
-
-/** The contrast rule for marks: an app's colour this close to the ground (ΔE) loses its square, and its glyph is drawn in the ink. */
-export const MARK_DISTANCE = 30;
-export const markOn = (color, ground) => (distance(color, ground) < MARK_DISTANCE ? "ink" : "square");
-
-/** The ink mixed toward the ground as far as it can go and still reach `ratio` on it. */
-const dimmed = (ink, ground, ratio) => {
-  for (let weight = 0.5; weight <= 1; weight += 0.02) {
-    const colour = mix(ink, ground, weight);
-    if (contrast(colour, ground) >= ratio) return colour;
-  }
-  return ink;
-};
-
-const alpha = (hex, a) => {
-  const [r, g, b] = channels(hex);
-  return `rgba(${r}, ${g}, ${b}, ${a})`;
-};
+export { MARK_DISTANCE, contrast, distance, markOn, mix };
 
 const SHADOWS = {
   dark: nightDay.night,
   light: nightDay.day,
 };
 
-/** Every role of a theme from its seed: surfaces step from the ground toward the ink, text dims as far as the contrast rule lets it. */
-export const derive = (seed) => {
-  const { ground, ink, accent, scheme } = seed;
-  const step = (weight) => mix(ink, ground, weight);
-  const shadows = SHADOWS[scheme];
-  const onAccent = contrast(ground, accent) >= 4.5 ? ground : ["#ffffff", "#000000"].sort((a, b) => contrast(b, accent) - contrast(a, accent))[0];
-  const derived = {
-    ground,
-    bar: step(0.025),
-    pane: step(0.04),
-    surface: step(0.06),
-    chrome: step(0.09),
-    raised: step(0.11),
-    field: mix("#000000", ground, scheme === "dark" ? 0.12 : 0.05),
-    hover: step(0.14),
-    scrim: alpha(mix("#000000", ground, 0.7), 0.6),
-    text: ink,
-    text2: dimmed(ink, ground, 4.5),
-    text3: dimmed(ink, ground, 3),
-    accent,
-    onAccent,
-    accentSoft: alpha(accent, 0.2),
-    accentText: contrast(accent, ground) >= 4.5 ? accent : ink,
-    secure: shadows.secure,
-    warning: shadows.warning,
-    danger: shadows.danger,
-    shadow1: shadows.shadow1,
-    shadow2: shadows.shadow2,
-    shadow3: shadows.shadow3,
-    shadow4: shadows.shadow4,
-  };
-  return { ...derived, ...(seed.roles ?? {}) };
-};
+/** Every role of a theme from its seed (`deriveRoles`, carlOS's colour maths), with the scheme's status colours and shadows. */
+export const derive = (seed) => deriveRoles(seed, SHADOWS[seed.scheme]);
 
 // Each theme's roles, by id: what `css()` writes and the shell applies.
 export const themes = Object.fromEntries(Object.entries(seeds).map(([id, seed]) => [id, derive(seed)]));

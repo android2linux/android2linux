@@ -1,14 +1,15 @@
 /**
  * @file The system theme (design/GUIDELINES.md, "Colour"): the chosen preset from the generated
- * `themes.js`, or a seed tried from the address bar, with every role derived the way
- * design/system/tokens.mjs derives it; the custom properties the page sets from it; what a lock
- * screen or a home is given of it; and the contrast rule, which also decides how an app's mark is
- * drawn on the ground. An app colour from the design palette maps to the theme's own (Palette
+ * `themes.js`, or a seed tried from the address bar, with every role derived by carlOS's colour
+ * maths (`@carlos/ui/theme/colour.js`, which design/system/tokens.mjs uses too); the custom
+ * properties the page sets from it; what a lock screen or a home is given of it; and the contrast
+ * rule, which also decides how an app's mark is drawn on the ground. An app colour from the design palette maps to the theme's own (Palette
  * recolours the tiles). The page applies a theme as a Light theme object (`lightThemeOf`), under the
  * names Light's components read too.
  */
 
-import { APP_TILES, DEFAULT_THEME, MARK_DISTANCE, THEMES } from "./themes.js";
+import { contrast, deriveRoles, distance, hexColor, luminance, markOn, mix } from "@carlos/ui/theme/colour.js";
+import { APP_TILES, DEFAULT_THEME, THEMES } from "./themes.js";
 
 /** @import { Theme } from "./themes.js" */
 
@@ -16,150 +17,16 @@ import { APP_TILES, DEFAULT_THEME, MARK_DISTANCE, THEMES } from "./themes.js";
  * @typedef {{ id: string, name: string, scheme: "dark" | "light", ground: string, ink: string, inkDim: string, accent: string, onAccent: string, surface: string, raised: string, font: string, fontUrl: string, apps: Record<string, string> }} PackageTheme
  */
 
-/**
- * @param {string} hex
- * @returns {[number, number, number]}
- */
-const channels = (hex) => {
-  const value = parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-};
-
-/** @param {number[]} rgb @returns {string} */
-const hexOfRgb = (rgb) => "#" + rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("");
+export { contrast, distance, hexColor, markOn, mix };
 
 /**
- * A colour as "#rrggbb", or null for anything else (three digits widen, the # is optional).
- * @param {unknown} value
- * @returns {string | null}
- */
-export const hexColor = (value) => {
-  if (typeof value !== "string") return null;
-  const text = value.trim().replace(/^#/, "").toLowerCase();
-  if (/^[0-9a-f]{6}$/.test(text)) return "#" + text;
-  if (/^[0-9a-f]{3}$/.test(text)) return "#" + [...text].map((c) => c + c).join("");
-  return null;
-};
-
-/**
- * `weight` of `a` mixed into `b`.
- * @param {string} a
- * @param {string} b
- * @param {number} weight
- * @returns {string}
- */
-export const mix = (a, b, weight) => {
-  const [x, y] = [channels(a), channels(b)];
-  return hexOfRgb(x.map((c, i) => c * weight + y[i] * (1 - weight)));
-};
-
-/** @param {string} hex @returns {number} */
-const luminance = (hex) => {
-  /** @param {number} c */
-  const linear = (c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = channels(hex);
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-};
-
-/**
- * WCAG's contrast ratio between two "#rrggbb" colours, 1 to 21.
- * @param {string} a
- * @param {string} b
- * @returns {number}
- */
-export const contrast = (a, b) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-
-/** @param {string} hex @returns {[number, number, number]} */
-const labOf = (hex) => {
-  /** @param {number} c */
-  const lin = (c) => {
-    const v = c / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = channels(hex).map(lin);
-  const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
-  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
-  /** @param {number} t */
-  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
-};
-
-/**
- * How far apart two "#rrggbb" colours look (CIE76 ΔE): hue counts, not only lightness.
- * @param {string} a
- * @param {string} b
- * @returns {number}
- */
-export const distance = (a, b) => {
-  const [p, q] = [labOf(a), labOf(b)];
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-};
-
-/**
- * How an app's mark is drawn on a ground: in its square, or, when its colour is too close to the
- * ground to be told apart (ΔE under MARK_DISTANCE), its glyph in the ink. A colour that is not
- * "#rrggbb" keeps its square.
- * @param {string} color
- * @param {string} ground
- * @returns {"square" | "ink"}
- */
-export const markOn = (color, ground) => {
-  const one = hexColor(color);
-  const two = hexColor(ground);
-  return one !== null && two !== null && distance(one, two) < MARK_DISTANCE ? "ink" : "square";
-};
-
-/** @param {string} ink @param {string} ground @param {number} ratio @returns {string} */
-const dimmed = (ink, ground, ratio) => {
-  for (let weight = 0.5; weight <= 1; weight += 0.02) {
-    const colour = mix(ink, ground, weight);
-    if (contrast(colour, ground) >= ratio) return colour;
-  }
-  return ink;
-};
-
-/** @param {string} hex @param {number} a @returns {string} */
-const alpha = (hex, a) => {
-  const [r, g, b] = channels(hex);
-  return `rgba(${r}, ${g}, ${b}, ${a})`;
-};
-
-/**
- * Every role of a seed, as tokens.mjs `derive` makes them: surfaces step from the ground toward
- * the ink, text dims as far as 4.5:1 and 3:1 allow, the status colours and shadows by scheme.
+ * Every role of a seed (`deriveRoles`), with the status colours and shadows of its scheme's preset.
  * @param {{ scheme: "dark" | "light", ground: string, ink: string, accent: string }} seed
  * @returns {Record<string, string>}
  */
 export const derive = (seed) => {
-  const { ground, ink, accent, scheme } = seed;
-  /** @param {number} weight */
-  const step = (weight) => mix(ink, ground, weight);
-  const base = THEMES[scheme === "dark" ? "night" : "day"].roles;
-  const onAccent = contrast(ground, accent) >= 4.5 ? ground : ["#ffffff", "#000000"].sort((a, b) => contrast(b, accent) - contrast(a, accent))[0];
-  return {
-    ground,
-    bar: step(0.025),
-    pane: step(0.04),
-    surface: step(0.06),
-    chrome: step(0.09),
-    raised: step(0.11),
-    field: mix("#000000", ground, scheme === "dark" ? 0.12 : 0.05),
-    hover: step(0.14),
-    scrim: alpha(mix("#000000", ground, 0.7), 0.6),
-    text: ink,
-    text2: dimmed(ink, ground, 4.5),
-    text3: dimmed(ink, ground, 3),
-    accent,
-    onAccent,
-    accentSoft: alpha(accent, 0.2),
-    accentText: contrast(accent, ground) >= 4.5 ? accent : ink,
+  const base = THEMES[seed.scheme === "dark" ? "night" : "day"].roles;
+  return deriveRoles(seed, {
     secure: base.secure,
     warning: base.warning,
     danger: base.danger,
@@ -167,7 +34,7 @@ export const derive = (seed) => {
     shadow2: base.shadow2,
     shadow3: base.shadow3,
     shadow4: base.shadow4,
-  };
+  });
 };
 
 /**
