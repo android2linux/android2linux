@@ -1,14 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
+/**
+ * @file The `project` model, defined once in `@carlos/models` (the backend keeps its rows).
+ */
+import project from "@carlos/models/project.ts";
 
-const project = defineModel("project", {
-  $store: "device",
-  name: T.string({ required: true }),
-  color: T.string({ defaultValue: "" }),
-  lock: T.string({ defaultValue: "titles" }),
-  created: T.number({ defaultValue: 0 }),
-});
-
-/** A project in Tasks, kept by the backend. @typedef {import("@lightstart/light/model").ModelRow<typeof project>} Project */
+/** @typedef {import("@carlos/models/project.ts").Project} Project */
 
 export default project;

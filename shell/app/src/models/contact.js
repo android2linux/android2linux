@@ -1,13 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
+/**
+ * @file The `contact` model, defined once in `@carlos/models` (the backend keeps its rows).
+ */
+import contact from "@carlos/models/contact.ts";
 
-const contact = defineModel("contact", {
-  $store: "device",
-  name: T.string({ defaultValue: "" }),
-  numbers: T.array({ defaultValue: [] }),
-  favorite: T.boolean({ defaultValue: false }),
-});
-
-/** A person in Phone's contacts, kept by the backend (shell/src/contacts.ts). @typedef {import("@lightstart/light/model").ModelRow<typeof contact>} ContactRow */
+/** @typedef {import("@carlos/models/contact.ts").ContactRow} ContactRow */
 
 export default contact;

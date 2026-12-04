@@ -1,30 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
+/**
+ * @file The `setting` model, defined once in `@carlos/models` (the backend keeps its rows).
+ */
+import setting from "@carlos/models/setting.ts";
 
-const setting = defineModel("setting", {
-  theme: T.string({ defaultValue: "" }),
-  layout: T.string({ defaultValue: "" }),
-  tiles: T.string({ defaultValue: "solid" }),
-  background: T.string({ defaultValue: "dunes-mist" }),
-  font: T.string({ defaultValue: "selawik" }),
-  lockLook: T.string({ defaultValue: "" }),
-  lockFont: T.string({ defaultValue: "" }),
-  lockMessages: T.string({ defaultValue: "count" }),
-  lockTask: T.string({ defaultValue: "title" }),
-  lockWeather: T.boolean({ defaultValue: true }),
-  lockMusic: T.boolean({ defaultValue: true }),
-  homeLook: T.string({ defaultValue: "" }),
-  homeOptions: T.object({ defaultValue: {} }),
-  onboarded: T.boolean({ defaultValue: false }),
-  booted: T.boolean({ defaultValue: false }),
-  quiet: T.boolean({ defaultValue: false }),
-  devMenu: T.boolean({ defaultValue: false }),
-  stayAwake: T.boolean({ defaultValue: false }),
-  textSize: T.string({ defaultValue: "default" }),
-  navButtons: T.string({ defaultValue: "spread" }),
-  callsSeenAt: T.number({ defaultValue: 0 }),
-});
-
-/** The phone's own choices, one row kept on the device. @typedef {import("@lightstart/light/model").ModelRow<typeof setting>} Setting */
+/** @typedef {import("@carlos/models/setting.ts").Setting} Setting */
 
 export default setting;

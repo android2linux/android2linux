@@ -1,14 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
+/**
+ * @file The `conversation` model, defined once in `@carlos/models` (the backend keeps its rows).
+ */
+import conversation from "@carlos/models/conversation.ts";
 
-const conversation = defineModel("conversation", {
-  $store: "device",
-  number: T.string({ defaultValue: "" }),
-  last: T.string({ defaultValue: "" }),
-  at: T.number({ defaultValue: 0 }),
-  unread: T.number({ defaultValue: 0 }),
-});
-
-/** A text conversation, by the other side's number (its id); read only. @typedef {import("@lightstart/light/model").ModelRow<typeof conversation>} ConversationRow */
+/** @typedef {import("@carlos/models/conversation.ts").ConversationRow} ConversationRow */
 
 export default conversation;

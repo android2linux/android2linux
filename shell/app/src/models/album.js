@@ -1,13 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
+/**
+ * @file The `album` model, defined once in `@carlos/models` (the backend keeps its rows).
+ */
+import album from "@carlos/models/album.ts";
 
-const album = defineModel("album", {
-  $store: "device",
-  name: T.string({ defaultValue: "" }),
-  artist: T.string({ defaultValue: "" }),
-  year: T.number({ defaultValue: 0 }),
-});
-
-/** An album of the Music folder, made from its tracks' tags; read only. @typedef {import("@lightstart/light/model").ModelRow<typeof album>} AlbumRow */
+/** @typedef {import("@carlos/models/album.ts").AlbumRow} AlbumRow */
 
 export default album;

@@ -1,0 +1,13 @@
+{
+  "name": "@carlos/models",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "carlOS's models, one definition for the backend that keeps their rows (scriptc-compiled, so each schema is typed ModelSchema) and the page and apps that read them; each module also exports its row's shape.",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@lightstart/light": "link:../../../light/packages/light"
+  }
+}

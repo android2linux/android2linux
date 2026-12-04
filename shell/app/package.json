@@ -20,7 +20,8 @@
     "@lightstart/markdown": "link:../../../light/packages/markdown",
     "@lightstart/router": "link:../../../light/packages/router",
     "@lightstart/rpc": "link:../../../light/packages/rpc",
-    "@carlos/ui": "link:../../packages/carlos-ui"
+    "@carlos/ui": "link:../../packages/carlos-ui",
+    "@carlos/models": "link:../../packages/carlos-models"
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.157",

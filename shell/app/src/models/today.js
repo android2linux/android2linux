@@ -1,20 +1,8 @@
-import T from "@lightstart/light/types";
-import { defineModel } from "@lightstart/light/model";
-
-const today = defineModel("today", {
-  $store: "device",
-  kind: T.string({ required: true }),
-  item: T.string({ required: true }),
-  title: T.string({ defaultValue: "" }),
-  time: T.string({ defaultValue: null, nullable: true }),
-  done: T.boolean({ defaultValue: false }),
-  project: T.string({ defaultValue: null, nullable: true }),
-});
-
 /**
- * A row of Today as the backend orders it (a duty due today, or a task due today or overdue): read
- * only, its id `<kind>:<item>`.
- * @typedef {import("@lightstart/light/model").ModelRow<typeof today>} TodayRow
+ * @file The `today` model, defined once in `@carlos/models` (the backend keeps its rows).
  */
+import today from "@carlos/models/today.ts";
+
+/** @typedef {import("@carlos/models/today.ts").TodayRow} TodayRow */
 
 export default today;
