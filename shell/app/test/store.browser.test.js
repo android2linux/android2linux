@@ -52,7 +52,7 @@ describe("the Store on the demo backend", () => {
 
     const primary = await opened().find("carlos-store-app-page .store-btn.primary");
     primary.click();
-    await opened().find("carlos-store-install .store-sheet");
+    await opened().find("carlos-store-install carlos-sheet");
     const pin = /** @type {HTMLElement | null} */ ((await opened().find('carlos-store-install [data-option="start"]')).querySelector("[role=\"switch\"]"));
     assert.equal(pin?.getAttribute("aria-checked"), "true");
 

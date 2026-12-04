@@ -271,20 +271,15 @@ class PhotosApp extends View {
     if (sheet === null || photo === null) return nothing;
     if (sheet.kind === "info") {
       const camera = typeof photo.camera === "string" ? photo.camera : "";
-      return html`<div class="pv-grip"></div>
-        <div class="pv-sheet-title">${photo.name}</div>
-        <div class="pv-info">
+      return html`<div class="pv-info">
           ${this._infoRow("Taken", fullDate(photo.takenAt))}
           ${camera.length > 0 ? this._infoRow("Camera", camera) : nothing}
           ${this._infoRow("Size", sizeText(photo))}
           ${this._infoRow("File", megabytes(photo.bytes) + " MB")}
         </div>
-        <div class="pv-actions">${this._sheetButton("Done", false, () => photos.closeSheet())}</div>`;
+        <div slot="actions" class="pv-actions">${this._sheetButton("Done", false, () => photos.closeSheet())}</div>`;
     }
-    return html`<div class="pv-grip"></div>
-      <div class="pv-sheet-title">Delete this photo?</div>
-      <div class="pv-sheet-caption">It stays in Trash for 30 days, then goes for good.</div>
-      <div class="pv-actions">
+    return html`<div slot="actions" class="pv-actions">
         ${this._sheetButton("Cancel", false, () => photos.closeSheet())}
         ${this._sheetButton("Delete", true, () => void photos.deleteCurrent())}
       </div>`;
@@ -305,10 +300,12 @@ class PhotosApp extends View {
         <div class="pv-caption">${photo === null ? "" : photoCaption(photo)}</div>
       </div>` : nothing}
       ${open ? html`<carlos-command-bar variant="band" .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>` : nothing}
-      ${sheet === null ? nothing : html`<div class="pv-scrim" @click=${() => photos.closeSheet()}></div>
-        <div class="pv-sheet" @pointerdown=${(/** @type {Event} */ event) => event.stopPropagation()} @click=${(/** @type {Event} */ event) => event.stopPropagation()}>
-          ${this._renderSheet()}
-        </div>`}
+      ${sheet === null ? nothing : html`<carlos-sheet ?open=${true} ?grip=${true}
+        title=${sheet.kind === "info" ? (photo === null ? "" : photo.name) : "Delete this photo?"}
+        caption=${sheet.kind === "info" ? "" : "It stays in Trash for 30 days, then goes for good."}
+        @close=${() => photos.closeSheet()}>
+        ${this._renderSheet()}
+      </carlos-sheet>`}
     </div>`;
   }
 

@@ -137,41 +137,23 @@
   pointer-events: none;
 }
 
-:where(carlos-app-photos, carlos-app-photos *).pv-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas-backdrop);
+:where(carlos-app-photos) carlos-sheet {
+  --carlos-sheet-align: flex-end;
+  --carlos-sheet-width: 100%;
+  --carlos-sheet-max-width: 100%;
+  --carlos-sheet-margin: 0;
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-padding: 0 20px 20px;
+  --carlos-sheet-padding-compact: 0 20px var(--layout-navbar-clear);
+  --carlos-sheet-grip-display: block;
+  --carlos-sheet-grip-margin: 10px auto 14px;
+  --carlos-sheet-title-color: #fff;
 }
-:where(carlos-app-photos, carlos-app-photos *).pv-scrim[hidden],
-:where(carlos-app-photos, carlos-app-photos *).pv-sheet[hidden] {
-  display: none;
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0 20px 20px;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).pv-sheet {
-  padding-bottom: var(--layout-navbar-clear);
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-grip {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  background: var(--text-muted);
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-sheet-title {
-  font: var(--font-title);
+:where(carlos-app-photos) carlos-sheet [part~=carlos-sheet-title] {
   overflow-wrap: anywhere;
 }
-:where(carlos-app-photos, carlos-app-photos *).pv-sheet-caption {
+:where(carlos-app-photos) carlos-sheet [part~=carlos-sheet-caption] {
   margin: 8px 0 22px;
-  color: var(--text-secondary);
-  font: var(--font-caption);
 }
 :where(carlos-app-photos, carlos-app-photos *).pv-info {
   display: flex;

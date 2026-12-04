@@ -528,41 +528,27 @@ carlos-store-tile .store-tile {
 }
 
 /* The install sheet: the tile it will get, the switches, then Install. */
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
+:where(carlos-store-addsite, carlos-store-install) carlos-sheet {
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-padding: 24px;
+  --carlos-sheet-max-width: calc(100% - 48px);
+  --carlos-sheet-max-height: calc(100% - 64px);
+  --carlos-sheet-max-width-compact: 100%;
+  --carlos-sheet-max-height-compact: 100%;
+  --carlos-sheet-margin-compact: 0;
+  --carlos-sheet-padding-compact: 0 20px calc(var(--layout-navbar-clear) + 8px);
+  --carlos-sheet-grip-margin: 10px auto 14px;
 }
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas-backdrop);
+:root:not([data-size="compact"]) :where(carlos-store-addsite, carlos-store-install) .store-sheet-actions {
+  justify-content: flex-end;
+  margin-top: 18px;
 }
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  max-height: 100%;
-  padding: 0 20px calc(var(--layout-navbar-clear) + 8px);
-  overflow-y: auto;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
+:root:not([data-size="compact"]) :where(carlos-store-addsite, carlos-store-install) .store-sheet-actions .store-btn {
+  flex: none;
+  height: 34px;
 }
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-grip {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  background: var(--text-muted);
-}
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-title {
-  font: var(--font-title);
-}
-:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-caption {
+:where(carlos-store-addsite, carlos-store-install) carlos-sheet [part~=carlos-sheet-caption] {
   margin: 6px 0 14px;
-  color: var(--text-secondary);
-  font: var(--font-caption);
 }
 :where(carlos-store-install, carlos-store-install *).store-sheet-tile {
   display: grid;
@@ -791,32 +777,10 @@ carlos-store-app-page {
   max-width: 640px;
   margin-bottom: 14px;
 }
-:root:not([data-size="compact"]) .store-sheet {
-  top: 50%;
-  right: auto;
-  bottom: auto;
-  left: 50%;
-  width: 520px;
-  max-width: calc(100% - 48px);
-  max-height: calc(100% - 64px);
-  padding: 24px;
-  transform: translate(-50%, -50%);
-}
-:root:not([data-size="compact"]) .store-grip {
-  display: none;
-}
 :root:not([data-size="compact"]) .store-sheet-tile {
   grid-template-columns: repeat(2, 92px);
   grid-auto-rows: 92px;
   margin-bottom: 8px;
-}
-:root:not([data-size="compact"]) .store-sheet-actions {
-  justify-content: flex-end;
-  margin-top: 18px;
-}
-:root:not([data-size="compact"]) .store-sheet-actions .store-btn {
-  flex: none;
-  height: 34px;
 }
 
 :where(carlos-search, carlos-search *, carlos-windows, carlos-windows *).search-cell .app-icon .store-glyph-img {
