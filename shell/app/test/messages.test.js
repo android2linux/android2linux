@@ -45,7 +45,7 @@ test("the search looks at the name, the number and the last line", () => {
 });
 
 test("an avatar colour is one of the palette's tokens", () => {
-  assert.match(avatarColour("Ana"), /^var\(--[a-z]+\)$/);
+  assert.match(avatarColour("Ana"), /^var\(--color-[a-z]+\)$/);
 });
 
 test("a time that is not a date is left empty", () => {
