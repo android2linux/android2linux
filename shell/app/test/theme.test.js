@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LAYOUTS, TILES, layoutOf, partOf } from "../src/lib/layouts.js";
-import { appColorIn, contrast, derive, distance, lookMessageOf, markOn, packageThemeOf, themeOf, themeVars } from "../src/lib/theme.js";
+import { generateThemeVariables } from "@lightstart/light/theme/tokens";
+import { appColorIn, contrast, derive, distance, lightThemeOf, lookMessageOf, markOn, packageThemeOf, themeOf } from "../src/lib/theme.js";
 import { DEFAULT_THEME, THEMES } from "../src/lib/themes.js";
 
 describe("the themes", () => {
@@ -39,11 +40,13 @@ describe("the themes", () => {
     assert.equal(themeOf("cobalt", { ground: "f4f4f4", ink: "111111" }).scheme, "light");
   });
 
-  it("become the page's custom properties, roles and app palette", () => {
-    const vars = themeVars(THEMES.palette);
-    assert.equal(vars["--ground"], "#0abfbc");
-    assert.equal(vars["--on-accent"], THEMES.palette.roles.onAccent);
-    assert.equal(vars["--cobalt"], "#0abfbc", "Palette recolours the tiles");
+  it("become a Light theme, its roles and app palette under Light's names", () => {
+    const vars = generateThemeVariables(lightThemeOf(THEMES.palette));
+    assert.equal(vars["--canvas-background"], "#0abfbc");
+    assert.equal(vars["--color-on-primary"], THEMES.palette.roles.onAccent);
+    assert.equal(vars["--color-cobalt"], "#0abfbc", "Palette recolours the tiles");
+    assert.equal(vars["--color-app-browser"], "#0abfbc", "an app's tile follows its palette colour");
+    assert.equal(vars["--text-color"], THEMES.palette.roles.text);
   });
 
   it("give a lock screen or a home its few colours, the app palette and the lock's typeface", () => {
@@ -62,7 +65,7 @@ describe("the contrast rule for marks", () => {
     assert.equal(markOn("#f0a30a", THEMES.cobalt.roles.ground), "square", "Files stands clear");
     assert.equal(markOn("#d80073", THEMES.cobalt.roles.ground), "square", "Music's magenta is as dark as cobalt but its hue stands clear");
     assert.equal(markOn("#0b0e14", THEMES.night.roles.ground), "ink", "Terminal on Night");
-    assert.equal(markOn("var(--teal)", THEMES.cobalt.roles.ground), "square", "a colour it cannot read keeps its square");
+    assert.equal(markOn("var(--color-teal)", THEMES.cobalt.roles.ground), "square", "a colour it cannot read keeps its square");
   });
 
   it("measures how far apart colours look, hue included", () => {

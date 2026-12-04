@@ -1,7 +1,7 @@
 /**
  * @file Dark glass's tiles as windows onto one picture, kept in place by the page itself: it measures
- * each pictured tile and places the background at the same spot on screen through the `--wp-size`
- * and `--wp-pos` properties themes.css reads. The arithmetic is in lib/backdrop.js. Start and the
+ * each pictured tile and places the background at the same spot on screen through the `--carlos-wp-size`
+ * and `--carlos-wp-pos` properties themes.css reads. The arithmetic is in lib/backdrop.js. Start and the
  * lock screen call `attachBackdrop(this)` when they connect: it follows the appearance's tile style
  * and background and the screen's size.
  */
@@ -65,8 +65,8 @@ export const watchBackdrop = (root, source) => {
     if (!painted) return;
     for (const node of root.querySelectorAll(PICTURED)) {
       const style = /** @type {HTMLElement} */ (node).style;
-      style.removeProperty("--wp-size");
-      style.removeProperty("--wp-pos");
+      style.removeProperty("--carlos-wp-size");
+      style.removeProperty("--carlos-wp-pos");
     }
     painted = false;
   };
@@ -90,8 +90,8 @@ export const watchBackdrop = (root, source) => {
     for (const node of nodes) {
       const rect = node.getBoundingClientRect();
       const placement = backdropPlacement(natural.width, natural.height, view.width, view.height, rect.left / view.zoom, rect.top / view.zoom);
-      node.style.setProperty("--wp-size", placement.size);
-      node.style.setProperty("--wp-pos", placement.position);
+      node.style.setProperty("--carlos-wp-size", placement.size);
+      node.style.setProperty("--carlos-wp-pos", placement.position);
     }
     painted = true;
   }

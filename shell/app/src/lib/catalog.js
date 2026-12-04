@@ -7,12 +7,12 @@
 
 /** Each app's colour, from the design system's tokens. */
 export const TILES = Object.freeze({
-  cobalt: "var(--app-browser)",
-  files: "var(--app-files)",
-  steel: "var(--app-settings)",
-  crimson: "var(--app-calendar)",
-  night: "var(--night)",
-  teal: "var(--teal)",
+  cobalt: "var(--color-app-browser)",
+  files: "var(--color-app-files)",
+  steel: "var(--color-app-settings)",
+  crimson: "var(--color-app-calendar)",
+  night: "var(--color-night)",
+  teal: "var(--color-teal)",
   terminal: "#0b0e14",
 });
 

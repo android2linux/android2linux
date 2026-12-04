@@ -10,11 +10,11 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--status);
+  top: var(--carlos-status);
   bottom: 0;
   z-index: 44;
   overflow-y: auto;
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 [data-size="compact"] body.switching #windows {
   z-index: 45;
@@ -22,7 +22,7 @@
 [data-size="compact"] body.switching .fwin.switcher-shown {
   display: grid !important;
   visibility: visible !important;
-  box-shadow: var(--shadow3);
+  box-shadow: var(--shadow-3);
   will-change: transform;
 }
 [data-size="compact"] body.switching .fwin.switcher-shown .win-content {
@@ -32,7 +32,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--status);
+  top: var(--carlos-status);
   bottom: 0;
   z-index: 45;
   overflow: hidden;
@@ -51,7 +51,7 @@
   gap: 8px;
   height: 40px;
   padding-left: 2px;
-  font: var(--type-label);
+  font: var(--font-label);
 }
 .switcher-hits .switcher-card-head .app-icon {
   flex: none;
@@ -64,7 +64,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text);
+  color: var(--text-color);
 }
 .switcher-hits .switcher-card-close {
   display: grid;
@@ -74,13 +74,13 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text2);
+  color: var(--text-secondary);
   font-size: 20px;
 }
 [data-size="compact"] #switcher .switcher-empty {
   margin: 0;
   padding-top: 24px;
-  color: var(--text2);
-  font: var(--type-body);
+  color: var(--text-secondary);
+  font: var(--font-body);
   text-align: center;
 }

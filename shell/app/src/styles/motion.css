@@ -19,28 +19,28 @@
    Items drawn while the class is on cascade too, so a list redrawn as its data arrives still does. */
 .cascading [data-cascade] > * {
   animation: cascade-in var(--motion-enter) var(--motion-ease) backwards;
-  animation-delay: calc(var(--cascade-delay, 0ms) + 7 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 7 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(1) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 0 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 0 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(2) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 1 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 1 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(3) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 2 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 2 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(4) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 3 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 3 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(5) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 4 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 4 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(6) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 5 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 5 * var(--motion-stagger));
 }
 .cascading [data-cascade] > :nth-child(7) {
-  animation-delay: calc(var(--cascade-delay, 0ms) + 6 * var(--motion-stagger));
+  animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 6 * var(--motion-stagger));
 }
 @keyframes cascade-in {
   from {

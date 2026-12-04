@@ -120,7 +120,7 @@ class OnboardingView extends View {
     const picture = onboarding.picture.value;
     const url = picture !== null ? picture : appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value));
     const name = onboarding.name.value.trim().length > 0 ? onboarding.name.value.trim() : "You";
-    return html`<div class="onboarding-person" style=${"--person-picture:url(\"" + url + "\")"}>
+    return html`<div class="onboarding-person" style=${"--carlos-person-picture:url(\"" + url + "\")"}>
       <span class="onboarding-person-greet">Good afternoon</span>
       <span class="onboarding-person-name">${name}</span>
       <span class="onboarding-person-day">${this._day}</span>

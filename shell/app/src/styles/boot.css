@@ -7,8 +7,8 @@
   z-index: 2147483000;
   display: grid;
   place-items: center;
-  background: var(--boot-ground, #2457c5);
-  color: var(--boot-ink, #f3ead8);
+  background: var(--carlos-boot-ground, #2457c5);
+  color: var(--carlos-boot-ink, #f3ead8);
   opacity: 1;
   pointer-events: none;
 }

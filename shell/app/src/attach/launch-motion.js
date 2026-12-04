@@ -27,7 +27,7 @@ const colourOf = (element) => {
     const colour = getComputedStyle(node).backgroundColor;
     if (colour && colour !== "transparent" && colour !== "rgba(0, 0, 0, 0)") return colour;
   }
-  return "var(--surface)";
+  return "var(--color-surface)";
 };
 
 /**

@@ -310,7 +310,7 @@ class TasksApp extends View {
           const project = task.project !== null ? tasks.projectById(task.project) : null;
           return html`
             <button type="button" class="tasks-planrow" aria-label=${task.title} @click=${() => void tasks.planTask(task.id)}>
-              <span class="tasks-dot" style=${"background:" + (project === null ? "var(--text3)" : project.color)}></span>
+              <span class="tasks-dot" style=${"background:" + (project === null ? "var(--text-muted)" : project.color)}></span>
               <div class="tasks-grow">
                 <div class="tasks-body-title">${task.title}</div>
                 <div class="tasks-caption">${project === null ? "Inbox" : project.name}</div>

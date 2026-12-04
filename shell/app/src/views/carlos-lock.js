@@ -282,11 +282,11 @@ class LockView extends View {
     if (!lock.locked.value) return nothing;
     const look = lockLook.look.value;
     const theme = systemLook.packageTheme.value;
-    this.style.setProperty("--lock-ground", theme.ground);
-    this.style.setProperty("--lock-ink", theme.ink);
-    this.style.setProperty("--lock-ink-dim", theme.inkDim);
-    this.style.setProperty("--lock-accent", theme.accent);
-    this.style.setProperty("--lock-font", theme.font);
+    this.style.setProperty("--carlos-lock-ground", theme.ground);
+    this.style.setProperty("--carlos-lock-ink", theme.ink);
+    this.style.setProperty("--carlos-lock-ink-dim", theme.inkDim);
+    this.style.setProperty("--carlos-lock-accent", theme.accent);
+    this.style.setProperty("--carlos-lock-font", theme.font);
     return html`
       ${this._content(look)}
       ${lock.pinShown.value ? html`<carlos-lock-pin mark=${this._markOf(look)}></carlos-lock-pin>` : nothing}

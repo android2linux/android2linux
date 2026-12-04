@@ -8,7 +8,7 @@ describe("bars", () => {
     assert.equal(luminance("#ffffff"), luminance("rgb(255, 255, 255)"));
     assert.equal(luminance("#fff"), luminance("#ffffff"));
     assert.equal(luminance("#000000"), 0);
-    assert.equal(luminance("var(--ground)"), 0);
+    assert.equal(luminance("var(--canvas-background)"), 0);
   });
 
   it("writes dark text on a light colour and white on a dark one", () => {

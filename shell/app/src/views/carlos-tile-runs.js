@@ -22,9 +22,9 @@ class RunsTile extends View.props({
     const door = runs === null;
     this.dataset.role = door ? "door" : "live";
     this.classList.toggle("has-glyph", door);
-    this.style.setProperty("--tile", door ? "var(--app-tasks)" : "var(--cyan)");
-    if (door) this.style.setProperty("--mark", "#ff6b81");
-    else this.style.removeProperty("--mark");
+    this.style.setProperty("--carlos-tile", door ? "var(--color-app-tasks)" : "var(--color-cyan)");
+    if (door) this.style.setProperty("--carlos-mark", "#ff6b81");
+    else this.style.removeProperty("--carlos-mark");
     this.setAttribute("aria-label", door ? "Tasks" : "Runs");
     if (door) return html`<span class="glyph"><lc-icon name="os-app-tasks"></lc-icon></span><span class="name">Tasks</span>`;
     return html`

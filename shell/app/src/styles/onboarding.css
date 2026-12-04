@@ -7,7 +7,7 @@
   z-index: 100;
   display: flex;
   color: #fff;
-  background: #0c0e15 var(--wallpaper, none) center / cover no-repeat;
+  background: #0c0e15 var(--carlos-wallpaper, none) center / cover no-repeat;
   touch-action: none;
 }
 #onboarding::before {
@@ -24,7 +24,7 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--margin) calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--layout-margin) calc(env(safe-area-inset-bottom, 0px) + 16px);
   box-sizing: border-box;
 }
 .onboarding-dots {
@@ -42,7 +42,7 @@
   transition: background var(--motion-state) var(--motion-ease);
 }
 .onboarding-dot.on {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 .onboarding-body {
   flex: 1;
@@ -64,17 +64,17 @@
 }
 .onboarding-title {
   margin: 0;
-  font: 300 56px/1 var(--font);
+  font: 300 56px/1 var(--font-family-base);
   letter-spacing: -0.02em;
 }
 .onboarding-heading {
   margin: 0;
-  font: 300 34px/1.1 var(--font);
+  font: 300 34px/1.1 var(--font-family-base);
   letter-spacing: -0.01em;
 }
 .onboarding-lead {
   margin: 0;
-  font: 400 17px/1.45 var(--font);
+  font: 400 17px/1.45 var(--font-family-base);
   color: rgba(255, 255, 255, 0.8);
 }
 .onboarding-line {
@@ -87,12 +87,12 @@
   border: 0;
   background: none;
   color: rgba(255, 255, 255, 0.68);
-  font: 400 14px/1.3 var(--font);
+  font: 400 14px/1.3 var(--font-family-base);
   text-align: left;
 }
 .onboarding-note {
   margin: 0;
-  font: 400 13px/1.4 var(--font);
+  font: 400 13px/1.4 var(--font-family-base);
   color: rgba(255, 255, 255, 0.64);
 }
 .onboarding-foot {
@@ -107,12 +107,12 @@
   padding: 0 20px;
   border: 0;
   border-radius: 4px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 600 15px/1 var(--font);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: 600 15px/1 var(--font-family-base);
 }
 .onboarding-primary:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 
 /* The name field. */
@@ -124,14 +124,14 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.11);
   color: #fff;
-  font: 400 20px/1.2 var(--font);
+  font: 400 20px/1.2 var(--font-family-base);
   box-sizing: border-box;
 }
 .onboarding-field::placeholder {
   color: rgba(255, 255, 255, 0.5);
 }
 .onboarding-field:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -150,19 +150,19 @@
   color: #fff;
   background:
     linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8)),
-    var(--person-picture, #243553) center / cover no-repeat;
+    var(--carlos-person-picture, #243553) center / cover no-repeat;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
 }
-.onboarding-person-greet { font: 400 14px/1.2 var(--font); opacity: 0.92; }
+.onboarding-person-greet { font: 400 14px/1.2 var(--font-family-base); opacity: 0.92; }
 .onboarding-person-name {
   margin: 2px 0 6px -2px;
-  font: 300 60px/0.95 var(--font);
+  font: 300 60px/0.95 var(--font-family-base);
   letter-spacing: -0.035em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.onboarding-person-day { font: 400 13px/1.2 var(--font); opacity: 0.9; }
+.onboarding-person-day { font: 400 13px/1.2 var(--font-family-base); opacity: 0.9; }
 /* Two plain choices under the tile: the background, or a photo from Photos. */
 .onboarding-pictures {
   display: flex;
@@ -176,10 +176,10 @@
   border: 0;
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
-  font: 400 15px/1.2 var(--font);
+  font: 400 15px/1.2 var(--font-family-base);
 }
 .onboarding-picture.on {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 /* The Ready step shows the phone that was made, larger. */
 .onboarding-ready-preview { margin-top: 28px; }
@@ -195,7 +195,7 @@
   gap: 8px;
 }
 .onboarding-eyebrow {
-  font: 600 11px/1.3 var(--font);
+  font: 600 11px/1.3 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.66);
@@ -227,7 +227,7 @@
   object-fit: cover;
 }
 .onboarding-background.on {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 .onboarding-themes {
@@ -242,11 +242,11 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.11);
   color: #fff;
-  font: 400 14px/1 var(--font);
+  font: 400 14px/1 var(--font-family-base);
 }
 .onboarding-theme.on,
 .onboarding-font.on {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 .onboarding-fonts {
   display: flex;
@@ -263,7 +263,7 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.11);
   color: #fff;
-  font: 400 13px/1 var(--font);
+  font: 400 13px/1 var(--font-family-base);
 }
 .onboarding-font-aa {
   font-size: 20px;
@@ -285,13 +285,13 @@
   border: 0;
   background: none;
   color: #fff;
-  font: 400 13px/1.3 var(--font);
+  font: 400 13px/1.3 var(--font-family-base);
 }
 .onboarding-home .preview {
   margin: 0;
 }
 .onboarding-home.on .preview {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -312,8 +312,8 @@
   max-height: 72%;
   padding: 16px;
   border-radius: 12px 12px 0 0;
-  background: var(--surface);
-  color: var(--text);
+  background: var(--color-surface);
+  color: var(--text-color);
 }
 .onboarding-sheet-head {
   display: flex;
@@ -323,15 +323,15 @@
 }
 .onboarding-sheet-title {
   margin: 0;
-  font: var(--type-title);
+  font: var(--font-title);
 }
 .onboarding-sheet-cancel {
   min-height: 44px;
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--accent-text);
-  font: 400 14px/1 var(--font);
+  color: var(--text-accent);
+  font: 400 14px/1 var(--font-family-base);
 }
 .onboarding-sheet-grid {
   display: grid;
@@ -341,7 +341,7 @@
 }
 .onboarding-sheet-grid .onboarding-note {
   grid-column: 1 / -1;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .onboarding-sheet-photo {
   aspect-ratio: 1;

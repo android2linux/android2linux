@@ -2,7 +2,8 @@
  * @file carlos-os/css-scoped-by-tag: every top-level rule of the shell's stylesheets is scoped
  * through a view's tag, as Light's components scope theirs (`:where(tag) …`). The document's own
  * elements (`:root`, `html`, `body`) and `@font-face`/`@keyframes` blocks are allowed; rules inside
- * `@media`, `@supports`, `@layer` and `@container` are checked as top-level ones.
+ * `@media`, `@supports`, `@layer` and `@container` are checked as top-level ones. A vendored
+ * stylesheet (one whose header carries an `@license`) is left alone.
  */
 import { defineRule } from "@lightstart/light/check";
 import { stripCssComments } from "@lightstart/light/check/strip-comments.js";
@@ -76,7 +77,9 @@ export default defineRule({
   check(ctx) {
     for (const file of ctx.files()) {
       if (!file.startsWith("src/") || !file.endsWith(".css")) continue;
-      const css = stripCssComments(ctx.read(file) || "");
+      const raw = ctx.read(file) || "";
+      if (/^\s*\/\*[\s\S]*?@license[\s\S]*?\*\//.test(raw)) continue;
+      const css = stripCssComments(raw);
       for (const { offset, prelude } of topLevelRules(css))
         for (const selector of selectorsOf(prelude)) {
           if (SCOPED.test(selector)) continue;

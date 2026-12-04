@@ -14,6 +14,8 @@
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
+import { applyTheme } from "@lightstart/light/theme";
+import { applyScheme } from "@lightstart/light/theme/color-scheme.js";
 import appearance from "../controllers/appearance.js";
 import browser from "../controllers/browser.js";
 import call from "../controllers/call.js";
@@ -57,17 +59,18 @@ class Root extends View {
           const value = parseFloat(style.getPropertyValue(name));
           return Number.isFinite(value) && value > 0 ? value : fallback;
         };
-        hostApi.insets.value = { top: read("--status", 44), bottom: read("--navbar-clear", 62) };
+        hostApi.insets.value = { top: read("--carlos-status", 44), bottom: read("--layout-navbar-clear", 62) };
       }),
       effect(() => {
-        for (const [name, value] of Object.entries(look.vars.value)) page.style.setProperty(name, value);
+        applyTheme(look.lightTheme.value);
+        applyScheme(look.theme.value.scheme);
         page.dataset.scheme = look.theme.value.scheme;
         page.dataset.colors = look.theme.value.id;
       }),
       effect(() => {
         page.dataset.tiles = appearance.tiles.value;
-        page.style.setProperty("--wallpaper", 'url("' + appearance.wallpaperUrl.value + '")');
-        page.style.setProperty("--font", appearance.fontFamily.value);
+        page.style.setProperty("--carlos-wallpaper", 'url("' + appearance.wallpaperUrl.value + '")');
+        page.style.setProperty("--font-family-base", appearance.fontFamily.value);
         page.dataset.navbuttons = appearance.navButtons.value;
         if (appearance.devMenu.value) page.dataset.devmenu = "on";
         else delete page.dataset.devmenu;

@@ -4,7 +4,7 @@
   display: none;
 }
 :root[data-size="compact"] {
-  --keyboard: 262px;
+  --carlos-keyboard: 262px;
 }
 [data-size="compact"] .keyboard {
   position: absolute;
@@ -16,15 +16,15 @@
   flex-direction: column;
   gap: 6px;
   /* It reaches the bottom edge, so the transparent navigation bar sits on the keyboard's colour. */
-  height: calc(var(--keyboard) + var(--navbar-clear));
-  padding: 8px 3px calc(6px + var(--navbar-clear));
-  background: var(--bar);
+  height: calc(var(--carlos-keyboard) + var(--layout-navbar-clear));
+  padding: 8px 3px calc(6px + var(--layout-navbar-clear));
+  background: var(--color-bar);
   touch-action: none;
 }
 /* With the keyboard up, the app and home end above it (the bar stays under the keyboard). */
 [data-size="compact"] body.keyboard-open #windows,
 [data-size="compact"] body.keyboard-open .menu {
-  bottom: calc(var(--navbar-clear) + var(--keyboard));
+  bottom: calc(var(--layout-navbar-clear) + var(--carlos-keyboard));
 }
 [data-size="compact"] body.keyboard-open .fwin .win-content {
   padding-bottom: 0;
@@ -44,24 +44,24 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  background: var(--raised);
-  color: var(--text);
-  font: 400 20px/1 var(--font);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: 400 20px/1 var(--font-family-base);
   text-align: center;
 }
 [data-size="compact"] .keyboard .key.mod {
   flex-grow: 1.5;
-  background: var(--surface);
-  font: var(--type-label);
+  background: var(--color-surface);
+  font: var(--font-label);
 }
 [data-size="compact"] .keyboard .key.space {
   flex-grow: 5;
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
 }
 [data-size="compact"] .keyboard .key.enter {
   flex-grow: 1.5;
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
 }
 [data-size="compact"] .keyboard .key svg {
@@ -69,14 +69,14 @@
   height: 20px;
 }
 [data-size="compact"] .keyboard .key.shift.on {
-  color: var(--accent);
+  color: var(--color-primary);
 }
 [data-size="compact"] .keyboard .key.shift.lock {
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
 }
 [data-size="compact"] .keyboard .key.down {
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
 }
 /* The variants of a letter held down: a row above the key, on the raised surface with the level 3
@@ -87,8 +87,8 @@
   display: flex;
   gap: 4px;
   padding: 4px;
-  background: var(--raised);
-  box-shadow: var(--shadow3);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-3);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -98,14 +98,14 @@
   min-width: 40px;
   height: 44px;
   padding: 0 6px;
-  background: var(--chrome);
-  color: var(--text);
-  font: 400 20px/1 var(--font);
+  background: var(--color-chrome);
+  color: var(--text-color);
+  font: 400 20px/1 var(--font-family-base);
   text-align: center;
   touch-action: none;
 }
 [data-size="compact"] .keyboard .variants .variant.over {
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
 }
 /* The key under a finger, shown above it (the thumb hides the key itself): a tile a little wider
@@ -116,10 +116,10 @@
   height: 58px;
   display: grid;
   place-items: center;
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
-  font: 300 32px/1 var(--font);
-  box-shadow: var(--shadow3);
+  font: 300 32px/1 var(--font-family-base);
+  box-shadow: var(--shadow-3);
   pointer-events: none;
 }
 /* Suggestions above the keys: three words, the likeliest in the middle and a step brighter; a tap
@@ -129,7 +129,7 @@
   display: flex;
   height: 38px;
   margin: -4px -3px 0;
-  border-bottom: 1px solid var(--surface);
+  border-bottom: 1px solid var(--color-surface);
 }
 [data-size="compact"] .keyboard .sugg button {
   flex: 1 1 0;
@@ -137,16 +137,16 @@
   padding: 0 4px;
   border: 0;
   background: transparent;
-  color: var(--text2);
-  font: 400 16px/1 var(--font);
+  color: var(--text-secondary);
+  font: 400 16px/1 var(--font-family-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 [data-size="compact"] .keyboard .sugg button + button {
-  border-left: 1px solid var(--surface);
+  border-left: 1px solid var(--color-surface);
 }
 [data-size="compact"] .keyboard .sugg button.best {
-  color: var(--text);
+  color: var(--text-color);
   font-weight: 600;
 }

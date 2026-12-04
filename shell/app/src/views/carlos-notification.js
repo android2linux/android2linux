@@ -37,7 +37,7 @@ class NotificationBanner extends View {
         }}
         @pointercancel=${() => { this._startY = null; }}
         @click=${() => { if (this._swiped) { this._swiped = false; return; } notifications.open(notice); }}>
-        <span class=${"app-icon" + (known ? " " + notice.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text3)"}>
+        <span class=${"app-icon" + (known ? " " + notice.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text-muted)"}>
           ${record !== null ? html`<carlos-app-mark .app=${record}></carlos-app-mark>` : html`<lc-icon name=${"os-" + (known ? "app-" + notice.app : notice.app)}></lc-icon>`}
         </span>
         <div class="notification-body">

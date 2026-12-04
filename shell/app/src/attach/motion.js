@@ -211,7 +211,7 @@ const cascades = new WeakMap();
  */
 export const cascadeIn = (root, { delay = 60 } = {}) => {
   if (!(root instanceof HTMLElement)) return;
-  root.style.setProperty("--cascade-delay", delay * scale + "ms");
+  root.style.setProperty("--carlos-cascade-delay", delay * scale + "ms");
   root.classList.add("cascading");
   const step = durationOf("stagger");
   const most = Number(readToken("stagger-max")) || 8;

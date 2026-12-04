@@ -388,6 +388,9 @@ export const themesModule = () => {
     "",
     `export const MARK_DISTANCE = ${MARK_DISTANCE};`,
     "",
+    "/** Each of the shell's apps' tile colour: a palette colour's name (the theme's own) or a colour. @type {Readonly<Record<string, string>>} */",
+    `export const APP_TILES = Object.freeze(${JSON.stringify(Object.fromEntries(Object.entries(apps).map(([id, entry]) => [id, entry.color])), null, 2).replace(/([^{[,\n])(?=\n\s*[}\]])/g, "$1,")});`,
+    "",
   ].join("\n");
 };
 
@@ -400,3 +403,42 @@ export const themeClasses = () => Object.entries(seeds).map(([id, seed]) => [
   "  color: var(--text);",
   "}",
 ].join("\n")).join("\n");
+
+/**
+ * What a theme does not change, as the shell's static custom properties: the type roles
+ * (`--font-<role>`, `--font-<role>-tracking`) and the layout (`--layout-*`) by size class, the
+ * spacing (`--spacing-<n>`), the motion (`--motion-*`, Light's group, with `--motion-press-scale`
+ * where Light's `--motion-press` is a button's translate) and the springs. The colours are the
+ * theme's: shell/app/src/lib/theme.js makes a Light theme object of each, which the page applies.
+ */
+export const shellCss = () => {
+  const typeRoles = (size) => Object.entries(type).map(([role, sizes]) => {
+    const [px, weight, line, track] = sizes[size];
+    return `  --font-${role}: ${weight} ${px}px/${line} var(--font-family-base);\n  --font-${role}-tracking: ${track};`;
+  }).join("\n");
+  const motionName = (k) => (k === "press" ? "press-scale" : kebab(k));
+  const lines = [
+    "/* Generated from design/system/tokens.mjs; do not edit. The colours come from the theme (lib/theme.js lightThemeOf). */",
+    ":root {",
+    `  --font-family-base: ${font.family};`,
+    `  --font-mono: ${font.mono};`,
+    ...space.slice(1).map((v, i) => `  --spacing-${i + 1}: ${v}px;`),
+    ...Object.entries(layout).map(([k, v]) => `  --layout-${kebab(k)}: ${v};`),
+    ...Object.entries(motion).map(([k, v]) => `  --motion-${motionName(k)}: ${v};`),
+    ...Object.entries(springs).flatMap(([k, spring]) => {
+      const { easing, ms } = springCurve(spring);
+      return [`  --motion-spring-${k}: ${easing};`, `  --motion-spring-${k}-duration: ${ms}ms;`];
+    }),
+    `  --layout-margin: ${sizeClasses.expanded.margin}px;`,
+    `  --layout-tile-unit: ${sizeClasses.expanded.tileUnit};`,
+    typeRoles("expanded"),
+    "}",
+    "",
+    `@media (max-width: ${sizeClasses.compact.max}px) {`, "  :root {", `    --layout-margin: ${sizeClasses.compact.margin}px;`,
+    typeRoles("compact").replace(/^/gm, "  "), "  }", "}", "",
+    `@media (min-width: ${sizeClasses.medium.min}px) and (max-width: ${sizeClasses.medium.max}px) {`, "  :root {",
+    `    --layout-margin: ${sizeClasses.medium.margin}px;`, `    --layout-tile-unit: ${sizeClasses.medium.tileUnit};`, "  }", "}", "",
+  ];
+  return lines.join("\n");
+};
+

@@ -7,9 +7,9 @@
   display: flex;
   flex-direction: column;
   padding: 12px 26px 40px;
-  background: var(--lock-ground);
-  color: var(--lock-ink);
-  font-family: var(--lock-font);
+  background: var(--carlos-lock-ground);
+  color: var(--carlos-lock-ink);
+  font-family: var(--carlos-lock-font);
   touch-action: none;
 }
 .lock-pin-mark {
@@ -22,7 +22,7 @@
 .lock-pin-time {
   margin-top: 52px;
   text-align: center;
-  font: 300 34px/1 var(--lock-font);
+  font: 300 34px/1 var(--carlos-lock-font);
   letter-spacing: -0.02em;
 }
 .lock-pin-mark + .lock-pin-time {
@@ -31,10 +31,10 @@
 .lock-pin-eyebrow {
   margin-top: 16px;
   text-align: center;
-  font: 600 11px/1 var(--lock-font);
+  font: 600 11px/1 var(--carlos-lock-font);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lock-ink-dim);
+  color: var(--carlos-lock-ink-dim);
 }
 .lock-pin-dots {
   display: flex;
@@ -46,7 +46,7 @@
 .lock-pin-dot {
   width: 12px;
   height: 12px;
-  background: var(--lock-ink);
+  background: var(--carlos-lock-ink);
 }
 .lock-pin-pad {
   display: grid;
@@ -60,8 +60,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--lock-ink);
-  font: 300 36px/1 var(--lock-font);
+  color: var(--carlos-lock-ink);
+  font: 300 36px/1 var(--carlos-lock-font);
   cursor: pointer;
   touch-action: none;
 }
@@ -73,7 +73,7 @@
   height: 28px;
 }
 .lock-pin-key:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 .lock-pin-key:disabled {
   cursor: default;
@@ -86,8 +86,8 @@
   min-height: 18px;
   margin-top: 14px;
   text-align: center;
-  font: 400 12px/1.35 var(--lock-font);
-  color: var(--lock-accent);
+  font: 400 12px/1.35 var(--carlos-lock-font);
+  color: var(--carlos-lock-accent);
 }
 .lock-pin-cancel {
   align-self: center;
@@ -96,8 +96,8 @@
   padding: 12px 20px;
   border: 0;
   background: transparent;
-  color: var(--lock-ink);
-  font: 400 15px/1 var(--lock-font);
+  color: var(--carlos-lock-ink);
+  font: 400 15px/1 var(--carlos-lock-font);
   cursor: pointer;
 }
 .lock-pin-dots.wrong,

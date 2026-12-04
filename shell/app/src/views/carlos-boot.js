@@ -22,8 +22,8 @@ class BootView extends View {
       this.hidden = boot.done.value;
       this.style.display = boot.done.value ? "none" : "";
       const theme = look.packageTheme.value;
-      this.style.setProperty("--boot-ground", theme.ground);
-      this.style.setProperty("--boot-ink", theme.ink);
+      this.style.setProperty("--carlos-boot-ground", theme.ground);
+      this.style.setProperty("--carlos-boot-ink", theme.ink);
     });
     this.$own(() => applied.dispose());
   }

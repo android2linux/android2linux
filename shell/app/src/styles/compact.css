@@ -20,10 +20,10 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 
 /* The floating bar's height, inset and the room an app keeps clear under it come from the design's
-   tokens (--navbar, --navbar-inset, --navbar-width, --navbar-clear). */
+   tokens (--layout-navbar, --layout-navbar-inset, --layout-navbar-width, --layout-navbar-clear). */
 :root[data-size="compact"] {
   /* The status bar's height is the design's (44 px): room at the top for the camera and the edge. */
-  --status: var(--statusbar);
+  --carlos-status: var(--layout-statusbar);
 }
 
 /* The system bar. */
@@ -40,12 +40,12 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--status);
-  padding: 0 var(--margin);
+  height: var(--carlos-status);
+  padding: 0 var(--layout-margin);
   /* The app in front's top colour and a text colour that reads on it (shell/blend.js). */
-  background: var(--status-bg, var(--bar));
-  color: var(--status-fg, var(--text));
-  font: 600 14px/1 var(--font);
+  background: var(--carlos-status-bg, var(--color-bar));
+  color: var(--carlos-status-fg, var(--text-color));
+  font: 600 14px/1 var(--font-family-base);
   /* A drag down here opens quick settings; without this Chromium takes it as a scroll. */
   touch-action: none;
 }
@@ -53,7 +53,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] body:has(#quicksettings.open) .statusbar,
 [data-size="compact"] body:has(#switcher:not([hidden])) .statusbar {
   background: transparent;
-  color: var(--text);
+  color: var(--text-color);
 }
 
 /* The navigation bar (design/GUIDELINES.md): Windows Phone's order, Back, the mustache, Search;
@@ -63,26 +63,26 @@ html[data-size="compact"] *::-webkit-scrollbar {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--navbar-inset);
+  bottom: var(--layout-navbar-inset);
   /* The three buttons share the bar's width (Settings › Display › Navigation buttons: Spread), or a
-     centred group (--navbar-width) with Centred. */
-  padding: 0 var(--navbar-side);
+     centred group (--layout-navbar-width) with Centred. */
+  padding: 0 var(--layout-navbar-side);
   z-index: 46;
   display: flex;
-  height: var(--navbar);
+  height: var(--layout-navbar);
   background: transparent;
   /* A swipe up from here opens the switcher: the bar takes the gesture, not the page. */
   touch-action: none;
 }
 [data-size="compact"][data-navbuttons="centred"] .navbar {
-  padding: 0 max(var(--navbar-side), calc((100% - var(--navbar-width)) / 2));
+  padding: 0 max(var(--layout-navbar-side), calc((100% - var(--layout-navbar-width)) / 2));
 }
 [data-size="compact"] .navbar button {
   flex: 1;
   display: grid;
   place-items: center;
   min-width: 44px;
-  color: var(--text);
+  color: var(--text-color);
 }
 /* Over an app the buttons read on a scrim of its ground (lib/bars.js), from clear to nearly solid at the edge;
    over a site's band and a clear app (the camera, a photo) they are white. */
@@ -91,11 +91,11 @@ html[data-size="compact"] *::-webkit-scrollbar {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(-1 * var(--navbar-inset));
+  bottom: calc(-1 * var(--layout-navbar-inset));
   z-index: -1;
   display: none;
-  height: calc(var(--navbar-clear) + 36px);
-  background: linear-gradient(color-mix(in srgb, var(--nav-scrim, var(--ground)) 0%, transparent), color-mix(in srgb, var(--nav-scrim, var(--ground)) 88%, transparent) 70%);
+  height: calc(var(--layout-navbar-clear) + 36px);
+  background: linear-gradient(color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 0%, transparent), color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 88%, transparent) 70%);
   pointer-events: none;
 }
 [data-size="compact"][data-front="app"] body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar::before {
@@ -108,7 +108,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] body.keyboard-open .navbar button,
 [data-size="compact"] body:has(#quicksettings.open) .navbar button,
 [data-size="compact"] body:has(#switcher:not([hidden])) .navbar button {
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .navbar button svg {
   width: 22px;
@@ -123,24 +123,24 @@ html[data-size="compact"] *::-webkit-scrollbar {
   height: 30px;
 }
 [data-size="compact"] body.keyboard-open .navbar button:first-child {
-  color: var(--accent);
+  color: var(--color-primary);
 }
 
 /* An app: the whole screen between the bars, one shown at a time; no caption buttons, no edges
    to resize (the window manager's inline position is overruled). */
 [data-size="compact"] #windows {
-  top: var(--status);
+  top: var(--carlos-status);
   bottom: 0;
 }
 /* Edge to edge (design/GUIDELINES.md): a shell app runs to the bottom edge and the floating bar
-   sits over its content; its lists end with the bar's room (--navbar-clear) and its fixed bottom
+   sits over its content; its lists end with the bar's room (--layout-navbar-clear) and its fixed bottom
    controls sit above the bar. A site ends above the bar on a dark band: its own bottom bar (tabs,
    a message field) would sit under the buttons (lib/bars.js). */
 [data-size="compact"] .fwin .win-content {
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 [data-size="compact"] .fwin[data-app^="app:"] .win-content {
-  padding-bottom: var(--navbar-clear);
+  padding-bottom: var(--layout-navbar-clear);
   background: #000;
 }
 [data-size="compact"] .fwin {
@@ -162,8 +162,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] .menu {
   left: 0;
   right: 0;
-  top: var(--status);
-  bottom: var(--navbar-clear);
+  top: var(--carlos-status);
+  bottom: var(--layout-navbar-clear);
   z-index: 4;
   grid-template-columns: 1fr;
   width: auto;
@@ -198,13 +198,13 @@ html[data-size="compact"] *::-webkit-scrollbar {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 2px var(--margin) 0;
+  padding: 2px var(--layout-margin) 0;
 }
 [data-size="compact"] .menu .groups {
-  --unit: calc((100cqw - 3 * var(--tile-gap)) / 4);
+  --carlos-unit: calc((100cqw - 3 * var(--layout-tile-gap)) / 4);
   /* The top block and the apps and sites read as one grid: the same gap between the groups as
      between their rows. */
-  gap: var(--tile-gap);
+  gap: var(--layout-tile-gap);
 }
 [data-size="compact"] .menu .groups > :first-child h2 {
   display: none;
@@ -223,21 +223,21 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 [data-size="compact"] .menu .compact-group h2 {
   margin: 14px 0 8px;
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .menu .tiles {
-  grid-template-columns: repeat(4, var(--unit));
-  grid-auto-rows: var(--unit);
+  grid-template-columns: repeat(4, var(--carlos-unit));
+  grid-auto-rows: var(--carlos-unit);
 }
 [data-size="compact"] .menu .tile.w .glyph {
-  width: var(--unit);
+  width: var(--carlos-unit);
 }
 [data-size="compact"] .menu .tile.has-glyph .live,
 [data-size="compact"] .menu .tile .has-glyph .live {
-  left: var(--unit) !important;
+  left: var(--carlos-unit) !important;
 }
 [data-size="compact"] .menu .tile .live .big {
   font-size: 24px;
@@ -266,15 +266,15 @@ html[data-size="compact"] *::-webkit-scrollbar {
   min-width: 24px;
   height: 24px;
   padding: 0 4px;
-  box-shadow: inset 0 0 0 2px var(--text);
-  font: 700 12px/1 var(--font);
+  box-shadow: inset 0 0 0 2px var(--text-color);
+  font: 700 12px/1 var(--font-family-base);
 }
 [data-size="compact"] .menu .dock {
   display: flex;
   gap: 8px;
   align-items: stretch;
   height: 60px;
-  padding: 8px var(--margin) 4px;
+  padding: 8px var(--layout-margin) 4px;
   margin: 0;
 }
 [data-size="compact"] .menu .dock-app {
@@ -294,7 +294,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   min-width: 0;
   padding: 0 10px;
   background: rgba(16, 18, 24, 0.86);
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .menu .dock-search svg {
   flex: none;
@@ -307,9 +307,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: none;
   border: 0;
   outline: none;
-  color: var(--text);
+  color: var(--text-color);
   /* A pixel under body, so "Search or type an address" fits at a phone's width. */
-  font: var(--type-body);
+  font: var(--font-body);
   font-size: 14px;
 }
 
@@ -333,8 +333,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   gap: 4px;
   padding: 0 4px;
   /* Edge to edge: above the navigation bar, the app's ground running on under it. */
-  margin-bottom: var(--navbar-clear);
-  background: var(--bar);
+  margin-bottom: var(--layout-navbar-clear);
+  background: var(--color-bar);
 }
 [data-size="compact"] .browser-app .progress {
   order: 2;
@@ -358,16 +358,16 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] .browser-app .toolbar .tabs-count {
   display: grid;
   place-items: center;
-  font: var(--type-label);
+  font: var(--font-label);
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .browser-app .toolbar .tabs-count::before {
   content: "";
   position: absolute;
   width: 20px;
   height: 20px;
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 2px var(--text-color);
 }
 [data-size="compact"] .browser-app .toolbar .tabs-count {
   position: relative;
@@ -388,18 +388,18 @@ html[data-size="compact"] *::-webkit-scrollbar {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 [data-size="compact"] .tabs-page .pivots {
   display: flex;
   gap: 24px;
-  padding: 8px var(--margin) 12px;
+  padding: 8px var(--layout-margin) 12px;
 }
 [data-size="compact"] .tabs-page .pivots h1 {
   margin: 0;
-  font: var(--type-headline);
-  letter-spacing: var(--track-headline);
-  color: var(--text);
+  font: var(--font-headline);
+  letter-spacing: var(--font-headline-tracking);
+  color: var(--text-color);
 }
 [data-size="compact"] .tab-cards {
   flex: 1;
@@ -409,17 +409,17 @@ html[data-size="compact"] *::-webkit-scrollbar {
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: 220px;
   gap: 12px;
-  padding: 0 var(--margin) 12px;
+  padding: 0 var(--layout-margin) 12px;
   align-content: start;
 }
 [data-size="compact"] .tab-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 [data-size="compact"] .tab-card.on {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
 }
 [data-size="compact"] .tab-card:active {
   transform: scale(0.97);
@@ -430,8 +430,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   gap: 8px;
   height: 36px;
   padding-left: 10px;
-  background: var(--raised);
-  font: var(--type-label);
+  background: var(--color-raised);
+  font: var(--font-label);
 }
 [data-size="compact"] .tab-card-head .title {
   flex: 1;
@@ -445,7 +445,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   place-items: center;
   width: 36px;
   height: 36px;
-  color: var(--text2);
+  color: var(--text-secondary);
   font-size: 18px;
   text-align: center;
 }
@@ -454,8 +454,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: grid;
   place-items: center;
   padding: 8px;
-  color: var(--text3);
-  font: var(--type-caption);
+  color: var(--text-muted);
+  font: var(--font-caption);
   overflow: hidden;
   text-align: center;
 }
@@ -467,9 +467,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   height: 48px;
   margin: 8px 0 16px;
   padding: 0 24px;
-  background: var(--accent);
+  background: var(--color-primary);
   color: #fff;
-  font: var(--type-label);
+  font: var(--font-label);
   font-weight: 600;
 }
 [data-size="compact"] .tabs-new svg {
@@ -552,7 +552,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: currentColor;
 }
 [data-size="compact"] .statusbar .battery.charging .gauge i {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 [data-size="compact"] .statusbar .battery.low .gauge i {
   background: #e5484d;

@@ -21,7 +21,7 @@
   height: 844px;
   transform-origin: top left;
   overflow: hidden;
-  background: var(--img, none) center / cover;
+  background: var(--carlos-img, none) center / cover;
   /* White text on a picture or a colour carries a soft shadow, so it reads on any background. */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
 }
@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   padding: 8px 10px;
-  background: var(--c);
+  background: var(--carlos-c);
 }
 .preview .t .nm {
   margin-top: auto;
@@ -279,14 +279,14 @@
 }
 /* Doors (apps and sites) and live tiles, by theme. */
 .preview .t.door {
-  --c: #3a3f4b;
+  --carlos-c: #3a3f4b;
 }
 .preview[data-tiles="glass"] .t.door,
 .preview[data-tiles="tinted"] .t.door {
   background: rgba(170, 230, 255, 0.13);
 }
 .preview[data-tiles="tinted"] .t.live {
-  background: color-mix(in srgb, var(--c) 66%, transparent);
+  background: color-mix(in srgb, var(--carlos-c) 66%, transparent);
 }
 .preview[data-tiles="dark"] .preview-phone {
   background: #05070d;
@@ -294,11 +294,11 @@
 /* Dark glass shows each tile its own part of the picture: the tile's place on the screen is its
    offset, which u/preview.js knows from the grid. */
 .preview[data-tiles="dark"] .t:not(.me) {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--img) var(--pos) / 390px 844px no-repeat;
+  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-img) var(--carlos-pos) / 390px 844px no-repeat;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 .preview[data-tiles="solid"] .t.door {
-  background: var(--brand);
+  background: var(--carlos-brand);
 }
 .preview[data-tiles="solid"] .t.door .gl {
   color: #fff !important;

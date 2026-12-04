@@ -16,7 +16,7 @@ class PersonTile extends View.props({
   connected() {
     this.classList.add("tile", "w", "tall", "person");
     this.dataset.role = "content";
-    this.style.setProperty("--tile", "var(--accent)");
+    this.style.setProperty("--carlos-tile", "var(--color-primary)");
     this.setAttribute("aria-label", "Me");
   }
 
@@ -25,7 +25,7 @@ class PersonTile extends View.props({
     const picture = person.picture.value;
     const temp = weather.current.value?.temp;
     return html`
-      <div class="photo" style=${"background-image:" + (picture === null ? "var(--wallpaper)" : 'url("' + picture + '")')}></div>
+      <div class="photo" style=${"background-image:" + (picture === null ? "var(--carlos-wallpaper)" : 'url("' + picture + '")')}></div>
       <div class="shade"></div>
       <div class="live">
         <span class="line greet">${greetingFor(now.getHours(), false)}</span>

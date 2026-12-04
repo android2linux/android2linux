@@ -61,7 +61,7 @@ export const resolveAddress = (input) => {
 };
 
 /**
- * A URL split for the unfocused address field: the host in --text, the rest in --text3, and
+ * A URL split for the unfocused address field: the host in --text-color, the rest in --text-muted, and
  * whether the origin is secure (https, or a local file).
  * @typedef {{ scheme: string, host: string, rest: string, secure: boolean }} AddressParts
  * @param {string} input

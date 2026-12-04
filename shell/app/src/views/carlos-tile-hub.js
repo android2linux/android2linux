@@ -39,7 +39,7 @@ class HubTile extends View.props({
   connected() {
     this.classList.add("tile", "w", "tall", "hub");
     this.dataset.role = "live";
-    this.style.setProperty("--tile", "var(--teal)");
+    this.style.setProperty("--carlos-tile", "var(--color-teal)");
     this.setAttribute("role", "button");
     this.setAttribute("aria-label", "Messages");
     this.addEventListener("click", () => {

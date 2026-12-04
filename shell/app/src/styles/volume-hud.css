@@ -15,14 +15,14 @@ carlos-volume-hud {
   gap: 10px;
   width: 48px;
   padding: 12px 0;
-  background: var(--chrome);
-  color: var(--text);
-  box-shadow: var(--shadow4);
+  background: var(--color-chrome);
+  color: var(--text-color);
+  box-shadow: var(--shadow-4);
   animation: volume-hud-in var(--motion-enter, 160ms) var(--motion-ease, ease-out);
 }
 .volume-hud-value {
   min-height: 16px;
-  font: var(--type-label);
+  font: var(--font-label);
   font-variant-numeric: tabular-nums;
 }
 .volume-hud-track {
@@ -30,14 +30,14 @@ carlos-volume-hud {
   display: block;
   width: 6px;
   height: 140px;
-  background: var(--field);
+  background: var(--color-field);
 }
 .volume-hud-fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--accent);
+  background: var(--color-primary);
   transition: height 120ms ease-out;
 }
 @keyframes volume-hud-in {

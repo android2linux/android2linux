@@ -47,7 +47,7 @@
 [data-size="compact"] .menu .start-page-list {
   order: 2;
   overflow-y: auto;
-  padding: 20px var(--margin) 16px;
+  padding: 20px var(--layout-margin) 16px;
 }
 [data-size="compact"] .menu .start-page-list .list {
   display: block;
@@ -64,14 +64,14 @@
   height: 56px;
   gap: 14px;
   padding: 0 8px;
-  font: var(--type-body);
+  font: var(--font-body);
 }
 [data-size="compact"] .menu .start-page-list .list .app .app-icon {
   width: 40px;
   height: 40px;
 }
 [data-size="compact"] .menu .start-page-list .list .app:active {
-  background: var(--hover);
+  background: var(--color-hover);
 }
 [data-size="compact"] .menu .start-page-list .list .app.site-app {
   display: flex;
@@ -89,7 +89,7 @@
   width: 48px;
   height: 48px;
   background: rgba(16, 18, 24, 0.86);
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .menu .dock .allapps-button svg {
   width: 22px;
@@ -106,7 +106,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--tile);
+  background: var(--carlos-tile);
   backface-visibility: hidden;
   transition: transform var(--motion-tile-turn) var(--motion-ease);
 }
@@ -131,7 +131,7 @@
 
 /* A site tile turned over keeps its words clear of the icon's half, though its back has no icon. */
 [data-size="compact"] .menu .tile .live.right {
-  left: var(--unit);
+  left: var(--carlos-unit);
 }
 /* A pinned site's message is one line in the half beside its icon: a little tighter and smaller
    than the other live tiles, so "Chegou bem?" arrives whole on a phone's width. */
@@ -168,7 +168,7 @@
    senders. */
 [data-size="compact"] .menu .tile.hub {
   padding: 0;
-  background: var(--teal);
+  background: var(--color-teal);
 }
 /* The count face (the new home) has no faces to pad, so the tile holds the padding itself. */
 [data-size="compact"] .menu .tile.hub:not(.flip) {
@@ -180,11 +180,11 @@
   display: flex;
   flex-direction: column;
   padding: 10px;
-  background: var(--teal);
+  background: var(--color-teal);
 }
 [data-size="compact"] .menu .tile.hub .hub-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
@@ -193,7 +193,7 @@
   align-items: center;
   gap: 7px;
   margin-top: 10px;
-  font: 600 14px/1.2 var(--font);
+  font: 600 14px/1.2 var(--font-family-base);
 }
 [data-size="compact"] .menu .tile.hub .hub-from[hidden] {
   display: none;
@@ -210,7 +210,7 @@
   height: 12px;
 }
 [data-size="compact"] .menu .tile.hub .hub-ago {
-  font: var(--type-caption);
+  font: var(--font-caption);
   font-weight: 400;
   opacity: 0.8;
 }
@@ -221,7 +221,7 @@
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  font: 15px/1.3 var(--font);
+  font: 15px/1.3 var(--font-family-base);
 }
 [data-size="compact"] .menu .tile.hub .hubmsg:empty {
   display: none;
@@ -229,7 +229,7 @@
 /* No messages at all: the caption in place of a conversation. */
 [data-size="compact"] .menu .tile.hub .hubmsg.empty {
   margin-top: 10px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   opacity: 0.8;
 }
 [data-size="compact"] .menu .tile.hub .hub-apps {
@@ -250,7 +250,7 @@
   border: 0;
   background: rgba(0, 0, 0, 0.2);
   color: #fff;
-  font: 600 13px/1 var(--font);
+  font: 600 13px/1 var(--font-family-base);
 }
 [data-size="compact"] .menu .tile.hub .appct .sq {
   display: grid;
@@ -265,12 +265,12 @@
 }
 [data-size="compact"] .menu .tile.hub .hub-big {
   margin-top: auto;
-  font: 300 34px/1 var(--font);
+  font: 300 34px/1 var(--font-family-base);
 }
 [data-size="compact"] .menu .tile.hub .hub-senders {
   margin: 4px 0 8px;
   color: #fff;
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 
 /* Today: a full-width strip in Tasks' crimson, the day's progress and the next two undone things.
@@ -282,7 +282,7 @@
   gap: 2px;
   padding: 7px 12px 5px;
   overflow: hidden;
-  background: var(--crimson);
+  background: var(--color-crimson);
   color: #fff;
 }
 [data-size="compact"] .menu .today-strip .th {
@@ -290,11 +290,11 @@
   align-items: center;
   gap: 10px;
   flex: none;
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 [data-size="compact"] .menu .today-strip .th .eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
@@ -335,7 +335,7 @@
   gap: 10px;
   height: 22px;
   flex: none;
-  font: 14px/1 var(--font);
+  font: 14px/1 var(--font-family-base);
 }
 [data-size="compact"] .menu .today-strip .box {
   width: 15px;
@@ -355,7 +355,7 @@
   align-items: center;
   gap: 6px;
   flex: none;
-  font: var(--type-caption);
+  font: var(--font-caption);
   opacity: 0.9;
 }
 [data-size="compact"] .menu .today-strip .pdot {
@@ -394,7 +394,7 @@
   line-height: 1.05;
 }
 [data-size="compact"] .menu .tile .weather .line {
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 
 /* The search page: the field at the top, then every app four to a row, then, while typing, the
@@ -403,18 +403,18 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--status);
-  bottom: var(--navbar-clear);
+  top: var(--carlos-status);
+  bottom: var(--layout-navbar-clear);
   z-index: 7;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   padding: 4px 0 16px;
-  background: var(--ground);
-  color: var(--text);
+  background: var(--canvas-background);
+  color: var(--text-color);
 }
 [data-size="compact"] body.keyboard-open .search-page {
-  bottom: calc(var(--navbar-clear) + var(--keyboard));
+  bottom: calc(var(--layout-navbar-clear) + var(--carlos-keyboard));
 }
 [data-size="compact"] .search-page .search-field {
   display: flex;
@@ -422,10 +422,10 @@
   gap: 10px;
   flex: none;
   height: 48px;
-  margin: 0 var(--margin);
+  margin: 0 var(--layout-margin);
   padding: 0 16px;
-  background: var(--field);
-  color: var(--text3);
+  background: var(--color-field);
+  color: var(--text-muted);
 }
 [data-size="compact"] .search-page .search-field svg {
   flex: none;
@@ -438,24 +438,24 @@
   background: none;
   border: 0;
   outline: none;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
 }
 [data-size="compact"] .search-page .search-field input::placeholder {
-  color: var(--text3);
+  color: var(--text-muted);
 }
 [data-size="compact"] .search-page .search-eyebrow {
-  margin: 18px var(--margin) 12px;
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  margin: 18px var(--layout-margin) 12px;
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .search-page .search-apps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px 8px;
-  padding: 0 var(--margin);
+  padding: 0 var(--layout-margin);
 }
 [data-size="compact"] .search-page .search-cell {
   display: flex;
@@ -463,8 +463,8 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: var(--text);
-  font: var(--type-caption);
+  color: var(--text-color);
+  font: var(--font-caption);
   text-align: center;
 }
 [data-size="compact"] .search-page .search-cell .app-icon {
@@ -485,7 +485,7 @@
   flex-direction: column;
 }
 [data-size="compact"] .search-page .search-results .search-eyebrow {
-  margin: 16px var(--margin) 6px;
+  margin: 16px var(--layout-margin) 6px;
 }
 [data-size="compact"] .search-page .search-results .lrow {
   display: flex;
@@ -493,8 +493,8 @@
   gap: 14px;
   width: 100%;
   min-height: 56px;
-  padding: 0 var(--margin);
-  color: var(--text);
+  padding: 0 var(--layout-margin);
+  color: var(--text-color);
   background: none;
   text-align: left;
 }
@@ -506,7 +506,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: var(--type-body);
+  font: var(--font-body);
 }
 [data-size="compact"] .search-page .search-results .lrow .kind {
   display: grid;
@@ -514,19 +514,19 @@
   width: 40px;
   height: 40px;
   flex: none;
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-raised);
+  color: var(--text-color);
 }
 [data-size="compact"] .search-page .search-results .lrow .kind svg {
   width: 20px;
   height: 20px;
 }
 [data-size="compact"] .search-page .search-results .lrow .caption {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 [data-size="compact"] .search-page .search-results .lrow:active {
-  background: var(--hover);
+  background: var(--color-hover);
 }
 
 /* The Add row (design/mobile/AddTask.png): a crimson square with a plus, the title read from the
@@ -536,14 +536,14 @@
   flex-direction: column;
 }
 [data-size="compact"] .search-page .search-results .search-add-row .kind {
-  background: var(--crimson);
+  background: var(--color-crimson);
   color: #fff;
 }
 [data-size="compact"] .search-page .search-add-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 8px var(--margin) 4px;
+  padding: 8px var(--layout-margin) 4px;
 }
 [data-size="compact"] .search-page .search-chip {
   display: flex;
@@ -552,18 +552,18 @@
   height: 30px;
   padding: 0 10px;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
-  font: var(--type-caption);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: var(--font-caption);
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
 }
 [data-size="compact"] .search-page .search-chip.on {
-  box-shadow: inset 0 0 0 2px var(--crimson);
+  box-shadow: inset 0 0 0 2px var(--color-crimson);
 }
 [data-size="compact"] .search-page .search-chip:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 [data-size="compact"] .search-page .search-chip .pdot {
   width: 8px;
@@ -597,8 +597,8 @@
   flex: none;
 }
 [data-size="compact"] .menu .today-strip.tall .eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
@@ -649,7 +649,7 @@
   flex: none;
   white-space: nowrap;
   background: rgba(0, 0, 0, 0.2);
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 [data-size="compact"] .menu .today-strip.tall .proj[hidden] {
   display: none;
@@ -663,7 +663,7 @@
   gap: 10px;
   margin-top: 8px;
   flex: none;
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 
 /* Suggested, 2×2 in the accent: where the offer came from, what it would make, and why. Its name
@@ -678,14 +678,14 @@
   flex: none;
   color: #fff;
   opacity: 0.85;
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 [data-size="compact"] .menu .tile.ai .q {
   flex: none;
   margin-top: 6px;
-  font: 300 20px/1.15 var(--font);
+  font: 300 20px/1.15 var(--font-family-base);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -693,7 +693,7 @@
 [data-size="compact"] .menu .tile.ai .why {
   flex: none;
   margin-top: 6px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   opacity: 0.85;
 }
 [data-size="compact"] .menu .tile.ai .why[hidden] {
@@ -761,9 +761,9 @@
 [data-size="compact"] .menu .dock4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--tile-gap);
+  gap: var(--layout-tile-gap);
   height: 56px;
-  margin: 0 var(--margin) -8px;
+  margin: 0 var(--layout-margin) -8px;
   flex: none;
 }
 [data-size="compact"] .menu .dock4 .sq {
@@ -771,20 +771,20 @@
   display: grid;
   place-items: center;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-raised);
+  color: var(--text-color);
 }
 [data-size="compact"] .menu .dock4 .sq svg {
   width: 28px;
   height: 28px;
-  color: var(--mark, #fff);
+  color: var(--carlos-mark, #fff);
 }
 [data-size="compact"] .menu .dock4 .sq .n {
   position: absolute;
   right: 8px;
   bottom: 5px;
   color: #fff;
-  font: 300 16px/1 var(--font);
+  font: 300 16px/1 var(--font-family-base);
 }
 
 /* The grid (design/grid/GRID.md): lc-tile-grid measures Start's own box for the unit u, the step s
@@ -793,21 +793,21 @@
 [data-size="compact"] .menu .start-page-tiles {
   display: flex;
   flex-direction: column;
-  padding: 6px var(--margin) 0;
+  padding: 6px var(--layout-margin) 0;
 }
 [data-size="compact"] .menu .start-page-tiles > lc-tile-grid {
   flex: 1;
   min-height: 0;
 }
 [data-size="compact"] .menu .start-page-tiles > lc-tile-grid > [part~=lc-tile-grid-container] {
-  --step: var(--lc-tile-grid-step);
-  --unit: var(--lc-tile-grid-unit);
+  --carlos-step: var(--lc-tile-grid-step);
+  --carlos-unit: var(--lc-tile-grid-unit);
 }
 [data-size="compact"] .menu .start-page-tiles .dock4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: stretch;
-  gap: var(--tile-gap);
+  gap: var(--layout-tile-gap);
   margin: 0;
   padding: 0;
   position: relative;
@@ -825,8 +825,8 @@
   width: auto;
 }
 [data-size="compact"] .menu .start-page-tiles .dock-app .app-icon {
-  width: calc(var(--step, 45px) - var(--tile-gap));
-  height: calc(var(--step, 45px) - var(--tile-gap));
+  width: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
+  height: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
 }
 [data-size="compact"] .menu .start-page-tiles .dock-field {
   grid-column: span 2;
@@ -834,14 +834,14 @@
 }
 [data-size="compact"] .menu .start-page-tiles .dock-field .dock-search {
   flex: 1;
-  padding-right: calc(var(--step, 45px) - var(--tile-gap) + 6px);
+  padding-right: calc(var(--carlos-step, 45px) - var(--layout-tile-gap) + 6px);
 }
 [data-size="compact"] .menu .start-page-tiles .dock-field .allapps-button {
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: calc(var(--step, 45px) - var(--tile-gap));
+  width: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
   height: auto;
   background: transparent;
 }
@@ -922,7 +922,7 @@
   white-space: nowrap;
 }
 [data-size="compact"] .menu .tile.player .ptitle {
-  font: 600 12px/1.2 var(--font);
+  font: 600 12px/1.2 var(--font-family-base);
 }
 [data-size="compact"] .menu .tile.player .partist {
   font-size: 11px;

@@ -3,9 +3,9 @@
    on a near-black ground. Every rule is Compact only: Medium and Expanded keep solid's look. */
 
 /* The picture behind Start and the lock screen is now the person's choice (ui/appearance.js), which
-   puts --wallpaper on <html>. This is only the fallback for a page whose module has not run yet. */
+   puts --carlos-wallpaper on <html>. This is only the fallback for a page whose module has not run yet. */
 :root {
-  --wallpaper: url("../../public/assets/wallpapers/dunes-mist.jpg");
+  --carlos-wallpaper: url("../../public/assets/wallpapers/dunes-mist.jpg");
 }
 
 /* White text on a tile or the lock screen carries a soft shadow in every theme, so it reads on a
@@ -31,16 +31,16 @@
 :root[data-size="compact"][data-tiles="glass"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="tinted"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph {
-  color: var(--mark, #fff);
+  color: var(--carlos-mark, #fff);
 }
 
 /* Tinted: the live tiles keep their colour, but at two thirds, so the picture comes through. */
 :root[data-size="compact"][data-tiles="tinted"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="live"],
 :root[data-size="compact"][data-tiles="tinted"] .menu .today-strip[data-role="live"] {
-  background: color-mix(in srgb, var(--tile) 66%, transparent);
+  background: color-mix(in srgb, var(--carlos-tile) 66%, transparent);
 }
 :root[data-size="compact"][data-tiles="tinted"] .menu .tile[data-role="live"] .face {
-  background: color-mix(in srgb, var(--tile) 66%, transparent);
+  background: color-mix(in srgb, var(--carlos-tile) 66%, transparent);
 }
 
 /* Dark glass: a door keeps its glyph's mark colour, with its name in white like the rest. */
@@ -58,10 +58,10 @@
 }
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile):not([data-role="content"]),
 :root[data-size="compact"][data-tiles="dark"] .menu .today-strip {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--wallpaper) var(--wp-pos, center) / var(--wp-size, cover) no-repeat;
+  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
 }
 :root[data-size="compact"][data-tiles="dark"] .menu .tile:not([data-role="content"]) .face {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--wallpaper) var(--wp-pos, center) / var(--wp-size, cover) no-repeat;
+  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
 }
 :root[data-size="compact"][data-tiles="dark"] .lockscreen .lock-glass {
   -webkit-backdrop-filter: none;
@@ -77,10 +77,10 @@
 :root[data-size="compact"][data-tiles="glass"] .menu .dock4 .sq[data-role="door"] svg,
 :root[data-size="compact"][data-tiles="tinted"] .menu .dock4 .sq[data-role="door"] svg,
 :root[data-size="compact"][data-tiles="dark"] .menu .dock4 .sq[data-role="door"] svg {
-  color: var(--mark, currentColor);
+  color: var(--carlos-mark, currentColor);
 }
 :root[data-size="compact"][data-tiles="dark"] .menu .dock4 .sq[data-role="door"] {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--wallpaper) var(--wp-pos, center) / var(--wp-size, cover) no-repeat;
+  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
   color: #fff;
 }
 
@@ -88,32 +88,32 @@
    every tile in its ink at a sixth, the doors and the dock at a twelfth, the words and glyphs in
    the ink, no shadow; the person's photo and an album cover keep their pictures (content). */
 :root[data-size="compact"][data-tiles="themed"] #wallpaper {
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu {
-  color: var(--text);
+  color: var(--text-color);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip):not([data-role="content"]) {
-  --tile: color-mix(in srgb, var(--text) 16%, transparent) !important;
-  --mark: var(--text) !important;
-  color: var(--text) !important;
+  --carlos-tile: color-mix(in srgb, var(--text-color) 16%, transparent) !important;
+  --carlos-mark: var(--text-color) !important;
+  color: var(--text-color) !important;
   text-shadow: none !important;
 }
 :root[data-size="compact"][data-tiles="themed"] .menu .tile[data-role="door"],
 :root[data-size="compact"][data-tiles="themed"] .menu .dock4 .sq {
-  --tile: color-mix(in srgb, var(--text) 8%, transparent) !important;
-  --mark: var(--text) !important;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
+  --carlos-tile: color-mix(in srgb, var(--text-color) 8%, transparent) !important;
+  --carlos-mark: var(--text-color) !important;
+  background: color-mix(in srgb, var(--text-color) 8%, transparent);
+  color: var(--text-color);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip, .dock4 .sq):not([data-role="content"]) :is(svg, .glyph, lc-icon) {
-  color: var(--text) !important;
+  color: var(--text-color) !important;
 }
 /* The hub and Today paint their own colours (teal, crimson): Themed turns them to the ink too, and
    the small squares and bars inside them as well. */
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile.hub, .tile.hub .face, .today-strip) {
-  background: color-mix(in srgb, var(--text) 16%, transparent) !important;
+  background: color-mix(in srgb, var(--text-color) 16%, transparent) !important;
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.today-strip, .tile.hub) :is(.proj, .appct, .hub-app, .sq, .add, .bar) {
-  background: color-mix(in srgb, var(--text) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--text-color) 14%, transparent) !important;
 }

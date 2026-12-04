@@ -95,7 +95,7 @@ describe("Settings' Look page", () => {
   it("changes the theme of the whole page", async () => {
     (await opened().find('carlos-settings-look [aria-label="Palette"]')).click();
     await until(() => look.theme.value.id === "palette");
-    await until(() => getComputedStyle(document.documentElement).getPropertyValue("--ground").trim() === "#0abfbc");
+    await until(() => getComputedStyle(document.documentElement).getPropertyValue("--canvas-background").trim() === "#0abfbc");
     (await opened().find('carlos-settings-look [aria-label="Cobalt"]')).click();
     await until(() => look.theme.value.id === "cobalt");
   });

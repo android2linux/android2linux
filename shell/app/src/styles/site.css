@@ -9,11 +9,11 @@ carlos-app-site > .view {
 
 /* The title bar is the app's colour, with text that reads on it. */
 .fwin[data-app^="app:"] .titlebar {
-  background: var(--app-color, var(--chrome));
-  color: var(--app-fg, var(--text));
+  background: var(--carlos-app-color, var(--color-chrome));
+  color: var(--carlos-app-fg, var(--text-color));
 }
 .fwin[data-app^="app:"] .titlebar .cap-btn {
-  color: var(--app-fg, var(--text2));
+  color: var(--carlos-app-fg, var(--text-secondary));
 }
 
 /* A record's icon, wherever a list, the taskbar, the switcher or a title bar draws it. */
@@ -30,8 +30,8 @@ carlos-app-site > .view {
 /* On a phone the status bar takes the app's colour too, unless the switcher, quick settings or
    Start are over it. */
 body:not(.home):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))):has(#windows .fwin[data-app^="app:"].focused) .statusbar {
-  background: var(--app-color, var(--bar));
-  color: var(--app-fg, var(--text));
+  background: var(--carlos-app-color, var(--color-bar));
+  color: var(--carlos-app-fg, var(--text-color));
 }
 
 /* An installed app's door on Start. */

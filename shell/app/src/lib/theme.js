@@ -4,10 +4,11 @@
  * design/system/tokens.mjs derives it; the custom properties the page sets from it; what a lock
  * screen or a home is given of it; and the contrast rule, which also decides how an app's mark is
  * drawn on the ground. An app colour from the design palette maps to the theme's own (Palette
- * recolours the tiles).
+ * recolours the tiles). The page applies a theme as a Light theme object (`lightThemeOf`), under the
+ * names Light's components read too.
  */
 
-import { DEFAULT_THEME, MARK_DISTANCE, THEMES } from "./themes.js";
+import { APP_TILES, DEFAULT_THEME, MARK_DISTANCE, THEMES } from "./themes.js";
 
 /** @import { Theme } from "./themes.js" */
 
@@ -191,20 +192,44 @@ export const themeOf = (id, overrides = {}) => {
   return { ...preset, ...seed, roles: derive(seed) };
 };
 
-/** @param {string} name */
-const kebab = (name) => name.replace(/[A-Z]+/g, (m) => "-" + m.toLowerCase());
-
 /**
- * The custom properties a theme sets on the page: every role, and the app palette.
+ * A theme as a Light theme object for `applyTheme`: the ground is `canvas.background`, the scrim
+ * `canvas.backdrop`, text the `text` group (`accent` the accent where it reads on the ground), the
+ * accent `color.primary` with its `on-primary` and `primary-soft`, the surfaces, the states, the
+ * palette and each app's tile (`app-<id>`) the `color` group, the shadows the `shadow` group, and
+ * square corners through Light's shape roles.
  * @param {Theme} theme
- * @returns {Record<string, string>}
+ * @returns {Record<string, unknown>}
  */
-export const themeVars = (theme) => {
-  /** @type {Record<string, string>} */
-  const vars = {};
-  for (const [name, value] of Object.entries(theme.roles)) vars["--" + kebab(name)] = value;
-  for (const [name, value] of Object.entries(theme.apps)) vars["--" + name] = value;
-  return vars;
+export const lightThemeOf = (theme) => {
+  const r = theme.roles;
+  const role = (/** @type {string} */ name) => r[name] ?? "";
+  const tiles = Object.fromEntries(Object.entries(APP_TILES).map(([app, colour]) => ["app-" + app, theme.apps[colour] ?? colour]));
+  return {
+    name: "carlos-" + theme.id,
+    canvas: { background: role("ground"), backdrop: role("scrim") },
+    text: { color: role("text"), secondary: role("text2"), muted: role("text3"), accent: role("accentText") },
+    color: {
+      primary: role("accent"),
+      "on-primary": role("onAccent"),
+      "primary-soft": role("accentSoft"),
+      bar: role("bar"),
+      pane: role("pane"),
+      surface: role("surface"),
+      chrome: role("chrome"),
+      raised: role("raised"),
+      field: role("field"),
+      hover: role("hover"),
+      success: role("secure"),
+      warning: role("warning"),
+      danger: role("danger"),
+      ...theme.apps,
+      ...tiles,
+    },
+    border: { color: role("hover"), width: "1px" },
+    shadow: { 1: role("shadow1"), 2: role("shadow2"), 3: role("shadow3"), 4: role("shadow4"), field: "none", box: role("shadow3") },
+    radius: { field: "0", selector: "0", box: "0" },
+  };
 };
 
 /**

@@ -22,8 +22,8 @@ class WorkshopTile extends View.props({
     const door = this.entry?.door;
     const workshop = start.workshop.value === true && door !== undefined;
     const name = workshop ? door.name : "Settings";
-    this.style.setProperty("--tile", workshop ? door.color : "var(--app-settings)");
-    this.style.setProperty("--mark", workshop ? door.mark : "#c8d1de");
+    this.style.setProperty("--carlos-tile", workshop ? door.color : "var(--color-app-settings)");
+    this.style.setProperty("--carlos-mark", workshop ? door.mark : "#c8d1de");
     this.setAttribute("aria-label", name);
     return html`<span class="glyph"><lc-icon name=${"os-" + (workshop ? door.glyph ?? "wrench" : "settings")}></lc-icon></span><span class="name">${name}</span>`;
   }

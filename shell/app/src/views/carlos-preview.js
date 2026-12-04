@@ -31,12 +31,12 @@ class CarlosPreview extends View.props({
     const tiles = appearance.tiles.value;
     const font = FONTS.find((entry) => entry.id === appearance.font.value) ?? FONTS[0];
     const background = appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value));
-    const picture = this.picture.length > 0 ? 'url("' + this.picture + '")' : "var(--img)";
+    const picture = this.picture.length > 0 ? 'url("' + this.picture + '")' : "var(--carlos-img)";
     return html`
-      <div class="preview" data-tiles=${tiles} style=${"width:" + width + "px;height:" + (PREVIEW_HEIGHT * scale) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--img:url(\"" + background + "\")"}>
+      <div class="preview" data-tiles=${tiles} style=${"width:" + width + "px;height:" + (PREVIEW_HEIGHT * scale) + "px;font-family:'" + font.family + "', 'Selawik', sans-serif;--carlos-img:url(\"" + background + "\")"}>
         <div class="preview-phone" style=${"transform:scale(" + scale + ")"}>
           <div class="st"><span>14:32</span><span>4G · 82%</span></div>
-          ${layout.tiles.map((tile) => key(tile.id, this.tile(tile.id, place(tile.box, "--pos:" + tile.pos), picture)))}
+          ${layout.tiles.map((tile) => key(tile.id, this.tile(tile.id, place(tile.box, "--carlos-pos:" + tile.pos), picture)))}
           ${layout.dock.map((entry) => key(entry.id, entry.id === "field"
             ? html`<div class="fld" data-id="field" style=${place(entry.box)}>Search or ask</div>`
             : this.dockDoor(entry.id, place(entry.box))))}
@@ -61,14 +61,14 @@ class CarlosPreview extends View.props({
       </div>
     `;
     if (id === "messages") return html`
-      <div class="t live" data-id="messages" style=${style + "--c:#00aba9"}>
+      <div class="t live" data-id="messages" style=${style + "--carlos-c:#00aba9"}>
         <span class="eb">Messages</span>
         <span class="big spaced">6 new</span>
         <span class="small-line">Mãe, Ana, Bruno</span>
       </div>
     `;
     if (id === "today") return html`
-      <div class="t live" data-id="today" style=${style + "--c:#a20025"}>
+      <div class="t live" data-id="today" style=${style + "--carlos-c:#a20025"}>
         <span class="eb">Today</span>
         <div class="items">
           <div class="it"><i class="bx"></i><span>Book the flat</span><span class="m">Lisbon trip</span></div>
@@ -79,7 +79,7 @@ class CarlosPreview extends View.props({
       </div>
     `;
     if (id === "player") return html`
-      <div class="t strip live" data-id="player" style=${style + "--c:#d80073"}>
+      <div class="t strip live" data-id="player" style=${style + "--carlos-c:#d80073"}>
         <span class="cover"><lc-icon name="os-play"></lc-icon></span>
         <span class="tx"><span>Night Lines</span><small>The Static Field · 3:02 of 8:08</small></span>
         <span class="ctl"><lc-icon name="os-prev"></lc-icon></span>
@@ -89,14 +89,14 @@ class CarlosPreview extends View.props({
       </div>
     `;
     if (id === "runs") return html`
-      <div class="t live" data-id="runs" style=${style + "--c:#1ba1e2"}>
+      <div class="t live" data-id="runs" style=${style + "--carlos-c:#1ba1e2"}>
         <span class="big" style="font-size:26px">12.4</span>
         <span class="small-line">km · week</span>
         <span class="nm">Runs</span>
       </div>
     `;
     if (id === "suggested") return html`
-      <div class="t live" data-id="suggested" style=${style + "--c:#2d7dff"}>
+      <div class="t live" data-id="suggested" style=${style + "--carlos-c:#2d7dff"}>
         <span class="eb">From Messages</span>
         <span class="suggest-line">Make an app for the Lisbon bills?</span>
         <span class="nm">Suggested</span>
@@ -128,7 +128,7 @@ class CarlosPreview extends View.props({
    */
   door(id, name, brand, mark, glyph, text, style, extra = "") {
     return html`
-      <div class=${"t door" + (extra.length > 0 ? " " + extra : "")} data-id=${id} style=${style + "--brand:" + brand}>
+      <div class=${"t door" + (extra.length > 0 ? " " + extra : "")} data-id=${id} style=${style + "--carlos-brand:" + brand}>
         <span class="gl" style=${"color:" + mark}>
           ${text.length > 0 ? html`<span class="gl-text">${text}</span>` : html`<lc-icon name=${"os-" + glyph}></lc-icon>`}
         </span>

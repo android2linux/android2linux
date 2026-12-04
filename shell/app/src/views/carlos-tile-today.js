@@ -14,7 +14,7 @@ class TodayTile extends View.props({
   connected() {
     this.classList.add("today-strip", "tall");
     this.dataset.role = "live";
-    this.style.setProperty("--tile", "var(--crimson)");
+    this.style.setProperty("--carlos-tile", "var(--color-crimson)");
     this.addEventListener("click", (event) => {
       if (event.target instanceof Element && event.target.closest(".box, .add") !== null) return;
       start.launch("tasks");

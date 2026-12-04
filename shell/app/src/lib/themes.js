@@ -396,3 +396,20 @@ export const THEMES = Object.freeze({
 export const DEFAULT_THEME = "cobalt";
 
 export const MARK_DISTANCE = 30;
+
+/** Each of the shell's apps' tile colour: a palette colour's name (the theme's own) or a colour. @type {Readonly<Record<string, string>>} */
+export const APP_TILES = Object.freeze({
+  "browser": "cobalt",
+  "files": "amber",
+  "music": "magenta",
+  "settings": "steel",
+  "terminal": "#0b0e14",
+  "notes": "violet",
+  "photos": "emerald",
+  "calendar": "crimson",
+  "mail": "mauve",
+  "messages": "teal",
+  "store": "cyan",
+  "camera": "orange",
+  "tasks": "crimson",
+});

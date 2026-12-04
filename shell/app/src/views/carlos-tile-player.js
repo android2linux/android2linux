@@ -47,7 +47,7 @@ class PlayerTile extends View.props({
     const duration = playingTrack ? music.duration.value : first?.tracks[0]?.duration ?? 0;
     const times = duration > 0 ? timeText(position) + " of " + timeText(duration) : "";
     this.classList.toggle("door", door);
-    this.style.setProperty("--tile", door ? "var(--app-music)" : "var(--magenta)");
+    this.style.setProperty("--carlos-tile", door ? "var(--color-app-music)" : "var(--color-magenta)");
     this.setAttribute("aria-label", door ? "Music" : "Now playing: " + title);
     const percent = duration > 0 ? Math.max(0, Math.min(100, (position / duration) * 100)) : 0;
     return html`

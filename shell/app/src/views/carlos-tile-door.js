@@ -29,8 +29,8 @@ class DoorTile extends View.props({
   render() {
     const door = this.entry?.door;
     if (door === undefined) return nothing;
-    this.style.setProperty("--tile", door.color);
-    this.style.setProperty("--mark", door.mark);
+    this.style.setProperty("--carlos-tile", door.color);
+    this.style.setProperty("--carlos-mark", door.mark);
     this.classList.toggle("ink", door.ink === true);
     this.setAttribute("aria-label", door.name);
     return html`

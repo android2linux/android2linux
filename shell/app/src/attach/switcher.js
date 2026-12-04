@@ -51,7 +51,7 @@ export const attachSwitcher = (deps) => {
   /** @param {number} count */
   const layout = (count) => {
     const area = deps.area().getBoundingClientRect();
-    const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--margin")) || 16;
+    const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--layout-margin")) || 16;
     const width = (area.width - 2 * margin - GAP) / 2;
     const scale = width / area.width;
     const height = area.height * scale;

@@ -7,23 +7,23 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  background: var(--ground);
-  color: var(--text);
+  background: var(--canvas-background);
+  color: var(--text-color);
 }
 
 .photos-head {
   flex: none;
-  padding: 4px var(--margin) 0;
+  padding: 4px var(--layout-margin) 0;
 }
 .photos-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .photos-title {
   margin-top: 2px;
-  font: 300 30px/1.1 var(--font);
+  font: 300 30px/1.1 var(--font-family-base);
   text-transform: lowercase;
 }
 
@@ -35,7 +35,7 @@
 }
 .photos-day {
   margin: 18px 0 8px;
-  padding: 0 var(--margin);
+  padding: 0 var(--layout-margin);
 }
 .photos-grid {
   display: grid;
@@ -47,24 +47,24 @@
   min-width: 0;
   padding: 0;
   border: 0;
-  background-color: var(--raised);
+  background-color: var(--color-raised);
   background-position: center;
   background-size: cover;
   cursor: pointer;
 }
 .photos-cell.loading {
-  background-color: var(--pane);
+  background-color: var(--color-pane);
 }
 .photos-empty {
-  padding: 18px var(--margin);
-  color: var(--text2);
-  font: var(--type-body);
+  padding: 18px var(--layout-margin);
+  color: var(--text-secondary);
+  font: var(--font-body);
 }
 
 /* On a phone the viewer runs under the status bar, which stays transparent over the picture. */
 [data-size="compact"] .fwin.photos-viewing {
-  top: calc(-1 * var(--status)) !important;
-  height: calc(100% + var(--status)) !important;
+  top: calc(-1 * var(--carlos-status)) !important;
+  height: calc(100% + var(--carlos-status)) !important;
 }
 [data-size="compact"] .fwin.photos-viewing .win-content {
   background: #000;
@@ -83,7 +83,7 @@
 }
 /* The app's own box stops above the navigation bar's room; the viewer goes on under it. */
 [data-size="compact"] .photos-viewer {
-  bottom: calc(-1 * var(--navbar-clear));
+  bottom: calc(-1 * var(--layout-navbar-clear));
 }
 .pv-stage {
   position: absolute;
@@ -111,20 +111,20 @@
   left: 0;
   right: 0;
   top: 0;
-  padding: 16px var(--margin) 28px;
+  padding: 16px var(--layout-margin) 28px;
   background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
   pointer-events: none;
   transition: opacity 200ms var(--motion-ease);
 }
 [data-size="compact"] .pv-top {
-  padding-top: calc(var(--status) + 10px);
+  padding-top: calc(var(--carlos-status) + 10px);
 }
 .pv-when {
-  font: 300 20px/1.2 var(--font);
+  font: 300 20px/1.2 var(--font-family-base);
 }
 .pv-caption {
   margin-top: 2px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -140,7 +140,7 @@
   transition: opacity 200ms var(--motion-ease);
 }
 [data-size="compact"] .pv-band {
-  padding-bottom: calc(10px + var(--navbar-clear));
+  padding-bottom: calc(10px + var(--layout-navbar-clear));
 }
 .pv-cmd {
   display: grid;
@@ -150,7 +150,7 @@
   border: 0;
   background: transparent;
   color: #fff;
-  font: var(--type-caption);
+  font: var(--font-caption);
   cursor: pointer;
 }
 .pv-ring {
@@ -170,7 +170,7 @@
 .pv-scrim {
   position: absolute;
   inset: 0;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 .pv-scrim[hidden],
 .pv-sheet[hidden] {
@@ -182,26 +182,26 @@
   right: 0;
   bottom: 0;
   padding: 0 20px 20px;
-  background: var(--chrome);
-  box-shadow: var(--shadow4);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-4);
 }
 [data-size="compact"] .pv-sheet {
-  padding-bottom: var(--navbar-clear);
+  padding-bottom: var(--layout-navbar-clear);
 }
 .pv-grip {
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
-  background: var(--text3);
+  background: var(--text-muted);
 }
 .pv-sheet-title {
-  font: var(--type-title);
+  font: var(--font-title);
   overflow-wrap: anywhere;
 }
 .pv-sheet-caption {
   margin: 8px 0 22px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 .pv-info {
   display: flex;
@@ -216,12 +216,12 @@
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 .pv-info-label {
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
 }
 .pv-info-value {
   text-align: right;
-  font: var(--type-label);
+  font: var(--font-label);
   overflow-wrap: anywhere;
 }
 .pv-actions {
@@ -236,18 +236,18 @@
   height: 44px;
   padding: 0 20px;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
-  font: var(--type-label);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: var(--font-label);
   cursor: pointer;
 }
 .pv-btn.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 600;
 }
 
 /* Edge to edge on a phone: the grid ends with the navigation bar's room. */
 [data-size="compact"] .photos-scroll {
-  padding-bottom: var(--navbar-clear);
+  padding-bottom: var(--layout-navbar-clear);
 }

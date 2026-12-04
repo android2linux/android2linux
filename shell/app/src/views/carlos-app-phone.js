@@ -124,7 +124,7 @@ class PhoneApp extends View {
       <div class="phone-photo" style=${"background:" + avatarColour(person.name)}>${initialOf(person.name)}</div>
       ${(person.numbers || []).map((entry) => html`
         <button class="phone-lrow" type="button" aria-label=${"Call " + entry.kind} @click=${() => phone.placeCall(entry.number)}>
-          <span class="phone-kind" style="background:var(--lime)"><lc-icon name="os-phone"></lc-icon></span>
+          <span class="phone-kind" style="background:var(--color-lime)"><lc-icon name="os-phone"></lc-icon></span>
           <div class="phone-grow">
             <div class="phone-lrow-title">${"Call " + (entry.kind || "mobile")}</div>
             <div class="phone-lrow-caption">${entry.number}</div>
@@ -133,7 +133,7 @@ class PhoneApp extends View {
       `)}
       ${first === undefined ? nothing : html`
         <button class="phone-lrow" type="button" aria-label="Text" @click=${() => phone.textNumber(first.number)}>
-          <span class="phone-kind" style="background:var(--teal)"><lc-icon name="os-message"></lc-icon></span>
+          <span class="phone-kind" style="background:var(--color-teal)"><lc-icon name="os-message"></lc-icon></span>
           <div class="phone-grow">
             <div class="phone-lrow-title">Text</div>
             <div class="phone-lrow-caption">In Messages</div>

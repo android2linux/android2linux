@@ -6,19 +6,19 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  background: var(--ground);
-  color: var(--text);
+  background: var(--canvas-background);
+  color: var(--text-color);
 }
 
 .music-nav {
   flex: none;
   width: 220px;
   padding: 20px 10px;
-  background: var(--pane);
+  background: var(--color-pane);
 }
 .music-nav .music-eyebrow {
   padding: 0 12px 14px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .music-nav-list {
   display: flex;
@@ -33,8 +33,8 @@
   padding: 0 12px;
   border: 0;
   background: transparent;
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
   text-align: left;
   cursor: pointer;
 }
@@ -43,9 +43,9 @@
   height: 20px;
 }
 .music-nav-list button.on {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: inset 4px 0 0 var(--app-music);
+  background: var(--color-surface);
+  color: var(--text-color);
+  box-shadow: inset 4px 0 0 var(--color-app-music);
 }
 
 .music-main {
@@ -58,11 +58,11 @@
 
 .music-head {
   flex: none;
-  padding: 20px var(--margin) 0;
+  padding: 20px var(--layout-margin) 0;
 }
 .music-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .music-pivots {
@@ -87,20 +87,20 @@
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 20px var(--margin) 32px;
+  padding: 20px var(--layout-margin) 32px;
 }
 .music-cover {
   width: min(100%, 360px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background-color: var(--surface);
+  background-color: var(--color-surface);
   background-position: center;
   background-size: cover;
-  box-shadow: var(--shadow3);
+  box-shadow: var(--shadow-3);
 }
 .music-cover.empty {
-  color: var(--text3);
+  color: var(--text-muted);
 }
 .music-cover.empty svg,
 .music-album-cover.empty svg {
@@ -110,14 +110,14 @@
 .music-title {
   width: 100%;
   margin-top: 22px;
-  font: 300 40px/1.05 var(--font);
+  font: 300 40px/1.05 var(--font-family-base);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .music-now .music-eyebrow {
   width: 100%;
   margin-top: 8px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .music-scrub {
   display: flex;
@@ -129,8 +129,8 @@
 .music-time {
   flex: none;
   min-width: 34px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   font-variant-numeric: tabular-nums;
 }
 .music-time:last-child {
@@ -142,14 +142,14 @@
   height: 4px;
   padding: 0;
   border: 0;
-  background: var(--surface);
+  background: var(--color-surface);
   cursor: pointer;
 }
 .music-progress-fill {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--app-music);
+  background: var(--color-app-music);
 }
 .music-controls {
   display: flex;
@@ -168,7 +168,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text2);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 .music-control svg {
@@ -176,13 +176,13 @@
   height: 22px;
 }
 .music-control.on {
-  color: var(--app-music);
+  color: var(--color-app-music);
 }
 .music-control.primary {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--app-music);
+  background: var(--color-app-music);
   color: #fff;
 }
 .music-control.primary svg {
@@ -191,14 +191,14 @@
 }
 .music-empty {
   padding: 30px 0;
-  color: var(--text2);
-  font: var(--type-body);
+  color: var(--text-secondary);
+  font: var(--font-body);
   text-align: center;
 }
 
 /* The collection: covers in a grid, name and artist under each. */
 .music-collection {
-  padding: 6px var(--margin) 28px;
+  padding: 6px var(--layout-margin) 28px;
 }
 .music-grid {
   display: grid;
@@ -212,7 +212,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--text-color);
   text-align: left;
   cursor: pointer;
 }
@@ -221,22 +221,22 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  background-color: var(--surface);
+  background-color: var(--color-surface);
   background-position: center;
   background-size: cover;
-  color: var(--text3);
+  color: var(--text-muted);
 }
 .music-album-name {
   margin-top: 8px;
-  font: var(--type-label);
+  font: var(--font-label);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .music-album-artist {
   margin-top: 2px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -251,8 +251,8 @@
   margin-top: 22px;
   padding: 8px 0;
   border: 0;
-  background: var(--bar);
-  color: var(--text);
+  background: var(--color-bar);
+  color: var(--text-color);
   text-align: left;
   cursor: pointer;
 }
@@ -262,10 +262,10 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  background-color: var(--surface);
+  background-color: var(--color-surface);
   background-position: center;
   background-size: cover;
-  color: var(--text3);
+  color: var(--text-muted);
 }
 .music-mini-text {
   display: flex;
@@ -274,14 +274,14 @@
   min-width: 0;
 }
 .music-mini-title {
-  font: var(--type-label);
+  font: var(--font-label);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .music-mini-artist {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -292,7 +292,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  color: var(--app-music);
+  color: var(--color-app-music);
 }
 .music-mini-play svg {
   width: 22px;
@@ -305,7 +305,7 @@
 }
 [data-size="compact"] .music-head {
   display: block;
-  padding: 4px var(--margin) 0;
+  padding: 4px var(--layout-margin) 0;
 }
 [data-size="compact"] .music-pivots {
   display: flex;
@@ -314,8 +314,8 @@
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
-  font: var(--type-headline);
-  letter-spacing: var(--track-headline);
+  font: var(--font-headline);
+  letter-spacing: var(--font-headline-tracking);
 }
 [data-size="compact"] .music-pivots::-webkit-scrollbar {
   display: none;
@@ -323,20 +323,20 @@
 [data-size="compact"] .music-pivots button {
   padding: 0;
   background: none;
-  color: var(--text3);
+  color: var(--text-muted);
   font: inherit;
   letter-spacing: inherit;
   text-transform: lowercase;
   cursor: pointer;
 }
 [data-size="compact"] .music-pivots button.on {
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .music-page {
-  padding-bottom: var(--navbar-clear);
+  padding-bottom: var(--layout-navbar-clear);
 }
 [data-size="compact"] .music-now {
-  padding: 14px var(--margin) 26px;
+  padding: 14px var(--layout-margin) 26px;
 }
 [data-size="compact"] .music-cover {
   width: 100%;
@@ -362,7 +362,7 @@
   gap: 18px 12px;
 }
 [data-size="compact"] .music-collection {
-  padding: 10px var(--margin) 20px;
+  padding: 10px var(--layout-margin) 20px;
 }
 [data-size="compact"] .music-mini {
   margin-top: 18px;

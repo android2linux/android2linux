@@ -14,10 +14,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: calc(var(--status, 24px) + 4px) var(--margin) calc(var(--navbar-clear) + 16px);
-  background: var(--ground);
-  color: var(--text);
-  font: var(--type-body);
+  padding: calc(var(--carlos-status, 24px) + 4px) var(--layout-margin) calc(var(--layout-navbar-clear) + 16px);
+  background: var(--canvas-background);
+  color: var(--text-color);
+  font: var(--font-body);
   /* Closed above the screen; a finger moves it (pulled down from the status bar, pushed back up
      from anywhere but the notifications), and .open holds it. It slides out in 150 ms and in at
      250 ms; while a finger holds it there is no transition (the view sets it inline). The panel
@@ -47,15 +47,15 @@
   margin: 4px 0 16px;
 }
 .qs-clock {
-  font: var(--type-display);
+  font: var(--font-display);
   font-size: 48px;
   line-height: 1;
-  letter-spacing: var(--track-display);
+  letter-spacing: var(--font-display-tracking);
 }
 .qs-when {
   white-space: nowrap;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 
 /* The tiles: four columns. One that is on uses the accent; one the system cannot back is hidden. */
@@ -74,9 +74,9 @@
   min-width: 0;
   padding: 8px;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
-  font: var(--type-caption);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: var(--font-caption);
   text-align: left;
   overflow: hidden;
   cursor: pointer;
@@ -86,11 +86,11 @@
   display: none;
 }
 .qs-tile.on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .qs-tile:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 .qs-icon {
   display: flex;
@@ -129,7 +129,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--text-color);
   cursor: pointer;
 }
 span.qs-slider-icon {
@@ -152,16 +152,16 @@ span.qs-slider-icon {
   right: 0;
   top: 20px;
   height: 4px;
-  background: var(--hover);
+  background: var(--color-hover);
 }
 .qs-fill {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--text);
+  background: var(--text-color);
 }
 .qs-track:focus-visible {
-  outline: var(--focus-ring) solid var(--accent);
+  outline: var(--layout-focus-ring) solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -185,17 +185,17 @@ span.qs-slider-icon {
 }
 .qs-eyebrow {
   margin-bottom: 10px;
-  color: var(--text2);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  color: var(--text-secondary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .qs-clear {
   padding: 4px 0;
   border: 0;
   background: none;
-  color: var(--accent-text);
-  font: var(--type-label);
+  color: var(--text-accent);
+  font: var(--font-label);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -203,12 +203,12 @@ span.qs-slider-icon {
   display: none;
 }
 .qs-clear:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 .qs-empty {
   margin: 0;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 .qs-notes {
   display: flex;
@@ -232,15 +232,15 @@ span.qs-slider-icon {
   width: 100%;
   padding: 12px;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
+  background: var(--color-raised);
+  color: var(--text-color);
   font: inherit;
   text-align: left;
   cursor: pointer;
   touch-action: pan-y;
 }
 .qs-message:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 .qs-message .app-icon {
   width: 36px;
@@ -252,14 +252,14 @@ span.qs-slider-icon {
   min-width: 0;
 }
 .qs-message-title {
-  font: var(--type-label);
+  font: var(--font-label);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .qs-message-text {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

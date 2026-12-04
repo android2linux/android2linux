@@ -9,10 +9,10 @@
   z-index: 60;
   display: flex;
   flex-direction: column;
-  padding-top: var(--status);
-  background: var(--lock-ground);
-  color: var(--lock-ink);
-  font-family: var(--lock-font);
+  padding-top: var(--carlos-status);
+  background: var(--carlos-lock-ground);
+  color: var(--carlos-lock-ink);
+  font-family: var(--carlos-lock-font);
   overflow: hidden;
   touch-action: none;
 }
@@ -22,7 +22,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: var(--lock-ground);
+  background: var(--carlos-lock-ground);
 }
 
 /* The fallback: the time and the date over the ground, and the button that opens the lock. */
@@ -35,27 +35,27 @@
   justify-content: center;
   gap: 8px;
   padding: 0 24px;
-  background: var(--lock-ground);
-  color: var(--lock-ink);
-  font-family: var(--lock-font);
+  background: var(--carlos-lock-ground);
+  color: var(--carlos-lock-ink);
+  font-family: var(--carlos-lock-font);
   text-align: center;
 }
 .lock-fallback-time {
-  font: 200 88px/1 var(--lock-font);
+  font: 200 88px/1 var(--carlos-lock-font);
   letter-spacing: -0.03em;
 }
 .lock-fallback-date {
-  font: 400 15px/1.4 var(--lock-font);
-  color: var(--lock-ink-dim);
+  font: 400 15px/1.4 var(--carlos-lock-font);
+  color: var(--carlos-lock-ink-dim);
 }
 .lock-fallback-unlock {
   min-height: 44px;
   margin-top: 28px;
   padding: 12px 28px;
   border: 0;
-  background: var(--lock-accent);
-  color: var(--lock-ground);
-  font: 600 15px/1 var(--lock-font);
+  background: var(--carlos-lock-accent);
+  color: var(--carlos-lock-ground);
+  font: 600 15px/1 var(--carlos-lock-font);
   cursor: pointer;
 }
 

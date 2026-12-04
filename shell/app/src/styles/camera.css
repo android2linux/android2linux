@@ -4,8 +4,8 @@
 
 /* On a phone the picture runs under the status bar, which stays transparent over it. */
 [data-size="compact"] .fwin.camera-win {
-  top: calc(-1 * var(--status)) !important;
-  height: calc(100% + var(--status)) !important;
+  top: calc(-1 * var(--carlos-status)) !important;
+  height: calc(100% + var(--carlos-status)) !important;
 }
 
 .camera-app {
@@ -47,7 +47,7 @@
   pointer-events: none;
 }
 [data-size="compact"] .camera-app .camtop {
-  top: var(--statusbar);
+  top: var(--layout-statusbar);
 }
 .camchip {
   display: flex;
@@ -57,7 +57,7 @@
   padding: 0 10px;
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
-  font: var(--type-caption);
+  font: var(--font-caption);
   white-space: nowrap;
   max-width: 70%;
   overflow: hidden;
@@ -83,8 +83,8 @@
 }
 /* On a phone the band reaches under the floating navigation bar, which stays transparent. */
 [data-size="compact"] .camera-app .camband {
-  height: calc(124px + var(--navbar-clear));
-  padding-bottom: var(--navbar-clear);
+  height: calc(124px + var(--layout-navbar-clear));
+  padding-bottom: var(--layout-navbar-clear);
 }
 
 .lastshot {
@@ -158,10 +158,10 @@
   padding: 8px 14px;
   background: rgba(0, 0, 0, 0.7);
   color: #fff;
-  font: var(--type-caption);
+  font: var(--font-caption);
   white-space: nowrap;
   pointer-events: none;
 }
 [data-size="compact"] .camera-app .camtoast {
-  bottom: calc(150px + var(--navbar-clear));
+  bottom: calc(150px + var(--layout-navbar-clear));
 }

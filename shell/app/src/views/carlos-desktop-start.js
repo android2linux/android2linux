@@ -73,7 +73,7 @@ class DesktopStartView extends View {
       + (options.tall === true ? " tall" : "")
       + (options.ink === true ? " ink" : "")
       + (options.glyph !== undefined || options.glyphText !== undefined || options.image !== undefined ? " has-glyph" : "");
-    const style = [options.color !== undefined ? "--tile:" + options.color : "", options.mark !== undefined ? "--mark:" + options.mark : ""].filter((part) => part.length > 0).join(";");
+    const style = [options.color !== undefined ? "--carlos-tile:" + options.color : "", options.mark !== undefined ? "--carlos-mark:" + options.mark : ""].filter((part) => part.length > 0).join(";");
     const glyphStyle = [options.glyphFont !== undefined ? "font:" + options.glyphFont : "", options.glyphColor !== undefined ? "color:" + options.glyphColor : ""].filter((part) => part.length > 0).join(";");
     return html`
       <button type="button" class=${classes} data-role=${options.role ?? nothing} style=${style} aria-label=${options.label ?? options.name ?? nothing}
@@ -144,7 +144,7 @@ class DesktopStartView extends View {
           ${EVERYDAY.map((id) => appById(id)).map((app) => (app === null ? nothing : this.appTile(app)))}
           ${this.tile({
             wide: true,
-            color: "var(--app-calendar)",
+            color: "var(--color-app-calendar)",
             role: "live",
             live: [{ big: true, text: date.day, size: "30px" }, { text: date.weekday }],
             name: date.month,

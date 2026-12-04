@@ -23,7 +23,7 @@ const LETTER_DIGITS = { ABC: "2", DEF: "3", GHI: "4", JKL: "5", MNO: "6", PQRS: 
 export const avatarColour = (name) => {
   let sum = 0;
   for (const char of String(name)) sum += char.codePointAt(0) || 0;
-  return "var(--" + AVATAR_COLOURS[sum % AVATAR_COLOURS.length] + ")";
+  return "var(--color-" + AVATAR_COLOURS[sum % AVATAR_COLOURS.length] + ")";
 };
 
 /**

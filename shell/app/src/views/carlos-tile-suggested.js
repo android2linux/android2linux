@@ -35,8 +35,8 @@ class SuggestedTile extends View.props({
       this.classList.add("ai");
       this.classList.remove("has-glyph");
       this.dataset.role = "live";
-      this.style.setProperty("--tile", "var(--accent)");
-      this.style.removeProperty("--mark");
+      this.style.setProperty("--carlos-tile", "var(--color-primary)");
+      this.style.removeProperty("--carlos-mark");
       this.setAttribute("aria-label", "Suggested");
       return html`
         <span class="eyebrow">${suggested.from !== undefined && suggested.from.length > 0 ? "From " + suggested.from : "Suggested"}</span>
@@ -51,13 +51,13 @@ class SuggestedTile extends View.props({
     if (photo.length > 0) {
       this.classList.remove("has-glyph");
       this.dataset.role = "content";
-      this.style.removeProperty("--mark");
+      this.style.removeProperty("--carlos-mark");
       return html`<div class="photo" style=${'background-image:url("' + photo + '")'}></div><div class="shade"></div><span class="name">Photos</span>`;
     }
     this.classList.add("has-glyph");
     this.dataset.role = "door";
-    this.style.setProperty("--tile", "var(--app-photos)");
-    this.style.setProperty("--mark", "#3ccf6e");
+    this.style.setProperty("--carlos-tile", "var(--color-app-photos)");
+    this.style.setProperty("--carlos-mark", "#3ccf6e");
     return html`${nothing}<span class="glyph"><lc-icon name="os-app-photos"></lc-icon></span><span class="name">Photos</span>`;
   }
 }

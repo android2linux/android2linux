@@ -8,18 +8,18 @@
 
 [data-size="compact"] #notification-banner {
   position: absolute;
-  left: var(--margin);
-  right: var(--margin);
-  top: var(--status, 24px);
+  left: var(--layout-margin);
+  right: var(--layout-margin);
+  top: var(--carlos-status, 24px);
   z-index: 25;
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 14px;
-  background: var(--raised);
-  box-shadow: var(--shadow3);
-  color: var(--text);
-  font: var(--type-body);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-3);
+  color: var(--text-color);
+  font: var(--font-body);
   opacity: 0;
   transform: translateY(calc(-1 * var(--motion-slide, 24px)));
   transition:
@@ -48,21 +48,21 @@
   min-width: 0;
 }
 .notification-app {
-  color: var(--text2);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  color: var(--text-secondary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .notification-title {
   margin-top: 2px;
-  font: var(--type-title);
+  font: var(--font-title);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .notification-text {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -80,20 +80,20 @@
   height: 44px;
   padding: 0 20px;
   border: 0;
-  background: var(--hover);
-  color: var(--text);
-  font: var(--type-label);
+  background: var(--color-hover);
+  color: var(--text-color);
+  font: var(--font-label);
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
 }
 .notification-action.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 600;
 }
 .notification-action:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 .qs-message .notification-actions {
   margin-top: 8px;

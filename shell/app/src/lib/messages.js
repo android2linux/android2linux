@@ -10,15 +10,15 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const COLOURS = [
-  "var(--teal)",
-  "var(--cobalt)",
-  "var(--magenta)",
-  "var(--amber)",
-  "var(--violet)",
-  "var(--mauve)",
-  "var(--emerald)",
-  "var(--steel)",
-  "var(--crimson)",
+  "var(--color-teal)",
+  "var(--color-cobalt)",
+  "var(--color-magenta)",
+  "var(--color-amber)",
+  "var(--color-violet)",
+  "var(--color-mauve)",
+  "var(--color-emerald)",
+  "var(--color-steel)",
+  "var(--color-crimson)",
 ];
 
 /**

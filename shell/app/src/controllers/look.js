@@ -14,7 +14,7 @@ import { fontStack } from "../lib/appearance.js";
 import { isNative } from "../lib/backend/index.js";
 import { layoutOf } from "../lib/layouts.js";
 import { fontFileOf, lockFontOf } from "../lib/lock-look.js";
-import { lookMessageOf, packageThemeOf, setCurrentTheme, themeOf, themeVars } from "../lib/theme.js";
+import { lightThemeOf, lookMessageOf, packageThemeOf, setCurrentTheme, themeOf } from "../lib/theme.js";
 
 class Look extends Controller {
   /** What the website asked of the phone in this tab. @type {import("@lightstart/light/signals").Signal<{ theme: string, layout: string }>} */
@@ -44,8 +44,8 @@ class Look extends Controller {
     super("look");
   }
 
-  /** The theme's roles and app palette as the page's custom properties. @type {import("@lightstart/light/signals").Computed<Record<string, string>>} */
-  vars = computed(() => themeVars(this.theme.value));
+  /** The theme as a Light theme object, which carlos-root applies. @type {import("@lightstart/light/signals").Computed<Record<string, unknown>>} */
+  lightTheme = computed(() => lightThemeOf(this.theme.value));
 
   connected() {
     const current = effect(() => setCurrentTheme(this.theme.value));

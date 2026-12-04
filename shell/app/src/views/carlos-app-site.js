@@ -175,8 +175,8 @@ class AppSite extends View {
   render() {
     const record = this.record();
     if (record === null) return nothing;
-    this.style.setProperty("--app-color", record.color.length > 0 ? record.color : "var(--surface)");
-    this.style.setProperty("--app-fg", textOn(record.color));
+    this.style.setProperty("--carlos-app-color", record.color.length > 0 ? record.color : "var(--color-surface)");
+    this.style.setProperty("--carlos-app-fg", textOn(record.color));
     if (record.kind === "light") {
       if (!hasControlledFrame()) return html`<div class="views">${this.onCarlos(record)}</div>`;
       if (this._origin === null) return html`<div class="view"></div>`;

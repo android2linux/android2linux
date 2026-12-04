@@ -167,7 +167,7 @@ class QuickView extends View {
           if (Math.abs(dx) >= SWIPE_ROW && Math.abs(dx) > Math.abs(dy)) { swiped = true; notifications.dismiss(item.id); }
         }}
         @click=${() => { if (swiped) { swiped = false; return; } quick.close(); notifications.open(item); }}>
-        <span class=${"app-icon" + (known ? " " + item.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text3)"}>
+        <span class=${"app-icon" + (known ? " " + item.app : "")} style=${mark !== null ? "background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff") : known ? "" : "background:var(--text-muted)"}>
           ${record !== null ? html`<carlos-app-mark .app=${record}></carlos-app-mark>` : html`<lc-icon name=${"os-" + (known ? "app-" + item.app : item.app)}></lc-icon>`}
         </span>
         <div class="qs-message-body">

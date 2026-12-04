@@ -9,8 +9,8 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
-  background: var(--ground);
-  color: var(--text);
+  background: var(--canvas-background);
+  color: var(--text-color);
 }
 
 .store-nav {
@@ -18,20 +18,20 @@
   flex: none;
   width: 250px;
   padding: 12px 0;
-  background: var(--pane);
+  background: var(--color-pane);
 }
 .store-nav-eyebrow {
   padding: 8px 20px 14px;
-  color: var(--text2);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  color: var(--text-secondary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .store-nav-label {
   margin: 16px 20px 6px;
-  color: var(--text2);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  color: var(--text-secondary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .store-nav-items {
@@ -47,15 +47,15 @@
   padding: 0 20px;
   border: 0;
   background: none;
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
   text-align: left;
   cursor: pointer;
 }
 .store-nav-item.on {
-  background: var(--hover);
-  color: var(--text);
-  box-shadow: inset 4px 0 0 var(--accent);
+  background: var(--color-hover);
+  color: var(--text-color);
+  box-shadow: inset 4px 0 0 var(--color-primary);
 }
 
 .store-main {
@@ -72,37 +72,37 @@
   flex: none;
   flex-direction: column;
   gap: 10px;
-  padding: 4px var(--margin) 0;
+  padding: 4px var(--layout-margin) 0;
 }
 .store-head-left {
   display: flex;
   flex-direction: column;
 }
 .store-eyebrow {
-  color: var(--text2);
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  color: var(--text-secondary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
 .store-pivots {
   display: flex;
   gap: 26px;
   margin-top: 2px;
-  font: var(--type-headline);
-  letter-spacing: var(--track-headline);
+  font: var(--font-headline);
+  letter-spacing: var(--font-headline-tracking);
   white-space: nowrap;
 }
 .store-pivots button {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text3);
+  color: var(--text-muted);
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
 }
 .store-pivots button.on {
-  color: var(--text);
+  color: var(--text-color);
 }
 .store-headline {
   display: none;
@@ -113,9 +113,9 @@
   gap: 10px;
   height: 48px;
   padding: 0 16px;
-  background: var(--field);
-  color: var(--text3);
-  font: var(--type-body);
+  background: var(--color-field);
+  color: var(--text-muted);
+  font: var(--font-body);
 }
 .store-field input {
   flex: 1;
@@ -123,24 +123,24 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--text-color);
   font: inherit;
 }
 .store-field input::placeholder {
-  color: var(--text3);
+  color: var(--text-muted);
 }
 
 .store-page {
   flex: 1;
   min-height: 0;
-  padding: 14px var(--margin) 28px;
+  padding: 14px var(--layout-margin) 28px;
   overflow-x: hidden;
   overflow-y: auto;
 }
 .store-empty {
   padding: 30px 0;
-  color: var(--text2);
-  font: var(--type-body);
+  color: var(--text-secondary);
+  font: var(--font-body);
 }
 .store-offline {
   display: flex;
@@ -149,9 +149,9 @@
   gap: 12px;
   margin-bottom: 12px;
   padding: 8px 12px;
-  background: var(--surface);
-  color: var(--text2);
-  font: var(--type-caption);
+  background: var(--color-surface);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 
 /* The week's pick: the app's colour, its name in the display weight, its line. */
@@ -189,13 +189,13 @@
   height: 64px;
 }
 .store-hero-art .store-glyph-text {
-  font: 300 64px/1 var(--font);
+  font: 300 64px/1 var(--font-family-base);
 }
 .store-hero-name {
-  font: 300 28px/1.1 var(--font);
+  font: 300 28px/1.1 var(--font-family-base);
 }
 .store-hero-caption {
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 
 .store-shelves {
@@ -252,7 +252,7 @@ carlos-store-tile .store-tile {
   height: 22px;
   padding: 0;
   border: 0;
-  background: var(--hover);
+  background: var(--color-hover);
   cursor: pointer;
 }
 .store-toggle::after {
@@ -262,10 +262,10 @@ carlos-store-tile .store-tile {
   left: 4px;
   width: 14px;
   height: 14px;
-  background: var(--text2);
+  background: var(--text-secondary);
 }
 .store-toggle.on {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 .store-toggle.on::after {
   right: 4px;
@@ -283,7 +283,7 @@ carlos-store-tile .store-tile {
   height: 48px;
 }
 .store-tile-glyph .store-glyph-text {
-  font: 400 40px/1 var(--font);
+  font: 400 40px/1 var(--font-family-base);
 }
 .store-tile-name {
   position: relative;
@@ -291,7 +291,7 @@ carlos-store-tile .store-tile {
   max-width: 100%;
   padding: 0 8px 8px;
   overflow: hidden;
-  font: var(--type-caption);
+  font: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -318,14 +318,14 @@ carlos-store-tile .store-tile {
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 .store-category-count {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 .store-backcats {
   display: flex;
@@ -335,8 +335,8 @@ carlos-store-tile .store-tile {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
   cursor: pointer;
 }
 
@@ -357,8 +357,8 @@ carlos-store-tile .store-tile {
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  padding: 0 var(--margin);
-  color: var(--text);
+  padding: 0 var(--layout-margin);
+  color: var(--text-color);
   cursor: pointer;
 }
 .store-kind {
@@ -374,7 +374,7 @@ carlos-store-tile .store-tile {
   height: 22px;
 }
 .store-kind .store-glyph-text {
-  font: 600 20px/1 var(--font);
+  font: 600 20px/1 var(--font-family-base);
 }
 .store-rowtext {
   display: flex;
@@ -385,14 +385,14 @@ carlos-store-tile .store-tile {
 }
 .store-rowname {
   overflow: hidden;
-  font: var(--type-body);
+  font: var(--font-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .store-rowcap {
   overflow: hidden;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -404,7 +404,7 @@ carlos-store-tile .store-tile {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text2);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 .store-cmdbar {
@@ -414,8 +414,8 @@ carlos-store-tile .store-tile {
   justify-content: space-around;
   height: 84px;
   padding-bottom: 20px;
-  background: var(--bar);
-  box-shadow: var(--shadow1);
+  background: var(--color-bar);
+  box-shadow: var(--shadow-1);
 }
 .store-cmd {
   display: flex;
@@ -426,8 +426,8 @@ carlos-store-tile .store-tile {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
-  font: var(--type-caption);
+  color: var(--text-color);
+  font: var(--font-caption);
   cursor: pointer;
 }
 .store-cmd-ring {
@@ -436,33 +436,33 @@ carlos-store-tile .store-tile {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 2px var(--text-color);
 }
 .store-menu-scrim {
   position: absolute;
   inset: 0;
   z-index: 55;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 .store-menu {
   position: absolute;
-  right: var(--margin);
+  right: var(--layout-margin);
   bottom: 120px;
   z-index: 56;
   display: flex;
   flex-direction: column;
   min-width: 220px;
   padding: 6px;
-  background: var(--chrome);
-  box-shadow: var(--shadow3);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-3);
 }
 .store-menu button {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
   text-align: left;
   cursor: pointer;
 }
@@ -483,7 +483,7 @@ carlos-store-tile .store-tile {
   flex-direction: column;
   justify-content: flex-end;
   min-height: 176px;
-  padding: 0 var(--margin) 16px;
+  padding: 0 var(--layout-margin) 16px;
   color: #fff;
 }
 .store-apphead.ink {
@@ -494,22 +494,22 @@ carlos-store-tile .store-tile {
   height: 52px;
 }
 .store-apphead-glyph .store-glyph-text {
-  font: 300 48px/1 var(--font);
+  font: 300 48px/1 var(--font-family-base);
 }
 .store-apphead-name {
   margin-top: 12px;
-  font: 300 34px/1.1 var(--font);
+  font: 300 34px/1.1 var(--font-family-base);
 }
 .store-apphead-cap {
   margin-top: 4px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   opacity: 0.8;
 }
 .store-apphead .store-appaction {
   display: none;
 }
 .store-appbody {
-  padding: 16px var(--margin) 32px;
+  padding: 16px var(--layout-margin) 32px;
 }
 .store-appaction {
   margin-bottom: 10px;
@@ -522,15 +522,15 @@ carlos-store-tile .store-tile {
   height: 34px;
   padding: 0 14px;
   border: 0;
-  background: var(--raised);
-  color: var(--text);
-  font: var(--type-label);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: var(--font-label);
   white-space: nowrap;
   cursor: pointer;
 }
 .store-btn.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 600;
 }
 .store-btn.wide {
@@ -544,8 +544,8 @@ carlos-store-tile .store-tile {
 }
 .store-appdesc {
   margin-bottom: 10px;
-  color: var(--text2);
-  font: var(--type-body);
+  color: var(--text-secondary);
+  font: var(--font-body);
 }
 .store-facts {
   display: flex;
@@ -560,14 +560,14 @@ carlos-store-tile .store-tile {
 .store-fact lc-icon {
   flex: none;
   margin-top: 2px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .store-fact-label {
-  font: var(--type-body);
+  font: var(--font-body);
 }
 .store-fact-caption {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 
 /* The install sheet: the tile it will get, the switches, then Install. */
@@ -579,7 +579,7 @@ carlos-store-tile .store-tile {
 .store-scrim {
   position: absolute;
   inset: 0;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 .store-sheet {
   position: absolute;
@@ -588,24 +588,24 @@ carlos-store-tile .store-tile {
   left: 0;
   z-index: 1;
   max-height: 100%;
-  padding: 0 20px calc(var(--navbar-clear) + 8px);
+  padding: 0 20px calc(var(--layout-navbar-clear) + 8px);
   overflow-y: auto;
-  background: var(--chrome);
-  box-shadow: var(--shadow4);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-4);
 }
 .store-grip {
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
-  background: var(--text3);
+  background: var(--text-muted);
 }
 .store-sheet-title {
-  font: var(--type-title);
+  font: var(--font-title);
 }
 .store-sheet-caption {
   margin: 6px 0 14px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 .store-sheet-tile {
   display: grid;
@@ -624,11 +624,11 @@ carlos-store-tile .store-tile {
   min-height: 56px;
 }
 .store-optname {
-  font: var(--type-body);
+  font: var(--font-body);
 }
 .store-optcap {
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 .store-sheet-actions {
   display: flex;
@@ -642,18 +642,18 @@ carlos-store-tile .store-tile {
 .store-error {
   margin-top: 12px;
   padding: 8px 12px;
-  background: var(--surface);
-  color: var(--text);
-  font: var(--type-caption);
+  background: var(--color-surface);
+  color: var(--text-color);
+  font: var(--font-caption);
 }
 .store-input {
   width: 100%;
   height: 48px;
   padding: 0 12px;
   border: 0;
-  background: var(--field);
-  color: var(--text);
-  font: var(--type-body);
+  background: var(--color-field);
+  color: var(--text-color);
+  font: var(--font-body);
 }
 
 carlos-store-discover,
@@ -671,7 +671,7 @@ carlos-store-app-page {
   width: 100%;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--text-color);
   text-align: left;
   cursor: pointer;
 }
@@ -680,7 +680,7 @@ carlos-store-app-page {
   height: 22px;
 }
 .search-store-row .store-kind .store-glyph-text {
-  font: 600 20px/1 var(--font);
+  font: 600 20px/1 var(--font-family-base);
 }
 .search-store-row .store-btn {
   flex: none;
@@ -707,14 +707,14 @@ carlos-store-app-page {
 :root:not([data-size="compact"]) .store-headline {
   display: block;
   margin: 0;
-  font: 300 42px/1.1 var(--font);
-  letter-spacing: var(--track-headline);
+  font: 300 42px/1.1 var(--font-family-base);
+  letter-spacing: var(--font-headline-tracking);
 }
 :root:not([data-size="compact"]) .store-field {
   width: 360px;
   height: 36px;
   padding: 0 12px;
-  font: var(--type-label);
+  font: var(--font-label);
 }
 :root:not([data-size="compact"]) .store-page {
   padding: 26px 40px 40px;
@@ -754,14 +754,14 @@ carlos-store-app-page {
   height: 150px;
 }
 :root:not([data-size="compact"]) .store-hero-art .store-glyph-text {
-  font: 200 150px/1 var(--font);
+  font: 200 150px/1 var(--font-family-base);
 }
 :root:not([data-size="compact"]) .store-hero-name {
-  font: 200 52px/1.05 var(--font);
+  font: 200 52px/1.05 var(--font-family-base);
   letter-spacing: -0.02em;
 }
 :root:not([data-size="compact"]) .store-hero-caption {
-  font: var(--type-body);
+  font: var(--font-body);
 }
 :root:not([data-size="compact"]) .store-categories {
   max-width: 640px;
@@ -793,12 +793,12 @@ carlos-store-app-page {
   height: 44px;
   padding: 0 12px;
   gap: 10px;
-  font: var(--type-label);
+  font: var(--font-label);
 }
 :root:not([data-size="compact"]) .store-cmd-ring {
   width: 32px;
   height: 32px;
-  background: var(--raised);
+  background: var(--color-raised);
   box-shadow: none;
 }
 :root:not([data-size="compact"]) .store-app-page {
@@ -817,15 +817,15 @@ carlos-store-app-page {
   height: 84px;
 }
 :root:not([data-size="compact"]) .store-apphead-glyph .store-glyph-text {
-  font: 200 84px/1 var(--font);
+  font: 200 84px/1 var(--font-family-base);
 }
 :root:not([data-size="compact"]) .store-apphead-name {
   margin-top: 18px;
-  font: 200 48px/1.05 var(--font);
+  font: 200 48px/1.05 var(--font-family-base);
   letter-spacing: -0.02em;
 }
 :root:not([data-size="compact"]) .store-apphead-cap {
-  font: var(--type-body);
+  font: var(--font-body);
 }
 :root:not([data-size="compact"]) .store-apphead .store-appaction {
   display: block;
@@ -835,7 +835,7 @@ carlos-store-app-page {
 :root:not([data-size="compact"]) .store-apphead .store-btn.wide {
   width: auto;
   height: 34px;
-  font-size: var(--type-label);
+  font-size: var(--font-label);
 }
 :root:not([data-size="compact"]) .store-appbody {
   padding: 36px 44px;
@@ -885,10 +885,10 @@ carlos-store-app-page {
   height: 22px;
 }
 .search-cell .app-icon .store-glyph-text {
-  font: 600 18px/1 var(--font);
+  font: 600 18px/1 var(--font-family-base);
 }
 
 /* Edge to edge on a phone: a page ends with the navigation bar's room. */
 [data-size="compact"] .store-page {
-  padding-bottom: calc(var(--navbar-clear) + 8px);
+  padding-bottom: calc(var(--layout-navbar-clear) + 8px);
 }

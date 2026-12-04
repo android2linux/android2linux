@@ -15,9 +15,9 @@
   left: 0;
   right: 0;
   top: 0;
-  bottom: calc(-1 * var(--navbar-clear));
+  bottom: calc(-1 * var(--layout-navbar-clear));
   z-index: 20;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 [data-size="compact"] .more-scrim[hidden],
 [data-size="compact"] .more-sheet[hidden] {
@@ -31,8 +31,8 @@
   bottom: 0;
   z-index: 21;
   padding-bottom: 8px;
-  background: var(--chrome);
-  box-shadow: var(--shadow4);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-4);
   animation: more-sheet-in var(--motion-enter) var(--motion-ease);
 }
 @keyframes more-sheet-in {
@@ -54,7 +54,7 @@
   width: 36px;
   height: 4px;
   margin: 10px auto 6px;
-  background: var(--text3);
+  background: var(--text-muted);
 }
 [data-size="compact"] .more-row {
   display: flex;
@@ -62,14 +62,14 @@
   gap: 14px;
   width: 100%;
   height: 56px;
-  padding: 0 var(--margin);
+  padding: 0 var(--layout-margin);
   background: none;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
   text-align: left;
 }
 button.more-row:active {
-  background: var(--hover);
+  background: var(--color-hover);
 }
 [data-size="compact"] .more-row:disabled {
   opacity: 0.4;
@@ -80,7 +80,7 @@ button.more-row:active {
   width: 24px;
   height: 24px;
   flex: none;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .more-icon svg {
   width: 20px;
@@ -101,25 +101,25 @@ button.more-row:active {
   place-items: center;
   min-width: 44px;
   height: 44px;
-  background: var(--hover);
-  color: var(--text);
-  font: var(--type-body);
+  background: var(--color-hover);
+  color: var(--text-color);
+  font: var(--font-body);
 }
 [data-size="compact"] .more-step {
   font-size: 20px;
 }
 [data-size="compact"] .more-reset {
   padding: 0 14px;
-  font: var(--type-label);
+  font: var(--font-label);
 }
 [data-size="compact"] .more-step:active,
 [data-size="compact"] .more-reset:active {
-  transform: scale(var(--motion-press));
+  transform: scale(var(--motion-press-scale));
 }
 [data-size="compact"] .more-value {
   min-width: 52px;
-  color: var(--text2);
-  font: var(--type-label);
+  color: var(--text-secondary);
+  font: var(--font-label);
   text-align: center;
 }
 
@@ -140,8 +140,8 @@ button.more-row:active {
   z-index: 1;
 }
 
-/* The tabs page's pivots: the same big lowercase words as the boards; the current in --text, the
-   other in --text3. */
+/* The tabs page's pivots: the same big lowercase words as the boards; the current in --text-color, the
+   other in --text-muted. */
 [data-size="compact"] .tabs-page .pivots button {
   display: flex;
   align-items: center;
@@ -149,12 +149,12 @@ button.more-row:active {
   margin: 0;
   padding: 0;
   background: none;
-  color: var(--text3);
-  font: var(--type-headline);
-  letter-spacing: var(--track-headline);
+  color: var(--text-muted);
+  font: var(--font-headline);
+  letter-spacing: var(--font-headline-tracking);
 }
 [data-size="compact"] .tabs-page .pivots button.on {
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .tab-cards[hidden],
 [data-size="compact"] .tabs-new[hidden],
@@ -169,15 +169,15 @@ button.more-row:active {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 0 var(--margin) 12px;
+  padding: 0 var(--layout-margin) 12px;
 }
 [data-size="compact"] .downloads-list .dl {
   padding: 10px 0;
 }
 [data-size="compact"] .downloads-list .dl-empty {
   padding: 12px 0;
-  color: var(--text2);
-  font: var(--type-body);
+  color: var(--text-secondary);
+  font: var(--font-body);
 }
 
 /* A tab card's snapshot fills the card body, taken from the frame itself. */

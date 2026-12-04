@@ -15,7 +15,7 @@
 .power-scrim {
   position: absolute;
   inset: 0;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
   opacity: 0;
   transition: opacity var(--motion-leave) var(--motion-ease);
 }
@@ -24,15 +24,15 @@
   transition-duration: var(--motion-enter);
 }
 .power-card {
-  --power-tile: 128px;
+  --carlos-power-tile: 128px;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, var(--power-tile));
-  grid-auto-rows: var(--power-tile);
-  gap: var(--tile-gap);
-  padding: var(--tile-gap);
-  background: var(--surface);
-  box-shadow: var(--shadow4);
+  grid-template-columns: repeat(2, var(--carlos-power-tile));
+  grid-auto-rows: var(--carlos-power-tile);
+  gap: var(--layout-tile-gap);
+  padding: var(--layout-tile-gap);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-4);
   opacity: 0;
   transform: scale(0.94);
   transition:
@@ -55,20 +55,20 @@
   gap: 12px;
   padding: 0;
   border: 0;
-  background: var(--steel);
+  background: var(--color-steel);
   color: #fff;
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 100ms var(--motion-ease);
 }
 .power-tile.lock {
-  background: var(--accent);
+  background: var(--color-primary);
 }
 .power-tile.restart {
-  background: var(--emerald);
+  background: var(--color-emerald);
 }
 .power-tile.danger {
-  background: var(--danger);
+  background: var(--color-danger);
 }
 .power-tile:active:not(:disabled) {
   transform: scale(0.97);
@@ -78,7 +78,7 @@
   cursor: default;
 }
 .power-tile:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 .power-icon {
@@ -94,7 +94,7 @@
   stroke-width: 1.25;
 }
 .power-label {
-  font: var(--type-body);
+  font: var(--font-body);
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {

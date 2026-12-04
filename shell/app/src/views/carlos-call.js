@@ -85,7 +85,7 @@ class CallScreen extends View {
         <div class="line">${"mobile · " + callInfo.number}</div>
         ${name.length > 0
           ? html`<div class="photo" style=${"background:" + avatarColour(name)}>${initialOf(name)}</div>`
-          : html`<div class="photo" style="background:var(--surface)"><lc-icon name="os-user"></lc-icon></div>`}
+          : html`<div class="photo" style="background:var(--color-surface)"><lc-icon name="os-user"></lc-icon></div>`}
         <div class="space"></div>
         ${this.actions()}
       </div>

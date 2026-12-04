@@ -56,10 +56,10 @@ class TerminalApp extends View {
     if (status === null || status.available !== true) return;
 
     const styles = getComputedStyle(document.documentElement);
-    const background = tokenOf(styles, "--surface", "#1b1e26");
-    const foreground = tokenOf(styles, "--text", "#eef0f4");
+    const background = tokenOf(styles, "--color-surface", "#1b1e26");
+    const foreground = tokenOf(styles, "--text-color", "#eef0f4");
     const instance = /** @type {Xterm} */ (new Terminal({
-      fontFamily: tokenOf(styles, "--mono", "monospace"),
+      fontFamily: tokenOf(styles, "--font-mono", "monospace"),
       fontSize: 14,
       theme: { background, foreground, cursor: foreground },
     }));

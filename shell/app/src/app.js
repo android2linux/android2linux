@@ -1,5 +1,6 @@
 import { defineApp } from "@lightstart/app";
 import "./lib/backend/adapter.js";
+import theme from "./theme.js";
 
 export default defineApp({
   name: "carlos-os",
@@ -7,6 +8,7 @@ export default defineApp({
   host: "web",
   root: "carlos-root",
   scheme: "dark",
+  theme,
   stores: {
     main: {},
     session: { adapter: "memory" },

@@ -122,7 +122,7 @@ class BrowserApp extends View {
 
   tabStrip() {
     return html`
-      <div class="titlebar tabbar" style="height:var(--titlebar)">
+      <div class="titlebar tabbar" style="height:var(--layout-titlebar)">
         ${browser.tabs.value.map((tab) => key(tab.id, this.tabButton(tab)))}
         <button type="button" class="new" style="height:100%" aria-label="New tab" title="New tab" @click=${() => browser.newTab()}><lc-icon name="os-plus"></lc-icon></button>
       </div>
@@ -230,7 +230,7 @@ class BrowserApp extends View {
     const mark = markOf(record);
     const text = mark.image.length === 0 && mark.glyph.length === 0;
     return html`
-      <button type="button" class="nt-tile" style=${"--tile:" + mark.color} title=${record.entry} @click=${() => browser.openUrl(record.entry)}>
+      <button type="button" class="nt-tile" style=${"--carlos-tile:" + mark.color} title=${record.entry} @click=${() => browser.openUrl(record.entry)}>
         <span class="glyph" style=${text ? "font:600 30px 'Noto Sans', sans-serif;color:" + (mark.ink ? "#15171c" : "#fff") : ""}>
           <carlos-app-mark .app=${record}></carlos-app-mark>
         </span>

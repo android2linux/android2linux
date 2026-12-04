@@ -107,7 +107,7 @@ lc-icon {
   height: 15px;
 }
 .address-field lc-icon {
-  color: var(--secure);
+  color: var(--color-success);
 }
 .nt-search lc-icon {
   width: 20px;
@@ -126,10 +126,10 @@ lc-icon {
 .fbtn lc-icon {
   width: 17px;
   height: 17px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .fbtn.primary lc-icon {
-  color: var(--on-accent);
+  color: var(--color-on-primary);
 }
 .addr .nb lc-icon {
   width: 17px;
@@ -241,7 +241,7 @@ lc-icon {
 }
 .phone-import-row lc-icon:last-child {
   margin-left: auto;
-  color: var(--text3);
+  color: var(--text-muted);
 }
 .phone-kind lc-icon {
   width: 22px;
@@ -352,7 +352,7 @@ lc-icon {
 [data-size="compact"] .menu .dock4 .sq lc-icon {
   width: 28px;
   height: 28px;
-  color: var(--mark, #fff);
+  color: var(--carlos-mark, #fff);
 }
 [data-size="compact"] .menu .tile.player .cover lc-icon {
   position: relative;
@@ -378,7 +378,7 @@ lc-icon {
 .tasks-lockrow > lc-icon {
   width: 18px;
   height: 18px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 .tasks-lockrow .tasks-tm lc-icon {
   width: 14px;
@@ -395,5 +395,5 @@ lc-icon {
 :root[data-size="compact"][data-tiles="glass"] .menu .dock4 .sq[data-role="door"] lc-icon,
 :root[data-size="compact"][data-tiles="tinted"] .menu .dock4 .sq[data-role="door"] lc-icon,
 :root[data-size="compact"][data-tiles="dark"] .menu .dock4 .sq[data-role="door"] lc-icon {
-  color: var(--mark, currentColor);
+  color: var(--carlos-mark, currentColor);
 }

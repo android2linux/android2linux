@@ -7,7 +7,7 @@
   height: 100%;
   box-sizing: border-box;
   padding: 8px;
-  background: var(--surface);
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -22,11 +22,11 @@
 
 .terminal-message {
   padding: 12px;
-  color: var(--text);
-  font: 400 14px/1.45 var(--font);
+  color: var(--text-color);
+  font: 400 14px/1.45 var(--font-family-base);
 }
 
 /* On a phone the console stops above the navigation bar: its last line is where you type. */
 [data-size="compact"] .terminal-app {
-  padding-bottom: calc(var(--navbar-clear) + 8px);
+  padding-bottom: calc(var(--layout-navbar-clear) + 8px);
 }

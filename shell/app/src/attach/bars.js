@@ -1,8 +1,8 @@
 /**
  * @file On a phone the bars follow the app in front by what it declares, never by what is on the
  * screen (design/GUIDELINES.md, The bars take the app's colour). A shell app's ground is its root's
- * background as its styles set it; the status bar takes its `--app-top` or else that ground, and
- * under the navigation bar the app runs on to the edge behind a scrim of its `--app-end` or else
+ * background as its styles set it; the status bar takes its `--carlos-app-top` or else that ground, and
+ * under the navigation bar the app runs on to the edge behind a scrim of its `--carlos-app-end` or else
  * that ground. An installed site's status bar takes its colour (styles/site.css) and the site ends
  * above the bar on a dark band, since its own bottom bar would sit under the buttons. An app whose
  * content says `data-statusbar="clear"` (the camera, a photo) keeps both bars clear with light icons.
@@ -14,7 +14,7 @@ const TRANSPARENT = new Set(["transparent", "rgba(0, 0, 0, 0)"]);
 
 /**
  * What the bars do for the app in front: `top` the status bar's colour and `end` the scrim's when
- * the app declares one (`--app-top`, `--app-end`) or sets its root's background, else "".
+ * the app declares one (`--carlos-app-top`, `--carlos-app-end`) or sets its root's background, else "".
  * @param {HTMLElement | null} content the front app's `.win-content` on a phone, else null
  * @returns {{ front: "" | "app" | "site" | "clear", top: string, end: string }}
  */
@@ -34,7 +34,7 @@ export const barsOf = (content) => {
   }
   const style = getComputedStyle(view?.firstElementChild ?? view ?? content);
   const declared = (/** @type {string} */ name) => style.getPropertyValue(name).trim();
-  return { front: "app", top: declared("--app-top") || ground, end: declared("--app-end") || ground };
+  return { front: "app", top: declared("--carlos-app-top") || ground, end: declared("--carlos-app-end") || ground };
 };
 
 /**
@@ -58,9 +58,9 @@ export const attachBars = ({ root, content }) => {
     const { front, top, end } = barsOf(content());
     if (front === "") delete html.dataset.front;
     else if (html.dataset.front !== front) html.dataset.front = front;
-    set("--status-bg", front === "clear" ? "transparent" : front === "app" ? top || "var(--ground)" : "");
-    set("--status-fg", front === "clear" ? LIGHT_TEXT : "");
-    set("--nav-scrim", front === "app" ? end : "");
+    set("--carlos-status-bg", front === "clear" ? "transparent" : front === "app" ? top || "var(--canvas-background)" : "");
+    set("--carlos-status-fg", front === "clear" ? LIGHT_TEXT : "");
+    set("--carlos-nav-scrim", front === "app" ? end : "");
   };
   const schedule = () => {
     if (frame === 0) frame = requestAnimationFrame(declare);
@@ -74,7 +74,7 @@ export const attachBars = ({ root, content }) => {
       observer.disconnect();
       if (frame !== 0) cancelAnimationFrame(frame);
       delete html.dataset.front;
-      for (const name of ["--status-bg", "--status-fg", "--nav-scrim"]) set(name, "");
+      for (const name of ["--carlos-status-bg", "--carlos-status-fg", "--carlos-nav-scrim"]) set(name, "");
     },
   };
 };

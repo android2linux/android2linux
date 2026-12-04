@@ -68,7 +68,7 @@ export const fontOf = (id) => known(FONTS, id, DEFAULT_FONT);
 export const backgroundFile = (id) => (BACKGROUNDS.find((entry) => entry.id === backgroundOf(id)) ?? BACKGROUNDS[0]).file;
 
 /**
- * The `--font` stack for a typeface: the chosen family first, then the system's.
+ * The `--font-family-base` stack for a typeface: the chosen family first, then the system's.
  * @param {string} id
  * @returns {string}
  */

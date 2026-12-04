@@ -33,9 +33,9 @@ class Appearance extends Controller {
     super("appearance");
   }
 
-  /** The wallpaper's address, for the page's `--wallpaper`. @type {import("@lightstart/light/signals").Computed<string>} */
+  /** The wallpaper's address, for the page's `--carlos-wallpaper`. @type {import("@lightstart/light/signals").Computed<string>} */
   wallpaperUrl = computed(() => appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)));
-  /** The typeface's CSS stack, for the page's `--font`. @type {import("@lightstart/light/signals").Computed<string>} */
+  /** The typeface's CSS stack, for the page's `--font-family-base`. @type {import("@lightstart/light/signals").Computed<string>} */
   fontFamily = computed(() => fontStack(this.font.value));
 
   /** @param {string} id */

@@ -50,8 +50,8 @@ class WindowsView extends View {
       for (const undo of this._drags.values()) undo();
       this._drags.clear();
       windows.departure = null;
-      document.documentElement.style.removeProperty("--app-color");
-      document.documentElement.style.removeProperty("--app-fg");
+      document.documentElement.style.removeProperty("--carlos-app-color");
+      document.documentElement.style.removeProperty("--carlos-app-fg");
     });
   }
 
@@ -81,11 +81,11 @@ class WindowsView extends View {
     const record = front === null ? null : apps.appOfWindow(front);
     const root = document.documentElement.style;
     if (record !== null) {
-      root.setProperty("--app-color", record.color.length > 0 ? record.color : "var(--surface)");
-      root.setProperty("--app-fg", textOn(record.color));
+      root.setProperty("--carlos-app-color", record.color.length > 0 ? record.color : "var(--color-surface)");
+      root.setProperty("--carlos-app-fg", textOn(record.color));
     } else {
-      root.removeProperty("--app-color");
-      root.removeProperty("--app-fg");
+      root.removeProperty("--carlos-app-color");
+      root.removeProperty("--carlos-app-fg");
     }
     this._bars?.schedule();
     if (front === this._shown) return;
@@ -110,8 +110,8 @@ class WindowsView extends View {
     const focused = windows.focused.value === win.id;
     const area = windows.area.value;
     const box = win.maximized ? { x: 0, y: 0, width: area.width, height: area.height } : win;
-    const colour = record === null ? "" : record.color.length > 0 ? record.color : "var(--surface)";
-    const style = `left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;z-index:${win.z};${win.minimized ? "display:none" : ""}${record === null ? "" : `--app-color:${colour};--app-fg:${textOn(record.color)}`}`;
+    const colour = record === null ? "" : record.color.length > 0 ? record.color : "var(--color-surface)";
+    const style = `left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;z-index:${win.z};${win.minimized ? "display:none" : ""}${record === null ? "" : `--carlos-app-color:${colour};--carlos-app-fg:${textOn(record.color)}`}`;
     return html`
       <div class=${"fwin" + (focused ? " focused" : "") + (win.maximized ? " maximized" : "")} data-app=${win.id} style=${style} @pointerdown=${() => windows.focus(win.id)}>
         <header class=${"titlebar" + (app?.titleClass ? " " + app.titleClass : "")} @dblclick=${() => windows.toggleMaximize(win.id)}>

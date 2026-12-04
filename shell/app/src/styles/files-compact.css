@@ -18,7 +18,7 @@
 }
 
 [data-size="compact"] .files-app {
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 
 /* The desktop's chrome: nav pane, address row, column headings and status leave the phone; the
@@ -35,7 +35,7 @@
 [data-size="compact"] .files-app .status:has(.status-right.error) {
   display: flex;
   height: auto;
-  padding: 4px var(--margin) 8px;
+  padding: 4px var(--layout-margin) 8px;
   background: transparent;
 }
 
@@ -43,13 +43,13 @@
 [data-size="compact"] .files-head {
   display: block;
   flex: none;
-  padding: 4px var(--margin) 0;
+  padding: 4px var(--layout-margin) 0;
 }
 [data-size="compact"] .files-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .files-pivots {
   display: flex;
@@ -58,8 +58,8 @@
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
-  font: var(--type-headline);
-  letter-spacing: var(--track-headline);
+  font: var(--font-headline);
+  letter-spacing: var(--font-headline-tracking);
 }
 [data-size="compact"] .files-pivots::-webkit-scrollbar {
   display: none;
@@ -67,21 +67,21 @@
 [data-size="compact"] .files-pivots button {
   padding: 0;
   background: none;
-  color: var(--text3);
+  color: var(--text-muted);
   font: inherit;
   letter-spacing: inherit;
   text-transform: lowercase;
 }
 [data-size="compact"] .files-pivots button.on {
-  color: var(--text);
+  color: var(--text-color);
 }
 [data-size="compact"] .files-crumb {
   display: block;
   flex: none;
-  padding: 0 var(--margin) 8px;
+  padding: 0 var(--layout-margin) 8px;
   overflow: hidden;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -94,8 +94,8 @@
   height: 48px;
   margin: 2px 0 8px;
   padding: 0 4px 0 14px;
-  background: var(--field);
-  color: var(--text3);
+  background: var(--color-field);
+  color: var(--text-muted);
 }
 [data-size="compact"] .files-search > svg {
   flex: none;
@@ -105,8 +105,8 @@
 [data-size="compact"] .files-search input {
   flex: 1;
   min-width: 0;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
 }
 [data-size="compact"] .files-search .files-search-close {
   display: grid;
@@ -114,7 +114,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  color: var(--text2);
+  color: var(--text-secondary);
 }
 [data-size="compact"] .files-search .files-search-close svg {
   width: 20px;
@@ -141,8 +141,8 @@
   display: flex;
   align-items: center;
   height: 64px;
-  padding: 0 var(--margin);
-  font: var(--type-body);
+  padding: 0 var(--layout-margin);
+  font: var(--font-body);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -177,8 +177,8 @@
   grid-column: 2;
   grid-row: 2;
   overflow: hidden;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -186,13 +186,13 @@
   display: none;
 }
 [data-size="compact"] .row:active {
-  background: var(--hover);
+  background: var(--color-hover);
 }
 [data-size="compact"] .files-empty {
   display: block;
-  padding: 12px var(--margin);
-  color: var(--text2);
-  font: var(--type-label);
+  padding: 12px var(--layout-margin);
+  color: var(--text-secondary);
+  font: var(--font-label);
 }
 
 /* The command bar: circles with labels at the bottom, what acts on the selection or the folder. */
@@ -201,10 +201,10 @@
   align-items: flex-start;
   justify-content: space-around;
   flex: none;
-  padding: 8px var(--margin);
-  background: var(--bar);
+  padding: 8px var(--layout-margin);
+  background: var(--color-bar);
   /* Edge to edge: above the navigation bar, the app's ground running on under it. */
-  margin-bottom: var(--navbar-clear);
+  margin-bottom: var(--layout-navbar-clear);
 }
 [data-size="compact"] .files-cmd {
   display: flex;
@@ -214,8 +214,8 @@
   width: 72px;
   padding: 0;
   background: none;
-  color: var(--text);
-  font: var(--type-caption);
+  color: var(--text-color);
+  font: var(--font-caption);
   text-transform: lowercase;
 }
 [data-size="compact"] .files-cmd .ring {
@@ -224,7 +224,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text);
+  box-shadow: inset 0 0 0 2px var(--text-color);
 }
 [data-size="compact"] .files-cmd svg {
   width: 19px;
@@ -241,8 +241,8 @@
 [data-size="compact"] .files-cmdbar .files-cmd-count {
   flex-basis: 100%;
   padding: 0 0 8px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
   text-align: center;
 }
 
@@ -252,7 +252,7 @@
   inset: 0;
   z-index: 11;
   display: block;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 [data-size="compact"] .files-sort {
   position: absolute;
@@ -261,12 +261,12 @@
   bottom: 0;
   z-index: 12;
   display: block;
-  padding: 0 var(--margin) var(--navbar-clear);
-  background: var(--chrome);
-  box-shadow: var(--shadow4);
+  padding: 0 var(--layout-margin) var(--layout-navbar-clear);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-4);
 }
 [data-size="compact"] .files-sort .sort-title {
-  font: var(--type-title);
+  font: var(--font-title);
 }
 [data-size="compact"] .files-sort .sort-options {
   margin: 8px 0 16px;
@@ -280,12 +280,12 @@
   height: 52px;
   padding: 0 12px;
   background: none;
-  color: var(--text);
-  font: var(--type-body);
+  color: var(--text-color);
+  font: var(--font-body);
   text-align: left;
 }
 [data-size="compact"] .files-sort .sort-option.on {
-  background: var(--accent-soft);
+  background: var(--color-primary-soft);
 }
 [data-size="compact"] .files-sort .sort-option.on::before {
   content: "";
@@ -294,11 +294,11 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background: var(--accent);
+  background: var(--color-primary);
 }
 [data-size="compact"] .files-sort .sort-check {
   visibility: hidden;
-  color: var(--accent-text);
+  color: var(--text-accent);
   font-weight: 600;
 }
 [data-size="compact"] .files-sort .sort-option.on .sort-check {
@@ -311,13 +311,13 @@
 [data-size="compact"] .files-sort .sort-direction {
   flex: 1;
   height: 44px;
-  background: var(--raised);
-  color: var(--text);
-  font: var(--type-label);
+  background: var(--color-raised);
+  color: var(--text-color);
+  font: var(--font-label);
 }
 [data-size="compact"] .files-sort .sort-direction.on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 600;
 }
 
@@ -327,7 +327,7 @@
   inset: 0;
   z-index: 11;
   display: block;
-  background: var(--scrim);
+  background: var(--canvas-backdrop);
 }
 [data-size="compact"] .prompt {
   left: 0;
@@ -336,32 +336,32 @@
   bottom: 0;
   z-index: 12;
   width: auto;
-  padding: 0 var(--margin) 28px;
+  padding: 0 var(--layout-margin) 28px;
   transform: none;
-  background: var(--chrome);
-  box-shadow: var(--shadow4);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-4);
 }
 [data-size="compact"] .prompt-grip {
   display: block;
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
-  background: var(--text3);
+  background: var(--text-muted);
 }
 [data-size="compact"] .prompt-title {
-  font: var(--type-title);
+  font: var(--font-title);
 }
 [data-size="compact"] .prompt-note {
   display: block;
   margin: 8px 0 22px;
-  color: var(--text2);
-  font: var(--type-caption);
+  color: var(--text-secondary);
+  font: var(--font-caption);
 }
 [data-size="compact"] .prompt input {
   height: 48px;
   margin: 12px 0;
   padding: 0 14px;
-  font: var(--type-body);
+  font: var(--font-body);
 }
 [data-size="compact"] .prompt-actions {
   gap: 8px;
@@ -372,5 +372,5 @@
   height: 44px;
 }
 [data-size="compact"] .prompt-actions .fbtn:not(.primary) {
-  background: var(--raised);
+  background: var(--color-raised);
 }

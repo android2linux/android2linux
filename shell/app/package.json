@@ -42,7 +42,7 @@
         "carlos-os/controller-no-dom": "error",
         "carlos-os/view-no-backend": "error",
         "carlos-os/css-scoped-by-tag": "warn",
-        "carlos-os/css-theme-tokens": "warn"
+        "carlos-os/css-theme-tokens": "error"
       }
     }
   }
