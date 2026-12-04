@@ -1,35 +1,8 @@
 import T from "@lightstart/light/types";
 import { defineModel } from "@lightstart/light/model";
-import type { ModelSchema, Row } from "@lightstart/light/model";
+import type { ModelRow } from "@lightstart/light/model";
 
-/** The phone's own choices, one row kept on the device. */
-export type Setting = Row & {
-  id: string;
-  theme: string;
-  layout: string;
-  tiles: string;
-  background: string;
-  font: string;
-  lockLook: string;
-  lockFont: string;
-  lockMessages: string;
-  lockTask: string;
-  lockWeather: boolean;
-  lockMusic: boolean;
-  homeLook: string;
-  homeOptions: Record<string, unknown>;
-  onboarded: boolean;
-  booted: boolean;
-  quiet: boolean;
-  devMenu: boolean;
-  stayAwake: boolean;
-  textSize: string;
-  navButtons: string;
-  callsSeenAt: number;
-};
-
-/** The schema, typed `ModelSchema` so scriptc compiles it (the backend keeps these rows). */
-export const schema: ModelSchema = {
+const setting = defineModel("setting", {
   theme: T.string({ defaultValue: "" }),
   layout: T.string({ defaultValue: "" }),
   tiles: T.string({ defaultValue: "solid" }),
@@ -51,8 +24,9 @@ export const schema: ModelSchema = {
   textSize: T.string({ defaultValue: "default" }),
   navButtons: T.string({ defaultValue: "spread" }),
   callsSeenAt: T.number({ defaultValue: 0 }),
-};
+});
 
-const setting = defineModel<Setting>("setting", schema);
+/** The phone's own choices, one row kept on the device. */
+export type Setting = ModelRow<typeof setting>;
 
 export default setting;

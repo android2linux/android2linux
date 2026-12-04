@@ -28,6 +28,13 @@ import { Auth } from "./src/auth.ts";
 import { Me } from "./src/me.ts";
 import { Devices } from "./src/devices.ts";
 import { Network } from "./src/network.ts";
+import { defineApp } from "@lightstart/app";
+import { JsonlAdapterType } from "@lightstart/app/jsonl";
+import { MemoryAdapterType } from "@lightstart/app/stores.ts";
+import { defineWorker, openServedStore, serveModels } from "@lightstart/app/serve";
+import type { Port } from "@lightstart/rpc";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
 
 const valueAfter = (args: string[], name: string): string => {
   const at = args.indexOf(name);
@@ -238,4 +245,18 @@ tasks.start();
 const platform = readPlatform({ requestsDir: requestsArg });
 process.stderr.write("carlos-shell: " + platform.describe() + "\n");
 
-app.start();
+// carlOS's models: their rows in JSON Lines files under the state folder, opened before the page so
+// the backend's own work can write them, and served to the page over the bridge's port. A store
+// that cannot open leaves the shell on the services alone.
+const modelApp = defineApp({ name: "carlos-os", host: "web", stores });
+openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(stateDir, "db")), new MemoryAdapterType()] }).then(
+  (modelStore) => {
+    serveModels({ app: modelApp, models, port: app.port as unknown as Port, store: modelStore, worker: defineWorker({}) });
+    process.stderr.write("carlos-shell: models served from " + join(stateDir, "db") + "\n");
+    app.start();
+  },
+  (error: Error) => {
+    process.stderr.write("carlos-shell: the models' store did not open: " + error.message + "\n");
+    app.start();
+  },
+);

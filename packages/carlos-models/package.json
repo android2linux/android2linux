@@ -8,6 +8,7 @@
     "./*": "./*"
   },
   "dependencies": {
-    "@lightstart/light": "link:../../../light/packages/light"
+    "@lightstart/light": "link:../../../light/packages/light",
+    "@lightstart/app": "link:../../../light/packages/app"
   }
 }

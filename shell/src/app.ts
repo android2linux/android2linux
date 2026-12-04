@@ -10,8 +10,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { hostname, release, uptime } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import type { ChildProcess } from "node:child_process";
-import { initScript } from "@lightstart/light/native/desktop/init.js";
-import { createAssetServer, type AssetServer } from "@lightstart/light/native/desktop/server.js";
+import { initScript } from "../light/packages/light/native/desktop/init.js";
+import { createAssetServer, type AssetServer } from "../light/packages/light/native/desktop/server.js";
 import { Cdp } from "./cdp.ts";
 import { launchChromium } from "./chromium.ts";
 import { createIwaServer, type IwaServer } from "./iwa.ts";
@@ -19,6 +19,7 @@ import type { Camera } from "./camera.ts";
 import type { Music } from "./music.ts";
 import { readBlocking } from "./settings.ts";
 import { NOTIFY_BINDING, notificationShim, siteNotification } from "./notify.ts";
+import { BridgePort, portShim } from "./port.ts";
 import { defineService, method, type Service } from "../host/service.ts";
 import type { GpuInfo, SystemInfo } from "../contract.ts";
 
@@ -402,6 +403,8 @@ export class ChromiumApp {
   onLog: ((level: string, text: string) => void) | null;
   /** Startup attempts waiting for the page's `$ready`. */
   readyWaiters: (() => void)[];
+  /** The page's rpc channel over the bridge: the backend serves its models on it. */
+  port: BridgePort;
   running: boolean;
   ready: boolean;
   notified: boolean;
@@ -458,6 +461,7 @@ export class ChromiumApp {
     this.onClose = null;
     this.onLog = null;
     this.readyWaiters = [];
+    this.port = new BridgePort((data) => this.toPort(data));
     this.running = false;
     this.ready = false;
     this.notified = false;
@@ -671,7 +675,7 @@ export class ChromiumApp {
     await launched.cdp.send("Page.enable", {}, sessionId);
     await launched.cdp.send("Runtime.enable", {}, sessionId);
     await launched.cdp.send("Runtime.addBinding", { name: "__desktopSend" }, sessionId);
-    await launched.cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim }, sessionId);
+    await launched.cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim + "\n" + portShim }, sessionId);
     await launched.cdp.send("Page.navigate", { url }, sessionId);
   }
 
@@ -816,7 +820,7 @@ export class ChromiumApp {
       if (metadata !== null) this.userAgentMetadata = metadata;
     });
     await startupSend(cdp, "Runtime.addBinding", { name: "__desktopSend" }, sessionId);
-    await startupSend(cdp, "Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim }, sessionId);
+    await startupSend(cdp, "Page.addScriptToEvaluateOnNewDocument", { source: initScript + "\n" + callShim + "\n" + portShim }, sessionId);
   }
 
   /**
@@ -1358,6 +1362,10 @@ export class ChromiumApp {
       this.reply(session, id, true, null);
       return;
     }
+    if (method === "$port") {
+      this.port.deliver(args.length > 0 ? args[0] : null);
+      return;
+    }
     if (method === "$log") {
       const level = str(args, 0);
       const text = str(args, 1);
@@ -1386,6 +1394,13 @@ export class ChromiumApp {
     const body = ok ? JSON.stringify({ ok: true, value }) : JSON.stringify({ ok: false, error: value });
     const expression = "window.__desktopReply(" + String(id) + ", " + body + ")";
     cdp.send("Runtime.evaluate", { expression }, sessionId).then(undefined, () => undefined);
+  }
+
+  /** A frame of the page's rpc channel, to the page; dropped while Chromium is not running or the page has no channel yet (rpc answers only what it was asked, and a late page asks again). */
+  toPort(data: unknown): void {
+    if (!this.running) return;
+    const json = JSON.stringify(data) ?? "null";
+    this.evaluateQuiet("window.__desktopPort && window.__desktopPort(" + json + ")");
   }
 
   /** @param expression */

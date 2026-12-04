@@ -44,8 +44,15 @@ if [ "$(git -C ~/Projects/light rev-parse HEAD)" != "$light" ]; then
   exit 1
 fi
 # The shell's dependencies and light come from the Mac's own checkouts, read-only.
+# The Mac's checkout is the clone's commit: its dependencies, installed from their lockfiles, are the
+# clone's (the shell, the page and carlOS's own packages, each linking Light beside it).
+for dir in shell shell/app packages/carlos-models packages/carlos-ui; do
+  (cd ~/Projects/carlos/$dir && pnpm install --frozen-lockfile --prefer-offline --silent)
+done
 ln -s ~/Projects/carlos/shell/node_modules /tmp/phone-src/shell/node_modules
 ln -s ~/Projects/carlos/shell/app/node_modules /tmp/phone-src/shell/app/node_modules
+ln -s ~/Projects/carlos/packages/carlos-models/node_modules /tmp/phone-src/packages/carlos-models/node_modules
+ln -s ~/Projects/carlos/packages/carlos-ui/node_modules /tmp/phone-src/packages/carlos-ui/node_modules
 rm -f /tmp/phone-src/shell/light && ln -s ~/Projects/light /tmp/phone-src/shell/light
 cd /tmp/phone-src
 out=/tmp/phone-exp
@@ -53,7 +60,7 @@ rm -rf "$out" "/tmp/phone-exp$suffix.tgz"
 mkdir -p "$out/bin" "$out/share/carlos-shell/light/native/desktop"
 { git log --oneline -1; echo "light $light"; } > "$out/commit"
 cd shell
-SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos-shell" --npm-static @lightstart/light
+SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos-shell"
 rm -f "$out"/bin/*.ll
 CARLOS_PAGE_INSTALL=0 app/build.sh "$out/share/carlos-shell/web"
 cp light/packages/light/native/desktop/client.js "$out/share/carlos-shell/light/native/desktop/"

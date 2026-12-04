@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
+import { serve, type Port } from "@lightstart/rpc";
 import { ChromiumApp, FRAME_READY, shellService } from "../src/app.ts";
 import type { Cdp } from "../src/cdp.ts";
 import { ServiceHost } from "../host/host.ts";
@@ -203,6 +204,21 @@ describe("ChromiumApp", () => {
       app.emit("tick", 424242);
       const sawTick = await waitFor(async () => (await app.evaluate("window.__ticks.includes(424242)")) === true, 5000);
       assert.equal(sawTick, true);
+
+      // The page's rpc channel over the bridge: a request the page posts is served by the backend's
+      // port, and the answer comes back to the page's listener.
+      serve(app.port as unknown as Port, { twice: (value) => Number(value) * 2 });
+      const answer = (await withTimeout(app.evaluate(`new Promise((resolve) => {
+        const stop = window.__desktopPortListen((frame) => {
+          if (frame && frame.kind === "response" && frame.id === "probe:1") {
+            stop();
+            resolve(frame);
+          }
+        });
+        window.__desktopPortSend({ kind: "request", id: "probe:1", name: "twice", payload: 21 });
+      })`), 5000, "port answer")) as Record<string, unknown>;
+      assert.equal(answer["ok"], true);
+      assert.equal(answer["value"], 42, "the backend served the page's request over the port");
 
       // An iframe has the binding too, but its calls are refused: only the main frame's own
       // context at the shell's origin reaches the backend.

@@ -6,18 +6,21 @@
   "description": "The os shell backend: light's desktop bridge over Chromium's DevTools protocol.",
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "build": "scriptc build backend.ts -o dist/carlos-shell --npm-static @lightstart/light",
+    "build": "scriptc build backend.ts -o dist/carlos-shell",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@lightstart/light": "link:light/packages/light",
-    "@lightstart/server": "link:light/packages/server"
+    "@lightstart/server": "link:light/packages/server",
+    "@lightstart/app": "link:light/packages/app",
+    "@lightstart/rpc": "link:light/packages/rpc",
+    "@carlos/models": "link:../packages/carlos-models"
   },
   "devDependencies": {
-    "@scriptc/runtime-linux-arm64-musl": "0.4.12",
-    "@scriptc/runtime-linux-x64-musl": "0.4.12",
+    "@scriptc/runtime-linux-arm64-musl": "0.5.0",
+    "@scriptc/runtime-linux-x64-musl": "0.5.0",
     "@types/node": "^26.6.5",
-    "scriptc": "0.4.12",
+    "scriptc": "0.5.0",
     "typescript": "^6.0.3"
   },
   "pnpm": {
