@@ -137,7 +137,7 @@ export const pageIcon = (name) => {
  */
 export const slider = (kind, level, min) => html`
   <div class="settings-slider">
-    <lc-slider min=${String(min)} max="100" value=${String(Math.round(level))}
+    <lc-slider label=${kind === "volume" ? "Volume" : "Brightness"} min=${String(min)} max="100" value=${String(Math.round(level))}
       @input=${(/** @type {CustomEvent<{ value: number }>} */ event) => settings.previewLevel(kind, event.detail.value)}
       @change=${(/** @type {CustomEvent<{ value: number }>} */ event) => settings.commitLevel(kind, event.detail.value)}></lc-slider>
   </div>
