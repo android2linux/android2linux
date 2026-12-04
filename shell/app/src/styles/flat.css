@@ -1492,36 +1492,6 @@ body.dragging controlledframe {
 :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-btn.primary:disabled {
   background: var(--color-primary);
 }
-:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle {
-  position: relative;
-  width: 44px;
-  height: 22px;
-  flex: none;
-  background: var(--color-hover);
-  transition: background 150ms;
-}
-:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 14px;
-  height: 14px;
-  background: var(--text-secondary);
-  transition: left 150ms, right 150ms, background 150ms;
-}
-:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle.on {
-  background: var(--color-primary);
-}
-:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle.on::after {
-  left: auto;
-  right: 4px;
-  background: #fff;
-}
-:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 :where(carlos-settings-display, carlos-settings-display *).settings-select {
   height: 32px;
   min-width: 180px;
@@ -1600,4 +1570,10 @@ body.dragging controlledframe {
 :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-track:focus-visible {
   outline: var(--layout-focus-ring) solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Settings' switches (Light's lc-switch) take a flex box, so the track is centred in the row with no
+   line's height under it. */
+:where(carlos-app-settings, carlos-app-settings *) lc-switch {
+  display: flex;
 }

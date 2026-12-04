@@ -85,7 +85,7 @@ export const button = (label, onClick, { primary = false, disabled = false } = {
  * @returns {Template}
  */
 export const toggle = (on, label, busy, onClick) => html`
-  <button type="button" class=${"settings-toggle" + (on ? " on" : "")} role="switch" aria-checked=${on ? "true" : "false"} aria-label=${label} ?disabled=${busy} @click=${onClick}></button>
+  <lc-switch ?checked=${on} ?disabled=${busy} aria-label=${label} @change=${onClick}></lc-switch>
 `;
 
 /** @param {string} [extra] @returns {Template} */

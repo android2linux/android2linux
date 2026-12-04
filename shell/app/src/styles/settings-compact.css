@@ -211,15 +211,6 @@
   min-height: 44px;
   padding: 0 18px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle {
-  width: 48px;
-  height: 28px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle::after {
-  top: 5px;
-  width: 18px;
-  height: 18px;
-}
 :where(html)[data-size="compact"] :where(carlos-settings-security, carlos-settings-security *, carlos-settings-updates, carlos-settings-updates *).settings-state {
   flex: 1 1 100%;
   text-align: left;
@@ -480,4 +471,11 @@
 :where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-seg button.on {
   background: var(--color-primary);
   color: var(--color-on-primary);
+}
+
+/* Settings' switches at a phone's size: a larger track and thumb (Light's lc-switch, its variables). */
+:where(html)[data-size="compact"] {
+  --lc-switch-width: 48px;
+  --lc-switch-height: 28px;
+  --lc-switch-thumb-size: 18px;
 }

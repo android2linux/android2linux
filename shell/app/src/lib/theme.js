@@ -229,6 +229,21 @@ export const lightThemeOf = (theme) => {
     border: { color: role("hover"), width: "1px" },
     shadow: { 1: role("shadow1"), 2: role("shadow2"), 3: role("shadow3"), 4: role("shadow4"), field: "none", box: role("shadow3") },
     radius: { field: "0", selector: "0", box: "0" },
+    lc: {
+      switch: {
+        width: "44px",
+        height: "22px",
+        padding: "4px",
+        "thumb-size": "14px",
+        "border-radius": "0",
+        "thumb-border-radius": "0",
+        "thumb-shadow": "none",
+        "track-background": role("hover"),
+        "checked-track-background": role("accent"),
+        "thumb-background": role("text2"),
+        "thumb-checked-background": "#ffffff",
+      },
+    },
   };
 };
 
