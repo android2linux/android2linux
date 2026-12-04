@@ -20,6 +20,9 @@
     "autoplay": [
       "self"
     ],
+    "media-playback-while-not-visible": [
+      "self"
+    ],
     "controlled-frame": [
       "self"
     ],
