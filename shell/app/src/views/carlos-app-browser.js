@@ -355,10 +355,8 @@ class BrowserApp extends View {
     const view = browser.tabsView.value;
     return html`
       <div class="tabs-page" ?hidden=${!browser.showTabs.value}>
-        <div class="pivots">
-          <button type="button" class=${view === "tabs" ? "on" : ""} @click=${() => browser.setTabsView("tabs")}>tabs</button>
-          <button type="button" class=${view === "downloads" ? "on" : ""} @click=${() => browser.setTabsView("downloads")}>downloads</button>
-        </div>
+        <lc-segmented class="pivots" block .options=${[{ value: "tabs", label: "tabs" }, { value: "downloads", label: "downloads" }]} value=${view}
+          @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => browser.setTabsView(/** @type {"tabs" | "downloads"} */ (event.detail.value))}></lc-segmented>
         <div class="tab-cards" ?hidden=${view !== "tabs"}>${browser.tabs.value.map((tab) => key(tab.id, this.tabCard(tab)))}</div>
         <div class="downloads-list" ?hidden=${view !== "downloads"}>
           ${browser.downloads.value.length === 0 ? html`<lc-empty-state description="No downloads"></lc-empty-state>` : browser.downloads.value.map((item) => key(item.id, this.downloadRow(item)))}

@@ -65,7 +65,7 @@
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-:where(carlos-app-music, carlos-app-music *).music-pivots {
+lc-segmented.music-pivots {
   display: none;
 }
 
@@ -310,30 +310,9 @@
   display: block;
   padding: 4px var(--layout-margin) 0;
 }
-:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-pivots {
-  display: flex;
-  gap: 24px;
+:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *) lc-segmented.pivots.music-pivots {
+  display: block;
   padding: 2px 0 6px;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-  font: var(--font-headline);
-  letter-spacing: var(--font-headline-tracking);
-}
-:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-pivots::-webkit-scrollbar {
-  display: none;
-}
-:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-pivots button {
-  padding: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: lowercase;
-  cursor: pointer;
-}
-:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-pivots button.on {
-  color: var(--text-color);
 }
 :where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-page {
   padding-bottom: var(--layout-navbar-clear);

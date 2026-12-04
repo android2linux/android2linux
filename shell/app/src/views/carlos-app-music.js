@@ -254,9 +254,10 @@ class MusicApp extends View {
       <main class="music-main">
         <div class="music-head">
           <div class="music-eyebrow">Music</div>
-          <div class="music-pivots">
-            ${PLACES.map((item) => html`<button type="button" data-place=${item.id} class=${item.id === place ? "on" : ""} @click=${() => music.setPlace(/** @type {"now" | "collection"} */ (item.id))}>${item.label}</button>`)}
-          </div>
+          <lc-segmented class="pivots music-pivots" block scrollable
+            .options=${PLACES.map((item) => ({ value: item.id, label: item.label }))}
+            value=${place}
+            @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => music.setPlace(/** @type {"now" | "collection"} */ (event.detail.value))}></lc-segmented>
         </div>
         <div class="music-page" data-cascade>
           ${place === "now" ? this._renderNow() : this._renderCollection()}

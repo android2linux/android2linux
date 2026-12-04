@@ -62,7 +62,7 @@ describe("the Store on the demo backend", () => {
     store.closeApp();
     await opened().settle();
 
-    const installed = await opened().find('carlos-app-store .store-pivots button[data-place="installed"]');
+    const installed = await opened().find("carlos-app-store .store-pivots .segmented-option:nth-child(3)");
     installed.click();
     await opened().settle();
     await opened().find("carlos-store-installed");

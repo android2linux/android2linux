@@ -84,25 +84,9 @@
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-:where(carlos-app-store, carlos-app-store *).store-pivots {
-  display: flex;
-  gap: 26px;
+:where(carlos-app-store, carlos-app-store *) lc-segmented.pivots.store-pivots {
+  --lc-segmented-gap: 26px;
   margin-top: 2px;
-  font: var(--font-headline);
-  letter-spacing: var(--font-headline-tracking);
-  white-space: nowrap;
-}
-:where(carlos-app-store, carlos-app-store *).store-pivots button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-:where(carlos-app-store, carlos-app-store *).store-pivots button.on {
-  color: var(--text-color);
 }
 :where(carlos-app-store, carlos-app-store *).store-headline {
   display: none;

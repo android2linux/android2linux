@@ -525,23 +525,11 @@
   flex: none;
   padding: 4px var(--layout-margin) 0;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-pivots {
-  display: flex;
-  align-items: baseline;
-  gap: clamp(14px, 4.6vw, 18px);
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-segmented.pivots.tasks-pivots {
+  --lc-segmented-gap: clamp(14px, 4.6vw, 18px);
+  --lc-segmented-font-size: clamp(31px, 8.7vw, 34px);
   margin-top: 2px;
   overflow: hidden;
-  white-space: nowrap;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-pivot {
-  flex: none;
-  color: var(--text-muted);
-  font: 300 clamp(31px, 8.7vw, 34px)/1.1 var(--font-family-base);
-  letter-spacing: -0.01em;
-  text-transform: lowercase;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-pivot.on {
-  color: var(--text-color);
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-phead {
   height: 150px;

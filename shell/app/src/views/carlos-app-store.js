@@ -40,10 +40,10 @@ class StoreApp extends View {
           <div class="store-head">
             <div class="store-head-left">
               <div class="store-eyebrow">Store</div>
-              <div class="store-pivots">
-                ${STORE_PLACES.map((item) => html`<button type="button" class=${item.id === place ? "on" : ""}
-                  data-place=${item.id} @click=${() => store.setPlace(/** @type {"discover" | "categories" | "installed"} */ (item.id))}>${item.label}</button>`)}
-              </div>
+              <lc-segmented class="pivots store-pivots" block
+                .options=${STORE_PLACES.map((item) => ({ value: item.id, label: item.label }))}
+                value=${place}
+                @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => store.setPlace(/** @type {"discover" | "categories" | "installed"} */ (event.detail.value))}></lc-segmented>
               <h1 class="store-headline">${place}</h1>
             </div>
             <label class="store-field">

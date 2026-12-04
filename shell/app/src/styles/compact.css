@@ -390,16 +390,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   flex-direction: column;
   background: var(--canvas-background);
 }
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots {
-  display: flex;
-  gap: 24px;
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) lc-segmented.pivots {
   padding: 8px var(--layout-margin) 12px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots h1 {
-  margin: 0;
-  font: var(--font-headline);
-  letter-spacing: var(--font-headline-tracking);
-  color: var(--text-color);
+  --lc-segmented-option-min-height: 44px;
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-cards {
   flex: 1;

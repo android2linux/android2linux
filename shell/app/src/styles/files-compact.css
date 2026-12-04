@@ -50,29 +50,8 @@
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots {
-  display: flex;
-  gap: 24px;
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *) lc-segmented.pivots.files-pivots {
   padding: 2px 0 6px;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-  font: var(--font-headline);
-  letter-spacing: var(--font-headline-tracking);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots::-webkit-scrollbar {
-  display: none;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots button {
-  padding: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: lowercase;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots button.on {
-  color: var(--text-color);
 }
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-crumb {
   display: block;

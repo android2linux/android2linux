@@ -255,11 +255,10 @@ class FilesApp extends View {
       <div class="files-app">
         <div class="files-head">
           <div class="files-eyebrow">Files</div>
-          <div class="files-pivots" ?hidden=${files.searching.value}>
-            ${files.places.value.map((place) => html`
-              <button type="button" class=${place.path === files.path.value ? "on" : ""} @click=${() => void files.navigate(place.path)}>${place.name}</button>
-            `)}
-          </div>
+          <lc-segmented class="pivots files-pivots" block scrollable ?hidden=${files.searching.value}
+            .options=${files.places.value.map((place) => ({ value: place.path, label: place.name }))}
+            value=${files.path.value}
+            @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => void files.navigate(event.detail.value)}></lc-segmented>
           <div class="files-search" ?hidden=${!files.searching.value}>
             <lc-icon name="os-search"></lc-icon>
             <input type="text" spellcheck="false" autocomplete="off" aria-label="Search this folder" .value=${files.filter.value} @input=${(/** @type {Event} */ event) => files.setFilter(inputValue(event))}>

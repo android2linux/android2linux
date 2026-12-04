@@ -400,11 +400,10 @@ class PhoneApp extends View {
         <div class="phone-head">
           <div class="phone-eyebrow">Phone</div>
           ${view === "person" ? nothing : html`
-            <div class="phone-pivots">
-              ${PIVOTS.map((id) => html`
-                <button class=${"phone-pivot" + (view === id ? " on" : "")} type="button" @click=${() => phone.setView(id)}>${id}</button>
-              `)}
-            </div>
+            <lc-segmented class="pivots phone-pivots" block
+              .options=${PIVOTS.map((id) => ({ value: id, label: id }))}
+              value=${view}
+              @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setView(event.detail.value)}></lc-segmented>
           `}
         </div>
         <div class="phone-body" data-cascade="">

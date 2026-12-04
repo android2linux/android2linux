@@ -22,22 +22,13 @@
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-:where(carlos-app-phone, carlos-app-phone *).phone-pivots {
+:where(carlos-app-phone, carlos-app-phone *) lc-segmented.pivots.phone-pivots {
+  --lc-segmented-gap: clamp(14px, 4.6vw, 26px);
+  --lc-segmented-font-size: clamp(31px, 8.7vw, 34px);
   display: flex;
-  gap: clamp(14px, 4.6vw, 26px);
+  align-items: baseline;
   margin-top: 2px;
   overflow: hidden;
-  white-space: nowrap;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-pivot {
-  flex: none;
-  color: var(--text-muted);
-  font: 300 clamp(31px, 8.7vw, 34px)/1.1 var(--font-family-base);
-  letter-spacing: -0.01em;
-  text-transform: lowercase;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-pivot.on {
-  color: var(--text-color);
 }
 
 :where(carlos-app-phone, carlos-app-phone *).phone-body {

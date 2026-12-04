@@ -127,22 +127,6 @@
   z-index: 1;
 }
 
-/* The tabs page's pivots: the same big lowercase words as the boards; the current in --text-color, the
-   other in --text-muted. */
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots button {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin: 0;
-  padding: 0;
-  background: none;
-  color: var(--text-muted);
-  font: var(--font-headline);
-  letter-spacing: var(--font-headline-tracking);
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots button.on {
-  color: var(--text-color);
-}
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-cards[hidden],
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-new[hidden],
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).downloads-list[hidden] {
