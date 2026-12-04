@@ -95,7 +95,7 @@ const main = async (): Promise<void> => {
     flags: ["--headless=new", "--no-proxy-server", "--window-size=360,800"],
     iwa: true,
   });
-  installFakeBackend(app, {});
+  await installFakeBackend(app, {});
   let resolveReady: (() => void) | null = null;
   const ready = new Promise<void>((resolve) => {
     resolveReady = resolve;

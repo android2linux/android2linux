@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
 import { ChromiumApp } from "../src/app.ts";
 import { pageDir } from "../tools/page.ts";
+import { serveModelsOn } from "./served-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const web = pageDir();
@@ -244,6 +245,7 @@ describe("spike: a Light app in a controlled frame", () => {
     app.onConnect = () => {
       if (readyResolve !== null) readyResolve();
     };
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");

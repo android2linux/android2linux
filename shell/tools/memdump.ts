@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { ChromiumApp, str } from "../src/app.ts";
 import type { Entry, Listing, Place, Storage } from "../contract.ts";
 import { pageDir } from "./page.ts";
+import { recordHandlers, serveDemoModels } from "./demo/serve-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const shell = join(here, "..");
@@ -231,6 +232,7 @@ const main = async (): Promise<void> => {
     flags: ["--headless=new", "--window-size=1920,1200"],
     iwa: true,
   });
+  const handlers = recordHandlers(app);
   app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
   app.handle("gpuInfo", () => app.gpuInfo());
   app.handle("places", () => Promise.resolve(fake.places));
@@ -271,6 +273,7 @@ const main = async (): Promise<void> => {
   app.onConnect = () => {
     if (resolveReady !== null) resolveReady();
   };
+  await serveDemoModels(app, handlers);
   app.start();
 
   try {

@@ -25,7 +25,7 @@ const built = spawnSync("cc", ["-O2", "-o", launcher, join(here, "..", "..", "pk
 if (built.status !== 0) throw new Error(built.stderr);
 const userDataDir = mkdtempSync(join(tmpdir(), "carlos-iwa-check-"));
 const app = new ChromiumApp({ web, light: join(here, "..", "light", "packages", "light"), launcher, chromium: "/usr/bin/chromium", userDataDir, flags: ["--headless=new", "--no-proxy-server"], iwa: true });
-installFakeBackend(app);
+await installFakeBackend(app);
 const ready = new Promise<void>((resolve) => {
   app.onConnect = () => resolve();
 });

@@ -263,6 +263,7 @@ describe("ChromiumApp", () => {
     app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
     app.handle("gpuInfo", () => app.gpuInfo());
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 30000, "page ready");
@@ -301,6 +302,7 @@ describe("ChromiumApp", () => {
     });
     app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 30000, "page ready");
@@ -395,6 +397,7 @@ describe("ChromiumApp", () => {
     app.onConnect = () => {
       if (readyResolve !== null) readyResolve();
     };
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -527,6 +530,7 @@ describe("ChromiumApp", () => {
     app.onConnect = () => {
       if (readyResolve !== null) readyResolve();
     };
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -573,6 +577,7 @@ describe("ChromiumApp", () => {
     const app = chromiumApp(userDataDir);
     app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -649,6 +654,7 @@ describe("ChromiumApp", () => {
     const app = chromiumApp(userDataDir, downloads);
     app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -730,6 +736,7 @@ describe("ChromiumApp", () => {
       logs.push(level + " " + text);
     };
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -796,6 +803,7 @@ describe("ChromiumApp", () => {
       logs.push(level + " " + text);
     };
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -852,6 +860,7 @@ describe("ChromiumApp", () => {
     const app = chromiumApp(userDataDir);
     app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");
@@ -916,6 +925,7 @@ describe("ChromiumApp", () => {
       logs.push(level + " " + text);
     };
     const ready = readyPromise(app);
+    await serveModelsOn(app);
     app.start();
     try {
       await withTimeout(ready, 90000, "IWA page ready");

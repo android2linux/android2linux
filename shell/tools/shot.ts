@@ -129,7 +129,7 @@ const main = async (): Promise<void> => {
       viewfinder: ["gst-launch-1.0", "-q", "videotestsrc", "pattern=smpte", "!", "video/x-raw,width=960,height=1280,framerate=10/1", "!", "jpegenc", "!", "multipartmux", "boundary=" + BOUNDARY, "!", "fdsink", "fd=1"],
     }),
   });
-  installFakeBackend(app, {});
+  await installFakeBackend(app, {});
 
   let resolveReady: (() => void) | null = null;
   const ready = new Promise<void>((resolve) => {

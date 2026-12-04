@@ -55,7 +55,7 @@ const app = new ChromiumApp({
   flags: ["--headless=new", "--no-proxy-server", "--window-size=360,800"],
   iwa: true,
 });
-installFakeBackend(app, {});
+await installFakeBackend(app, {});
 // One site app on the test page, opened in its own window as an installed site (Hacker News's way).
 const site = {
   id: "probe-site", kind: "site", name: "Probe", description: "",

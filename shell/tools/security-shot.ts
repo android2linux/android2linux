@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { ChromiumApp } from "../src/app.ts";
 import type { SecurityState } from "../contract.ts";
 import { pageDir } from "./page.ts";
+import { recordHandlers, serveDemoModels } from "./demo/serve-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const shell = join(here, "..");
@@ -56,6 +57,7 @@ const main = async (): Promise<void> => {
     iwa: true,
   });
   const text = (list: unknown[], i: number): string => String(list[i]);
+  const handlers = recordHandlers(app);
   app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
   app.handle("gpuInfo", () => app.gpuInfo());
   app.handle("security", () => Promise.resolve(state));
@@ -80,6 +82,7 @@ const main = async (): Promise<void> => {
   app.onConnect = () => {
     if (resolveReady !== null) resolveReady();
   };
+  await serveDemoModels(app, handlers);
   app.start();
 
   let failed = false;

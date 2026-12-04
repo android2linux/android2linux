@@ -1,7 +1,9 @@
 /**
  * @file The Node wrapper around the demo handlers: reads `data/` (JSON, music, photos, the profile
- * picture) and hands the handlers prepared objects. The handler logic lives in `handlers.ts`, which
- * the browser bridge also imports, so this file is the only part that touches the filesystem.
+ * picture, the catalogue) and the look packages the page carries, and hands the handlers prepared
+ * objects. The handler logic is the page's own (`app/src/lib/backend/demo/handlers.ts`), as a tab's
+ * demo uses it, so this file is the only part that touches the filesystem. It also serves carlOS's
+ * models and the device on the app's port (serve-models.ts), seeded from those handlers.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { hostname, release, uptime } from "node:os";
@@ -9,9 +11,10 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ChromiumApp } from "../../src/app.ts";
 import type { PhotoEntry } from "../../contract.ts";
-import { createDemoHandlers, type DemoData, type DemoPhotoSet, type FakeBackend } from "./handlers.ts";
+import { createDemoHandlers, type DemoCatalogue, type DemoData, type DemoPhotoSet, type FakeBackend } from "../../app/src/lib/backend/demo/handlers.ts";
+import { recordHandlers, serveDemoModels } from "./serve-models.ts";
 
-export type { FakeBackend } from "./handlers.ts";
+export type { FakeBackend } from "../../app/src/lib/backend/demo/handlers.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -97,13 +100,20 @@ const loadPhotos = (dataDir: string, now: () => number): DemoPhotoSet | null => 
   return { entries, thumbs, views };
 };
 
+/** A look package the page carries (`app/public/<folder>/<id>/app.json`), or null without one. */
+const lookPackage = (folder: "locks" | "homes", id: string): DemoData["locks"][number] | null => {
+  const path = join(here, "..", "..", "app", "public", folder, id, "app.json");
+  return existsSync(path) ? readJson(path) : null;
+};
+
 /**
  * Register every demo handler on `app`, reading the JSON in `options.data` (or the `data/` folder
- * beside this module) and using `options.now` for every relative time.
+ * beside this module) and using `options.now` for every relative time, and serve the models and the
+ * device on its port, seeded from them. Call it before `app.start()`.
  * @param app
  * @param options
  */
-export const installFakeBackend = (app: ChromiumApp, options: { data?: string; now?: () => number; homeTopics?: boolean; freshPerson?: boolean } = {}): FakeBackend => {
+export const installFakeBackend = async (app: ChromiumApp, options: { data?: string; now?: () => number; homeTopics?: boolean; freshPerson?: boolean } = {}): Promise<FakeBackend> => {
   const now = options.now ?? Date.now;
   const dataDir = options.data ?? join(here, "data");
   const repoRoot = join(here, "..", "..", "..");
@@ -115,6 +125,9 @@ export const installFakeBackend = (app: ChromiumApp, options: { data?: string; n
     calls: readJson(join(dataDir, "calls.json")),
     files: readJson(join(dataDir, "files.json")),
     music: existsSync(musicFile) ? readJson(musicFile) : [],
+    catalogue: readJson<DemoCatalogue>(join(dataDir, "catalogue.json")),
+    locks: [lookPackage("locks", "lock-mustache"), lookPackage("locks", "lock-glance")].filter((entry) => entry !== null),
+    homes: [lookPackage("homes", "home-mustache")].filter((entry) => entry !== null),
   };
   const profilePath = join(repoRoot, "design", "assets", "profile.jpg");
   const profilePicture = existsSync(profilePath) ? "data:image/jpeg;base64," + readFileSync(profilePath).toString("base64") : null;
@@ -123,7 +136,8 @@ export const installFakeBackend = (app: ChromiumApp, options: { data?: string; n
     if (!existsSync(path)) return "";
     return "data:" + mimeOf(extname(file).toLowerCase()) + ";base64," + readFileSync(path).toString("base64");
   };
-  return createDemoHandlers(app, {
+  const handlers = recordHandlers(app);
+  const backend = createDemoHandlers(app, {
     data,
     mediaUrl,
     profilePicture,
@@ -133,4 +147,6 @@ export const installFakeBackend = (app: ChromiumApp, options: { data?: string; n
     homeTopics: options.homeTopics,
     freshPerson: options.freshPerson,
   });
+  await serveDemoModels(app, handlers);
+  return backend;
 };

@@ -5,10 +5,6 @@
  * fallback never appears), and its controlled frame must be on its origin. Read from the shell page
  * and Target.getTargets only, never by evaluating code inside the package.
  */
-import { defineApp } from "@lightstart/app";
-import { openServedStore } from "@lightstart/app/serve";
-import { models } from "@carlos/models/index.ts";
-import { stores } from "@carlos/models/stores.ts";
 import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -22,6 +18,7 @@ import { setLightApps } from "../src/iwa.ts";
 import { Store, storeService } from "../src/store.ts";
 import { ServiceHost } from "../host/host.ts";
 import { pageDir } from "../tools/page.ts";
+import { serveModelsOn } from "./served-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const web = pageDir();
@@ -89,7 +86,7 @@ describe("a lock screen package end to end", () => {
     const logs: string[] = [];
     app.onLog = (level, text) => logs.push(level + " " + text);
     app.handle("systemInfo", () => Promise.resolve({ hostname: "lock-package", uptime: 0, kernel: "test" }));
-    await openServedStore({ app: defineApp({ name: "lock-package-test", host: "web", stores }), models, memoryOnly: true });
+    await serveModelsOn(app);
     const store = new Store({ dir: join(root, "state"), cache: join(root, "catalogue.json"), systemDir: system });
     await store.open();
     new ServiceHost([storeService(store)]).register(app);

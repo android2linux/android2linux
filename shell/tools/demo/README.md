@@ -1,9 +1,13 @@
 # The demo backend
 
-This folder is the shell's fake backend for screenshots and the scripted demo videos. It answers
-the same methods as the real backend (see `../../contract.ts`), so the shell runs unchanged; only
-the data differs. `fake-backend.ts` installs every handler `tools/shot.ts` used to keep inline,
-and reads its content from `data/`.
+This folder is the shell's fake backend for the tools that run the native shell (screenshots, the
+probes, the scripted demo videos). It is the same demo a browser tab runs: `fake-backend.ts` reads
+`data/` (the page's `public/demo/`) and registers the page's own demo handlers
+(`app/src/lib/backend/demo/handlers.ts`) for the contract's methods, and `serve-models.ts` serves
+carlOS's models and the device on the app's port with the page's demo keeper
+(`app/src/lib/backend/demo/keeper.js`), seeding the rows from those handlers, as the backend serves
+them on the phone. A tool that registers its own handlers records them with `recordHandlers` and
+serves with `serveDemoModels` before `app.start()`.
 
 Everything here is invented. The people, phone numbers (`+55 11 5555-01xx` and `+1 555-01xx`, the
 reserved fictional ranges), conversations, calls, files and tasks are safe to publish. No real
@@ -46,17 +50,15 @@ import { ChromiumApp } from "../src/app.ts";
 import { installFakeBackend } from "./demo/fake-backend.ts";
 
 const app = new ChromiumApp(options);
-const backend = installFakeBackend(app, {
+const backend = await installFakeBackend(app, {
   // Optional: another data folder, and a fixed clock for repeatable runs.
   data: "/some/other/data",
   now: () => Date.parse("2026-11-21T14:30:00"),
 });
+app.start();
 
 // Later, while the shell runs:
 backend.emitIncomingCall("contact-1"); // a "call" event; answer it through the app
-backend.emitMessage("contact-1", "Cheguei!"); // an unread SMS, read on the next poll
 ```
 
 `emitIncomingCall` takes a contact id or number and emits the contract's `call` event.
-`emitMessage` appends an incoming unread SMS. The contract has no SMS event, so the shell picks it
-up when it polls the conversations (every 15 s in Messages, 30 s for the Start tile).

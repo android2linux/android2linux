@@ -17,6 +17,7 @@ import { ChromiumApp, str } from "../src/app.ts";
 import type { About, Display, Duty, Entry, Listing, Network, Place, Privacy, Project, Storage, Task, TasksState, TodayItem, Updates } from "../contract.ts";
 import { projects as designProjects, today as designToday } from "../../design/system/data.mjs";
 import { pageDir } from "./page.ts";
+import { recordHandlers, serveDemoModels } from "./demo/serve-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const shell = join(here, "..");
@@ -637,11 +638,10 @@ const main = async (): Promise<void> => {
     flags: ["--headless=new", "--no-proxy-server", phone ? "--window-size=360,800" : "--window-size=1920,1200"],
     iwa: true,
   });
+  const handlers = recordHandlers(app);
   app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
   const profile = readFileSync(join(shell, "..", "design", "assets", "profile.jpg"));
   app.handle("me", () => Promise.resolve({ name: "Alan", picture: "data:image/jpeg;base64," + profile.toString("base64") }));
-  app.handle("battery", () => Promise.resolve({ present: true, level: 82, charging: "no" }));
-  app.handle("modem", () => Promise.resolve({ present: true, signal: 71, tech: "4G", operator: "Operator", data: true }));
   app.handle("pinRequired", () => Promise.resolve(true));
   app.handle("unlock", (args: unknown[]) => Promise.resolve({ ok: str(args, 0) === "2468", wait: 0 }));
   const fakeTasks = buildFakeTasks();
@@ -701,30 +701,7 @@ const main = async (): Promise<void> => {
   });
   app.handle("storage", () => Promise.resolve(fake.storage));
 
-  let fakeBrightness = { present: true, level: 60 };
-  let fakeVolume = { present: true, level: 40, muted: false };
-  let fakeWifi = { present: true, on: true, connected: true };
-  app.handle("brightness", () => Promise.resolve(fakeBrightness));
-  app.handle("setBrightness", (args: unknown[]) => {
-    fakeBrightness = { present: true, level: typeof args[0] === "number" ? args[0] : Number(args[0]) };
-    return Promise.resolve(fakeBrightness);
-  });
-  app.handle("volume", () => Promise.resolve(fakeVolume));
-  app.handle("setVolume", (args: unknown[]) => {
-    const level = typeof args[0] === "number" ? args[0] : Number(args[0]);
-    fakeVolume = { ...fakeVolume, level };
-    return Promise.resolve(fakeVolume);
-  });
   app.handle("haptic", () => Promise.resolve(false));
-  app.handle("setMuted", (args: unknown[]) => {
-    fakeVolume = { ...fakeVolume, muted: args[0] === true };
-    return Promise.resolve(fakeVolume);
-  });
-  app.handle("wifi", () => Promise.resolve(fakeWifi));
-  app.handle("setWifi", (args: unknown[]) => {
-    fakeWifi = { ...fakeWifi, on: args[0] === true, connected: args[0] === true };
-    return Promise.resolve(fakeWifi);
-  });
   let fakeWifiNetworks = {
     present: true,
     on: true,
@@ -733,14 +710,6 @@ const main = async (): Promise<void> => {
       { ssid: "Office", signal: 74, secure: true, active: false, known: true },
     ],
   };
-  let fakeMobile = {
-    present: true,
-    on: true,
-    problem: "",
-    carrier: { name: "Claro BR", code: "72405" },
-    apn: { mode: "auto", name: "claro.com.br", username: "claro", hasPassword: true, ipType: "" },
-  };
-  let fakeAirplane = { present: true, on: false };
   app.handle("wifiNetworks", () => Promise.resolve(fakeWifiNetworks));
   app.handle("joinWifi", (args: unknown[]) => {
     const ssid = str(args, 0);
@@ -757,18 +726,6 @@ const main = async (): Promise<void> => {
     };
     return Promise.resolve({ ok: true, error: "" });
   });
-  app.handle("mobileData", () => Promise.resolve(fakeMobile));
-  app.handle("setMobileData", (args: unknown[]) => {
-    fakeMobile = { ...fakeMobile, on: args[0] === true };
-    return Promise.resolve(fakeMobile);
-  });
-  app.handle("airplane", () => Promise.resolve(fakeAirplane));
-  app.handle("setAirplane", (args: unknown[]) => {
-    fakeAirplane = { ...fakeAirplane, on: args[0] === true };
-    fakeWifi = { ...fakeWifi, on: args[0] !== true, connected: args[0] !== true };
-    return Promise.resolve(fakeAirplane);
-  });
-  app.handle("network", () => Promise.resolve(fakeSettings.network()));
   app.handle("display", () => Promise.resolve(fakeSettings.display()));
   app.handle("setScale", (args: unknown[]) => {
     const scale = typeof args[1] === "number" ? args[1] : Number(args[1]);
@@ -779,8 +736,6 @@ const main = async (): Promise<void> => {
     const height = typeof args[2] === "number" ? args[2] : Number(args[2]);
     return Promise.resolve(fakeSettings.setMode(str(args, 0), width, height));
   });
-  app.handle("privacy", () => Promise.resolve(fakeSettings.privacy()));
-  app.handle("setBlocking", (args: unknown[]) => Promise.resolve(fakeSettings.setBlocking(args[0] === true)));
   app.handle("updates", () => Promise.resolve(fakeSettings.updates()));
   app.handle("checkUpdates", () => Promise.resolve(fakeSettings.checkUpdates()));
   app.handle("installUpdate", () => Promise.resolve(fakeSettings.installUpdate()));
@@ -794,6 +749,7 @@ const main = async (): Promise<void> => {
   app.onConnect = () => {
     if (resolveReady !== null) resolveReady();
   };
+  await serveDemoModels(app, handlers);
   app.start();
 
   const typeOf = (value: unknown): string => (typeof value === "string" ? value : "");
