@@ -31,3 +31,8 @@ test("fires on a controller importing a DOM helper from attach/", async () => {
   const findings = await runRuleOn(rule, { "src/controllers/z.js": "import { animate } from \"../attach/motion.js\";\n" });
   assert.equal(findings.length, 1);
 });
+
+test("silent on code sent as a string", async () => {
+  const findings = await runRuleOn(rule, { "src/controllers/w.js": "const probe = \"JSON.stringify(navigator.userAgent)\";\n" });
+  assert.equal(findings.length, 0);
+});

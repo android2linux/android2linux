@@ -11,6 +11,32 @@ const ATTACH = /from\s+["']\.\.\/attach\/[^"']+["']/g;
 const MEMBERS = /\.(?:querySelector|querySelectorAll|getElementById|addEventListener|removeEventListener|classList|dataset|style\.)/g;
 
 /**
+ * The source with every string's text blanked (quotes kept, offsets unchanged), so code a page is
+ * sent as a string (a probe run in a frame) is not read as the controller's own.
+ * @param {string} source
+ * @returns {string}
+ */
+const blankStrings = (source) => {
+  let out = "";
+  /** @type {string | null} */
+  let quote = null;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (quote === null) {
+      if (c === "\"" || c === "'" || c === "`") quote = c;
+      out += c;
+    } else if (c === "\\") {
+      out += "  ";
+      i++;
+    } else if (c === quote) {
+      quote = null;
+      out += c;
+    } else out += c === "\n" ? c : " ";
+  }
+  return out;
+};
+
+/**
  * @param {string} file
  * @returns {boolean}
  */
@@ -24,6 +50,7 @@ export default defineRule({
     for (const file of ctx.files()) {
       if (!inScope(file)) continue;
       const source = stripComments(ctx.read(file) || "");
+      const code = blankStrings(source);
       if (file.startsWith("src/controllers/")) {
         ATTACH.lastIndex = 0;
         /** @type {RegExpExecArray | null} */
@@ -34,7 +61,7 @@ export default defineRule({
         pattern.lastIndex = 0;
         /** @type {RegExpExecArray | null} */
         let m;
-        while ((m = pattern.exec(source)) !== null)
+        while ((m = pattern.exec(code)) !== null)
           ctx.report({ file, offset: m.index, message: `${m[0].replace(/^\./, "")} in a controller or lib: move the DOM work to the view, a mixin or an attach*(host) helper` });
 
       }

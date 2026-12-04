@@ -72,6 +72,23 @@ const shortcutScript = (token) => `(() => {
   });
 })();`;
 
+/**
+ * Where a tab's frame is: its document's address when the page may be read, else its `src`.
+ * @param {EventTarget | null} target
+ * @returns {string}
+ */
+const hrefOf = (target) => {
+  if (!(target instanceof HTMLElement)) return "";
+  let href = "";
+  const src = Reflect.get(target, "src");
+  if (typeof src === "string") href = src;
+  try {
+    const location = target instanceof HTMLIFrameElement ? target.contentWindow?.location?.href : undefined;
+    if (typeof location === "string" && location !== "about:blank") href = location;
+  } catch {}
+  return href;
+};
+
 class BrowserApp extends View {
   _addressFocused = false;
   _reloadTick = 0;
@@ -263,7 +280,7 @@ class BrowserApp extends View {
         ...src,
         "@loadstart": () => browser.started(tab.id),
         "@loadstop": (/** @type {Event} */ event) => {
-          browser.loaded(tab.id, event);
+          browser.loaded(tab.id, hrefOf(event.target));
           this._afterLoad(tab.id);
         },
         "@loadabort": (/** @type {Event} */ event) => browser.failed(tab.id, event),
@@ -285,7 +302,7 @@ class BrowserApp extends View {
       style,
       ...src,
       "@load": (/** @type {Event} */ event) => {
-        browser.loaded(tab.id, event);
+        browser.loaded(tab.id, hrefOf(event.target));
         this._afterLoad(tab.id);
       },
       "@loadstart": () => browser.started(tab.id),
@@ -547,6 +564,12 @@ class BrowserApp extends View {
   }
 
   connected() {
+    this.$own(browser.focusFrame.on((id) => {
+      const frame = this.querySelector(`[data-tab="${id}"]`);
+      if (!(frame instanceof HTMLElement)) return;
+      if (document.activeElement === frame) frame.blur();
+      frame.focus();
+    }));
     this.style.display = "flex";
     this.style.flexDirection = "column";
     this.style.flex = "1";

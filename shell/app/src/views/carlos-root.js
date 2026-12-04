@@ -8,12 +8,13 @@
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
  * had it when the phone locks. The person's activity, the power key and the page's visibility go to
  * the power and weather controllers; the person's reduced-motion choice to the system's; the
- * fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
+ * keys to the browser's shortcuts; the fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
+import browser from "../controllers/browser.js";
 import call from "../controllers/call.js";
 import keyboard from "../controllers/keyboard.js";
 import lock from "../controllers/lock.js";
@@ -115,9 +116,15 @@ class Root extends View {
 
   /** @param {KeyboardEvent} event */
   _powerKey = (event) => {
-    if (event.key !== "Power") return;
-    event.preventDefault();
-    power.powerKey();
+    if (event.key === "Power") {
+      event.preventDefault();
+      power.powerKey();
+      return;
+    }
+    if (browser.shortcut({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey })) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   };
 
   /** @param {FocusEvent} event */

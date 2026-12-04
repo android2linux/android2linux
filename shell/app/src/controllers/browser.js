@@ -1,5 +1,5 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { computed, signal } from "@lightstart/light/signals";
+import { computed, event, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
 import apps from "./apps.js";
 import hub from "./hub.js";
@@ -37,6 +37,8 @@ import { clampZoom, hostForTab, hostOf, isBlockedHost, parseUnread, resolveIcon,
  */
 
 class Browser extends Controller {
+  /** @type {import("@lightstart/light/signals").Emitter<string>} */
+  focusFrame = event();
   /** @type {Signal<BrowserTab[]>} */
   tabs = signal(/** @type {BrowserTab[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -84,23 +86,20 @@ class Browser extends Controller {
   connected() {
     this.$own(windows.onBack("browser", () => this.back()));
     this.$own(this._listen());
-    this.$own(this._listenKeys());
     void this._loadBlocklist();
     return null;
   }
 
-  /** @returns {() => void} */
-  _listenKeys() {
-    /** @param {KeyboardEvent} event */
-    const handler = (event) => {
-      const action = shortcutFor({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey });
-      if (action.length === 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-      this.perform(action);
-    };
-    document.addEventListener("keydown", handler, true);
-    return () => document.removeEventListener("keydown", handler, true);
+  /**
+   * A key the page heard (carlos-root): the browser's shortcut for it, if it has one.
+   * @param {{ key: string, ctrlKey: boolean, shiftKey: boolean, altKey: boolean, metaKey: boolean }} keys
+   * @returns {boolean} whether it was one
+   */
+  shortcut(keys) {
+    const action = shortcutFor(keys);
+    if (action.length === 0) return false;
+    this.perform(action);
+    return true;
   }
 
   /** @returns {() => void} */
@@ -472,20 +471,10 @@ class Browser extends Controller {
     this._update(id, { loading: true, blocked: 0 });
   }
 
-  /** @param {string} id @param {Event} event */
-  loaded(id, event) {
+  /** @param {string} id @param {string} href where the tab's frame says it is ("" when it cannot) */
+  loaded(id, href) {
     const tab = this.get(id);
     if (tab === null) return;
-    const target = event.target;
-    let href = "";
-    if (target !== null && typeof target === "object") {
-      const src = /** @type {{ src?: unknown }} */ (target).src;
-      if (typeof src === "string") href = src;
-      try {
-        const location = /** @type {{ contentWindow?: { location?: { href?: unknown } } }} */ (target).contentWindow?.location?.href;
-        if (typeof location === "string" && location !== "about:blank") href = location;
-      } catch {}
-    }
     const url = href.length > 0 && href !== "about:blank" ? href : tab.url;
     if (url.length === 0) {
       this._update(id, { loading: false });
@@ -574,10 +563,7 @@ class Browser extends Controller {
     if (editing) {
       keyboard.beforeKey = () => {
         this._lastKeyAt = Date.now();
-        const frame = /** @type {HTMLElement | null} */ (document.querySelector(`[data-tab="${id}"]`));
-        if (frame === null) return;
-        if (document.activeElement === frame) frame.blur();
-        frame.focus();
+        this.focusFrame.emit(id);
       };
       keyboard.open();
       return;
@@ -610,7 +596,7 @@ class Browser extends Controller {
       return;
     }
     if (value.key === "Power") {
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Power", bubbles: true }));
+      void import("./power.js").then(({ default: power }) => power.powerKey());
       return;
     }
     const action = shortcutFor({
