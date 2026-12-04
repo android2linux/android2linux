@@ -150,10 +150,10 @@ Two choices make the whole look, both in Settings › Look and both switchable a
 
 ## Security · Dec 4
 
-Security is one app for what protects the phone and the servers the person runs. On the phone, fail2zig, an open-source intrusion-prevention daemon, bans addresses that attack the phone's open doors, SSH and the hotspot; carlOS adds what fail2zig does not do: every outbound request apps and sites make, by app, with Allow, Block, Redirect or Fake (answer with an empty or made-up response), and what the radios report (an unknown Bluetooth device pairing, a Wi-Fi network imitating a saved one, the modem falling back to 2G). Servers are the person's own machines running fail2zig, read over SSH; carlOS shows their bans and jails and never needs a password on screen. Calm security: counts are said quietly, and nothing is red unless something needs the person.
+Security is one app for what protects the phone and the servers the person runs. On the phone, fail2zig, an open-source intrusion-prevention daemon, bans addresses that attack the phone's open doors, SSH and the hotspot; carlOS adds what fail2zig does not do: every outbound request apps and sites make, by app, with Allow, Block, Redirect or Fake (answer with an empty or made-up response), and what the radios report (an unknown Bluetooth device pairing, a Wi-Fi network imitating a saved one, the modem falling back to 2G). Servers are the person's own machines running fail2zig, read over SSH; carlOS shows their bans and jails and never needs a password on screen. Calm security: counts are said quietly, and nothing is red unless something needs the person. Drawn in Cobalt, the Mustache look's theme; on the Mustache home Security is a line among the others.
 
 - StartSecurityTile: Start: the Security tile among the usual tiles
-- Security: Security: the overview
+- Security: Security: the overview, a dashboard
 - SecurityNetwork: Security: network, every app and site
 - SecurityRequest: One app's hosts, and a host's rule
 - SecurityHotspot: Security: the hotspot
@@ -170,6 +170,7 @@ Mustache on both sides of the lock: the home in the lock's ground, ink and type,
 - HomeMustache: The lock, opened: the lines as doors, the apps as words
 - HomeMustacheNext: Swiped: the next block of apps
 - HomeMustacheMusic: Playing: the song, how far it is, and its controls
+- HomeMustacheSecurity: Security: its line, grown while something needs the person
 - HomeMustacheGlyphs: Marks: the glyph in the ink
 - HomeMustachePlain: Marks: the word alone
 - HomeMustacheOpen: The unlock mid-way: nothing replaced
