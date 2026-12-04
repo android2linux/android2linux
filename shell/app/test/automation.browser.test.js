@@ -94,6 +94,7 @@ describe("the automation hooks", () => {
       "open:function",
       "power:function",
       "quick:function",
+      "screenshot:function",
       "search:function",
       "setWeather:function",
       "siteNotification:function",
@@ -102,6 +103,7 @@ describe("the automation hooks", () => {
       "switcher:function",
       "toggleStart:function",
       "unlock:function",
+      "volumeKey:function",
       "windows:function",
     ]);
   });
