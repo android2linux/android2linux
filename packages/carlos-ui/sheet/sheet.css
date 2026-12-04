@@ -2,6 +2,10 @@
   display: contents;
 }
 
+:where(.carlos-sheet, carlos-sheet):not([open]) {
+  display: none;
+}
+
 :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-overlay] {
   position: absolute;
   inset: 0;
@@ -30,6 +34,25 @@
   overflow-y: auto;
   background: var(--carlos-sheet-background, var(--color-chrome));
   box-shadow: var(--carlos-sheet-shadow, var(--shadow-4));
+  animation: var(--carlos-sheet-animation, none);
+}
+
+/* The entrance a sheet may ask for with --carlos-sheet-animation: it rises into place and fades in. */
+@keyframes carlos-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-slide));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-panel] {
+    animation: none;
+  }
 }
 
 :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-grip] {

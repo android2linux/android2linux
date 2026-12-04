@@ -3,58 +3,18 @@
 
 /* More, a sheet from the bottom over a scrim (design/GUIDELINES.md, Flyout and Motion). The app
    already ends above the floating navigation bar, so the sheet keeps that room clear. */
-:where(carlos-app-browser, carlos-app-browser *).more-scrim,
-:where(carlos-app-browser, carlos-app-browser *).more-sheet,
 :where(carlos-app-browser, carlos-app-browser *).downloads-list {
   display: none;
 }
 
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-scrim {
-  display: block;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: calc(-1 * var(--layout-navbar-clear));
-  z-index: 20;
-  background: var(--canvas-backdrop);
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-scrim[hidden],
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-sheet[hidden] {
-  display: none;
+:where(carlos-app-browser, carlos-app-browser *).more-sheet {
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-grip-margin: 10px auto 6px;
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-sheet {
-  display: block;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 21;
-  padding-bottom: 8px;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-  animation: more-sheet-in var(--motion-enter) var(--motion-ease);
-}
-@keyframes more-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-slide));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-sheet {
-    animation: none;
-  }
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-grip {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 6px;
-  background: var(--text-muted);
+  --carlos-sheet-margin-compact: 0;
+  --carlos-sheet-padding-compact: 0 0 8px;
+  --carlos-sheet-animation: carlos-sheet-in var(--motion-enter) var(--motion-ease);
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) lc-list-row.more-row {
   --lc-list-row-gap: 14px;

@@ -374,9 +374,7 @@ class BrowserApp extends View {
     const loading = tab !== null && tab.loading;
     const zoom = tab === null ? 1 : tab.zoom;
     return html`
-      <div class="more-scrim" ?hidden=${!browser.moreOpen.value} @click=${() => { browser.moreOpen.value = false; }}></div>
-      <div class="more-sheet" ?hidden=${!browser.moreOpen.value}>
-        <div class="more-grip"></div>
+      <carlos-sheet class="more-sheet" ?open=${browser.moreOpen.value} ?grip=${true} @close=${() => { browser.moreOpen.value = false; }}>
         <lc-list-row class="more-row more-forward" label="Forward" ?disabled=${!browser.canGoForward()} @select=${() => {
           browser.moreOpen.value = false;
           browser.goForward();
@@ -403,7 +401,7 @@ class BrowserApp extends View {
             <button type="button" class="more-reset" @click=${() => browser.resetZoom()}>Reset</button>
           </span>
         </lc-list-row>
-      </div>
+      </carlos-sheet>
     `;
   }
 

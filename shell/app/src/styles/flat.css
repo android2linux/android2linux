@@ -1284,19 +1284,27 @@ body.dragging controlledframe {
   color: var(--color-danger);
 }
 :where(carlos-app-files, carlos-app-files *).prompt {
+  --carlos-sheet-width: 420px;
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-padding: 18px;
+  --carlos-sheet-shadow: var(--shadow-3);
+  --carlos-sheet-title-font: 350 16px/1.25 var(--font-family-base);
+  --carlos-sheet-grip-margin: 10px auto 14px;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-overlay] {
+  display: contents;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-scrim] {
+  display: none;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-panel] {
   position: absolute;
   left: 50%;
   top: 120px;
-  z-index: 10;
-  width: 420px;
-  padding: 18px;
+  max-width: none;
+  max-height: none;
   transform: translateX(-50%);
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-3);
-}
-:where(carlos-app-files, carlos-app-files *).prompt-title {
-  font: var(--font-title);
-  font-size: 16px;
+  overflow: visible;
 }
 :where(carlos-app-files, carlos-app-files *).prompt input {
   width: 100%;

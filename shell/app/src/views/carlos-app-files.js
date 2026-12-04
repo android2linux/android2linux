@@ -221,27 +221,21 @@ class FilesApp extends View {
     const prompt = files.prompt.value;
     if (prompt === null) return nothing;
     return html`
-      <div class="prompt-scrim"></div>
-      <div class="prompt">
-        <div class="prompt-grip"></div>
-        <div class="prompt-title">${prompt.title}</div>
+      <carlos-sheet class="prompt" ?open=${true} ?grip=${true} title=${prompt.title} @close=${() => files.finishPrompt(null)}>
         ${prompt.value !== undefined ? html`<input type="text" spellcheck="false" .value=${prompt.value} @input=${(/** @type {Event} */ event) => files.setPromptValue(inputValue(event))}>` : nothing}
         ${typeof prompt.note === "string" && prompt.note.length > 0 ? html`<div class="prompt-note">${prompt.note}</div>` : nothing}
-        <div class="prompt-actions">
+        <div slot="actions" class="prompt-actions">
           <button type="button" class="fbtn" @click=${() => files.finishPrompt(null)}>Cancel</button>
           <button type="button" class="fbtn primary" @click=${() => files.finishPrompt(prompt.value === undefined ? true : prompt.value)}>${prompt.confirm ?? "OK"}</button>
         </div>
-      </div>
+      </carlos-sheet>
     `;
   }
 
   sort() {
     if (!files.sortOpen.value) return nothing;
     return html`
-      <div class="files-sort-scrim" @click=${() => files.closeSort()}></div>
-      <div class="files-sort">
-        <div class="prompt-grip"></div>
-        <div class="sort-title">Sort by</div>
+      <carlos-sheet class="files-sort" ?open=${true} ?grip=${true} title="Sort by" @close=${() => files.closeSort()}>
         <div class="sort-options">
           ${SORT_CHOICES.map(([id, label]) => html`
             <button type="button" class=${"sort-option" + (files.sortKey.value === id ? " on" : "")} @click=${() => files.setSortKey(id)}>
@@ -255,7 +249,7 @@ class FilesApp extends View {
             <button type="button" class=${"sort-direction" + (files.sortAscending.value === ascending ? " on" : "")} @click=${() => files.setSortAscending(ascending)}>${label}</button>
           `)}
         </div>
-      </div>
+      </carlos-sheet>
     `;
   }
 

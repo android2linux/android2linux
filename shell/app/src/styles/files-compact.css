@@ -6,10 +6,6 @@
 :where(carlos-app-files, carlos-app-files *).files-head,
 :where(carlos-app-files, carlos-app-files *).files-crumb,
 :where(carlos-app-files, carlos-app-files *).files-search,
-:where(carlos-app-files, carlos-app-files *).files-sort,
-:where(carlos-app-files, carlos-app-files *).files-sort-scrim,
-:where(carlos-app-files, carlos-app-files *).prompt-scrim,
-:where(carlos-app-files, carlos-app-files *).prompt-grip,
 :where(carlos-app-files, carlos-app-files *).prompt-note,
 :where(carlos-app-files, carlos-app-files *).row-sub {
   display: none;
@@ -176,26 +172,14 @@
 }
 
 /* Sort: a sheet from the bottom over a scrim; the navigation bar floats above it. */
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort-scrim:not([hidden]) {
-  position: absolute;
-  inset: 0;
-  z-index: 11;
-  display: block;
-  background: var(--canvas-backdrop);
+:where(carlos-app-files, carlos-app-files *).files-sort {
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-grip-margin: 10px auto 14px;
 }
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 12;
-  display: block;
-  padding: 0 var(--layout-margin) var(--layout-navbar-clear);
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-title {
-  font: var(--font-title);
+  --carlos-sheet-margin-compact: 0;
+  --carlos-sheet-padding-compact: 0 var(--layout-margin) var(--layout-navbar-clear);
+  --carlos-sheet-shadow: var(--shadow-4);
 }
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-options {
   margin: 8px 0 16px;
@@ -251,34 +235,11 @@
 }
 
 /* Questions sit full width at the bottom (the FilesDelete board), over a scrim. */
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-scrim:not([hidden]) {
-  position: absolute;
-  inset: 0;
-  z-index: 11;
-  display: block;
-  background: var(--canvas-backdrop);
-}
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt {
-  left: 0;
-  right: 0;
-  top: auto;
-  bottom: 0;
-  z-index: 12;
-  width: auto;
-  padding: 0 var(--layout-margin) 28px;
-  transform: none;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-grip {
-  display: block;
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  background: var(--text-muted);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-title {
-  font: var(--font-title);
+  --carlos-sheet-margin-compact: 0;
+  --carlos-sheet-padding-compact: 0 var(--layout-margin) 28px;
+  --carlos-sheet-shadow: var(--shadow-4);
+  --carlos-sheet-title-font: var(--font-title);
 }
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-note {
   display: block;
