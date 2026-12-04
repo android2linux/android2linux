@@ -29,6 +29,12 @@ class VolumeHud extends Controller {
     return null;
   }
 
+  hide() {
+    if (this._timer !== null) clearTimeout(this._timer);
+    this._timer = null;
+    this.shown.value = null;
+  }
+
   /** @param {unknown} value the backend's Volume */
   show(value) {
     const hud = hudOf(value);

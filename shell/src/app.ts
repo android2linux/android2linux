@@ -1427,5 +1427,5 @@ export const shellService = (app: ChromiumApp): Service =>
         return Promise.resolve(value);
       }),
     ],
-    events: ["open", "download", "siteNotification", "screen", "powerHold", "volumeKey", "screenshot", "screenFading", "tick"],
+    events: ["open", "download", "siteNotification", "screen", "powerHold", "volumeKey", "screenshot", "screenshotPrepare", "screenFading", "tick"],
   });

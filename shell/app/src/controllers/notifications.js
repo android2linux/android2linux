@@ -86,6 +86,11 @@ class Notifications extends Controller {
     if (this.banner.value?.id === id) this._hideBanner();
   }
 
+  /** Takes the banner off the screen and leaves its notice in the list (a screenshot about to be taken). @returns {void} */
+  clearBanner() {
+    if (this.banner.value !== null) this._hideBanner();
+  }
+
   _hideBanner() {
     if (this._timer !== null) clearTimeout(this._timer);
     this._timer = null;
