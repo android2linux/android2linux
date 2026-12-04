@@ -20,7 +20,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 
 /* The floating bar's height, inset and the room an app keeps clear under it come from the design's
-   tokens (--navbar, --navbar-inset, --navbar-clear). */
+   tokens (--navbar, --navbar-inset, --navbar-width, --navbar-clear). */
 :root[data-size="compact"] {
   /* The status bar's height is the design's (44 px): room at the top for the camera and the edge. */
   --status: var(--statusbar);
@@ -61,9 +61,11 @@ html[data-size="compact"] *::-webkit-scrollbar {
    52 px, over the app's own ground or the wallpaper. The mustache is drawn a little larger. */
 [data-size="compact"] .navbar {
   position: absolute;
-  left: var(--navbar-inset);
-  right: var(--navbar-inset);
+  left: 0;
+  right: 0;
   bottom: var(--navbar-inset);
+  /* The three buttons share a centred group (--navbar-width), as Android's do, not the whole width. */
+  padding: 0 max(0px, calc((100% - var(--navbar-width)) / 2));
   z-index: 46;
   display: flex;
   height: var(--navbar);
@@ -83,8 +85,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
 [data-size="compact"] .navbar::before {
   content: "";
   position: absolute;
-  left: calc(-1 * var(--navbar-inset));
-  right: calc(-1 * var(--navbar-inset));
+  left: 0;
+  right: 0;
   bottom: calc(-1 * var(--navbar-inset));
   z-index: -1;
   display: none;

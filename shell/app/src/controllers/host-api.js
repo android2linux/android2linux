@@ -74,7 +74,7 @@ const insets = () => {
     const value = parseFloat(style.getPropertyValue(name));
     return Number.isFinite(value) && value > 0 ? value : fallback;
   };
-  return { top: read("--status", 44), bottom: read("--navbar-clear", 76) };
+  return { top: read("--status", 44), bottom: read("--navbar-clear", 56) };
 };
 
 class HostApi extends Controller {
