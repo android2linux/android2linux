@@ -81,32 +81,54 @@ pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
 KEY
 chmod +x "$shot"
 # The volume keys' script: step the sink and tell the backend, which has the shell show the level.
-# Volume down is marked while it is held, for the power key; pressed while the power key is down
-# (not yet held long enough for the power sheet), it is a screenshot and the volume stays.
+# Volume down waits a quarter of a second, or its release if sooner, as Android does: with the
+# power key in that time it is a screenshot, and the volume is never touched. Pressed while the
+# power key is already down (not yet held long enough for the power sheet), it is one at once.
 volume=$XDG_RUNTIME_DIR/carlos-volume-key
 cat > "$volume" <<'KEY'
 #!/bin/sh
 power=$XDG_RUNTIME_DIR/carlos-power-down
 held=$XDG_RUNTIME_DIR/carlos-volume-down
+tell() {
+  printf 'volume\n' > "$XDG_RUNTIME_DIR/carlos-key"
+  pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
+}
+step_down() {
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+  tell
+}
 case "${1:-}" in
-  up) wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+  up)
+    wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+    tell
+    ;;
   down)
-    touch "$held"
-    if [ -f "$power" ]; then
-      state=$(cat "$power" 2>/dev/null)
-      # The key repeats while held: one screenshot per press of the pair.
-      [ "$state" = combo ] && exit 0
-      if [ "$state" != held ]; then
-        printf 'combo\n' > "$power"
-        exec "$XDG_RUNTIME_DIR/carlos-screenshot"
-      fi
+    state=$(cat "$held" 2>/dev/null)
+    # The key repeats while held: after a screenshot nothing more; while stepping, another step.
+    [ "$state" = combo ] && exit 0
+    [ "$state" = stepping ] && { step_down; exit 0; }
+    [ -n "$state" ] && exit 0
+    if [ -f "$power" ] && [ "$(cat "$power" 2>/dev/null)" != held ]; then
+      printf 'combo\n' > "$held"
+      printf 'combo\n' > "$power"
+      exec "$XDG_RUNTIME_DIR/carlos-screenshot"
     fi
-    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
-  released) rm -f "$held"; exit 0 ;;
-  *) exit 0 ;;
+    token="$$ $(date +%s)"
+    printf '%s\n' "$token" > "$held"
+    (
+      sleep 0.25
+      [ "$(cat "$held" 2>/dev/null)" = "$token" ] || exit 0
+      printf 'stepping\n' > "$held"
+      step_down
+    ) </dev/null >/dev/null 2>&1 &
+    ;;
+  released)
+    state=$(cat "$held" 2>/dev/null)
+    rm -f "$held"
+    # A tap shorter than the wait: its one step now.
+    case "$state" in combo|stepping|"") ;; *) step_down ;; esac
+    ;;
 esac
-printf 'volume\n' > "$XDG_RUNTIME_DIR/carlos-key"
-pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
 KEY
 chmod +x "$volume"
 cat > "$config" <<CONF
@@ -171,10 +193,12 @@ case "${1:-}" in
     # is being timed, so a stray repeat must not restart it (it would turn the release into a
     # short press and the screen off under the power card).
     [ -f "$down" ] && exit 0
-    # Volume down already held: a screenshot, and the step volume down took comes back.
-    if [ -f "$XDG_RUNTIME_DIR/carlos-volume-down" ]; then
+    # Volume down already down: a screenshot. Within its wait the volume was never touched; held
+    # longer, its steps stand.
+    held=$XDG_RUNTIME_DIR/carlos-volume-down
+    if [ -f "$held" ] && [ "$(cat "$held" 2>/dev/null)" != combo ]; then
+      printf 'combo\n' > "$held"
       printf 'combo\n' > "$down"
-      wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
       exec "$XDG_RUNTIME_DIR/carlos-screenshot"
     fi
     token="$$ $(date +%s)"
