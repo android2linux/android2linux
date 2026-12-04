@@ -1,6 +1,14 @@
+/**
+ * @file Photos: the pictures, the device store's photo model followed with `liveRows` (removing one
+ * deletes its file), read again when the app asks; their thumbnails and full views, fetched in
+ * batches and kept by name; and what the app shows: the viewer, its sheet and its bars.
+ */
 import { Controller } from "@lightstart/light/controller/class";
+import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
+import { acceptState } from "../lib/backend/adapter.js";
+import photo from "../models/photo.js";
 import { clamp } from "../lib/photos.js";
 import windows from "./windows.js";
 
@@ -9,8 +17,8 @@ import windows from "./windows.js";
 /** @typedef {{ kind: "info" | "delete" }} Sheet */
 
 class Photos extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<PhotoEntry[]>} */
-  photos = signal(/** @type {PhotoEntry[]} */ ([]));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<PhotoEntry>} */
+  photos = /** @type {import("@lightstart/light/model/binder").LiveRows<PhotoEntry>} */ (/** @type {unknown} */ (liveRows(this, photo, () => ({}))));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
   thumbs = signal(/** @type {Map<string, string>} */ (new Map()));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
@@ -45,17 +53,16 @@ class Photos extends Controller {
       if (this._flushTimer !== null) clearTimeout(this._flushTimer);
       this._flushTimer = null;
     });
-    return this.refresh();
+    return null;
   }
 
   async refresh() {
     this.loading.value = true;
     try {
-      const list = await backend().call.photos();
-      this.photos.value = Array.isArray(list) ? list : [];
+      acceptState("photos", await backend().call.photos());
+      await this.photos.refresh();
     } catch (error) {
       await this._log("warn", "photos: " + String(error));
-      this.photos.value = [];
     }
     this.loading.value = false;
     if (this.viewIndex.value >= this.photos.value.length) this.closeViewer();
@@ -126,21 +133,21 @@ class Photos extends Controller {
   }
 
   async deleteCurrent() {
-    const photo = this.currentPhoto.value;
-    if (photo === null) return;
+    const current = this.currentPhoto.value;
+    if (current === null) return;
     this.closeSheet();
     try {
-      const left = await backend().call.deletePhoto(photo.name);
-      this.photos.value = Array.isArray(left) ? left : [];
+      await photo.remove(current.name);
+      await this.photos.refresh();
     } catch (error) {
       await this._log("warn", "photos: " + String(error));
       return;
     }
     const thumbs = new Map(this.thumbs.value);
-    thumbs.delete(photo.name);
+    thumbs.delete(current.name);
     this.thumbs.value = thumbs;
     const views = new Map(this.views.value);
-    views.delete(photo.name);
+    views.delete(current.name);
     this.views.value = views;
     if (this.photos.value.length === 0) {
       this.closeViewer();
