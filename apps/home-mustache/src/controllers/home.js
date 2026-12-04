@@ -55,7 +55,7 @@ class Home extends Controller {
   theme = signal(COBALT);
   /** @type {import("@lightstart/light/signals").Signal<Record<string, string>>} */
   options = signal(/** @type {Record<string, string>} */ ({ layout: "lines", marks: "square" }));
-  insets = signal({ top: 44, bottom: 76 });
+  insets = signal({ top: 44, bottom: 56 });
   name = signal("");
   /** @type {import("@lightstart/light/signals").Signal<Line[]>} */
   lines = signal(/** @type {Line[]} */ ([]));
