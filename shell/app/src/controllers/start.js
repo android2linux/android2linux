@@ -1,4 +1,6 @@
 import { Controller } from "@lightstart/light/controller/class";
+import { keyedResource } from "@lightstart/light/controller/resource";
+import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import windows from "./windows.js";
@@ -6,6 +8,7 @@ import apps from "./apps.js";
 import { backend } from "../lib/backend/index.js";
 import { HOME } from "../lib/home.js";
 import { fillStartTiles } from "../lib/installed.js";
+import photo from "../models/photo.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 
@@ -27,7 +30,14 @@ class Start extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<unknown>} */
   workshop = signal(/** @type {unknown} */ (null));
   missedCalls = signal(0);
-  latestPhoto = signal("");
+  /** @type {import("@lightstart/light/model/binder").LiveRows<import("../../../contract.ts").PhotoEntry>} */
+  newestPhoto = /** @type {import("@lightstart/light/model/binder").LiveRows<import("../../../contract.ts").PhotoEntry>} */ (/** @type {unknown} */ (liveRows(this, photo, () => ({ order: "-takenAt", limit: 1 }))));
+  thumbs = keyedResource((name) => backend().call.photoThumbs([name]).then(([thumb]) => (thumb !== undefined && typeof thumb.data === "string" ? thumb.data : "")), { name: "start.thumb", ready: false, eager: true });
+  /** The newest picture's thumbnail, for the Photos tile; "" without one. @type {import("@lightstart/light/signals").Computed<string>} */
+  latestPhoto = computed(() => {
+    const newest = this.newestPhoto.value[0];
+    return newest === undefined ? "" : this.thumbs.get(newest.name).value.value ?? "";
+  });
   /** @type {import("@lightstart/light/signals").Signal<{ unit: number, step: number, out: number }>} */
   grid = signal({ unit: 0, step: 0, out: 0 });
   tiles = computed(() => fillStartTiles(HOME, apps.installed.value));
@@ -68,21 +78,7 @@ class Start extends Controller {
         this.listShown.value = false;
       },
     }));
-    void this.loadLatestPhoto();
     return null;
-  }
-
-  async loadLatestPhoto() {
-    try {
-      const call = backend().call;
-      const list = await call.photos();
-      const newest = [...list].sort((a, b) => (b.takenAt ?? 0) - (a.takenAt ?? 0))[0];
-      if (newest === undefined) return;
-      const [thumb] = await call.photoThumbs([newest.name]);
-      this.latestPhoto.value = thumb !== undefined && typeof thumb.data === "string" ? thumb.data : "";
-    } catch {
-      this.latestPhoto.value = "";
-    }
   }
 
   listEntries() {
