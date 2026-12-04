@@ -4,6 +4,7 @@
  * scriptc into a native executable; never run under node.
  */
 import { homedir } from "node:os";
+import { readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ServiceHost } from "./host/host.ts";
 import { readPlatform } from "./host/platform.ts";
@@ -210,9 +211,20 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 // The power key's hold, sent by the session's power-key script; the page opens the power sheet.
 process.on("SIGUSR1", () => emitShell("powerHold", true));
-// A volume key, after the session's volume-key script stepped the sink; the page shows the level.
+// A key the session's scripts tell of (phone/session.sh): they name it in carlos-key, "volume" after
+// a volume key stepped the sink (the page shows the level), or "screenshot" and its file (volume
+// down with the power key); a missing file is the volume.
 process.on("SIGUSR2", () => {
-  void devices.volume().then((volume) => emitShell("volumeKey", volume));
+  const file = join(process.env["XDG_RUNTIME_DIR"] ?? "/tmp", "carlos-key");
+  let key = "volume";
+  try {
+    key = readFileSync(file, "utf8").trim();
+    rmSync(file, { force: true });
+  } catch {
+    key = "volume";
+  }
+  if (key.startsWith("screenshot ")) emitShell("screenshot", key.slice("screenshot ".length));
+  else void devices.volume().then((volume) => emitShell("volumeKey", volume));
 });
 
 watchScreen((on) => emitShell("screen", on));

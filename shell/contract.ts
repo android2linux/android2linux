@@ -981,6 +981,8 @@ export interface Events {
   powerHold: boolean;
   /** A volume key changed the volume: the session's volume-key script asks for it, the page shows the level. */
   volumeKey: Volume;
+  /** Volume down and the power key took a screenshot: its file, in Pictures. */
+  screenshot: string;
   terminal: TerminalEvent;
   /** The whole Tasks store after a change. */
   tasks: TasksState;

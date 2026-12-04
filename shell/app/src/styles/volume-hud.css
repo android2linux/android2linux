@@ -51,3 +51,30 @@ carlos-volume-hud {
     animation: none;
   }
 }
+
+/* A screenshot's flash (carlos-screen-flash): the whole screen white for a blink, over everything. */
+carlos-screen-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+.screen-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: screen-flash 420ms ease-out forwards;
+}
+@keyframes screen-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-flash {
+    animation-duration: 1ms;
+  }
+}
