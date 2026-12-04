@@ -64,17 +64,48 @@ FIT
 chmod +x "$fit"
 
 config=$XDG_RUNTIME_DIR/carlos-sway.conf
-# The volume keys' script: step the sink, then SIGUSR2 to the backend, which reads the new level
-# and has the shell show it (shell/backend.ts).
+# A key the backend should know of: the script names it in carlos-key ("volume", or "screenshot"
+# and the file), then SIGUSR2 (shell/backend.ts). BusyBox's pkill -x compares the whole command
+# path, so it matches the backend's own command line, which starts with its path.
+# Volume down and the power key together take a screenshot, as on Android, whichever comes first:
+# a screenshot of the screen as it shows, into Pictures (Photos lists it), only while it is on.
+shot=$XDG_RUNTIME_DIR/carlos-screenshot
+cat > "$shot" <<'KEY'
+#!/bin/sh
+swaymsg -r -t get_outputs | grep -q '"power": true' || exit 0
+mkdir -p "$HOME/Pictures"
+file="$HOME/Pictures/Screenshot $(date '+%Y-%m-%d %H-%M-%S').png"
+grim "$file" || exit 0
+printf 'screenshot %s\n' "$file" > "$XDG_RUNTIME_DIR/carlos-key"
+pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
+KEY
+chmod +x "$shot"
+# The volume keys' script: step the sink and tell the backend, which has the shell show the level.
+# Volume down is marked while it is held, for the power key; pressed while the power key is down
+# (not yet held long enough for the power sheet), it is a screenshot and the volume stays.
 volume=$XDG_RUNTIME_DIR/carlos-volume-key
 cat > "$volume" <<'KEY'
 #!/bin/sh
+power=$XDG_RUNTIME_DIR/carlos-power-down
+held=$XDG_RUNTIME_DIR/carlos-volume-down
 case "${1:-}" in
   up) wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
-  down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+  down)
+    touch "$held"
+    if [ -f "$power" ]; then
+      state=$(cat "$power" 2>/dev/null)
+      # The key repeats while held: one screenshot per press of the pair.
+      [ "$state" = combo ] && exit 0
+      if [ "$state" != held ]; then
+        printf 'combo\n' > "$power"
+        exec "$XDG_RUNTIME_DIR/carlos-screenshot"
+      fi
+    fi
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+  released) rm -f "$held"; exit 0 ;;
   *) exit 0 ;;
 esac
-# BusyBox's pkill -x compares the whole command path: match the backend's own command line.
+printf 'volume\n' > "$XDG_RUNTIME_DIR/carlos-key"
 pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
 KEY
 chmod +x "$volume"
@@ -96,6 +127,7 @@ output * bg #2457c5 solid_color
 # up to 100%, on the lock screen as well; the backend is told, so the shell shows the level.
 bindsym --locked XF86AudioRaiseVolume exec $volume up
 bindsym --locked XF86AudioLowerVolume exec $volume down
+bindsym --locked --release XF86AudioLowerVolume exec $volume released
 exec "$session_start"
 # Chromium keeps its own password store (basic): with the graphical session up it could reach GNOME's
 # keyring, which asks to be unlocked, and cookies saved under the basic store would no longer read.
@@ -139,6 +171,12 @@ case "${1:-}" in
     # is being timed, so a stray repeat must not restart it (it would turn the release into a
     # short press and the screen off under the power card).
     [ -f "$down" ] && exit 0
+    # Volume down already held: a screenshot, and the step volume down took comes back.
+    if [ -f "$XDG_RUNTIME_DIR/carlos-volume-down" ]; then
+      printf 'combo\n' > "$down"
+      wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+      exec "$XDG_RUNTIME_DIR/carlos-screenshot"
+    fi
     token="$$ $(date +%s)"
     printf '%s\n' "$token" > "$down"
     # Detached from sway's exec so the key press returns at once; if the marker still holds this
@@ -155,7 +193,8 @@ case "${1:-}" in
     ;;
   release)
     [ -f "$down" ] || exit 0
-    if [ "$(cat "$down" 2>/dev/null)" = "held" ]; then
+    state=$(cat "$down" 2>/dev/null)
+    if [ "$state" = "held" ] || [ "$state" = "combo" ]; then
       rm -f "$down"
     else
       # A short press: the hold did not happen, so do today's toggle.
