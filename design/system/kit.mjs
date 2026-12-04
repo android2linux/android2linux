@@ -155,7 +155,7 @@ body { background: var(--ground); color: var(--text); font: var(--type-body); -w
 .status .battery { display: flex; align-items: center; gap: 5px; }
 .status .gauge { position: relative; width: 20px; height: 10px; box-shadow: inset 0 0 0 1.5px currentColor; }
 .status .gauge i { position: absolute; left: 3px; top: 3px; bottom: 3px; background: currentColor; }
-.navbar { position: absolute; left: var(--navbar-inset); right: var(--navbar-inset); bottom: var(--navbar-inset); height: var(--navbar); display: flex; background: transparent; z-index: 30; }
+.navbar { position: absolute; left: 0; right: 0; bottom: var(--navbar-inset); height: var(--navbar); display: flex; padding: 0 max(0px, calc((100% - var(--navbar-width)) / 2)); background: transparent; z-index: 30; }
 .navbar .nb { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .navbar .nb:active { transform: scale(var(--motion-press)); }
 

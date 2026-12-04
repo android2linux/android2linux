@@ -64,9 +64,10 @@
   --titlebar: 40px;
   --statusbar: 44px;
   --gesturebar: 34px;
-  --navbar: 52px;
-  --navbar-inset: 12px;
-  --navbar-clear: 76px;
+  --navbar: 48px;
+  --navbar-inset: 0px;
+  --navbar-width: 240px;
+  --navbar-clear: 56px;
   --row-pointer: 44px;
   --row-touch: 56px;
   --row-rich: 64px;
