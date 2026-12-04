@@ -17,6 +17,7 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 | Data | `src/models/<name>.js` | A `defineModel` schema for every collection carlOS keeps: its own (the `setting` row, in IndexedDB) and the backend's (tasks, contacts, messages, calls, photos, music, apps, notifications) in the `device` store, whose adapter reaches the backend (`src/lib/backend/adapter.js`) |
 | State and behaviour | `src/controllers/<name>.js` | A `Controller` subclass (`@lightstart/light/controller/class`) holding signals and the methods that change them, default-exporting one instance |
 | Drawing | `src/views/<tag>.js` | A `View` subclass whose `render()` returns an `html` template; it registers its tag (`View.register("carlos-…", Class)`) |
+| A view's DOM helper | `src/attach/<name>.js` | `attach*(host, …) => teardown`, which a view calls in `connected()` and `$own`s (gestures, transforms, frames), as Light's components keep `utils/long-press.js`; its maths stays in `src/lib/` |
 | Shared behaviour of views | `src/mixins/<name>.js` | A `defineMixin` fragment used by two views or more (one host means it is that view's own code) |
 | An app | `src/views/carlos-app-<id>.js` | The view `windows` draws inside the app's window (`lib/apps.js` names the apps); its parts are `carlos-<id>-<part>.js` |
 | Styles | `src/styles/<area>.css` | The rules of the views of one area, every selector scoped through a view's tag |
