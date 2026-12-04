@@ -24,6 +24,8 @@ export default defineComponent({
   style: true,
   props: {
     items: /** @type {import("@lightstart/light/types").TypeDefinition<CommandBarItem[]>} */ (T.array({ defaultValue: [] })),
+    notice: T.string({ defaultValue: "" }),
+    variant: T.string({ defaultValue: "bar", enum: ["bar", "band"] }),
   },
   events: {
     command: T.object({ id: T.string() }),
@@ -37,8 +39,10 @@ export default defineComponent({
 
   render() {
     const items = /** @type {CommandBarItem[]} */ (this.items).filter((item) => item.hidden !== true);
+    const notice = /** @type {string} */ (this.notice);
     return html`
-      <div part="carlos-command-bar-bar" role="toolbar">
+      <div part="carlos-command-bar-bar" class=${notice.length > 0 ? "with-notice" : ""} role="toolbar">
+        ${notice.length > 0 ? html`<div part="carlos-command-bar-notice">${notice}</div>` : nothing}
         ${items.map((item) => html`
           <button
             type="button"
@@ -69,9 +73,15 @@ export default defineComponent({
  * outlined glyphs over a short lowercase label on a phone, both from the same `items`. A press
  * answers with a `command` event carrying the item's `id`; the view decides what it does.
  *
+ * `variant="band"` draws the same items as a floating strip over a canvas, with the label under
+ * each glyph and no ring.
+ *
  * @prop {CommandBarItem[]} items The commands, in order: `{ id, icon, short, long, primary?, active?, hidden?, disabled? }`
+ * @prop {string} notice A line above the commands, such as a count of what is selected; empty draws nothing
+ * @prop {"bar" | "band"} variant `bar` is the app's bar, `band` the floating strip over a canvas
  *
  * @part carlos-command-bar-bar - The bar the items sit on
+ * @part carlos-command-bar-notice - The line above the commands
  * @part carlos-command-bar-item - One command
  * @part carlos-command-bar-ring - The circle around a phone's glyph
  * @part carlos-command-bar-label - A command's short or long label

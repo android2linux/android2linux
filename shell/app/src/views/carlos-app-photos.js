@@ -252,17 +252,17 @@ class PhotosApp extends View {
     return html`<button type="button" class=${"pv-btn" + (primary ? " primary" : "")} @click=${() => action()}>${label}</button>`;
   }
 
-  /**
-   * @param {string} act
-   * @param {string} label
-   * @param {string} glyph
-   * @param {() => void} action
-   */
-  _command(act, label, glyph, action) {
-    return html`<button type="button" class="pv-cmd" data-act=${act} aria-label=${label} @click=${(/** @type {Event} */ event) => { event.stopPropagation(); action(); }}>
-      <span class="pv-ring"><lc-icon name=${"os-" + (glyph)} size="22"></lc-icon></span>
-      <span class="pv-label">${label}</span>
-    </button>`;
+  commandItems() {
+    return [
+      { id: "info", icon: "os-info", short: "Info", long: "Info" },
+      { id: "delete", icon: "os-trash", short: "Delete", long: "Delete" },
+    ];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    if (event.detail.id === "info") photos.openInfo();
+    else if (event.detail.id === "delete") photos.openDelete();
   }
 
   _renderSheet() {
@@ -304,10 +304,7 @@ class PhotosApp extends View {
         <div class="pv-when">${when}</div>
         <div class="pv-caption">${photo === null ? "" : photoCaption(photo)}</div>
       </div>` : nothing}
-      ${open ? html`<div class="pv-band">
-        ${this._command("info", "Info", "info", () => photos.openInfo())}
-        ${this._command("delete", "Delete", "trash", () => photos.openDelete())}
-      </div>` : nothing}
+      ${open ? html`<carlos-command-bar variant="band" .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>` : nothing}
       ${sheet === null ? nothing : html`<div class="pv-scrim" @click=${() => photos.closeSheet()}></div>
         <div class="pv-sheet" @pointerdown=${(/** @type {Event} */ event) => event.stopPropagation()} @click=${(/** @type {Event} */ event) => event.stopPropagation()}>
           ${this._renderSheet()}

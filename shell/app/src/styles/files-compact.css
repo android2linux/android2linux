@@ -5,7 +5,6 @@
 /* Compact-only pieces; the desktop never draws them. */
 :where(carlos-app-files, carlos-app-files *).files-head,
 :where(carlos-app-files, carlos-app-files *).files-crumb,
-:where(carlos-app-files, carlos-app-files *).files-cmdbar,
 :where(carlos-app-files, carlos-app-files *).files-search,
 :where(carlos-app-files, carlos-app-files *).files-sort,
 :where(carlos-app-files, carlos-app-files *).files-sort-scrim,
@@ -22,7 +21,6 @@
 
 /* The desktop's chrome: nav pane, address row, column headings and status leave the phone; the
    storage block goes with the nav pane (left out rather than moved to the end of the list). */
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .cmds,
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .addr,
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .nav,
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .cols,
@@ -171,54 +169,10 @@
 }
 
 /* The command bar: circles with labels at the bottom, what acts on the selection or the folder. */
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-around;
-  flex: none;
-  padding: 8px var(--layout-margin);
-  background: var(--color-bar);
-  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
-  margin-bottom: var(--layout-navbar-clear);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 72px;
-  padding: 0;
-  background: none;
-  color: var(--text-color);
-  font: var(--font-caption);
-  text-transform: lowercase;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd .ring {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text-color);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd svg {
-  width: 19px;
-  height: 19px;
-  color: currentColor;
-  stroke-width: 1.8;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd:active .ring {
-  transform: scale(0.97);
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar.has-count {
-  flex-wrap: wrap;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar .files-cmd-count {
-  flex-basis: 100%;
-  padding: 0 0 8px;
-  color: var(--text-secondary);
-  font: var(--font-caption);
-  text-align: center;
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *) carlos-command-bar {
+  --carlos-command-bar-ring-press-scale: 0.97;
+  --carlos-command-bar-gap-compact: 0;
+  --carlos-command-bar-text-align-compact: left;
 }
 
 /* Sort: a sheet from the bottom over a scrim; the navigation bar floats above it. */

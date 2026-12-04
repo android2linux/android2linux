@@ -20,6 +20,19 @@
   height: var(--carlos-command-bar-height, 48px);
   padding: var(--carlos-command-bar-padding, 0 8px);
   background: var(--carlos-command-bar-background, var(--color-chrome));
+  box-shadow: var(--carlos-command-bar-shadow, none);
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar].with-notice {
+  flex-wrap: wrap;
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-notice] {
+  flex-basis: 100%;
+  padding: var(--carlos-command-bar-notice-padding, 0 0 8px);
+  color: var(--carlos-command-bar-notice-color, var(--text-secondary));
+  font: var(--carlos-command-bar-notice-font, var(--font-caption));
+  text-align: var(--carlos-command-bar-notice-text-align, center);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
@@ -41,10 +54,12 @@
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary {
   background: var(--carlos-command-bar-primary-background, var(--color-primary));
   color: var(--carlos-command-bar-primary-color, var(--color-on-primary));
+  font-weight: var(--carlos-command-bar-primary-font-weight, inherit);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary:hover {
   background: var(--carlos-command-bar-primary-background, var(--color-primary));
+  filter: var(--carlos-command-bar-primary-hover-filter, none);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].active {
@@ -60,11 +75,28 @@
   display: grid;
   place-items: center;
   flex: none;
+  width: var(--carlos-command-bar-ring-size, auto);
+  height: var(--carlos-command-bar-ring-size, auto);
+  border-radius: var(--carlos-command-bar-ring-radius, 0);
+  background: var(--carlos-command-bar-ring-background, transparent);
+  box-shadow: var(--carlos-command-bar-ring-shadow, none);
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:active [part~=carlos-command-bar-ring] {
+  transform: scale(var(--carlos-command-bar-ring-press-scale, 1));
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] :is(svg, lc-icon) {
+  width: var(--carlos-command-bar-icon-size, 18px);
+  height: var(--carlos-command-bar-icon-size, 18px);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] svg {
-  width: var(--carlos-command-bar-icon-size, 18px);
-  height: var(--carlos-command-bar-icon-size, 18px);
+  color: var(--carlos-command-bar-icon-color, currentColor);
+}
+
+:where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary [part~=carlos-command-bar-ring] svg {
+  color: var(--carlos-command-bar-primary-icon-color, var(--carlos-command-bar-icon-color, currentColor));
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].short {
@@ -83,9 +115,11 @@
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar] {
   justify-content: var(--carlos-command-bar-justify-compact, space-around);
   align-items: var(--carlos-command-bar-align-compact, flex-start);
+  gap: var(--carlos-command-bar-gap-compact, var(--carlos-command-bar-gap, 2px));
   height: var(--carlos-command-bar-height-compact, auto);
   padding: var(--carlos-command-bar-padding-compact, 8px var(--layout-margin));
   background: var(--carlos-command-bar-background-compact, var(--color-bar));
+  box-shadow: var(--carlos-command-bar-shadow-compact, var(--carlos-command-bar-shadow, none));
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
@@ -116,7 +150,7 @@
   box-shadow: var(--carlos-command-bar-ring-shadow-compact, inset 0 0 0 2px var(--text-color));
 }
 
-:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] svg {
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] :is(svg, lc-icon) {
   width: var(--carlos-command-bar-icon-size-compact, 19px);
   height: var(--carlos-command-bar-icon-size-compact, 19px);
 }
@@ -127,4 +161,64 @@
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-label].long {
   display: none;
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] {
+  position: absolute;
+  left: var(--carlos-command-bar-band-left, 0);
+  right: var(--carlos-command-bar-band-right, 0);
+  bottom: var(--carlos-command-bar-band-bottom, 0);
+  margin-bottom: var(--carlos-command-bar-band-margin-bottom, 0);
+  transition: opacity var(--carlos-command-bar-band-transition, 200ms var(--motion-ease));
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-bar] {
+  height: auto;
+  align-items: var(--carlos-command-bar-band-align, normal);
+  gap: var(--carlos-command-bar-band-gap, 0);
+  padding: var(--carlos-command-bar-band-padding, 10px 0);
+  justify-content: var(--carlos-command-bar-band-justify, space-around);
+  background: var(--carlos-command-bar-band-background, rgba(0, 0, 0, 0.55));
+  box-shadow: none;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-bar] {
+  padding: var(--carlos-command-bar-band-padding-compact, 10px 0 calc(10px + var(--layout-navbar-clear)));
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-item],
+:where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-item] {
+  display: grid;
+  justify-items: center;
+  align-items: normal;
+  flex-direction: row;
+  gap: var(--carlos-command-bar-band-item-gap, 4px);
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: var(--carlos-command-bar-band-item-padding, 6px 28px);
+  border: 0;
+  background: none;
+  color: var(--carlos-command-bar-band-color, #fff);
+  font: var(--carlos-command-bar-band-font, var(--font-caption));
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] :is(svg, lc-icon) {
+  width: var(--carlos-command-bar-band-icon-size, 22px);
+  height: var(--carlos-command-bar-band-icon-size, 22px);
+}
+
+:where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] svg {
+  color: var(--carlos-command-bar-band-color, #fff);
 }

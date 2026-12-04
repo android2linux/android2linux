@@ -8,7 +8,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.9
-pkgrel=10
+pkgrel=11
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -17,11 +17,15 @@ license="MIT"
 # granted through them (without polkit they refuse, and the session ends as it starts); udev, as
 # elogind needs its seat tags (Alpine's default device manager is mdev). alsa-utils-udev runs
 # alsactl as a sound card appears, which plays the card's UCM boot sequence: a phone's amplifier
-# starts muted without it (the Redmi Note 9 Pro Max's speaker at -110 dB).
+# starts muted without it (the Redmi Note 9 Pro Max's speaker at -110 dB). chromium-lang by name:
+# Chromium's English strings (en-US.pak) are in it, and the images leave out `lang`, which brought it
+# with every program's translations. !sway-wallpapers: sway's wallpapers, 4.8 MB carlOS never shows
+# (its background is a colour), would come with sway.
 depends="
 	alsa-utils
 	alsa-utils-udev
 	chromium
+	chromium-lang
 	dbus
 	dbus-openrc
 	elogind
@@ -46,6 +50,7 @@ depends="
 	wireplumber
 	xdg-desktop-portal
 	xdg-desktop-portal-wlr
+	!sway-wallpapers
 	$pkgname-release=$pkgver-r$pkgrel
 	"
 subpackages="

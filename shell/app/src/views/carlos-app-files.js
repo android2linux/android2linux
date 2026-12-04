@@ -163,45 +163,58 @@ class FilesApp extends View {
     `;
   }
 
-  /**
-   * @param {string} name
-   * @param {string} label
-   * @param {() => void} action
-   */
-  command(name, label, action) {
-    return html`
-      <button type="button" class="files-cmd" @click=${action}>
-        <span class="ring"><lc-icon name=${"os-" + (name)}></lc-icon></span>
-        <span>${label}</span>
-      </button>
-    `;
+  desktopCommands() {
+    const selected = files.selected.value;
+    return [
+      { id: "new-folder", icon: "os-plus", short: "new folder", long: "New folder", primary: true },
+      { id: "rename-selected", icon: "os-notes", short: "rename", long: "Rename", disabled: selected === null },
+      { id: "delete-selected", icon: "os-x", short: "delete", long: "Delete", disabled: selected === null },
+    ];
   }
 
-  cmdbar() {
+  compactCommands() {
     if (files.selectMode.value) {
       const selection = files.selection.value;
       const target = selection.length === 1 ? selection[0] : undefined;
-      return html`
-        <div class="files-cmd-count">${selection.length} selected</div>
-        ${selection.length > 0 ? this.command("x", "delete", () => void files.deleteSelection()) : nothing}
-        ${target !== undefined ? this.command("notes", "rename", () => void files.renameTarget(target)) : nothing}
-        ${target !== undefined && target.kind === "folder" ? this.command("right", "open", () => files.openEntry(target)) : nothing}
-        ${this.command("x", "cancel", () => files.cancelSelection())}
-      `;
+      const items = selection.length > 0
+        ? [{ id: "delete-selection", icon: "os-x", short: "delete", long: "Delete" }]
+        : [];
+      if (target !== undefined) items.push({ id: "rename-target", icon: "os-notes", short: "rename", long: "Rename" });
+      if (target !== undefined && target.kind === "folder") items.push({ id: "open-target", icon: "os-right", short: "open", long: "Open" });
+      items.push({ id: "cancel-selection", icon: "os-x", short: "cancel", long: "Cancel" });
+      return items;
     }
     if (files.selected.value === null)
-      return html`
-        ${this.command("plus", "new folder", () => void files.newFolder())}
-        ${this.command("search", "search", () => files.openSearch())}
-        ${this.command("list", "sort", () => files.openSort())}
-        ${this.command("gridview", "select", () => files.enterSelection())}
-      `;
+      return [
+        { id: "new-folder", icon: "os-plus", short: "new folder", long: "New folder" },
+        { id: "search", icon: "os-search", short: "search", long: "Search" },
+        { id: "sort", icon: "os-list", short: "sort", long: "Sort" },
+        { id: "select", icon: "os-gridview", short: "select", long: "Select" },
+      ];
 
-    return html`
-      ${this.command("right", "open", () => files.openSelected())}
-      ${this.command("notes", "rename", () => void files.renameSelected())}
-      ${this.command("x", "delete", () => void files.removeSelected())}
-    `;
+    return [
+      { id: "open-selected", icon: "os-right", short: "open", long: "Open" },
+      { id: "rename-selected", icon: "os-notes", short: "rename", long: "Rename" },
+      { id: "delete-selected", icon: "os-x", short: "delete", long: "Delete" },
+    ];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    const id = event.detail.id;
+    const selection = files.selection.value;
+    const target = selection.length === 1 ? selection[0] : undefined;
+    if (id === "new-folder") void files.newFolder();
+    else if (id === "rename-selected") void files.renameSelected();
+    else if (id === "delete-selected") void files.removeSelected();
+    else if (id === "search") files.openSearch();
+    else if (id === "sort") files.openSort();
+    else if (id === "select") files.enterSelection();
+    else if (id === "open-selected") files.openSelected();
+    else if (id === "delete-selection") void files.deleteSelection();
+    else if (id === "rename-target" && target !== undefined) void files.renameTarget(target);
+    else if (id === "open-target" && target !== undefined) files.openEntry(target);
+    else if (id === "cancel-selection") files.cancelSelection();
   }
 
   prompt() {
@@ -247,7 +260,6 @@ class FilesApp extends View {
   }
 
   render() {
-    const selected = files.selected.value;
     const shown = files.visible.value;
     const compact = system.size.value === "compact";
     const searchLabel = "Search " + files.folderName.value;
@@ -267,12 +279,7 @@ class FilesApp extends View {
         </div>
         <div class="files-crumb">${["home", ...files.path.value.split("/").filter((part) => part.length > 0)].join(" \u203a ") + " \u00b7 " + shown.length + (shown.length === 1 ? " item" : " items")}</div>
 
-        <div class="cmds">
-          <button type="button" class="fbtn primary" @click=${() => void files.newFolder()}><lc-icon name="os-plus"></lc-icon><span>New folder</span></button>
-          <button type="button" class=${"fbtn" + (selected === null ? " dim" : "")} ?disabled=${selected === null} @click=${() => void files.renameSelected()}><lc-icon name="os-notes"></lc-icon><span>Rename</span></button>
-          <button type="button" class=${"fbtn" + (selected === null ? " dim" : "")} ?disabled=${selected === null} @click=${() => void files.removeSelected()}><lc-icon name="os-x"></lc-icon><span>Delete</span></button>
-          <span class="spacer"></span>
-        </div>
+        <carlos-command-bar ?hidden=${compact} .items=${this.desktopCommands()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>
 
         <div class="addr">
           <button type="button" class=${"nb" + (files.canBack.value ? "" : " dim")} aria-label="Back" title="Back" @click=${() => files.goBack()}><lc-icon name="os-left"></lc-icon></button>
@@ -307,7 +314,7 @@ class FilesApp extends View {
           <span class=${"status-right" + (files.error.value.length > 0 ? " error" : "")}>${files.statusRight.value}</span>
         </div>
 
-        <div class=${"files-cmdbar" + (files.selectMode.value ? " has-count" : "")}>${this.cmdbar()}</div>
+        <carlos-command-bar ?hidden=${!compact} notice=${files.selectMode.value ? files.selection.value.length + " selected" : ""} .items=${this.compactCommands()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>
         ${this.prompt()}
         ${this.sort()}
       </div>

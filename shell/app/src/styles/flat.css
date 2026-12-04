@@ -996,14 +996,18 @@ body.dragging controlledframe {
   min-height: 0;
   background: var(--color-surface);
 }
-:where(carlos-app-files, carlos-app-files *).cmds {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  height: 50px;
-  padding: 0 12px;
-  background: var(--color-chrome);
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *) carlos-command-bar {
+  --carlos-command-bar-height: 50px;
+  --carlos-command-bar-padding: 0 12px;
+  --carlos-command-bar-item-height: 34px;
+  --carlos-command-bar-item-padding: 0 14px;
+  --carlos-command-bar-font: var(--font-label);
+  --carlos-command-bar-icon-size: 17px;
+  --carlos-command-bar-icon-color: var(--text-secondary);
+  --carlos-command-bar-primary-icon-color: var(--color-on-primary);
+  --carlos-command-bar-primary-font-weight: 600;
+  --carlos-command-bar-primary-hover-filter: brightness(1.08);
+  --carlos-command-bar-disabled-opacity: 0.4;
 }
 :where(carlos-app-files, carlos-app-files *).fbtn {
   display: flex;

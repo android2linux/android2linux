@@ -126,14 +126,17 @@ class MessagesApp extends View {
     `;
   }
 
-  /** @param {string} label @param {string} glyph @param {() => void} action */
-  command(label, glyph, action) {
-    return html`
-      <button class="messages-cmd" type="button" @click=${action}>
-        <span class="ring"><lc-icon name=${"os-" + (glyph)}></lc-icon></span>
-        <span>${label}</span>
-      </button>
-    `;
+  commandItems() {
+    return [
+      { id: "new-message", icon: "os-plus", short: "new message", long: "New message" },
+      { id: "search", icon: "os-search", short: "search", long: "Search" },
+    ];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    if (event.detail.id === "new-message") messages.openNew();
+    else if (event.detail.id === "search") messages.openSearch();
   }
 
   connected() {
@@ -180,10 +183,7 @@ class MessagesApp extends View {
             <button class="messages-search-close" type="button" aria-label="Close search" title="Close search" @click=${() => messages.closeSearch()}><lc-icon name="os-x"></lc-icon></button>
           </div>
           <div class="messages-threads" data-cascade="">${this.threads()}</div>
-          <div class="messages-cmdbar">
-            ${this.command("new message", "plus", () => messages.openNew())}
-            ${this.command("search", "search", () => messages.openSearch())}
-          </div>
+          <carlos-command-bar .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>
         </div>
         <div class="messages-content">
           ${this.conversation()}

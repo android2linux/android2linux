@@ -43,6 +43,19 @@ class StoreInstalled extends View {
       </div>`;
   }
 
+  commandItems() {
+    return [
+      { id: "add-site", icon: "os-plus", short: "add a site", long: "add a site" },
+      { id: "search", icon: "os-search", short: "search", long: "search" },
+    ];
+  }
+
+  /** @param {CustomEvent<{ id: string }>} event */
+  command(event) {
+    if (event.detail.id === "add-site") store.openAddSite();
+    else if (event.detail.id === "search") search.open();
+  }
+
   render() {
     const installed = apps.installed.value;
     const menu = store.menu.value;
@@ -50,14 +63,7 @@ class StoreInstalled extends View {
       ${installed.length === 0
         ? html`<lc-empty-state description="Nothing installed yet. Add a site, or pick one in the catalogue."></lc-empty-state>`
         : html`<div class="store-rows">${installed.map((entry) => this._row(entry))}</div>`}
-      <div class="store-cmdbar">
-        <button type="button" class="store-cmd" @click=${() => store.openAddSite()}>
-          <span class="store-cmd-ring"><lc-icon name="os-plus" size="17"></lc-icon></span>add a site
-        </button>
-        <button type="button" class="store-cmd" @click=${() => search.open()}>
-          <span class="store-cmd-ring"><lc-icon name="os-search" size="17"></lc-icon></span>search
-        </button>
-      </div>
+      <carlos-command-bar .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)}></carlos-command-bar>
       ${menu === null ? nothing : this._menu(menu)}
     </div>`;
   }

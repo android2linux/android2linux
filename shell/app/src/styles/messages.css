@@ -137,7 +137,7 @@
   color: #fff;
   font: 600 11px/1 var(--font-family-base);
 }
-:where(carlos-app-messages, carlos-app-messages *).messages-cmdbar {
+:where(carlos-app-messages, carlos-app-messages *) carlos-command-bar {
   display: none;
 }
 
@@ -366,42 +366,9 @@
 }
 
 /* The command bar: New message and Search as circles with labels at the bottom. */
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmdbar {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *) carlos-command-bar {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-around;
-  flex: none;
-  padding: 8px var(--layout-margin);
-  background: var(--color-bar);
-  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
-  margin-bottom: var(--layout-navbar-clear);
-}
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 72px;
-  padding: 0;
-  background: none;
-  color: var(--text-color);
-  font: var(--font-caption);
-  text-transform: lowercase;
-}
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd .ring {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text-color);
-}
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd svg {
-  width: 19px;
-  height: 19px;
-  color: currentColor;
-  stroke-width: 1.8;
-}
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd:active .ring {
-  transform: scale(0.97);
+  --carlos-command-bar-ring-press-scale: 0.97;
+  --carlos-command-bar-gap-compact: 0;
+  --carlos-command-bar-text-align-compact: left;
 }

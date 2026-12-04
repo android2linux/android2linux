@@ -381,36 +381,19 @@ carlos-store-tile .store-tile {
   color: var(--text-secondary);
   cursor: pointer;
 }
-:where(carlos-store-installed, carlos-store-installed *).store-cmdbar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-around;
-  height: 84px;
-  padding-bottom: 20px;
-  background: var(--color-bar);
-  box-shadow: var(--shadow-1);
-}
-:where(carlos-store-installed, carlos-store-installed *).store-cmd {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 72px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-color);
-  font: var(--font-caption);
-  cursor: pointer;
-}
-:where(carlos-store-installed, carlos-store-installed *).store-cmd-ring {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--text-color);
+ /* The commands: circles at the bottom on a phone, plain rows on the desktop. */
+:where(html)[data-size="compact"] :where(carlos-store-installed, carlos-store-installed *) carlos-command-bar {
+  --carlos-command-bar-height-compact: 84px;
+  --carlos-command-bar-padding-compact: 0 0 20px;
+  --carlos-command-bar-margin-bottom-compact: 0;
+  --carlos-command-bar-background-compact: var(--color-bar);
+  --carlos-command-bar-shadow-compact: var(--shadow-1);
+  --carlos-command-bar-align-compact: center;
+  --carlos-command-bar-ring-size-compact: 40px;
+  --carlos-command-bar-icon-size-compact: 17px;
+  --carlos-command-bar-gap-compact: 0;
+  --carlos-command-bar-text-align-compact: left;
+  --carlos-command-bar-text-transform-compact: none;
 }
 :where(carlos-store-installed, carlos-store-installed *).store-menu-scrim {
   position: absolute;
@@ -744,27 +727,22 @@ carlos-store-app-page {
 :root:not([data-size="compact"]) lc-list-row.store-rowitem {
   --lc-list-row-padding: 0;
 }
-:root:not([data-size="compact"]) .store-cmdbar {
-  justify-content: flex-start;
-  gap: 12px;
-  height: auto;
-  padding: 18px 0 20px;
-  background: none;
-  box-shadow: none;
-}
-:root:not([data-size="compact"]) .store-cmd {
-  flex-direction: row;
-  width: auto;
-  height: 44px;
-  padding: 0 12px;
-  gap: 10px;
-  font: var(--font-label);
-}
-:root:not([data-size="compact"]) .store-cmd-ring {
-  width: 32px;
-  height: 32px;
-  background: var(--color-raised);
-  box-shadow: none;
+:root:not([data-size="compact"]) :where(carlos-store-installed, carlos-store-installed *) carlos-command-bar {
+  --carlos-command-bar-justify: flex-start;
+  --carlos-command-bar-gap: 12px;
+  --carlos-command-bar-height: auto;
+  --carlos-command-bar-padding: 18px 0 20px;
+  --carlos-command-bar-background: none;
+  --carlos-command-bar-shadow: none;
+  --carlos-command-bar-item-height: 44px;
+  --carlos-command-bar-item-padding: 0 12px;
+  --carlos-command-bar-item-gap: 10px;
+  --carlos-command-bar-font: var(--font-label);
+  --carlos-command-bar-ring-size: 32px;
+  --carlos-command-bar-ring-radius: 50%;
+  --carlos-command-bar-ring-background: var(--color-raised);
+  --carlos-command-bar-ring-shadow: none;
+  --carlos-command-bar-icon-size: 17px;
 }
 :root:not([data-size="compact"]) .store-app-page {
   display: grid;

@@ -131,41 +131,8 @@
   color: rgba(255, 255, 255, 0.75);
 }
 
-:where(carlos-app-photos, carlos-app-photos *).pv-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: space-around;
-  padding: 10px 0;
-  background: rgba(0, 0, 0, 0.55);
-  transition: opacity 200ms var(--motion-ease);
-}
-:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).pv-band {
-  padding-bottom: calc(10px + var(--layout-navbar-clear));
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-cmd {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 6px 28px;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  font: var(--font-caption);
-  cursor: pointer;
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-ring {
-  display: grid;
-  place-items: center;
-}
-:where(carlos-app-photos, carlos-app-photos *).pv-ring svg {
-  width: 22px;
-  height: 22px;
-}
 :where(carlos-app-photos, carlos-app-photos *).photos-viewer.bars-hidden .pv-top,
-:where(carlos-app-photos, carlos-app-photos *).photos-viewer.bars-hidden .pv-band {
+:where(carlos-app-photos, carlos-app-photos *).photos-viewer.bars-hidden carlos-command-bar {
   opacity: 0;
   pointer-events: none;
 }
