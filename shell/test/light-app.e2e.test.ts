@@ -17,7 +17,6 @@ import { setLightApps } from "../src/iwa.ts";
 import { CATALOGUE_URL, Store, storeService } from "../src/store.ts";
 import type { FetchBytes, FetchText } from "../src/store.ts";
 import { ServiceHost } from "../host/host.ts";
-import { powerService } from "../src/power.ts";
 import { pageDir } from "../tools/page.ts";
 import { serveModelsOn } from "./served-models.ts";
 
@@ -195,7 +194,7 @@ describe("a Light app end to end", () => {
     });
     const served = await serveModelsOn(app);
     await store.open();
-    new ServiceHost([storeService(store), powerService("/sys/class/power_supply")]).register(app);
+    new ServiceHost([storeService(store)]).register(app);
     setLightApps({ dir: state, installed: (id) => store.isLightApp(id) });
     const ready = readyPromise(app);
     app.start();

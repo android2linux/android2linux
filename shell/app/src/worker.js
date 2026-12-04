@@ -1,149 +1,22 @@
 /**
  * @file The demo's worker part: in a browser tab (or a test) the page's models live in a web worker
- * the generation spawns (src/connect.js), and this is what it adds there. When its stores are first
- * opened empty, it seeds them from the demo's data (`public/demo/`, through the demo's handlers);
- * and it answers carlOS's actions (`@carlos/models/actions.ts`) over its own rows, with the rules
- * the backend uses (`@carlos/models/tasks-rules.ts`), as the backend answers them on the phone.
- * It never runs on carlOS: there the backend keeps the models.
+ * the generation spawns (src/connect.js), and the demo's keeper (lib/backend/demo/keeper.js) keeps
+ * them there over the demo's data (`public/demo/`, through the demo's handlers, loaded when the
+ * stores are first seeded) and owns the device. It never runs on carlOS: there the backend keeps
+ * the models and owns the device.
  */
 import { defineWorker } from "@lightstart/app/web/worker-entry";
-import { numberField, recordField, textField } from "@carlos/models/actions.ts";
-import { dateOf, parseTask, toggledDuty } from "@carlos/models/tasks-rules.ts";
 import { loadDemoHandlers } from "./lib/backend/demo/data.ts";
-import call from "./models/call.js";
-import contact from "./models/contact.js";
-import conversation from "./models/conversation.js";
-import duty from "./models/duty.js";
-import installed from "./models/installed.js";
-import message from "./models/message.js";
-import photo from "./models/photo.js";
-import project from "./models/project.js";
-import task from "./models/task.js";
-import album from "./models/album.js";
-import track from "./models/track.js";
+import { demoKeeper } from "./lib/backend/demo/keeper.js";
 
-/** @import { Store } from "@lightstart/light/model/types.ts" */
+/** @type {ReturnType<typeof loadDemoHandlers> | null} */
+let handlers = null;
 
-/** @param {unknown} value @returns {Record<string, unknown>[]} */
-const records = (value) => (Array.isArray(value) ? value.filter((entry) => typeof entry === "object" && entry !== null) : []);
-
-/** @param {unknown} value @param {string} key @returns {unknown} */
-const field = (value, key) => (typeof value === "object" && value !== null ? /** @type {Record<string, unknown>} */ (value)[key] : undefined);
-
-/**
- * Seed the stores from the demo's data, once: nothing when they already hold the demo's apps.
- * @param {Store} store
- */
-const seed = async (store) => {
-  if ((await store.count("installed")) > 0 || (await store.count("task")) > 0) return;
-  const handlers = await loadDemoHandlers();
-  /** @param {string} name @param {unknown[]} [args] */
-  const ask = async (name, args = []) => {
-    const handler = handlers.get(name);
-    return handler === undefined ? null : handler(args);
-  };
-  const tasks = await ask("tasks");
-  for (const row of records(field(tasks, "projects"))) await project.add(row);
-  for (const row of records(field(tasks, "tasks"))) await task.add(row);
-  for (const row of records(field(tasks, "duties"))) await duty.add(row);
-  for (const row of records(await ask("contacts"))) await contact.add(row);
-  for (const row of records(field(await ask("calls"), "log"))) await call.add(row);
-  for (const row of records(await ask("conversations"))) {
-    const number = String(row["number"]);
-    await conversation.add({ ...row, id: number });
-    for (const entry of records(await ask("conversation", [number]))) await message.add(entry);
-  }
-  for (const row of records(await ask("photos"))) await photo.add({ ...row, id: String(row["name"]) });
-  for (const row of records(await ask("musicLibrary"))) {
-    const albumId = String(row["id"]);
-    await album.add({ id: albumId, name: String(row["name"] ?? ""), artist: String(row["artist"] ?? ""), year: Number(row["year"] ?? 0) });
-    for (const entry of records(row["tracks"])) await track.add({ ...entry, album: albumId });
-  }
-  for (const row of records(await ask("installedApps"))) await installed.add(row);
+/** @param {string} name @param {unknown[]} [args] @returns {Promise<unknown>} */
+const ask = async (name, args = []) => {
+  handlers ??= loadDemoHandlers();
+  const handler = (await handlers).get(name);
+  return handler === undefined ? null : handler(args);
 };
 
-/** A number's conversation row brought up to date from its messages. @param {string} number */
-const summarize = async (number) => {
-  const thread = await message.getAll({ where: { number }, order: [{ field: "at", direction: "asc" }] });
-  const last = thread[thread.length - 1];
-  const exists = await conversation.exists({ id: number });
-  if (last === undefined) {
-    if (exists) await conversation.remove(number);
-    return;
-  }
-  const row = { number, last: String(last.text).split("\n")[0] ?? "", at: last.at, unread: thread.filter((entry) => !entry.read).length };
-  if (exists) await conversation.edit(number, row);
-  else await conversation.add({ id: number, ...row });
-};
-
-export default defineWorker({
-  opened: async ({ store }) => {
-    await seed(store);
-  },
-  serve: {
-    "tasks.toggle": async (payload) => {
-      const row = await task.get(textField(payload, "id"));
-      if (row !== null) await task.edit(row.id, { done: !row.done });
-      return null;
-    },
-    "tasks.toggleDuty": async (payload) => {
-      const row = await duty.get(textField(payload, "id"));
-      if (row !== null) await duty.edit(row.id, toggledDuty({ days: /** @type {number[]} */ (row.days), doneOn: row.doneOn, streak: row.streak }, dateOf(Date.now())));
-      return null;
-    },
-    "tasks.fromText": async (payload) => {
-      const parsed = parseTask(textField(payload, "text"), Date.now());
-      const projectId = textField(payload, "project");
-      if (parsed.title.length > 0) await task.add({ title: parsed.title, project: projectId.length > 0 ? projectId : null, due: parsed.due, time: parsed.time, today: parsed.today });
-      return null;
-    },
-    "tasks.snooze": () => true,
-    "photos.scan": () => null,
-    "photos.delete": async (payload) => {
-      const name = textField(payload, "name");
-      if (await photo.exists({ id: name })) await photo.remove(name);
-      return null;
-    },
-    "music.scan": () => null,
-    "messages.sync": () => null,
-    "messages.read": async (payload) => {
-      const number = textField(payload, "number");
-      const thread = await message.getAll({ where: { number }, order: [{ field: "at", direction: "asc" }] });
-      for (const entry of thread) if (!entry.read) await message.edit(entry.id, { read: true });
-      await summarize(number);
-      return thread.map((entry) => ({ ...entry, read: true }));
-    },
-    "messages.send": async (payload) => {
-      const number = textField(payload, "number");
-      const text = textField(payload, "text");
-      if (!/^\+?\d{3,20}$/.test(number)) return { ok: false, error: "Enter a number with 3 to 20 digits" };
-      if (text.length < 1 || text.length > 1000) return { ok: false, error: "A message can be between 1 and 1000 characters" };
-      await message.add({ number, text, at: Date.now(), mine: true, state: "sent", read: true });
-      await summarize(number);
-      return { ok: true, error: "" };
-    },
-    "calls.refresh": () => null,
-    "contacts.import": () => ({ added: numberField(null, "added") }),
-    "apps.install": async (payload) => {
-      const app = recordField(payload, "app");
-      const choice = recordField(payload, "choice");
-      const id = String(app["id"] ?? "");
-      const now = Date.now();
-      const existing = await installed.get(id);
-      const row = { ...app, ...choice, addedAt: existing !== null ? existing.addedAt : now, updatedAt: now };
-      if (existing !== null) await installed.edit(id, row);
-      else await installed.add(row);
-      return null;
-    },
-    "apps.update": async (payload) => {
-      const id = textField(payload, "id");
-      if (await installed.exists({ id })) await installed.edit(id, { ...recordField(payload, "choice"), updatedAt: Date.now() });
-      return null;
-    },
-    "apps.uninstall": async (payload) => {
-      const id = textField(payload, "id");
-      if (await installed.exists({ id })) await installed.remove(id);
-      return null;
-    },
-  },
-});
+export default defineWorker(demoKeeper(ask));

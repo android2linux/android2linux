@@ -6,7 +6,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Battery } from "../contract.ts";
-import { defineService, method, type Service } from "../host/service.ts";
 
 const read = (path: string): string => {
   try {
@@ -48,10 +47,3 @@ export const battery = (root: string): Battery => {
   }
   return { present: false, level: 0, charging: "unknown" };
 };
-
-export const powerService = (root: string): Service =>
-  defineService({
-    name: "power",
-    methods: [method("battery", [], () => battery(root))],
-    events: [],
-  });

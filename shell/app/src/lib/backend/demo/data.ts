@@ -48,7 +48,6 @@ const photoSet = async (): Promise<DemoPhotoSet | null> => {
   }
 };
 
-/** Installs the demo backend's globals on the page, once. */
 /** Every demo handler by its method's name, over the demo's data. */
 export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<Map<string, Handler>> => {
   const emit = options.emit ?? ((): void => undefined);

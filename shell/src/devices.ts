@@ -218,14 +218,7 @@ export const devicesService = (devices: Devices): Service =>
   defineService({
     name: "devices",
     methods: [
-      asyncMethod("brightness", [], () => devices.brightness()),
-      asyncMethod("setBrightness", ["number"], (args) => devices.setBrightness(args.num(0))),
-      asyncMethod("volume", [], () => devices.volume()),
-      asyncMethod("setVolume", ["number"], (args) => devices.setVolume(args.num(0))),
-      asyncMethod("setMuted", ["boolean"], (args) => devices.setMuted(args.bool(0))),
       asyncMethod("haptic", [], () => devices.haptic()),
-      asyncMethod("wifi", [], () => devices.wifi()),
-      asyncMethod("setWifi", ["boolean"], (args) => devices.setWifi(args.bool(0))),
     ],
     events: [],
   });

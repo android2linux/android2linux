@@ -1,6 +1,7 @@
 /**
  * carlOS's models for a test that starts the page: kept in memory and served on the ChromiumApp's
- * port as backend.ts serves them, since the page opens its stores there before it says it is ready.
+ * port as backend.ts serves them, since the page opens its stores there before it says it is ready,
+ * with the device's state (fixed readings unless the test gives its own) mirrored beside them.
  */
 import { defineApp } from "@lightstart/app";
 import { defineWorker, openServedStore, serveModels, type WorkerDefinition } from "@lightstart/app/serve";
@@ -9,14 +10,43 @@ import type { Port } from "@lightstart/rpc";
 import { models } from "@carlos/models/index.ts";
 import { stores } from "@carlos/models/stores.ts";
 import type { ChromiumApp } from "../src/app.ts";
+import { READING_NAMES } from "@carlos/models/device.ts";
+import { DeviceState, type DeviceParts } from "../src/device.ts";
 
-/** Open the models in memory and serve them, with the actions given (none by default), on the app's port. */
-export const serveModelsOn = async (app: ChromiumApp, serve: NonNullable<WorkerDefinition["serve"]> = {}): Promise<{ store: Store; dispose: () => Promise<void> }> => {
+/** A device whose readings never change: a battery at 82 %, the radios on, nothing to set. */
+export const fixedDevice = (): DeviceParts => {
+  const refuse = (): Promise<never> => Promise.reject(new Error("the test's device changes nothing"));
+  return {
+    battery: () => Promise.resolve({ present: true, level: 82, charging: "no" }),
+    modem: () => Promise.resolve({ present: true, signal: 71, tech: "4G", operator: "Operator", data: true }),
+    network: () => Promise.resolve({ interfaces: [], dns: [], online: true }),
+    wifi: () => Promise.resolve({ present: true, on: true, connected: true }),
+    mobileData: () => Promise.resolve({ present: false, on: false, problem: "", carrier: { name: "", code: "" }, apn: { mode: "auto", name: "", username: "", hasPassword: false, ipType: "" } }),
+    airplane: () => Promise.resolve({ present: true, on: false }),
+    volume: () => Promise.resolve({ present: true, level: 40, muted: false }),
+    brightness: () => Promise.resolve({ present: true, level: 60 }),
+    privacy: () => Promise.resolve({ blocking: true, hosts: 0, permissions: [] }),
+    setBrightness: refuse,
+    setVolume: refuse,
+    setMuted: refuse,
+    setWifi: refuse,
+    setMobileData: refuse,
+    setMobileApn: refuse,
+    setAirplane: refuse,
+    setBlocking: refuse,
+  };
+};
+
+/** Open the models in memory and serve them, with the actions given (none by default) and the device's readings, on the app's port. */
+export const serveModelsOn = async (app: ChromiumApp, serve: NonNullable<WorkerDefinition["serve"]> = {}, parts: DeviceParts = fixedDevice()): Promise<{ store: Store; device: DeviceState; dispose: () => Promise<void> }> => {
   const modelApp = defineApp({ name: "carlos-os", host: "web", stores });
   const store = await openServedStore({ app: modelApp, models, memoryOnly: true });
-  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker({ serve }) });
+  const device = new DeviceState(parts);
+  await device.refresh(READING_NAMES);
+  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker({ serve, mirror: device.mirrors() }) });
   return {
     store,
+    device,
     dispose: async () => {
       served.dispose();
       await store.close();

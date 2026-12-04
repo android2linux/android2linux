@@ -4,7 +4,7 @@
  * the app was granted. The battery, as the backend shapes it ({ present, level, charging }), is pushed to apps that subscribed through `carlos.on`.
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal } from "@lightstart/light/signals";
+import { effect, signal, untracked } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import {
   EVENT_EVENT,
@@ -74,15 +74,11 @@ class HostApi extends Controller {
 
   connected() {
     const follow = effect(() => {
-      if (device.battery.value === null) return;
-      const listening = [...this._sessions.values()].filter((session) => session.battery);
-      if (listening.length === 0) return;
-      void backend().call.battery().then(
-        (value) => {
-          for (const session of listening) this._run(session, EVENT_EVENT, eventPayload("system.battery", value));
-        },
-        () => undefined,
-      );
+      const value = device.now("battery");
+      if (value === null) return;
+      untracked(() => {
+        for (const session of this._sessions.values()) if (session.battery) this._run(session, EVENT_EVENT, eventPayload("system.battery", value));
+      });
     });
     this.$own(() => follow.dispose());
 
@@ -462,7 +458,7 @@ class HostApi extends Controller {
       value = null;
     } else if (request.method === "system.battery") {
       session.battery = true;
-      value = await backend().call.battery();
+      value = device.now("battery");
     } else if (request.method === "system.network")
       value = { online: device.online.value, wifi: device.wifi.value, cell: device.cell.value };
     this._log(session, request.method, "");

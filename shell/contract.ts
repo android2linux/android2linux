@@ -1,7 +1,10 @@
 /**
  * @file The messages between the shell page and the backend. Both sides import this for its
- * types only.
+ * types only. The device's readings and actions are `@carlos/models/device.ts`'s, re-exported here.
  */
+import type { MobileCarrier, Volume } from "@carlos/models/device.ts";
+
+export type { Airplane, Battery, Brightness, MobileApn, MobileApnChoice, MobileCarrier, MobileData, Modem, Network, NetworkInterface, Privacy, Volume, Wifi } from "@carlos/models/device.ts";
 
 /** What the page may call. */
 export interface Api {
@@ -61,10 +64,6 @@ export interface Api {
   insertText(text: string): boolean;
   /** Press one key there: "Backspace", "Enter", "ArrowLeft", "ArrowRight" or "Tab". */
   pressKey(key: string): boolean;
-  /** The battery for the status bar; `present` is false on a machine without one. */
-  battery(): Battery;
-  /** The mobile network for the status bar; `present` is false without a modem or ModemManager. */
-  modem(): Modem;
   /** Whether a modem with messaging is available (mmcli and a modem). */
   messagesAvailable(): boolean;
   /** One row per number, the last message's first line, most recent first. */
@@ -148,60 +147,29 @@ export interface Api {
   /** Check a PIN against the user's password, with the backend's rate limit. */
   unlock(pin: string): Unlock;
 
-  // Quick settings. Every change answers the device's new state.
-  /** The screen's brightness; `present` is false on a machine without a backlight. */
-  brightness(): Brightness;
-  /** Set the brightness (0–100); never quite dark enough to make the screen unreadable. */
-  setBrightness(level: number): Brightness;
-  /** The default audio sink's volume; `present` is false when there is no sink. */
-  volume(): Volume;
-  /** Set the volume (0–100). */
-  setVolume(level: number): Volume;
-  /** Mute or unmute the default sink. */
-  setMuted(muted: boolean): Volume;
+  // Quick settings. The device's readings and their changes are @carlos/models/device.ts's.
   /** A short vibration for a touch on the shell's own buttons (feedbackd's carlos-tap, which the phone's theme defines); false when none went. */
   haptic(): boolean;
-  /** Wi-Fi's radio and link state; never the network's name. */
-  wifi(): Wifi;
-  /** Turn the Wi-Fi radio on or off. */
-  setWifi(on: boolean): Wifi;
   /** The Wi-Fi networks in reach; names are private and never logged. */
   wifiNetworks(): WifiNetworks;
   /** Join a network; a password goes to nmcli's stdin, never its command line. */
   joinWifi(ssid: string, password: string): WifiJoin;
-  /** Whether a modem is present and its data connection is up. */
-  mobileData(): MobileData;
-  /** Bring the modem's data connection up or down. */
-  setMobileData(on: boolean): MobileData;
   /** The access points the provider database lists for the SIM's home carrier. */
   mobileApns(): MobileApns;
-  /** Choose the access point: carlOS's automatic choice, one from the list, or the person's own. */
-  setMobileApn(choice: MobileApnChoice): MobileData;
-  /** Every radio is off (Wi-Fi and the modem's wwan radio). */
-  airplane(): Airplane;
-  /** Turn every radio off or on. */
-  setAirplane(on: boolean): Airplane;
 
   // Settings. Every page answers its whole state; a change answers the page's new state.
-  /** The network as the system has it: interfaces (loopback left out), DNS, whether it is online. */
-  network(): Network;
   /** The outputs the compositor drives, with their modes (from sway's IPC). */
   display(): Display;
   /** Scale an output (1, 1.25, 1.5, 1.75, 2); answers the new state. */
   setScale(output: string, scale: number): Display;
   /** Set an output's mode to one of its modes; answers the new state. */
   setMode(output: string, width: number, height: number): Display;
-  /** Blocking and what sites may ask for. */
-  privacy(): Privacy;
   /** Screen off after and Lock, as kept across restarts. */
   screenSettings(): ScreenSettings;
   /** Screen off after this many seconds untouched (0, 30, 60, 120, 300 or 600); answers the new state. */
   setScreenOffSeconds(seconds: number): ScreenSettings;
   /** Lock when the screen turns off ("screen-off") or only with the power key ("power-key"); answers the new state. */
   setLockOn(lockOn: string): ScreenSettings;
-  /** Turn host blocking on or off (kept across restarts); answers the new state. The page
-   * fetches blocklist() again after it: it is empty while blocking is off. */
-  setBlocking(on: boolean): Privacy;
   /** The system's version and its updates (systemd-sysupdate, A/B). */
   updates(): Updates;
   /** Ask the update server whether a newer version exists; answers at once with state
@@ -230,25 +198,6 @@ export interface Api {
   powerwash(): boolean;
 }
 
-export interface NetworkInterface {
-  name: string;
-  kind: "wired" | "wireless" | "other";
-  /** "routable" (online), "carrier", "no-carrier", "off", ... as networkd says, or the kernel's operstate. */
-  state: string;
-  mac: string;
-  /** "10.0.2.15/24", "fe80::.../64" */
-  addresses: string[];
-  gateway: string;
-  /** "DHCP" or "static" or "". */
-  method: string;
-}
-
-export interface Network {
-  interfaces: NetworkInterface[];
-  dns: string[];
-  online: boolean;
-}
-
 export interface DisplayMode {
   width: number;
   height: number;
@@ -267,14 +216,6 @@ export interface Output {
 
 export interface Display {
   outputs: Output[];
-}
-
-export interface Privacy {
-  blocking: boolean;
-  /** Hosts in the list. */
-  hosts: number;
-  /** Site permissions as they are today: a fixed list, each "block", "ask" or "allow". */
-  permissions: { name: string; setting: "block" | "ask" | "allow"; note: string }[];
 }
 
 export interface ScreenSettings {
@@ -340,26 +281,6 @@ export interface Listing {
   path: string;
   /** Folders first, then files, each by name (case-insensitive). Hidden entries (".name") left out. */
   entries: Entry[];
-}
-
-export interface Battery {
-  present: boolean;
-  /** Percent, 0 to 100. */
-  level: number;
-  /** "unknown" when the kernel can't tell (a phone without a charger driver). */
-  charging: "yes" | "no" | "unknown";
-}
-
-export interface Modem {
-  present: boolean;
-  /** The signal quality, percent, 0 to 100. */
-  signal: number;
-  /** "5G", "4G", "3G", "2G", or "" when the modem reports none. */
-  tech: string;
-  /** The operator's display name (e.g. "Claro"); never its identifiers. */
-  operator: string;
-  /** Mobile data is up: the modem is connected, not merely registered. */
-  data: boolean;
 }
 
 /** One SMS as carlOS keeps it (its own copy; the modem's copy is never deleted). */
@@ -703,27 +624,6 @@ export interface CatalogueDefault {
   start: boolean;
 }
 
-export interface Brightness {
-  present: boolean;
-  /** Percent, 0 to 100. */
-  level: number;
-}
-
-export interface Volume {
-  present: boolean;
-  /** Percent, 0 to 100. */
-  level: number;
-  muted: boolean;
-}
-
-export interface Wifi {
-  present: boolean;
-  /** The radio is on. */
-  on: boolean;
-  /** The radio is on and associated with a network. The network's name is never part of this. */
-  connected: boolean;
-}
-
 /** One network in reach. Its name is the person's private data: show it, never log it. */
 export interface WifiNetwork {
   ssid: string;
@@ -752,41 +652,6 @@ export interface WifiJoin {
   error: string;
 }
 
-export interface MobileData {
-  present: boolean;
-  /** The modem's data connection is up. */
-  on: boolean;
-  /**
-   * Why data is not up, when it cannot be: no SIM; the SIM waits for its PIN; no access point
-   * known for the carrier (the person picks or types one); several carriers share the SIM's network
-   * and none is known to be this one (the person picks); the modem is waiting before it tries again
-   * after failed attempts; the connection failed otherwise. "" when it is up, or off by choice.
-   */
-  problem: "" | "no-sim" | "sim-locked" | "no-apn" | "choose-apn" | "throttled" | "failed";
-  /** The SIM's home carrier, never the network it roams on: its name and MCC+MNC ("" for none). */
-  carrier: MobileCarrier;
-  /** The access point the connection uses. */
-  apn: MobileApn;
-}
-
-export interface MobileCarrier {
-  name: string;
-  /** MCC and MNC, as "72405". */
-  code: string;
-}
-
-export interface MobileApn {
-  /** "auto": carlOS chooses from the SIM's home carrier; "manual": the person chose or typed it. */
-  mode: "auto" | "manual";
-  /** The APN, "" when none is set. */
-  name: string;
-  username: string;
-  /** Whether a password is set; the password itself never leaves the backend. */
-  hasPassword: boolean;
-  /** "" leaves it to NetworkManager (both, falling back). */
-  ipType: "" | "ipv4" | "ipv6" | "ipv4v6";
-}
-
 /** An access point the provider database lists. Its username and password are the carrier's published ones. */
 export interface MobileApnEntry {
   /** The provider's name as the database has it (several may share one MCC+MNC). */
@@ -799,15 +664,6 @@ export interface MobileApnEntry {
 export interface MobileApns {
   carrier: MobileCarrier;
   entries: MobileApnEntry[];
-}
-
-export type MobileApnChoice =
-  | { mode: "auto" }
-  | { mode: "manual"; apn: string; username: string; password: string; ipType: "" | "ipv4" | "ipv6" | "ipv4v6" };
-
-export interface Airplane {
-  present: boolean;
-  on: boolean;
 }
 
 export interface Storage {

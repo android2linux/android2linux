@@ -8,7 +8,6 @@ import { openServedStore } from "@lightstart/app/serve";
 import { models } from "@carlos/models/index.ts";
 import settingModel from "@carlos/models/setting.ts";
 import { stores } from "@carlos/models/stores.ts";
-import { Args } from "../host/service.ts";
 import { RunResult } from "../host/run.ts";
 import { readBlocking, readScreenSettings, Settings, settingsService, type Run, type RunAsync } from "../src/settings.ts";
 
@@ -431,12 +430,9 @@ describe("settings", () => {
       const service = settingsService(settings);
       assert.equal(service.name, "settings");
       assert.deepEqual(service.methods.map((entry) => entry.name), [
-        "network",
         "display",
         "setScale",
         "setMode",
-        "privacy",
-        "setBlocking",
         "screenSettings",
         "setScreenOffSeconds",
         "setLockOn",
@@ -445,7 +441,7 @@ describe("settings", () => {
         "installUpdate",
         "about",
       ]);
-      const privacy = await service.methods[5]?.invoke(new Args([false]));
+      const privacy = await settings.setBlocking(false);
       assert.deepEqual(privacy, { ...settings.privacy(), blocking: false });
     });
   });

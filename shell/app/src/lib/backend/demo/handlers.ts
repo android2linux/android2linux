@@ -7,7 +7,6 @@
 import type {
   About,
   App,
-  Brightness,
   CallAudio,
   CallInfo,
   CallLogEntry,
@@ -25,14 +24,11 @@ import type {
   Listing,
   Message,
   MobileApns,
-  MobileData,
   MusicAlbum,
   MusicCover,
-  Network,
   PhotoEntry,
   PhotoThumb,
   Place,
-  Privacy,
   Project,
   SecurityState,
   SendResult,
@@ -42,8 +38,6 @@ import type {
   TerminalStatus,
   TodayItem,
   Updates,
-  Volume,
-  Wifi,
   WifiNetworks,
 } from "../../../../../contract.ts";
 
@@ -315,8 +309,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     person = { name, picture };
     return Promise.resolve({ ...person });
   });
-  app.handle("battery", () => Promise.resolve({ present: true, level: 82, charging: "no" }));
-  app.handle("modem", () => Promise.resolve({ present: true, signal: 71, tech: "4G", operator: "Operator", data: true }));
   // The lock's PIN with made-up values: a PIN is needed, and 2468 opens it.
   app.handle("pinRequired", () => Promise.resolve(true));
   app.handle("unlock", (args: unknown[]) => Promise.resolve({ ok: str(args, 0) === "2468", wait: 0 }));
@@ -837,10 +829,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("musicTrack", () => Promise.resolve({ type: "", data: "" }));
 
   // Quick settings: fixed values, so the phone's panel is filled, and live toggles.
-  let brightness: Brightness = { present: true, level: 60 };
   let screenSettings = { screenOffSeconds: 60, lockOn: "power-key" as "screen-off" | "power-key" };
-  let volume: Volume = { present: true, level: 40, muted: false };
-  let wifi: Wifi = { present: true, on: true, connected: true };
   app.handle("screenSettings", () => Promise.resolve({ ...screenSettings }));
   app.handle("setScreenOffSeconds", (args: unknown[]) => {
     const seconds = typeof args[0] === "number" ? args[0] : Number(args[0]);
@@ -854,29 +843,9 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     screenSettings = { ...screenSettings, lockOn };
     return Promise.resolve({ ...screenSettings });
   });
-  app.handle("brightness", () => Promise.resolve({ ...brightness }));
-  app.handle("setBrightness", (args: unknown[]) => {
-    brightness = { present: true, level: typeof args[0] === "number" ? args[0] : Number(args[0]) };
-    return Promise.resolve({ ...brightness });
-  });
-  app.handle("volume", () => Promise.resolve({ ...volume }));
-  app.handle("setVolume", (args: unknown[]) => {
-    const level = typeof args[0] === "number" ? args[0] : Number(args[0]);
-    volume = { ...volume, level };
-    return Promise.resolve({ ...volume });
-  });
   app.handle("haptic", () => Promise.resolve(false));
-  app.handle("setMuted", (args: unknown[]) => {
-    volume = { ...volume, muted: args[0] === true };
-    return Promise.resolve({ ...volume });
-  });
-  app.handle("wifi", () => Promise.resolve({ ...wifi }));
-  app.handle("setWifi", (args: unknown[]) => {
-    wifi = { ...wifi, on: args[0] === true, connected: args[0] === true };
-    return Promise.resolve({ ...wifi });
-  });
 
-  // Wi-Fi networks, mobile data and airplane mode: made-up names, never a real one.
+  // Wi-Fi networks and the access points: made-up names, never a real one.
   let wifiNetworks: WifiNetworks = {
     present: true,
     on: true,
@@ -887,13 +856,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       { ssid: "Guest", signal: 26, secure: false, active: false, known: false },
     ],
   };
-  let mobile: MobileData = {
-    present: true,
-    on: true,
-    problem: "",
-    carrier: { name: "Claro BR", code: "72405" },
-    apn: { mode: "auto", name: "claro.com.br", username: "claro", hasPassword: true, ipType: "" },
-  };
   let mobileApns: MobileApns = {
     carrier: { name: "Claro BR", code: "72405" },
     entries: [
@@ -901,7 +863,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       { provider: "Claro", apn: "bandalarga.claro.com.br", username: "claro", password: "claro" },
     ],
   };
-  let airplane = { present: true, on: false };
   app.handle("wifiNetworks", () => Promise.resolve({ ...wifiNetworks, networks: wifiNetworks.networks.map((entry) => ({ ...entry })) }));
   app.handle("joinWifi", (args: unknown[]) => {
     const ssid = str(args, 0);
@@ -918,53 +879,12 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     };
     return Promise.resolve({ ok: true, error: "" });
   });
-  app.handle("mobileData", () => Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } }));
-  app.handle("setMobileData", (args: unknown[]) => {
-    mobile = { ...mobile, on: args[0] === true };
-    return Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } });
-  });
   app.handle("mobileApns", () =>
     Promise.resolve({ carrier: { ...mobileApns.carrier }, entries: mobileApns.entries.map((entry) => ({ ...entry })) }),
   );
-  app.handle("setMobileApn", (args: unknown[]) => {
-    const choice = recordOf(args[0]);
-    if (choice["mode"] === "auto") {
-      mobile = { ...mobile, apn: { ...mobile.apn, mode: "auto" } };
-    } else if (choice["mode"] === "manual") {
-      const apn = typeof choice["apn"] === "string" ? choice["apn"] : "";
-      const username = typeof choice["username"] === "string" ? choice["username"] : "";
-      const password = typeof choice["password"] === "string" ? choice["password"] : "";
-      const ip = choice["ipType"];
-      const ipType = ip === "ipv4" || ip === "ipv6" || ip === "ipv4v6" ? ip : "";
-      mobile = { ...mobile, apn: { mode: "manual", name: apn, username, hasPassword: password.length > 0, ipType } };
-    }
-    return Promise.resolve({ ...mobile, carrier: { ...mobile.carrier }, apn: { ...mobile.apn } });
-  });
-  app.handle("airplane", () => Promise.resolve({ ...airplane }));
-  app.handle("setAirplane", (args: unknown[]) => {
-    airplane = { ...airplane, on: args[0] === true };
-    wifi = { ...wifi, on: args[0] !== true, connected: args[0] !== true };
-    mobile = { ...mobile, on: args[0] !== true && mobile.on };
-    return Promise.resolve({ ...airplane });
-  });
 
-  // Settings: the network and display of the shot machine, privacy and updates as the image has
-  // them, and the About page with the live host's own kernel and uptime.
-  const network: Network = {
-    interfaces: [
-      {
-        name: "enp0s2",
-        kind: "wired",
-        state: "routable",
-        mac: "52:54:00:12:34:56",
-        addresses: ["10.0.2.15/24"],
-        gateway: "10.0.2.2",
-        method: "DHCP",
-      },
-    ],
-    dns: ["10.0.2.3"],
-    online: true,
-  };
+  // Settings: the display of the shot machine, updates as the image has them, and the About page
+  // with the live host's own kernel and uptime.
   let display: Display = {
     outputs: [
       {
@@ -978,16 +898,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
         ],
         scale: 1,
       },
-    ],
-  };
-  let privacy: Privacy = {
-    blocking: true,
-    hosts: 80412,
-    permissions: [
-      { name: "Location", setting: "ask", note: "Asks each time" },
-      { name: "Camera and microphone", setting: "ask", note: "Asks each time" },
-      { name: "Notifications", setting: "block", note: "Never asked: sites are refused" },
-      { name: "Pop-ups", setting: "allow", note: "Opened as tabs" },
     ],
   };
   let updates: Updates = {
@@ -1009,7 +919,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     storage: { ...filesFile.storage },
   };
 
-  app.handle("network", () => Promise.resolve(network));
   app.handle("display", () => Promise.resolve(display));
   app.handle("setScale", (args: unknown[]) => {
     const scale = typeof args[1] === "number" ? args[1] : Number(args[1]);
@@ -1027,11 +936,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       }),
     };
     return Promise.resolve(display);
-  });
-  app.handle("privacy", () => Promise.resolve(privacy));
-  app.handle("setBlocking", (args: unknown[]) => {
-    privacy = { ...privacy, blocking: args[0] === true };
-    return Promise.resolve(privacy);
   });
   app.handle("updates", () => Promise.resolve(updates));
   app.handle("checkUpdates", () => {

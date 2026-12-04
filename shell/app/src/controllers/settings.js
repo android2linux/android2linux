@@ -1,21 +1,24 @@
 /**
  * @file Settings: its pages, their readings and the person's changes. A reading several places show
- * is the device's (controllers/device.js: the network, mobile data, the volume, the brightness, the
- * privacy choices); the ones only Settings shows are resources here (Wi-Fi networks, the displays,
- * the screen's settings, updates, about, the GPU, security). A change marks its area busy, puts the
- * backend's answer into the reading, and keeps its failure by area until the next try; an area's
- * error is that failure, else its reading's.
+ * is the device's, mirrored from the backend (controllers/device.js: the network, mobile data, the
+ * volume, the brightness, the privacy choices), and a change to it is one of the device's actions;
+ * the ones only Settings shows are resources here (Wi-Fi networks, the displays, the screen's
+ * settings, updates, about, the GPU, security). A change marks its area busy, and keeps its failure
+ * by area until the next try; an area's error is that failure, else its reading's. A level's slider
+ * shows where the finger is until the device has the level.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { resource } from "@lightstart/light/controller/resource";
 import { computed, signal } from "@lightstart/light/signals";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
 import device from "./device.js";
 import system from "./system.js";
 import windows from "./windows.js";
 import { PAGES, clampLevel, formatUptime, messageOf, pinError } from "../lib/settings.js";
 import { apnFormError } from "../lib/mobile.js";
-/** @import { MobileApnEntry, MobileCarrier, SecurityState } from "../../../contract.ts" */
+/** @import { Brightness, MobileApnEntry, MobileCarrier, SecurityState, Volume } from "../../../contract.ts" */
+/** @import { ReadingName } from "@carlos/models/device.ts" */
 /** @import { Choices } from "../lib/settings.js" */
 
 /**
@@ -48,29 +51,33 @@ class Settings extends Controller {
   /** The last failed change of each area, until its next try. @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
   failures = signal(/** @type {Map<string, string>} */ (new Map()));
 
-  network = computed(() => device.networkInfo.value.value ?? null);
-  networkError = computed(() => this.errorOf("network", device.networkInfo));
+  network = computed(() => device.now("network"));
+  networkError = computed(() => this.deviceError("network", "network"));
   wifi = computed(() => this.wifiList.value.value ?? null);
   wifiError = computed(() => this.errorOf("wifi", this.wifiList));
   wifiBusy = computed(() => this.busy.value.has("wifi"));
   wifiStatus = signal("");
-  mobile = computed(() => device.mobileData.value.value ?? null);
-  mobileError = computed(() => this.errorOf("mobile", device.mobileData));
+  mobile = computed(() => device.now("mobileData"));
+  mobileError = computed(() => this.deviceError("mobile", "mobileData"));
   mobileBusy = computed(() => this.busy.value.has("mobile"));
   display = computed(() => this.displayInfo.value.value ?? null);
   displayError = computed(() => this.errorOf("display", this.displayInfo));
   displayBusy = computed(() => this.busy.value);
   displayErrors = computed(() => this.failures.value);
-  brightness = computed(() => device.brightnessLevel.value.value ?? null);
-  brightnessError = computed(() => this.errorOf("brightness", device.brightnessLevel));
+  /** The brightness the slider is at while the device takes it. @type {import("@lightstart/light/signals").Signal<Brightness | null>} */
+  brightnessPreview = signal(/** @type {Brightness | null} */ (null));
+  brightness = computed(() => this.brightnessPreview.value ?? device.now("brightness"));
+  brightnessError = computed(() => this.deviceError("brightness", "brightness"));
   screen = computed(() => this.screenInfo.value.value ?? null);
   screenError = computed(() => this.errorOf("screen", this.screenInfo));
   screenBusy = computed(() => this.busy.value.has("screen"));
-  sound = computed(() => device.volumeLevel.value.value ?? null);
-  soundError = computed(() => this.errorOf("sound", device.volumeLevel));
+  /** The volume the slider is at while the device takes it. @type {import("@lightstart/light/signals").Signal<Volume | null>} */
+  volumePreview = signal(/** @type {Volume | null} */ (null));
+  sound = computed(() => this.volumePreview.value ?? device.now("volume"));
+  soundError = computed(() => this.deviceError("sound", "volume"));
   soundBusy = computed(() => this.busy.value.has("sound"));
-  privacy = computed(() => device.privacyInfo.value.value ?? null);
-  privacyError = computed(() => this.errorOf("privacy", device.privacyInfo));
+  privacy = computed(() => device.now("privacy"));
+  privacyError = computed(() => this.deviceError("privacy", "privacy"));
   privacyBusy = computed(() => this.busy.value.has("privacy"));
   updates = computed(() => this.updatesInfo.value.value ?? null);
   updatesError = computed(() => this.errorOf("updates", this.updatesInfo));
@@ -138,6 +145,16 @@ class Settings extends Controller {
   }
 
   /**
+   * An area's error over one of the device's readings: its last failed change, else the reading's last read's.
+   * @param {string} area
+   * @param {ReadingName} name
+   * @returns {string}
+   */
+  deviceError(area, name) {
+    return this.failures.value.get(area) ?? device.readings[name].value.error;
+  }
+
+  /**
    * @param {string} area
    * @param {string | null} message null clears it
    */
@@ -193,6 +210,15 @@ class Settings extends Controller {
     await reading.refresh().catch(() => undefined);
   }
 
+  /**
+   * Asks the device to read these readings again, quietly: an error shows through `deviceError`.
+   * @param {ReadingName[]} names
+   * @returns {Promise<void>}
+   */
+  async rereadDevice(...names) {
+    await device.refresh(...names).catch(() => undefined);
+  }
+
   /** @returns {boolean} whether a sheet or the page took Escape */
   escape() {
     return windows.front.value === "settings" && this.dismiss();
@@ -207,7 +233,6 @@ class Settings extends Controller {
     this.apnSheet.value = null;
     this.choice.value = null;
     this.stopTimers();
-    void this.ensureDevices();
     if (this.listView.value) this.prefetchSummaries();
     else void this.load("about");
   }
@@ -295,12 +320,7 @@ class Settings extends Controller {
     this.prefetchSummaries();
   }
 
-  async ensureDevices() {
-    await Promise.all([device.volumeLevel.ensure(), device.brightnessLevel.ensure()].map((load) => load.catch(() => undefined)));
-  }
-
   prefetchSummaries() {
-    void this.ensureDevices();
     for (const entry of PAGES) void this.prefetchSummary(entry.id);
   }
 
@@ -308,10 +328,7 @@ class Settings extends Controller {
   async prefetchSummary(name) {
     /** @type {Record<string, Array<{ ensure: () => Promise<unknown> }>>} */
     const readings = {
-      network: [device.networkInfo],
-      display: [this.displayInfo, device.brightnessLevel],
-      sound: [device.volumeLevel],
-      privacy: [device.privacyInfo],
+      display: [this.displayInfo],
       updates: [this.updatesInfo],
       security: [this.securityInfo],
       about: [this.aboutInfo],
@@ -324,8 +341,8 @@ class Settings extends Controller {
   async load(name) {
     if (name === "network") await this.loadNetwork();
     else if (name === "display") await this.loadDisplay();
-    else if (name === "sound") await this.reread(device.volumeLevel);
-    else if (name === "privacy") await this.reread(device.privacyInfo);
+    else if (name === "sound") await this.rereadDevice("volume");
+    else if (name === "privacy") await this.rereadDevice("privacy");
     else if (name === "security") await this.loadSecurity();
     else if (name === "updates") await this.loadUpdates();
     else await this.loadAbout();
@@ -336,7 +353,7 @@ class Settings extends Controller {
     this.join.value = null;
     this.apnSheet.value = null;
     for (const area of ["network", "wifi", "mobile"]) this.fail(area, null);
-    await Promise.all([this.reread(device.networkInfo), this.reread(this.wifiList), this.reread(device.mobileData)]);
+    await Promise.all([this.rereadDevice("network", "mobileData"), this.reread(this.wifiList)]);
     if (this.page.value !== "network") return;
     this.scheduleWifiPoll();
   }
@@ -364,14 +381,14 @@ class Settings extends Controller {
   }
 
   async refreshWifi() {
-    await Promise.all([this.reread(this.wifiList), this.reread(device.mobileData)]);
+    await Promise.all([this.reread(this.wifiList), this.rereadDevice("mobileData")]);
   }
 
   async changeWifiRadio() {
     const wifi = this.wifi.value;
     if (wifi === null) return;
     this.wifiStatus.value = "";
-    if (await this.change("wifi", () => backend().call.setWifi(wifi.on !== true), (answer) => device.wifiRadio.mutate(() => answer))) await this.refreshWifi();
+    if (await this.change("wifi", () => act("device.setWifi", { on: wifi.on !== true }))) await this.refreshWifi();
   }
 
   /** @param {import("../../../contract.ts").WifiNetwork} entry */
@@ -495,8 +512,7 @@ class Settings extends Controller {
       choice = { mode: "manual", apn: pick.apn, username: pick.username, password: pick.password, ipType: "" };
     this.apnSheet.value = { ...sheet, busy: true, error: "" };
     try {
-      const answer = await backend().call.setMobileApn(choice);
-      device.mobileData.mutate(() => answer);
+      await act("device.setMobileApn", { choice });
       this.apnSheet.value = null;
     } catch (error) {
       this.apnSheet.value = { ...sheet, busy: false, error: messageOf(error) };
@@ -506,12 +522,12 @@ class Settings extends Controller {
   async changeMobile() {
     const mobile = this.mobile.value;
     if (mobile === null) return;
-    await this.change("mobile", () => backend().call.setMobileData(mobile.on !== true), (answer) => device.mobileData.mutate(() => answer));
+    await this.change("mobile", () => act("device.setMobileData", { on: mobile.on !== true }));
   }
 
   async loadDisplay() {
     for (const area of ["display", "brightness", "screen"]) this.fail(area, null);
-    await Promise.all([this.reread(this.displayInfo), this.reread(device.brightnessLevel), system.size.value === "compact" ? this.reread(this.screenInfo) : Promise.resolve()]);
+    await Promise.all([this.reread(this.displayInfo), this.rereadDevice("brightness"), system.size.value === "compact" ? this.reread(this.screenInfo) : Promise.resolve()]);
   }
 
   async loadUpdates() {
@@ -559,12 +575,14 @@ class Settings extends Controller {
     if (kind === "volume") {
       const sound = this.sound.value;
       if (sound === null) return;
-      const next = device.volumeLevel.mutate(() => ({ ...sound, level: clampLevel(level, 0) }));
+      const next = { ...sound, level: clampLevel(level, 0) };
+      this.volumePreview.value = next;
       this.queueLevel("volume", next.level);
     } else {
       const brightness = this.brightness.value;
       if (brightness === null) return;
-      const next = device.brightnessLevel.mutate(() => ({ ...brightness, level: clampLevel(level, 1) }));
+      const next = { ...brightness, level: clampLevel(level, 1) };
+      this.brightnessPreview.value = next;
       this.queueLevel("brightness", next.level);
     }
   }
@@ -621,28 +639,28 @@ class Settings extends Controller {
   async changeVolume(level) {
     this.fail("sound", null);
     try {
-      const answer = await backend().call.setVolume(level);
-      device.volumeLevel.mutate(() => answer);
+      await act("device.setVolume", { level });
     } catch (error) {
       this.fail("sound", messageOf(error));
     }
+    if (this.volumeTimer === null && this.volumePending === null) this.volumePreview.value = null;
   }
 
   /** @param {number} level */
   async changeBrightness(level) {
     this.fail("brightness", null);
     try {
-      const answer = await backend().call.setBrightness(level);
-      device.brightnessLevel.mutate(() => answer);
+      await act("device.setBrightness", { level });
     } catch (error) {
       this.fail("brightness", messageOf(error));
     }
+    if (this.brightnessTimer === null && this.brightnessPending === null) this.brightnessPreview.value = null;
   }
 
   async changeMute() {
     const sound = this.sound.value;
     if (sound === null) return;
-    await this.change("sound", () => backend().call.setMuted(!sound.muted), (answer) => device.volumeLevel.mutate(() => answer));
+    await this.change("sound", () => act("device.setMuted", { muted: !sound.muted }));
   }
 
   /** @param {number} seconds */
@@ -658,7 +676,7 @@ class Settings extends Controller {
   async changeBlocking() {
     const privacy = this.privacy.value;
     if (privacy === null) return;
-    await this.change("privacy", () => backend().call.setBlocking(!privacy.blocking), (answer) => device.privacyInfo.mutate(() => answer));
+    await this.change("privacy", () => act("device.setBlocking", { on: !privacy.blocking }));
   }
 
   /** @param {string} outputName @param {number} scale */

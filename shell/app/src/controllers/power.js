@@ -33,7 +33,7 @@ class Power extends Controller {
    */
   dim = signal(/** @type {"" | "in" | "out"} */ (""));
   stayAwake = computed(() => preferences.saved.value?.stayAwake === true);
-  awake = computed(() => this.stayAwake.value && device.batteryInfo.value.value?.charging === "yes");
+  awake = computed(() => this.stayAwake.value && device.now("battery")?.charging === "yes");
 
   _screenOn = true;
   _screenOffSeconds = 60;

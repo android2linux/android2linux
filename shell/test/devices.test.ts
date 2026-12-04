@@ -3,7 +3,6 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { Args } from "../host/service.ts";
 import { RunResult } from "../host/run.ts";
 import { Devices, devicesService, type Run } from "../src/devices.ts";
 
@@ -186,19 +185,11 @@ describe("devices", () => {
         writeFileSync(join(root, "intel_backlight", "brightness"), (args[args.length - 1] ?? "0") + "\n");
         return result("");
       };
-      const service = devicesService(new Devices({ run, backlightRoot: root }));
+      const devices = new Devices({ run, backlightRoot: root });
+      const service = devicesService(devices);
       assert.equal(service.name, "devices");
-      assert.deepEqual(service.methods.map((entry) => entry.name), [
-        "brightness",
-        "setBrightness",
-        "volume",
-        "setVolume",
-        "setMuted",
-        "haptic",
-        "wifi",
-        "setWifi",
-      ]);
-      assert.deepEqual(await service.methods[1]?.invoke(new Args([40])), { present: true, level: 40 });
+      assert.deepEqual(service.methods.map((entry) => entry.name), ["haptic"]);
+      assert.deepEqual(await devices.setBrightness(40), { present: true, level: 40 });
       assert.equal(calls[0]?.[0], "busctl");
     });
   });

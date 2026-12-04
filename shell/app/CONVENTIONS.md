@@ -28,9 +28,15 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 - **A collection is a model.** A controller follows it with
   `rows = liveRows(this, model, () => query)` and writes through the model's api
   (`model.add`, `model.edit`, `model.remove`). It keeps no copy of the rows and refetches nothing by
-  hand: the store announces every write, and the `device` adapter announces the backend's changes.
-- **A value the backend reports is a `resource()`** (`@lightstart/light/controller/resource`):
-  the battery, the network, the display, the updates. Its `value`, `pending` and `error` replace
+  hand: the store announces every write, whoever made it.
+- **The device's state is mirrored, not fetched.** The battery, the modem, the network, the radios,
+  the volume, the brightness and the privacy choices are readings the backend owns
+  (`@carlos/models/device.ts`); the `device` controller mirrors each one (`device.now(name)`, its
+  error in `device.readings[name]`), `device.refresh(...)` asks for one again, and a change is one
+  of the device's actions (`act("device.setVolume", ...)`), which answers once the reading holds it.
+  Nothing polls them on the page.
+- **Any other value the backend reports is a `resource()`** (`@lightstart/light/controller/resource`):
+  the displays, the updates, the Wi-Fi networks. Its `value`, `pending` and `error` replace
   hand-made `x` / `xError` / `xBusy` signals; `invalidateOn` (a backend event) or `refresh()` keeps
   it current.
 - **The person's choices are the `setting` row**, owned by the `preferences` controller: the others

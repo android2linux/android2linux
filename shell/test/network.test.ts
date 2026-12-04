@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Args } from "../host/service.ts";
 import { RunResult } from "../host/run.ts";
-import { Network, networkService, splitTerse, type Run } from "../src/network.ts";
+import { Network, choiceOf, networkService, splitTerse, type Run } from "../src/network.ts";
 
 const result = (stdout: string, status = 0, stderr = ""): RunResult => new RunResult(status, stdout, stderr, false);
 
@@ -473,17 +473,8 @@ describe("network", () => {
     };
     const service = networkService(new Network({ run }));
     assert.equal(service.name, "network");
-    assert.deepEqual(service.methods.map((entry) => entry.name), [
-      "wifiNetworks",
-      "joinWifi",
-      "mobileData",
-      "setMobileData",
-      "mobileApns",
-      "setMobileApn",
-      "airplane",
-      "setAirplane",
-    ]);
+    assert.deepEqual(service.methods.map((entry) => entry.name), ["wifiNetworks", "joinWifi", "mobileApns"]);
     assert.deepEqual(await service.methods[1]?.invoke(new Args(["Cafe Wi-Fi", "hunter2"])), { ok: true, error: "" });
-    assert.throws(() => service.methods[5]?.invoke(new Args([{ mode: "nonsense" }])));
+    assert.throws(() => choiceOf({ mode: "nonsense" }));
   });
 });

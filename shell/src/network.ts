@@ -108,7 +108,7 @@ const ipTypeOf = (ipv4: string, ipv6: string): "" | "ipv4" | "ipv6" | "ipv4v6" =
   return "";
 };
 
-const choiceOf = (value: unknown): MobileApnChoice => {
+export const choiceOf = (value: unknown): MobileApnChoice => {
   const record = recordOf(value);
   if (record === null) throw new Error("setMobileApn: a choice is needed");
   if (record["mode"] === "auto") return { mode: "auto" };
@@ -618,12 +618,7 @@ export const networkService = (network: Network): Service =>
     methods: [
       asyncMethod("wifiNetworks", [], () => network.wifiNetworks()),
       asyncMethod("joinWifi", ["string", "string"], (args) => network.joinWifi(args.str(0), args.str(1))),
-      asyncMethod("mobileData", [], () => network.mobileData()),
-      asyncMethod("setMobileData", ["boolean"], (args) => network.setMobileData(args.bool(0))),
       asyncMethod("mobileApns", [], () => network.mobileApns()),
-      asyncMethod("setMobileApn", ["value"], (args) => network.setMobileApn(choiceOf(args.value(0)))),
-      asyncMethod("airplane", [], () => network.airplane()),
-      asyncMethod("setAirplane", ["boolean"], (args) => network.setAirplane(args.bool(0))),
     ],
     events: [],
   });

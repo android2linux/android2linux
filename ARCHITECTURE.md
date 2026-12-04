@@ -135,9 +135,13 @@ browser tab on the demo backend (`?backend=demo`, what os.trycarlos.dev serves) 
   message, installing an app, …) is one of carlOS's actions (`@carlos/models/actions.ts`, asked with
   `act(name, payload)`), which the backend and the demo's worker both answer. The choices the page
   kept in its own IndexedDB before are carried into the backend's row once
-  (`src/lib/carry-over.js`). What the system reports (the battery,
-  the network, the volume, the displays, updates, …) is a `resource()` on the `device` or `settings`
-  controller, read again on an event, a timer or a write's answer.
+  (`src/lib/carry-over.js`). The device's state (the battery,
+  the modem, the network, the radios, the volume, the brightness, the privacy choices) is readings
+  the backend owns (`src/device.ts`: read at the start, the battery, the modem and the network again
+  every 30 seconds, the rest when asked and after a change) and mirrors to the page's `device`
+  controller over the same channel (`@carlos/models/device.ts`); a change is one of the device's
+  actions. What else the system reports (the displays, updates, the Wi-Fi networks, …) is a
+  `resource()` on the `settings` controller, read again on an event, a timer or a write's answer.
 - **The page and the controllers.** `carlos-root` is the one view that binds the document: the size
   class and the zoom, the theme (`applyTheme`), the appearance, the body's classes, the long-press
   menu, and the document's events (activity, the power key, visibility, the fields' focus for the

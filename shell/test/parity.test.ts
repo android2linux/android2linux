@@ -126,9 +126,7 @@ describe("backend parity", () => {
           security,
           store,
           terminals,
-          powerRoot: join(root, "power_supply"),
           session: { run: runner },
-          modem: { run: runner },
         }),
       );
 

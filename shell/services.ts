@@ -23,8 +23,6 @@ import type { Contacts } from "./src/contacts.ts";
 import { contactsService } from "./src/contacts.ts";
 import type { Calls } from "./src/calls.ts";
 import { callsService } from "./src/calls.ts";
-import type { ModemOptions } from "./src/modem.ts";
-import { modemService } from "./src/modem.ts";
 import type { Tasks } from "./src/tasks.ts";
 import { tasksService } from "./src/tasks.ts";
 import type { Devices } from "./src/devices.ts";
@@ -33,7 +31,6 @@ import type { Network } from "./src/network.ts";
 import { networkService } from "./src/network.ts";
 import type { SessionOptions } from "./src/session.ts";
 import { sessionService } from "./src/session.ts";
-import { powerService } from "./src/power.ts";
 import type { Settings } from "./src/settings.ts";
 import { settingsService } from "./src/settings.ts";
 import type { Security } from "./src/security.ts";
@@ -63,10 +60,7 @@ export interface Parts {
   security: Security;
   store: Store;
   terminals: Terminals;
-  /** The folder /sys/class/power_supply is read under. */
-  powerRoot: string;
   session: SessionOptions;
-  modem: ModemOptions;
 }
 
 export const composeServices = (parts: Parts): Service[] => [
@@ -80,12 +74,10 @@ export const composeServices = (parts: Parts): Service[] => [
   messagesService(parts.messages),
   contactsService(parts.contacts),
   callsService(parts.calls),
-  modemService(parts.modem),
   tasksService(parts.tasks),
   devicesService(parts.devices),
   networkService(parts.network),
   sessionService(parts.session),
-  powerService(parts.powerRoot),
   settingsService(parts.settings),
   securityService(parts.security),
   storeService(parts.store),

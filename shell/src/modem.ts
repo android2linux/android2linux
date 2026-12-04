@@ -9,7 +9,6 @@ import type { Modem } from "../contract.ts";
 import { parseJson, recordOf } from "../host/check.ts";
 import { run as hostRun } from "../host/run.ts";
 import type { Runner as Run } from "../host/run.ts";
-import { defineService, method, type Service } from "../host/service.ts";
 
 export { RunResult } from "../host/run.ts";
 export type { Runner as Run, RunOptions } from "../host/run.ts";
@@ -99,10 +98,3 @@ export const modem = async (options: ModemOptions = {}): Promise<Modem> => {
     data: generic["state"] === "connected",
   };
 };
-
-export const modemService = (options: ModemOptions = {}): Service =>
-  defineService({
-    name: "modem",
-    methods: [method("modem", [], () => modem(options))],
-    events: [],
-  });

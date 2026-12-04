@@ -24,7 +24,9 @@ const until = async (done) => {
 };
 
 /** @param {"yes" | "no" | "unknown"} charging */
-const battery = (charging) => device.batteryInfo.mutate(() => ({ present: true, level: 80, charging }));
+const battery = (charging) => {
+  device.readings.battery.value = { value: { present: true, level: 80, charging }, error: "" };
+};
 
 describe("Stay awake while charging", () => {
   before(async () => {

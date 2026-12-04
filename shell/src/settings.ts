@@ -781,12 +781,9 @@ export const settingsService = (settings: Settings): Service =>
   defineService({
     name: "settings",
     methods: [
-      method("network", [], () => settings.network()),
       method("display", [], () => settings.display()),
       method("setScale", ["string", "number"], (args) => settings.setScale(args.str(0), args.num(1))),
       method("setMode", ["string", "number", "number"], (args) => settings.setMode(args.str(0), args.num(1), args.num(2))),
-      method("privacy", [], () => settings.privacy()),
-      asyncMethod("setBlocking", ["boolean"], (args) => settings.setBlocking(args.bool(0))),
       method("screenSettings", [], () => settings.screenSettings()),
       asyncMethod("setScreenOffSeconds", ["number"], (args) => settings.setScreenOffSeconds(args.num(0))),
       asyncMethod("setLockOn", ["string"], (args) => settings.setLockOn(args.str(0))),

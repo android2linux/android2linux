@@ -36,6 +36,10 @@ import type { Port } from "@lightstart/rpc";
 import { models } from "@carlos/models/index.ts";
 import { stores } from "@carlos/models/stores.ts";
 import { carlosActions } from "./src/actions.ts";
+import { DeviceState } from "./src/device.ts";
+import { battery } from "./src/power.ts";
+import { modem } from "./src/modem.ts";
+import { choiceOf } from "./src/network.ts";
 
 const valueAfter = (args: string[], name: string): string => {
   const at = args.indexOf(name);
@@ -150,13 +154,44 @@ host = new ServiceHost(
     security,
     store,
     terminals,
-    powerRoot: "/sys/class/power_supply",
     session: {},
-    modem: {},
   }),
 );
 host.register(app);
 const emitShell = host.emitter("shell", (name, value) => app.emit(name, value));
+
+// The device's state: the backend reads it and the page mirrors it (@carlos/models/device.ts).
+const device = new DeviceState({
+  battery: () => Promise.resolve(battery("/sys/class/power_supply")),
+  modem: () => modem({}),
+  network: () => settings.network(),
+  wifi: () => devices.wifi(),
+  mobileData: () => network.mobileData(),
+  airplane: () => network.airplane(),
+  volume: () => devices.volume(),
+  brightness: () => devices.brightness(),
+  privacy: () => Promise.resolve(settings.privacy()),
+  setBrightness: (level) => devices.setBrightness(level),
+  setVolume: (level) => devices.setVolume(level),
+  setMuted: (muted) => devices.setMuted(muted),
+  setWifi: (on) => devices.setWifi(on),
+  setMobileData: (on) => network.setMobileData(on),
+  setMobileApn: (choice) => network.setMobileApn(choiceOf(choice)),
+  setAirplane: (on) => network.setAirplane(on),
+  setBlocking: (on) => settings.setBlocking(on),
+});
+void device.start();
+
+/** carlOS's actions and the device's, one serve table. */
+const servedActions = (): Record<string, (payload: unknown) => unknown> => {
+  const table = carlosActions({ tasks, photos, music, messages, calls, contacts, store });
+  const deviceActions = device.actions();
+  for (const name of Object.keys(deviceActions)) {
+    const action = deviceActions[name];
+    if (action !== undefined) table[name] = (payload: unknown): unknown => action(payload);
+  }
+  return table;
+};
 
 app.on("shown", (value) => {
   if (typeof value === "string") process.stderr.write("carlos-shell: shown " + value + "\n");
@@ -238,7 +273,7 @@ process.on("SIGUSR2", () => {
   }
   else if (key === "screenshot-prepare") emitShell("screenshotPrepare", true);
   else if (key === "screen-off") emitShell("screenFading", true);
-  else void devices.volume().then((volume) => emitShell("volumeKey", volume));
+  else void device.refresh(["volume"]).then(() => emitShell("volumeKey", device.reading("volume").value));
 });
 
 watchScreen((on) => emitShell("screen", on));
@@ -259,7 +294,7 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
       models,
       port: app.port as unknown as Port,
       store: modelStore,
-      worker: defineWorker({ serve: carlosActions({ tasks, photos, music, messages, calls, contacts, store }) }),
+      worker: defineWorker({ serve: servedActions(), mirror: device.mirrors() }),
     });
     process.stderr.write("carlos-shell: models served from " + join(stateDir, "db") + "\n");
     // Each keeper brings its old file into the models once; tasks then reminds.
