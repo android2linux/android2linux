@@ -1093,7 +1093,7 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 /* The website (trycarlos.dev): its teal and espresso, the live phone, its controls under it. */
 .web { position: absolute; inset: 0; background: #0abfbc; color: #29221f; display: grid; grid-template-columns: 420px 1fr; gap: 48px; padding: 48px 64px; }
 .web .phonebox { display: flex; flex-direction: column; gap: 14px; }
-.web .frame { width: 270px; height: 584px; padding: 6px; border: 1.5px solid #29221f; }
+.web .frame { width: 285px; height: 599px; padding: 6px; border: 1.5px solid #29221f; }
 .web .frame .scaledphone { position: relative; width: 270px; height: 584px; overflow: hidden; }
 .web .frame .scaledphone > div { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.6923); transform-origin: 0 0; }
 .web .live { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
@@ -1127,6 +1127,62 @@ body.wall { background: linear-gradient(rgba(4, 6, 14, 0.1), rgba(4, 6, 14, 0.3)
 .hn ol { margin: 0; padding: 8px 10px 0 34px; }
 .hn li { margin-bottom: 9px; }
 .hn li small { display: block; color: #828282; font-size: 11px; }
+
+/* Security (Dec 4): one app for the phone's doors and the servers the person runs. Calm: counts sit
+   in the ordinary text steps, the app's olive is its square, and only a server that needs the person
+   gets the warning colour, never red. */
+.secrow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; }
+.secrow .sq { display: grid; place-items: center; width: 40px; height: 40px; flex: none; color: #fff; }
+.secrow .grow { min-width: 0; }
+.secrow .val { margin-left: auto; flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.secrow .val b { display: block; font: 400 15px/1.2 var(--font); color: var(--text); }
+.setrow .val { margin-left: auto; flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.setrow .val b { display: block; font: 400 15px/1.2 var(--font); color: var(--text); }
+.secsec { margin: 16px 16px 4px; }
+.approw { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 16px; }
+.approw .sq { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: #fff; font: 600 17px/1 var(--font); }
+.approw .grow { min-width: 0; }
+.approw .host { color: var(--text2); font: var(--type-caption); }
+.hostrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+.hostrow .grow { min-width: 0; }
+.hostrow .rule { flex: none; width: 74px; text-align: right; font: var(--type-label); color: var(--text2); }
+.hostrow .rule.allowed { color: var(--secure); }
+.hostrow .rule.redirected { color: var(--warning); }
+.hostrow .rule.faked { color: var(--text3); }
+.jailrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+.jailrow .grow { min-width: 0; }
+.jailrow .n { flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.jailrow .n b { font: 400 15px/1.2 var(--font); color: var(--text); }
+.srvrow { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 0 16px; }
+.srvrow .sq { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: #fff; }
+.srvrow .grow { min-width: 0; }
+.srvrow .host { color: var(--text3); font: var(--type-caption); }
+.srvrow .svc { color: var(--text2); font: var(--type-caption); }
+.state { width: 10px; height: 10px; flex: none; background: var(--secure); }
+.state.need { background: var(--warning); }
+.devrow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; }
+.devrow .grow { min-width: 0; }
+.devrow .act { flex: none; font: var(--type-label); color: var(--text2); }
+.bigrow { display: flex; align-items: flex-start; gap: 14px; min-height: 100px; padding: 14px 16px; background: var(--raised); }
+.bigrow + .bigrow { margin-top: 4px; }
+.bigrow .grow { min-width: 0; }
+.bigrow .nm { font: 300 20px/1.2 var(--font); }
+.bigrow .radio { margin-top: 2px; }
+.pfapps { display: flex; gap: 4px; margin-top: 10px; }
+.pfapps span { display: grid; place-items: center; width: 28px; height: 28px; color: #fff; }
+/* The Security tile is Suggested's shape in the app's olive, its words white on any theme. */
+.tile.sec { display: flex; flex-direction: column; padding: 10px 10px 8px; color: #fff; }
+.tile.sec .eyebrow { color: #fff; opacity: 0.85; }
+.tile.sec .q { margin-top: 10px; font: 300 22px/1.15 var(--font); }
+.tile.sec .why { margin-top: 6px; font: var(--type-caption); opacity: 0.85; }
+.tile.sec .name { position: static; margin-top: auto; color: #fff !important; }
+.web.secweb { grid-template-columns: 300px 420px 1fr; gap: 40px; }
+.secweb .phonebox { align-items: center; }
+.secweb .pitch { padding-top: 120px; }
+.secweb .side { padding-top: 120px; }
+.secweb .side .h2 { margin: 0 0 10px; font: 300 34px/1.1 var(--font); }
+.secweb .side .p { margin: 0; max-width: 320px; font: 400 15px/1.55 var(--font); }
+.secweb .side .facts { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; font: 600 12px/1.2 var(--font); letter-spacing: 0.04em; }
 
 
 </style>

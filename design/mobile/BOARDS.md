@@ -148,6 +148,21 @@ Two choices make the whole look, both in Settings › Look and both switchable a
 - OnboardingLook: The first run: a layout and a theme
 - WebsiteControls: The website: the phone and its controls
 
+## Security · Dec 4
+
+Security is one app for what protects the phone and the servers the person runs. On the phone, fail2zig, an open-source intrusion-prevention daemon, bans addresses that attack the phone's open doors, SSH and the hotspot; carlOS adds what fail2zig does not do: every outbound request apps and sites make, by app, with Allow, Block, Redirect or Fake (answer with an empty or made-up response), and what the radios report (an unknown Bluetooth device pairing, a Wi-Fi network imitating a saved one, the modem falling back to 2G). Servers are the person's own machines running fail2zig, read over SSH; carlOS shows their bans and jails and never needs a password on screen. Calm security: counts are said quietly, and nothing is red unless something needs the person.
+
+- StartSecurityTile: Start: the Security tile among the usual tiles
+- Security: Security: the overview
+- SecurityNetwork: Security: network, every app and site
+- SecurityRequest: One app's hosts, and a host's rule
+- SecurityHotspot: Security: the hotspot
+- SecurityServers: Security: the servers
+- SecurityServer: One server: jails, last bans, health
+- SecurityRadios: Security: the radios
+- Profiles: Settings › Profile: a set of apps, a Start, a theme
+- WebsiteProfiles: The website: a third control, Profile
+
 ## The mustache home · Dec 3
 
 Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.

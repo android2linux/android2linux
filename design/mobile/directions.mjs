@@ -448,7 +448,7 @@ ${themeClasses()}
 /* The website (trycarlos.dev): its teal and espresso, the live phone, its controls under it. */
 .web { position: absolute; inset: 0; background: #0abfbc; color: #29221f; display: grid; grid-template-columns: 420px 1fr; gap: 48px; padding: 48px 64px; }
 .web .phonebox { display: flex; flex-direction: column; gap: 14px; }
-.web .frame { width: 270px; height: 584px; padding: 6px; border: 1.5px solid #29221f; }
+.web .frame { width: 285px; height: 599px; padding: 6px; border: 1.5px solid #29221f; }
 .web .frame .scaledphone { position: relative; width: 270px; height: 584px; overflow: hidden; }
 .web .frame .scaledphone > div { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.6923); transform-origin: 0 0; }
 .web .live { font: 600 11px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
@@ -482,6 +482,62 @@ ${themeClasses()}
 .hn ol { margin: 0; padding: 8px 10px 0 34px; }
 .hn li { margin-bottom: 9px; }
 .hn li small { display: block; color: #828282; font-size: 11px; }
+
+/* Security (Dec 4): one app for the phone's doors and the servers the person runs. Calm: counts sit
+   in the ordinary text steps, the app's olive is its square, and only a server that needs the person
+   gets the warning colour, never red. */
+.secrow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; }
+.secrow .sq { display: grid; place-items: center; width: 40px; height: 40px; flex: none; color: #fff; }
+.secrow .grow { min-width: 0; }
+.secrow .val { margin-left: auto; flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.secrow .val b { display: block; font: 400 15px/1.2 var(--font); color: var(--text); }
+.setrow .val { margin-left: auto; flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.setrow .val b { display: block; font: 400 15px/1.2 var(--font); color: var(--text); }
+.secsec { margin: 16px 16px 4px; }
+.approw { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 16px; }
+.approw .sq { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: #fff; font: 600 17px/1 var(--font); }
+.approw .grow { min-width: 0; }
+.approw .host { color: var(--text2); font: var(--type-caption); }
+.hostrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+.hostrow .grow { min-width: 0; }
+.hostrow .rule { flex: none; width: 74px; text-align: right; font: var(--type-label); color: var(--text2); }
+.hostrow .rule.allowed { color: var(--secure); }
+.hostrow .rule.redirected { color: var(--warning); }
+.hostrow .rule.faked { color: var(--text3); }
+.jailrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; }
+.jailrow .grow { min-width: 0; }
+.jailrow .n { flex: none; text-align: right; font: var(--type-caption); color: var(--text2); }
+.jailrow .n b { font: 400 15px/1.2 var(--font); color: var(--text); }
+.srvrow { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 0 16px; }
+.srvrow .sq { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: #fff; }
+.srvrow .grow { min-width: 0; }
+.srvrow .host { color: var(--text3); font: var(--type-caption); }
+.srvrow .svc { color: var(--text2); font: var(--type-caption); }
+.state { width: 10px; height: 10px; flex: none; background: var(--secure); }
+.state.need { background: var(--warning); }
+.devrow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; }
+.devrow .grow { min-width: 0; }
+.devrow .act { flex: none; font: var(--type-label); color: var(--text2); }
+.bigrow { display: flex; align-items: flex-start; gap: 14px; min-height: 100px; padding: 14px 16px; background: var(--raised); }
+.bigrow + .bigrow { margin-top: 4px; }
+.bigrow .grow { min-width: 0; }
+.bigrow .nm { font: 300 20px/1.2 var(--font); }
+.bigrow .radio { margin-top: 2px; }
+.pfapps { display: flex; gap: 4px; margin-top: 10px; }
+.pfapps span { display: grid; place-items: center; width: 28px; height: 28px; color: #fff; }
+/* The Security tile is Suggested's shape in the app's olive, its words white on any theme. */
+.tile.sec { display: flex; flex-direction: column; padding: 10px 10px 8px; color: #fff; }
+.tile.sec .eyebrow { color: #fff; opacity: 0.85; }
+.tile.sec .q { margin-top: 10px; font: 300 22px/1.15 var(--font); }
+.tile.sec .why { margin-top: 6px; font: var(--type-caption); opacity: 0.85; }
+.tile.sec .name { position: static; margin-top: auto; color: #fff !important; }
+.web.secweb { grid-template-columns: 300px 420px 1fr; gap: 40px; }
+.secweb .phonebox { align-items: center; }
+.secweb .pitch { padding-top: 120px; }
+.secweb .side { padding-top: 120px; }
+.secweb .side .h2 { margin: 0 0 10px; font: 300 34px/1.1 var(--font); }
+.secweb .side .p { margin: 0; max-width: 320px; font: 400 15px/1.55 var(--font); }
+.secweb .side .facts { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; font: 600 12px/1.2 var(--font); letter-spacing: 0.04em; }
 
 `;
 
@@ -783,6 +839,66 @@ const filesAbove = () => filesScreen().replace('class="cmdbar touch', 'class="cm
 const hnStories = ["Laravel for COBOL", "How Far Behind Are Open-Weight Models?", "A tiny Linux phone that boots in nine seconds", "The case for boring technology, revisited", "Show HN: A web-first OS for old Android phones", "Why Plymouth themes are a script", "Postmortem: the day our CDN cached the 404", "The quiet return of the PDA", "Ask HN: What do you run on your old phone?", "Writing a compositor in a weekend", "Fonts that look good at 360 pixels", "Selawik and Segoe UI, side by side"];
 const hnSite = () => `<div class="screen e2e" style="background:#000">${statusBar({ style: "background:#ff6600;color:#fff" })}<div class="hn"><div class="top"><b>Y</b><strong>Hacker News</strong> new | past | comments | ask | show</div><ol>${hnStories.map((t, i) => `<li>${t}<small>${130 - i * 7} points · ${i + 1} hour${i ? "s" : ""} ago · ${40 + i * 3} comments</small></li>`).join("")}</ol></div><div class="endroom"></div>${navbar().replace('class="navbar"', 'class="navbar onsite"')}</div>`;
 
+// Security (Dec 4): one app for what protects the phone and the servers the person runs. fail2zig
+// guards the phone's open doors; carlOS adds outbound rules and the radios' events, and reads the
+// person's own servers over SSH. Calm: the counts are ordinary text, the app's olive is its square,
+// and only a server that needs the person gets the warning colour. Olive is the Windows Phone
+// palette's muted green beside steel and mauve, owned by no other app.
+const SEC = "#6d8764";
+const secHead = (on) => `<div class="head"><div class="eyebrow">Security</div>${pivots(["overview", "network", "hotspot", "servers", "radios"], on)}</div>`;
+const secK2 = (i) => `<span class="k2" style="background:${SEC}">${icon(i, 20)}</span>`;
+const secSetRow = (i, title, sub, end = "") => `<div class="setrow">${secK2(i)}<div class="grow"><div style="font:300 20px/1.2 var(--font)">${title}</div><div class="caption">${sub}</div></div>${end}</div>`;
+const secSquare = (background, g, text = "", size = 44) => `<span class="sq" style="background:${background}">${text ? `<b>${text}</b>` : glyph(g, Math.round(size * 0.45))}</span>`;
+// The tile is Suggested's shape (2×2, the offer large and light): the day's count, then what needs
+// the person, if anything.
+const secTile = () => `<div class="tile s4 sec" style="background:${SEC}"><span class="eyebrow">Protected</span><span class="q">1,284 requests blocked today</span><span class="why">Office gateway needs you: 41 bans in the last hour.</span><span class="name">Security</span></div>`;
+const securityStart = () => `<div class="screen">${statusBar()}<div class="start"><div class="tiles">${meLive()}${hubCount()}${todayBig()}${doors()}${secTile()}${nowPlaying()}${see({ app: "files", name: "Files" }, "#f6c454")}${see({ g: "wrench", name: "Workshop" })}</div></div>${dockRow}${navbar()}</div>`;
+// The Security profile's Start: Security leads where the person's tile was, the person moves down.
+const securityFirstStart = () => `<div class="screen">${statusBar()}<div class="start"><div class="tiles">${secTile()}${hubCount()}${todayBig()}${doors()}${meLive()}${nowPlaying()}${see({ app: "files", name: "Files" }, "#f6c454")}${see({ app: "terminal", name: "Terminal" }, "#6ff0b0")}</div></div>${dockRow}${navbar()}</div>`;
+const secOverview = () => `<div class="screen">${statusBar()}${secHead(0)}<div style="padding-top:10px">${secSetRow("shield", "This phone", "fail2zig on · 0 bans today · SSH closed", `<span class="val"><b>Protected</b></span>`)}${secSetRow("globe", "Outbound", "14 apps · 3 redirected · 1 faked", `<span class="val"><b>1,284</b>blocked today</span>`)}${secSetRow("wifi", "Hotspot", "Off", toggle(false))}${secSetRow("terminal", "Servers", "Two fine · Office gateway needs you", `<span class="val"><b>41</b>bans this hour</span>`)}${secSetRow("bluetooth", "Radios", "Bluetooth · Wi-Fi · mobile", `<span class="val"><b>1</b>event</span>`)}</div>${navbar()}</div>`;
+const netRows = [
+  ["#0050ef", "globe", "", "Browser", "212 requests · 38 blocked", "news.rio.example"],
+  ["#1f5c45", "", "R", "The Rio Ledger", "96 requests · 0 blocked", "cdn.rio.example"],
+  ["#c13584", "instagram", "", "Instagram", "188 requests · 12 blocked", "cdn.instagram.com"],
+  ["#128c4a", "whatsapp", "", "WhatsApp", "74 requests · 0 blocked", "media.whatsapp.net"],
+  ["#ff6600", "", "Y", "Hacker News", "41 requests · 3 blocked", "news.ycombinator.com"],
+  ["#f0a30a", "folder", "", "Files", "36 requests · 0 blocked", "api.carlos.example"],
+  ["#008a00", "image", "", "Photos", "18 requests · 0 blocked", "cdn.photos.example"],
+  ["#1ba1e2", "bag", "", "Store", "24 requests · 0 blocked", "store.carlos.example"],
+];
+const netRow = ([color, g, text, name, counts, host]) => `<div class="approw">${secSquare(color, g, text)}<div class="grow"><div class="clip">${name}</div><div class="caption">${counts}</div></div><span class="host clip" style="max-width:124px;text-align:right">${host}</span></div>`;
+const secNetwork = () => `<div class="screen">${statusBar()}${secHead(1)}<div style="padding:6px 16px 2px">${field({ text: "Search apps and hosts", touch: true })}</div><div class="eyebrow secsec">Apps and sites</div><div>${netRows.map(netRow).join("")}</div>${navbar()}</div>`;
+const reqHosts = [
+  ["news.rio.example", "96 requests · 0 blocked", "Allowed", "allowed"],
+  ["ads.tracker.example", "42 requests · 38 blocked", "Blocked", ""],
+  ["fonts.type.example", "26 requests · 0 blocked", "Redirected", "redirected"],
+  ["pixel.metrics.example", "8 requests · 8 faked", "Faked", "faked"],
+];
+const reqRow = ([host, counts, rule, cls]) => `<div class="hostrow"><div class="grow"><div class="clip">${host}</div><div class="caption">${counts}</div></div><span class="rule ${cls}">${rule}</span></div>`;
+const reqSheet = `<div class="scrim"></div><div class="sheet" style="padding:0 20px var(--navbar-clear)"><div class="grip"></div><div class="title">ads.tracker.example</div><div class="caption" style="margin:6px 0 12px">42 requests today · blocked for this app</div><div class="seg" style="margin-bottom:4px"><span class="on">this app</span><span>every app</span></div><div class="optrow"><div><div>Allow</div><div class="caption">Let this host through</div></div><span class="radio"></span></div><div class="optrow"><div><div>Block</div><div class="caption">Refuse it; count what it asked</div></div><span class="radio on"></span></div><div class="optrow"><div><div>Redirect to…</div><div class="caption">Send the request somewhere else</div></div><span class="radio"></span></div><div class="joinfield">${icon("globe", 18)}<span class="grow">127.0.0.1</span></div><div class="optrow"><div><div>Fake</div><div class="caption">Answer with an empty response</div></div><span class="radio"></span></div></div>`;
+const secRequest = () => `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Security · outbound</div><div style="font:var(--type-headline);letter-spacing:var(--track-headline);margin-top:2px">The Rio Ledger</div></div><div class="eyebrow secsec">Hosts contacted today</div><div>${reqHosts.map(reqRow).join("")}</div>${reqSheet}${navbar()}</div>`;
+const secHotspot = () => `<div class="screen">${statusBar()}${secHead(2)}<div style="padding-top:10px">${secSetRow("wifi", "Hotspot", "On · 3 devices", toggle(true))}${secSetRow("keypad", "Name", "What the devices see", `<span class="val"><b>Jane's phone</b></span>`)}${secSetRow("lock", "Password", "Hidden until you show it", `<span class="val" style="display:flex;align-items:center;gap:12px"><b style="display:inline">••••••••</b><span class="t2">Show</span></span>`)}</div><div class="eyebrow secsec">Connected devices</div>${[["Ana's iPhone", "214 MB this session"], ["Pixel 7", "96 MB this session"], ["Kindle", "12 MB this session"]].map(([n, d]) => `<div class="devrow"><div class="grow"><div>${n}</div><div class="caption">${d}</div></div><span class="act">Block</span></div>`).join("")}<div class="eyebrow secsec">Banned on the hotspot</div><div class="secrow"><span class="sq" style="background:${SEC}">${icon("shield", 20)}</span><div class="grow"><div>2 addresses banned</div><div class="caption">Both tried the SSH port over the hotspot</div></div></div>${navbar()}</div>`;
+const srvRows = [
+  ["Lisbon VPS", "vps.lisbon.example", "fail2zig 0.4.13 · 4 jails · 12 bans", true],
+  ["Home box", "home.lan", "fail2zig 0.4.13 · 3 jails · no bans", true],
+  ["Office gateway", "gw.office.example", "fail2zig 0.4.13 · 5 jails · 41 bans this hour", false],
+];
+const srvRow = ([name, host, svc, ok]) => `<div class="srvrow"><span class="sq" style="background:${SEC}">${icon("terminal", 20)}</span><div class="grow"><div>${name}</div><div class="host clip">${host}</div><div class="svc clip">${svc}</div></div><span class="state${ok ? "" : " need"}"></span></div>`;
+const secServers = () => `<div class="screen">${statusBar()}${secHead(3)}<div class="eyebrow secsec">Your servers</div><div>${srvRows.map(srvRow).join("")}</div><div class="caption" style="padding:12px 16px">Read over SSH. No password is kept on screen.</div><div class="grow"></div>${commandBar([{ icon: "plus", text: "Add server" }, { icon: "search", text: "Search" }], { touch: true })}${navbar()}</div>`;
+const jailRows = [["sshd", "41 bans", "1,208 failures"], ["recidive", "12 bans", "640 failures"], ["postfix", "3 bans", "88 failures"]];
+const lastBans = [["198.51.100.23", "sshd · 14:28"], ["203.0.113.88", "recidive · 14:22"], ["192.0.2.44", "sshd · 14:10"]];
+const secServer = () => `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Security · server</div><div style="font:var(--type-headline);letter-spacing:var(--track-headline);margin-top:2px">Office gateway</div><div class="caption" style="margin-top:2px">gw.office.example · fail2zig 0.4.13</div></div><div class="eyebrow secsec">Jails</div>${jailRows.map(([j, bans, fails]) => `<div class="jailrow"><div class="grow"><div>${j}</div><div class="caption">${fails}</div></div><span class="n"><b>${bans.split(" ")[0]}</b> ${bans.split(" ")[1]}</span></div>`).join("")}<div class="eyebrow secsec">Last bans</div>${lastBans.map(([addr, meta]) => `<div class="hostrow"><div class="grow"><div>${addr}</div><div class="caption">${meta}</div></div><span class="rule">Unban</span></div>`).join("")}<div class="secrow" style="margin-top:10px"><span class="sq" style="background:${SEC}">${icon("check", 20)}</span><div class="grow"><div>Storage healthy</div><div class="caption">checked 2 min ago, over SSH</div></div></div>${navbar()}</div>`;
+const secRadios = () => `<div class="screen">${statusBar()}${secHead(4)}<div class="eyebrow secsec">Events</div><div class="col" style="gap:6px;padding:0 16px">${notification({ kind: SEC, i: "bluetooth", title: "An unknown device asked to pair 3 times", sub: "14:02 · Refused; Bluetooth stays hidden for an hour." })}${notification({ kind: SEC, i: "wifi", title: "Another access point is calling itself Home", sub: "11:40 · Kept to the real one; the copy will not be joined." })}${notification({ kind: SEC, i: "phone", title: "The modem fell back to 2G for 4 minutes", sub: "Yesterday · Mobile data paused until 4G came back." })}</div>${navbar()}</div>`;
+const profileRows = [
+  ["Everyday", "The apps you open all day and Start as it is. Cobalt.", [["#60a917", "phone"], ["#0050ef", "globe"], ["#00aba9", "message"], ["#fa6800", "camera"], ["#f0a30a", "folder"]], false],
+  ["Creative", "Camera, Photos, Music, Notes and the Workshop up front, Start laid out for making. Palette.", [["#fa6800", "camera"], ["#008a00", "image"], ["#d80073", "music"], ["#6a00ff", "notes"], ["#4d5b70", "wrench"]], false],
+  ["Security", "Security leads Start; outbound requests ask before they leave. Graphite.", [[SEC, "shield"], ["#0050ef", "globe"], ["#0b0e14", "terminal"], ["#f0a30a", "folder"]], true],
+];
+const profileRow = ([name, desc, apps, on]) => `<div class="bigrow"><div class="grow"><div class="nm">${name}</div><div class="caption" style="margin-top:2px">${desc}</div><div class="pfapps">${apps.map(([c, i]) => `<span style="background:${c}">${icon(i, 16)}</span>`).join("")}</div></div><span class="radio${on ? " on" : ""}"></span></div>`;
+const secProfiles = () => `<div class="screen">${statusBar()}<div class="head"><div class="eyebrow">Settings</div><div style="font:var(--type-headline);letter-spacing:var(--track-headline);margin-top:2px">profile</div></div><div class="caption" style="padding:10px 16px 14px">A profile is a set of apps, a Start, a theme and what asks first. Switching keeps every file.</div><div style="padding:0 16px">${profileRows.map(profileRow).join("")}</div><div style="flex:1"></div>${navbar()}</div>`;
+const secSiteControls = `<div class="ctl"><span class="ey">Theme</span><div class="sws">${themeOrder.map((id) => `<span${id === "graphite" ? ' class="on"' : ""} style="background:${seeds[id].ground};color:${seeds[id].ink}" title="${seeds[id].name}">Aa</span>`).join("")}</div><span class="ey" style="margin-top:6px">Layout</span><div class="segs"><span>Mustache</span><span class="on">Metro</span><span class="soon">Android · soon</span></div><span class="ey" style="margin-top:6px">Profile</span><div class="segs"><span>Everyday</span><span>Creative</span><span class="on">Security</span></div></div>`;
+const websiteProfilesBoard = `<div class="web secweb"><div class="pitch"><div style="font:600 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#29221f">carlOS · profiles</div><div class="h1">One phone.<b>Three ways to use it.</b></div><div class="p">Everyday, Creative and Security are the same system with different apps, a different Start, a different theme and different defaults. Pick one under the phone: the phone changes as it runs, and every file stays where it was.</div></div><div class="phonebox"><div class="frame"><div class="scaledphone"><div>${themed("graphite", securityFirstStart())}</div></div></div><div class="live"><i></i>Running in this tab · tap around</div>${secSiteControls}</div><div class="side"><div class="eyebrow" style="color:#29221f">Security profile</div><div class="h2">Calm by default.</div><div class="p">Start leads with the Security tile, the network pivot is one tap away, and outbound requests ask before they leave. The theme is Graphite.</div><div class="facts"><span>START · SECURITY FIRST</span><span>THEME · GRAPHITE</span><span>OUTBOUND · ASK</span><span>FILES · KEPT</span></div></div></div>`;
+
 export default (tokensCss) => {
   const B = (file, title, body, note, wall = false) => ({ file, title, w: W, h: H, note, html: k.board({ title, tokensCss, body, css, bodyClass: wall ? "wall" : "" }) });
   return {
@@ -891,6 +1007,18 @@ export default (tokensCss) => {
         B("SettingsLook.dc.html", "Settings › Look: the layout, the theme, the layout's own settings", themed("cobalt", settingsLook("cobalt")), "One page for the whole look. Layout: each layout as a preview of its home, the chosen one framed in the accent; Android listed as coming. Theme: the presets as swatches of their ground and ink. Then the chosen layout's own settings (Mustache: its home's layout and how it marks the apps; Metro: the tiles' style and the background picture), and a way into picking a lock or a home apart from the layout. Lock screen keeps what the lock may show."),
         B("OnboardingLook.dc.html", "The first run: a layout and a theme", themed("palette", onboardingLook("palette")), "The onboarding's look step asks the same two things, with the same previews, so the first choice and the later one are the same screen."),
         { file: "WebsiteControls.dc.html", title: "The website: the phone and its controls", w: 1100, h: 900, note: "trycarlos.dev keeps its teal and espresso, and its live phone opens in the Palette theme with the Mustache layout, so the phone is part of the page. Under it, two controls in the site's own language (square, espresso on teal, the eyebrows in capitals): Theme, the presets as swatches, and Layout, Mustache · Metro · Android (soon). They change the running phone as it runs, in the tab, without reloading it; nothing is saved.", html: k.board({ title: "The website: the phone and its controls", tokensCss, body: websiteBoard, css }) },
+      ] },
+      { title: "Security", date: "Dec 4", note: "Security is one app for what protects the phone and the servers the person runs. On the phone, fail2zig, an open-source intrusion-prevention daemon, bans addresses that attack the phone's open doors, SSH and the hotspot; carlOS adds what fail2zig does not do: every outbound request apps and sites make, by app, with Allow, Block, Redirect or Fake (answer with an empty or made-up response), and what the radios report (an unknown Bluetooth device pairing, a Wi-Fi network imitating a saved one, the modem falling back to 2G). Servers are the person's own machines running fail2zig, read over SSH; carlOS shows their bans and jails and never needs a password on screen. Calm security: counts are said quietly, and nothing is red unless something needs the person.", boards: [
+        B("StartSecurityTile.dc.html", "Start: the Security tile among the usual tiles", securityStart(), "Security takes Suggested's place and shape on Start, 2×2 in the app's olive: what it did today, large and light, and under it the one thing that needs the person, if any; a tap opens the app.", true),
+        B("Security.dc.html", "Security: the overview", secOverview(), "The overview answers the five questions in turn: this phone, outbound requests, the hotspot, the servers and the radios. A row opens its pivot."),
+        B("SecurityNetwork.dc.html", "Security: network, every app and site", secNetwork(), "The network pivot lists what has made requests today, each app or site in its own colour, with the count, what was blocked and the last host it reached. The field searches the apps and the hosts."),
+        B("SecurityRequest.dc.html", "One app's hosts, and a host's rule", secRequest(), "Each host under the app, with its count and its current rule. The sheet changes one host: Allow, Block, Redirect to an address or Fake an empty answer, for this app only or for every app."),
+        B("SecurityHotspot.dc.html", "Security: the hotspot", secHotspot(), "The hotspot's name and hidden password sit first, then who is connected and what each has used, with Block beside each device. fail2zig's bans for the hotspot are counted under them."),
+        B("SecurityServers.dc.html", "Security: the servers", secServers(), "Every server the person runs, read over SSH: its host, fail2zig's version, its jails and bans, and a small square that says whether it is fine or needs the person. Add server is the command."),
+        B("SecurityServer.dc.html", "One server: jails, last bans, health", secServer(), "The jails count their bans and failures, the last bans can be undone one at a time, and the health line says it was checked a moment ago over SSH."),
+        B("SecurityRadios.dc.html", "Security: the radios", secRadios(), "The radios' events as notification rows: what happened and what carlOS did about it, quiet until something needs the person."),
+        B("Profiles.dc.html", "Settings › Profile: a set of apps, a Start, a theme", secProfiles(), "Everyday, Creative and Security are three ways to use the same system; a profile is a set of apps, a Start, a theme and defaults, and switching keeps every file."),
+        { file: "WebsiteProfiles.dc.html", title: "The website: a third control, Profile", w: 1100, h: 900, note: "The website's controls gain Profile beside Theme and Layout, in the same site language: Everyday · Creative · Security. The phone in the middle runs the Security profile's Start, with its theme, its apps and its outbound default; the page keeps the site's teal and espresso.", html: k.board({ title: "The website: a third control, Profile", tokensCss, body: websiteProfilesBoard, css }) },
       ] },
       { title: "The mustache home", date: "Dec 3", note: "Mustache on both sides of the lock: the home in the lock's ground, ink and type, following the look's preset (Night and Graphite make it dark), so the splash, the lock and the home read as one thing. Chosen: the lock opened. The lock's lines stay where they were and become doors, the greeting takes the clock's place, and under them the apps as words in blocks of ten, two columns each, side by side: the next block's first column shows at the screen's edge, a swipe brings it in and a swipe back returns; the first block is the person's own order, the next ones hold every other app by name, so this home has no All apps page apart from itself. The dock is four glyphs in the ink; the bar is the shell's. Three ways an app may show itself, to choose from: a square in its colour with its glyph (the system's icon), its glyph in the ink, the word alone. Two directions drawn and not taken stay at the end: poster words, and the grid recoloured. The classic Start stays as the home called Tiles; homes are chosen in Settings like lock screens and will be packages like them.", boards: [
         B("HomeMustache.dc.html", "The lock, opened: the lines as doors, the apps as words", mhHome("square"), "The date's eyebrow and the lines sit exactly where the lock had them; the clock has shrunk into the status bar's time and the greeting stands in its place at Headline. Every line is a door: Messages opens the hub, Next opens Tasks, Playing opens Music (its controls stay, as on the lock), Suggested opens the plan. Under them the first block of apps, each with a 24 px square in its colour and its white glyph, the icon rule, the one place colour appears; a live app says its state after its name. At the right edge the next block begins: a column of marks cut by the screen, the only hint that there is more. The dock is the four glyphs in the ink, no squares. Note the Browser's cobalt square on the cobalt ground: the mark vanishes and only the glyph is left, which argues for the glyph-in-ink variant."),
