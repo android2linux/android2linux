@@ -33,6 +33,7 @@
   padding: var(--carlos-sheet-padding, 20px);
   overflow-y: auto;
   background: var(--carlos-sheet-background, var(--color-chrome));
+  border-radius: var(--carlos-sheet-border-radius, 0);
   box-shadow: var(--carlos-sheet-shadow, var(--shadow-4));
   animation: var(--carlos-sheet-animation, none);
 }

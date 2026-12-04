@@ -236,42 +236,18 @@
   color: var(--color-primary);
 }
 
-/* Joining a network: a sheet from the bottom with the password field and the keyboard up. */
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-host {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 70;
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-host.open {
-  display: block;
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas-backdrop);
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 10px 20px calc(var(--layout-navbar-clear) + 16px);
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-grip {
-  width: 36px;
-  height: 4px;
-  margin: 0 auto 2px;
-  background: var(--text-muted);
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-title {
-  font: var(--font-title);
-  color: var(--text-color);
+/* Settings' sheets: a panel from the bottom at every size, with the keyboard up under a field. */
+:where(carlos-settings-sheet, carlos-settings-sheet *) carlos-sheet {
+  --carlos-sheet-z-index: 70;
+  --carlos-sheet-align: flex-end;
+  --carlos-sheet-width: 100%;
+  --carlos-sheet-max-width: 100%;
+  --carlos-sheet-max-height: 100%;
+  --carlos-sheet-margin: 0;
+  --carlos-sheet-padding: 10px 20px calc(var(--layout-navbar-clear) + 16px);
+  --carlos-sheet-padding-compact: 10px 20px calc(var(--layout-navbar-clear) + 16px);
+  --carlos-sheet-grip-display: block;
+  --carlos-sheet-grip-margin: 0 auto 2px;
 }
 :where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-caption {
   margin-top: -6px;

@@ -190,24 +190,22 @@ class OnboardingView extends View {
 
   photoSheet() {
     const photos = onboarding.photos.value;
-    return html`<div class="onboarding-sheet">
-      <div class="onboarding-sheet-panel">
-        <div class="onboarding-sheet-head">
-          <h3 class="onboarding-sheet-title">Choose a photo</h3>
-          <button type="button" class="onboarding-sheet-cancel" @click=${() => onboarding.closePhotos()}>Cancel</button>
-        </div>
-        <div class="onboarding-sheet-grid">
-          ${onboarding.photoLoading.value
-            ? nothing
-            : photos.length === 0
-              ? html`<p class="onboarding-note">No photos yet.</p>`
-              : photos.map((thumb) => key(thumb.name, html`
-                <button type="button" class="onboarding-sheet-photo" aria-label=${"Photo " + thumb.name} @click=${() => onboarding.pickPhoto(thumb.data)}>
-                  <img src=${thumb.data} alt="">
-                </button>`))}
-        </div>
+    return html`<carlos-sheet ?open=${true} @close=${() => onboarding.closePhotos()}>
+      <div class="onboarding-sheet-head">
+        <h3 class="onboarding-sheet-title">Choose a photo</h3>
+        <button type="button" class="onboarding-sheet-cancel" @click=${() => onboarding.closePhotos()}>Cancel</button>
       </div>
-    </div>`;
+      <div class="onboarding-sheet-grid">
+        ${onboarding.photoLoading.value
+          ? nothing
+          : photos.length === 0
+            ? html`<p class="onboarding-note">No photos yet.</p>`
+            : photos.map((thumb) => key(thumb.name, html`
+              <button type="button" class="onboarding-sheet-photo" aria-label=${"Photo " + thumb.name} @click=${() => onboarding.pickPhoto(thumb.data)}>
+                <img src=${thumb.data} alt="">
+              </button>`))}
+      </div>
+    </carlos-sheet>`;
   }
 
   render() {

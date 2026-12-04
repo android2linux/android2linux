@@ -240,23 +240,19 @@
 }
 
 /* The photos sheet: the system's square thumbnails from the photos backend. */
-:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: rgba(0, 0, 0, 0.5);
-}
-:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 72%;
-  padding: 16px;
-  border-radius: 12px 12px 0 0;
-  background: var(--color-surface);
+:where(carlos-onboarding, carlos-onboarding *) carlos-sheet {
+  --carlos-sheet-z-index: 2;
+  --carlos-sheet-align: flex-end;
+  --carlos-sheet-width: 100%;
+  --carlos-sheet-max-width: 100%;
+  --carlos-sheet-max-height: 72%;
+  --carlos-sheet-max-height-compact: 72%;
+  --carlos-sheet-padding: 16px;
+  --carlos-sheet-padding-compact: 16px;
+  --carlos-sheet-background: var(--color-surface);
+  --carlos-sheet-scrim-background: rgba(0, 0, 0, 0.5);
+  --carlos-sheet-shadow: none;
+  --carlos-sheet-border-radius: 12px 12px 0 0;
   color: var(--text-color);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-head {

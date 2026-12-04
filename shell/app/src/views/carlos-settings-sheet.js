@@ -39,11 +39,8 @@ class SettingsSheet extends View {
     const carrier = sheet.carrier.name.length > 0 ? sheet.carrier.name + (sheet.carrier.code.length > 0 ? " · " + sheet.carrier.code : "") : "No carrier found";
     const form = sheet.form;
     return html`
-      <div class="settings-sheet-scrim" @click=${() => settings.closeApn()}></div>
-      <div class="settings-sheet settings-apn">
-        <div class="settings-sheet-grip"></div>
-        <div class="settings-sheet-title">Access point</div>
-        <div class="settings-sheet-caption">${carrier}</div>
+      <carlos-sheet class="settings-sheet settings-apn" ?open=${true} ?grip=${true} title="Access point" caption=${carrier}
+        @close=${() => settings.closeApn()}>
         ${form === null ? html`
           <div class="settings-sheet-options">
             <button type="button" class=${"settings-sheet-option" + (auto ? " on" : "")} ?disabled=${sheet.busy} @click=${() => void settings.chooseApn("auto")}>
@@ -65,7 +62,7 @@ class SettingsSheet extends View {
           </div>
           ${sheet.loading ? html`<div class="settings-sheet-caption">Looking up your carrier's access points…</div>` : nothing}
           ${sheet.error.length > 0 ? html`<div class="settings-error">${sheet.error}</div>` : nothing}
-          <div class="settings-sheet-actions">${button("Cancel", () => settings.closeApn())}</div>
+          <div slot="actions" class="settings-sheet-actions">${button("Cancel", () => settings.closeApn())}</div>
         ` : html`
           ${this.apnField("Access point name", "apn", form.apn)}
           ${this.apnField("Username, if your carrier gives one", "username", form.username)}
@@ -79,12 +76,12 @@ class SettingsSheet extends View {
             </div>
           </div>
           ${sheet.error.length > 0 ? html`<div class="settings-error">${sheet.error}</div>` : nothing}
-          <div class="settings-sheet-actions">
+          <div slot="actions" class="settings-sheet-actions">
             ${button("Cancel", () => settings.closeApn())}
             ${button(sheet.busy ? "Saving…" : "Save", () => void settings.chooseApn("form"), { primary: true, disabled: sheet.busy })}
           </div>
         `}
-      </div>
+      </carlos-sheet>
     `;
   }
 
@@ -93,49 +90,41 @@ class SettingsSheet extends View {
     const choice = settings.choice.value;
     const apnSheet = settings.apnSheet.value;
     return html`
-      <div class=${"settings-sheet-host" + (join !== null || choice !== null || apnSheet !== null ? " open" : "")}>
-        ${apnSheet !== null ? this.apn(apnSheet) : nothing}
-        ${apnSheet === null && choice !== null ? html`
-          <div class="settings-sheet-scrim" @click=${() => settings.closeChoice()}></div>
-          <div class="settings-sheet">
-            <div class="settings-sheet-grip"></div>
-            <div class="settings-sheet-title">${choice.title}</div>
-            <div class="settings-sheet-options">
-              ${choice.options.map(([value, label]) => key(String(value), html`
-                <button type="button" class=${"settings-sheet-option" + (value === choice.current ? " on" : "")} @click=${() => void settings.pickChoice(value)}>
-                  <span>${label}</span>
-                  ${value === choice.current ? checkIcon() : nothing}
-                </button>
-              `))}
-            </div>
-            <div class="settings-sheet-actions">${button("Cancel", () => settings.closeChoice())}</div>
+      ${apnSheet !== null ? this.apn(apnSheet) : nothing}
+      ${apnSheet === null && choice !== null ? html`
+        <carlos-sheet class="settings-sheet" ?open=${true} ?grip=${true} title=${choice.title} @close=${() => settings.closeChoice()}>
+          <div class="settings-sheet-options">
+            ${choice.options.map(([value, label]) => key(String(value), html`
+              <button type="button" class=${"settings-sheet-option" + (value === choice.current ? " on" : "")} @click=${() => void settings.pickChoice(value)}>
+                <span>${label}</span>
+                ${value === choice.current ? checkIcon() : nothing}
+              </button>
+            `))}
           </div>
-        ` : nothing}
-        ${apnSheet === null && choice === null && join !== null ? html`
-          <div class="settings-sheet-scrim" @click=${() => settings.closeJoin()}></div>
-          <div class="settings-sheet">
-            <div class="settings-sheet-grip"></div>
-            <div class="settings-sheet-title">${join.ssid}</div>
-            <div class="settings-sheet-caption">Enter the password to join.</div>
-            <div class="settings-sheet-field">
-              <input type=${join.show ? "text" : "password"} class="settings-sheet-input" autocomplete="off" spellcheck="false"
-                aria-label=${"Password for " + join.ssid} .value=${join.password}
-                @input=${(/** @type {Event} */ event) => settings.setJoinPassword(/** @type {HTMLInputElement} */ (event.currentTarget).value)}
-                @keydown=${(/** @type {KeyboardEvent} */ event) => {
-                  if (event.key !== "Enter") return;
-                  event.preventDefault();
-                  void settings.submitJoin();
-                }}>
-              ${button(join.show ? "Hide" : "Show", () => settings.toggleJoinShow())}
-            </div>
-            ${join.error.length > 0 ? html`<div class="settings-error">${join.error}</div>` : nothing}
-            <div class="settings-sheet-actions">
-              ${button("Cancel", () => settings.closeJoin())}
-              ${button(join.busy ? "Connecting…" : "Join", () => void settings.submitJoin(), { primary: true, disabled: join.busy })}
-            </div>
+          <div slot="actions" class="settings-sheet-actions">${button("Cancel", () => settings.closeChoice())}</div>
+        </carlos-sheet>
+      ` : nothing}
+      ${apnSheet === null && choice === null && join !== null ? html`
+        <carlos-sheet class="settings-sheet" ?open=${true} ?grip=${true} title=${join.ssid} caption="Enter the password to join."
+          @close=${() => settings.closeJoin()}>
+          <div class="settings-sheet-field">
+            <input type=${join.show ? "text" : "password"} class="settings-sheet-input" autocomplete="off" spellcheck="false"
+              aria-label=${"Password for " + join.ssid} .value=${join.password}
+              @input=${(/** @type {Event} */ event) => settings.setJoinPassword(/** @type {HTMLInputElement} */ (event.currentTarget).value)}
+              @keydown=${(/** @type {KeyboardEvent} */ event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                void settings.submitJoin();
+              }}>
+            ${button(join.show ? "Hide" : "Show", () => settings.toggleJoinShow())}
           </div>
-        ` : nothing}
-      </div>
+          ${join.error.length > 0 ? html`<div class="settings-error">${join.error}</div>` : nothing}
+          <div slot="actions" class="settings-sheet-actions">
+            ${button("Cancel", () => settings.closeJoin())}
+            ${button(join.busy ? "Connecting…" : "Join", () => void settings.submitJoin(), { primary: true, disabled: join.busy })}
+          </div>
+        </carlos-sheet>
+      ` : nothing}
     `;
   }
 }
