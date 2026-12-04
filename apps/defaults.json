@@ -1,7 +1,6 @@
 [
   { "id": "hacker-news", "start": true },
   { "id": "github", "start": true },
-  { "id": "x", "start": false },
   { "id": "instagram", "start": false },
   { "id": "claude", "start": false },
   { "id": "deepseek", "start": false },
