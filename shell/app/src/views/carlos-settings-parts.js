@@ -126,23 +126,10 @@ export const pageIcon = (name) => {
   return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>`;
 };
 
-/** @type {string | null} */
-let activeSlider = null;
-
 /**
- * @param {PointerEvent} event
- * @param {HTMLElement} track
- * @returns {number}
- */
-const valueAt = (event, track) => {
-  const rect = track.getBoundingClientRect();
-  const ratio = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0;
-  return ratio * 100;
-};
-
-/**
- * The old shell's slider: it paints as the pointer moves, tells the backend at most every 100 ms,
- * and once more on release so the value the finger left is the value the device keeps.
+ * A level (Light's lc-slider, dressed by the theme as a line that fills): it paints as the finger
+ * moves and tells Settings, which writes it at most every 100 ms and once more on release, so the
+ * value the finger left is the value the device keeps.
  * @param {"volume" | "brightness"} kind
  * @param {number} level
  * @param {number} min
@@ -150,48 +137,8 @@ const valueAt = (event, track) => {
  */
 export const slider = (kind, level, min) => html`
   <div class="settings-slider">
-    <div
-      class="settings-track"
-      tabindex="0"
-      role="slider"
-      aria-valuemin=${String(min)}
-      aria-valuemax="100"
-      aria-valuenow=${String(Math.round(level))}
-      @pointerdown=${(/** @type {PointerEvent} */ event) => {
-        event.preventDefault();
-        const track = /** @type {HTMLElement} */ (event.currentTarget);
-        track.setPointerCapture(event.pointerId);
-        activeSlider = kind;
-        settings.previewLevel(kind, valueAt(event, track));
-      }}
-      @pointermove=${(/** @type {PointerEvent} */ event) => {
-        if (activeSlider !== kind) return;
-        const track = /** @type {HTMLElement} */ (event.currentTarget);
-        settings.previewLevel(kind, valueAt(event, track));
-      }}
-      @pointerup=${(/** @type {PointerEvent} */ event) => {
-        if (activeSlider !== kind) return;
-        activeSlider = null;
-        settings.commitLevel(kind, valueAt(event, /** @type {HTMLElement} */ (event.currentTarget)));
-      }}
-      @pointercancel=${(/** @type {PointerEvent} */ event) => {
-        if (activeSlider !== kind) return;
-        activeSlider = null;
-        settings.commitLevel(kind, valueAt(event, /** @type {HTMLElement} */ (event.currentTarget)));
-      }}
-      @keydown=${(/** @type {KeyboardEvent} */ event) => {
-        let next = level;
-        if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = level - 5;
-        else if (event.key === "ArrowRight" || event.key === "ArrowUp") next = level + 5;
-        else if (event.key === "Home") next = min;
-        else if (event.key === "End") next = 100;
-        else return;
-        event.preventDefault();
-        settings.previewLevel(kind, next);
-        settings.commitLevel(kind, next);
-      }}
-    >
-      <div class="settings-track-line"><i class="settings-fill" style=${"width:" + String(Math.round(level)) + "%"}></i></div>
-    </div>
+    <lc-slider min=${String(min)} max="100" value=${String(Math.round(level))}
+      @input=${(/** @type {CustomEvent<{ value: number }>} */ event) => settings.previewLevel(kind, event.detail.value)}
+      @change=${(/** @type {CustomEvent<{ value: number }>} */ event) => settings.commitLevel(kind, event.detail.value)}></lc-slider>
   </div>
 `;

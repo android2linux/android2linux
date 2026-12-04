@@ -187,12 +187,6 @@
   min-width: 0;
   max-width: none;
 }
-:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-track {
-  height: 44px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-track-line {
-  top: 20px;
-}
 :where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-select {
   width: 100%;
   min-width: 0;
@@ -458,8 +452,8 @@
 }
 
 /* Settings' switches and choices at a phone's size (Light's lc-switch and lc-segmented, their
-   variables): a larger track and thumb, choices that share the row equally, and buttons, all 44 px
-   tall. */
+   variables): a larger track and thumb, choices that share the row equally, buttons and the levels' slider, all
+   44 px tall. */
 :where(html)[data-size="compact"] {
   --lc-switch-width: 48px;
   --lc-switch-height: 28px;
@@ -469,6 +463,7 @@
   --lc-segmented-option-padding: 0 4px;
   --lc-button-md-height: 44px;
   --lc-button-md-padding-x: 18px;
+  --lc-slider-height: 44px;
 }
 :where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field {
   --lc-button-md-height: 44px;

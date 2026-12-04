@@ -280,6 +280,17 @@ export const lightThemeOf = (theme) => {
         "primary-hover-border-color": "var(--color-primary-light)",
         "disabled-opacity": "0.4",
       },
+      slider: {
+        height: "32px",
+        "track-h": "4px",
+        "thumb-size": "0",
+        "thumb-border-width": "0",
+        "thumb-shadow": "none",
+        "border-radius": "0",
+        "thumb-border-radius": "0",
+        "fill-color": role("text"),
+        "track-background": role("hover"),
+      },
     },
   };
 };
