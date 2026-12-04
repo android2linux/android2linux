@@ -1418,7 +1418,7 @@ body.dragging controlledframe {
   color: var(--text-secondary);
 }
 :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-value {
-  flex: 0 1 58%;
+  flex: 1 1 auto;
   font: var(--font-label);
   color: var(--text-secondary);
   text-align: right;
@@ -1430,6 +1430,24 @@ body.dragging controlledframe {
   gap: 12px;
   flex: none;
   margin-left: auto;
+}
+
+/* A row is Light's lc-setting-row, dressed by the theme (lc["setting-row"]): the label's and the
+   caption's type, a value taking 58 % of the line, a level 220 to 360 px of it. */
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *) lc-setting-row [part~=lc-setting-row-label] {
+  font: var(--font-label);
+  cursor: inherit;
+}
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *) lc-setting-row [part~=lc-setting-row-description] {
+  font: var(--font-caption);
+}
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *) lc-setting-row [part~=lc-setting-row-control]:has(.settings-row-value) {
+  flex: 0 1 58%;
+}
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *) lc-setting-row [part~=lc-setting-row-control]:has(.settings-slider) {
+  flex: 1 1 220px;
+  min-width: 160px;
+  max-width: 360px;
 }
 :where(carlos-settings-display, carlos-settings-display *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-note {
   margin: 0;
@@ -1481,9 +1499,7 @@ body.dragging controlledframe {
 :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-slider {
   display: flex;
   align-items: center;
-  flex: 1 1 220px;
-  min-width: 160px;
-  max-width: 360px;
+  flex: 1 1 auto;
 }
 
 /* Settings' switches and choices (Light's lc-switch and lc-segmented) take a flex box, so they sit

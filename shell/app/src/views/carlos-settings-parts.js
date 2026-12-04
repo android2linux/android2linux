@@ -1,7 +1,8 @@
 /**
- * @file The pieces every Settings page draws: a row, a group, a value at the end, a button, a
- * switch and the slider. They keep the old shell's class names, so `styles/flat.css`,
- * `styles/settings-compact.css` and `styles/settings-security.css` draw them unchanged.
+ * @file The pieces every Settings page draws: a row (Light's lc-setting-row, its control kept
+ * beside the text), a group, a value at the end, a button, a switch, a choice and the slider, the
+ * components dressed by the theme (`lib/theme.js`), the rest by `styles/flat.css` and
+ * `styles/settings-compact.css`.
  */
 import { html, nothing } from "@lightstart/light/html";
 import settings from "../controllers/settings.js";
@@ -24,13 +25,7 @@ export const endBox = (...children) => html`<div class="settings-row-end">${chil
  */
 export const item = (label, caption, end, error) => html`
   <div class="settings-item">
-    <div class="settings-row">
-      <div class="settings-row-text">
-        <div class="settings-row-label">${label}</div>
-        ${typeof caption === "string" && caption.length > 0 ? html`<div class="settings-row-caption">${caption}</div>` : nothing}
-      </div>
-      ${end === undefined || end === null ? nothing : end}
-    </div>
+    <lc-setting-row inline label=${label} description=${caption}>${end ?? nothing}</lc-setting-row>
     ${typeof error === "string" && error.length > 0 ? html`<div class="settings-error">${error}</div>` : nothing}
   </div>
 `;
@@ -45,13 +40,8 @@ export const item = (label, caption, end, error) => html`
  */
 export const actionItem = (label, caption, end, onClick, busy = false) => html`
   <div class="settings-item">
-    <div class="settings-row settings-row-action" aria-disabled=${busy ? "true" : nothing} @click=${busy ? null : onClick}>
-      <div class="settings-row-text">
-        <div class="settings-row-label">${label}</div>
-        ${typeof caption === "string" && caption.length > 0 ? html`<div class="settings-row-caption">${caption}</div>` : nothing}
-      </div>
-      ${end === undefined || end === null ? nothing : end}
-    </div>
+    <lc-setting-row class="settings-row-action" inline label=${label} description=${caption}
+      aria-disabled=${busy ? "true" : nothing} @click=${busy ? null : onClick}>${end ?? nothing}</lc-setting-row>
   </div>
 `;
 

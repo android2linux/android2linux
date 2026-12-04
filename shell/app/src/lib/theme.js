@@ -291,6 +291,17 @@ export const lightThemeOf = (theme) => {
         "fill-color": role("text"),
         "track-background": role("hover"),
       },
+      "setting-row": {
+        gap: "24px",
+        "min-height": "52px",
+        padding: "14px 20px",
+        background: role("raised"),
+        "border-width": "0",
+        "text-gap": "2px",
+        "label-color": role("text"),
+        "description-color": role("text2"),
+        "control-gap": "12px",
+      },
     },
   };
 };
