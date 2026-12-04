@@ -73,3 +73,47 @@
 [data-size="compact"] body.locked .statusbar .time {
   visibility: hidden;
 }
+
+/* Opening: the lock dissolves over the home, lifting a little as it fades, and the home settles in
+   from just under its size beneath it, the bars fading in with it (controllers/lock.js leave(), 380
+   ms). Nothing slides away to show what is not drawn yet. */
+.lockscreen.leaving {
+  pointer-events: none;
+  animation: lock-dissolve 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes lock-dissolve {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+body.unlocking #start-menu,
+body.unlocking #windows {
+  animation: home-settle 380ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes home-settle {
+  from {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+}
+[data-size="compact"] body.locked.unlocking .navbar {
+  display: flex;
+  animation: bars-in 380ms ease-out both;
+}
+[data-size="compact"] body.locked.unlocking .statusbar .time {
+  visibility: visible;
+  animation: bars-in 380ms ease-out both;
+}
+@keyframes bars-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lockscreen.leaving,
+  body.unlocking #start-menu,
+  body.unlocking #windows {
+    animation-duration: 1ms;
+  }
+}

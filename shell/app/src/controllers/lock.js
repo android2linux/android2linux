@@ -11,6 +11,9 @@ import { PIN_MAX, PIN_MIN, PIN_PAUSE, pinAppend, pinBackspace, waitText } from "
 
 const LOCK_PRIORITY = 100;
 
+/** How long the lock takes to dissolve over the home as it opens, in milliseconds. */
+export const DISSOLVE_MS = 380;
+
 class Lock extends Controller {
   locked = signal(false);
   pinShown = signal(false);
@@ -20,6 +23,8 @@ class Lock extends Controller {
   pinWrong = signal(false);
   pinError = signal("");
   packageShown = signal(false);
+  /** The lock dissolving over the home as it opens (styles/lock.css), still locked until it is gone. @type {import("@lightstart/light/signals").Signal<boolean>} */
+  leaving = signal(false);
   /** The shell's own lock shows instead of the package's (none chosen, none answering). @type {import("@lightstart/light/signals").Signal<boolean>} */
   fellBack = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<{ state: "shown" | "wrong" | "cancelled" | "done" } | null>} */
@@ -35,6 +40,8 @@ class Lock extends Controller {
   _countdown = null;
   /** @type {ReturnType<typeof setTimeout> | null} */
   _open = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _leaving = null;
   _lockedAtStart = false;
 
   constructor() {
@@ -55,6 +62,7 @@ class Lock extends Controller {
     if (typeof document !== "undefined") {
       const applied = effect(() => {
         document.body.classList.toggle("locked", this.locked.value);
+        document.body.classList.toggle("unlocking", this.leaving.value);
       });
       this.$own(() => applied.dispose());
     }
@@ -86,6 +94,7 @@ class Lock extends Controller {
   }
 
   lock() {
+    this._stopLeaving();
     this._showFace();
     this.packageShown.value = false;
     this.fellBack.value = false;
@@ -95,6 +104,7 @@ class Lock extends Controller {
 
   unlock() {
     if (!this.locked.value) return;
+    this._stopLeaving();
     this._showFace();
     this.locked.value = false;
   }
@@ -132,8 +142,22 @@ class Lock extends Controller {
   opened() {
     if (this._open === null) return false;
     this._clearOpen();
-    this.unlock();
+    this.leave();
     return true;
+  }
+
+  /**
+   * Opens the lock the way a person sees it: it dissolves over the home, which settles in beneath
+   * it, and unlocks once it is gone (DISSOLVE_MS). `unlock` itself is at once.
+   */
+  leave() {
+    if (!this.locked.value || this.leaving.value) return;
+    this.leaving.value = true;
+    this._leaving = setTimeout(() => {
+      this._leaving = null;
+      this.leaving.value = false;
+      this.unlock();
+    }, DISSOLVE_MS);
   }
 
   shown() {
@@ -149,8 +173,14 @@ class Lock extends Controller {
     this._clearOpen();
     this._open = setTimeout(() => {
       this._open = null;
-      this.unlock();
+      this.leave();
     }, 1000);
+  }
+
+  _stopLeaving() {
+    if (this._leaving !== null) clearTimeout(this._leaving);
+    this._leaving = null;
+    this.leaving.value = false;
   }
 
   _clearOpen() {
@@ -208,7 +238,7 @@ class Lock extends Controller {
     if (result !== null && result.ok === true) {
       this.pinDigits.value = "";
       this._emitPin("done");
-      this.unlock();
+      this.leave();
       return;
     }
     const wait = result !== null && typeof result.wait === "number" ? result.wait : 0;

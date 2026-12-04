@@ -277,6 +277,7 @@ class LockView extends View {
   }
 
   render() {
+    this.classList.toggle("leaving", lock.leaving.value);
     if (!lock.locked.value) return nothing;
     const look = lockLook.look.value;
     const theme = systemLook.packageTheme.value;
