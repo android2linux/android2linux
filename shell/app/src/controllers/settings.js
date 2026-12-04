@@ -1,11 +1,21 @@
+/**
+ * @file Settings: its pages, their readings and the person's changes. A reading several places show
+ * is the device's (controllers/device.js: the network, mobile data, the volume, the brightness, the
+ * privacy choices); the ones only Settings shows are resources here (Wi-Fi networks, the displays,
+ * the screen's settings, updates, about, the GPU, security). A change marks its area busy, puts the
+ * backend's answer into the reading, and keeps its failure by area until the next try; an area's
+ * error is that failure, else its reading's.
+ */
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { resource } from "@lightstart/light/controller/resource";
+import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
+import device from "./device.js";
 import system from "./system.js";
 import windows from "./windows.js";
 import { PAGES, clampLevel, formatUptime, messageOf, pinError } from "../lib/settings.js";
 import { apnFormError } from "../lib/mobile.js";
-/** @import { About, Brightness, Display, GpuInfo, MobileApnEntry, MobileCarrier, MobileData, Network, Privacy, ScreenSettings, SecurityState, Updates, Volume, WifiNetworks } from "../../../contract.ts" */
+/** @import { MobileApnEntry, MobileCarrier, SecurityState } from "../../../contract.ts" */
 /** @import { Choices } from "../lib/settings.js" */
 
 /**
@@ -17,68 +27,61 @@ import { apnFormError } from "../lib/mobile.js";
  * @typedef {"volume" | "brightness"} LevelKind
  */
 
+/** @type {{ ready: false }} */
+const NOW = { ready: false };
+
 class Settings extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<string>} */
   page = signal("about");
   listView = signal(false);
 
-  /** @type {import("@lightstart/light/signals").Signal<Network | null>} */
-  network = signal(/** @type {Network | null} */ (null));
-  networkError = signal("");
+  wifiList = resource(() => backend().call.wifiNetworks(), { ...NOW, name: "settings.wifi" });
+  displayInfo = resource(() => backend().call.display(), { ...NOW, name: "settings.display" });
+  screenInfo = resource(() => backend().call.screenSettings(), { ...NOW, name: "settings.screen" });
+  updatesInfo = resource(() => backend().call.updates(), { ...NOW, name: "settings.updates" });
+  aboutInfo = resource(() => backend().call.about(), { ...NOW, name: "settings.about" });
+  gpuInfo = resource(() => backend().call.gpuInfo(), { ...NOW, name: "settings.gpu" });
+  securityInfo = resource(() => backend().call.security(), { ...NOW, name: "settings.security" });
 
-  /** @type {import("@lightstart/light/signals").Signal<WifiNetworks | null>} */
-  wifi = signal(/** @type {WifiNetworks | null} */ (null));
-  wifiError = signal("");
-  wifiBusy = signal(false);
+  /** The areas a change is under way in (and a display's `<output>:scale` or `<output>:mode`). @type {import("@lightstart/light/signals").Signal<Set<string>>} */
+  busy = signal(/** @type {Set<string>} */ (new Set()));
+  /** The last failed change of each area, until its next try. @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
+  failures = signal(/** @type {Map<string, string>} */ (new Map()));
+
+  network = computed(() => device.networkInfo.value.value ?? null);
+  networkError = computed(() => this.errorOf("network", device.networkInfo));
+  wifi = computed(() => this.wifiList.value.value ?? null);
+  wifiError = computed(() => this.errorOf("wifi", this.wifiList));
+  wifiBusy = computed(() => this.busy.value.has("wifi"));
   wifiStatus = signal("");
-
-  /** @type {import("@lightstart/light/signals").Signal<MobileData | null>} */
-  mobile = signal(/** @type {MobileData | null} */ (null));
-  mobileError = signal("");
-  mobileBusy = signal(false);
-
-  /** @type {import("@lightstart/light/signals").Signal<Display | null>} */
-  display = signal(/** @type {Display | null} */ (null));
-  displayError = signal("");
-  /** @type {import("@lightstart/light/signals").Signal<Set<string>>} */
-  displayBusy = signal(/** @type {Set<string>} */ (new Set()));
-  /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
-  displayErrors = signal(/** @type {Map<string, string>} */ (new Map()));
-
-  /** @type {import("@lightstart/light/signals").Signal<Brightness | null>} */
-  brightness = signal(/** @type {Brightness | null} */ (null));
-  brightnessError = signal("");
-  /** @type {import("@lightstart/light/signals").Signal<ScreenSettings | null>} */
-  screen = signal(/** @type {ScreenSettings | null} */ (null));
-  screenError = signal("");
-  screenBusy = signal(false);
-
-  /** @type {import("@lightstart/light/signals").Signal<Volume | null>} */
-  sound = signal(/** @type {Volume | null} */ (null));
-  soundError = signal("");
-  soundBusy = signal(false);
-
-  /** @type {import("@lightstart/light/signals").Signal<Privacy | null>} */
-  privacy = signal(/** @type {Privacy | null} */ (null));
-  privacyError = signal("");
-  privacyBusy = signal(false);
-
-  /** @type {import("@lightstart/light/signals").Signal<Updates | null>} */
-  updates = signal(/** @type {Updates | null} */ (null));
-  updatesError = signal("");
-  updatesBusy = signal(false);
+  mobile = computed(() => device.mobileData.value.value ?? null);
+  mobileError = computed(() => this.errorOf("mobile", device.mobileData));
+  mobileBusy = computed(() => this.busy.value.has("mobile"));
+  display = computed(() => this.displayInfo.value.value ?? null);
+  displayError = computed(() => this.errorOf("display", this.displayInfo));
+  displayBusy = computed(() => this.busy.value);
+  displayErrors = computed(() => this.failures.value);
+  brightness = computed(() => device.brightnessLevel.value.value ?? null);
+  brightnessError = computed(() => this.errorOf("brightness", device.brightnessLevel));
+  screen = computed(() => this.screenInfo.value.value ?? null);
+  screenError = computed(() => this.errorOf("screen", this.screenInfo));
+  screenBusy = computed(() => this.busy.value.has("screen"));
+  sound = computed(() => device.volumeLevel.value.value ?? null);
+  soundError = computed(() => this.errorOf("sound", device.volumeLevel));
+  soundBusy = computed(() => this.busy.value.has("sound"));
+  privacy = computed(() => device.privacyInfo.value.value ?? null);
+  privacyError = computed(() => this.errorOf("privacy", device.privacyInfo));
+  privacyBusy = computed(() => this.busy.value.has("privacy"));
+  updates = computed(() => this.updatesInfo.value.value ?? null);
+  updatesError = computed(() => this.errorOf("updates", this.updatesInfo));
+  updatesBusy = computed(() => this.busy.value.has("updates"));
   updatesConfirm = signal(false);
-
-  /** @type {import("@lightstart/light/signals").Signal<About | null>} */
-  about = signal(/** @type {About | null} */ (null));
-  aboutError = signal("");
-  /** @type {import("@lightstart/light/signals").Signal<GpuInfo | null>} */
-  gpu = signal(/** @type {GpuInfo | null} */ (null));
+  about = computed(() => this.aboutInfo.value.value ?? null);
+  aboutError = computed(() => this.errorOf("about", this.aboutInfo));
+  gpu = computed(() => this.gpuInfo.value.value ?? null);
   uptimeText = signal("");
-
-  /** @type {import("@lightstart/light/signals").Signal<SecurityState | null>} */
-  security = signal(/** @type {SecurityState | null} */ (null));
-  securityError = signal("");
+  security = computed(() => this.securityInfo.value.value ?? null);
+  securityError = computed(() => this.errorOf("security", this.securityInfo));
   /** @type {import("@lightstart/light/signals").Signal<SecurityForm | null>} */
   securityForm = signal(/** @type {SecurityForm | null} */ (null));
   recoveryKey = signal("");
@@ -117,14 +120,82 @@ class Settings extends Controller {
 
   connected() {
     this.$own(windows.onBack("settings", () => this.back()));
-    if (typeof document === "undefined") return null;
-    const onKey = (/** @type {KeyboardEvent} */ event) => {
-      if (event.key !== "Escape" || windows.front.value !== "settings") return;
-      if (this.dismiss()) event.preventDefault();
-    };
-    document.addEventListener("keydown", onKey);
-    this.$own(() => document.removeEventListener("keydown", onKey));
+    this.$own(() => this.stopTimers());
     return null;
+  }
+
+  /**
+   * An area's error: its last failed change, else its reading's.
+   * @param {string} area
+   * @param {{ error: import("@lightstart/light/signals").Signal<unknown> }} reading
+   * @returns {string}
+   */
+  errorOf(area, reading) {
+    const failed = this.failures.value.get(area);
+    if (failed !== undefined) return failed;
+    const error = reading.error.value;
+    return error === null || error === undefined ? "" : messageOf(error);
+  }
+
+  /**
+   * @param {string} area
+   * @param {string | null} message null clears it
+   */
+  fail(area, message) {
+    const next = new Map(this.failures.value);
+    if (message === null) next.delete(area);
+    else next.set(area, message);
+    this.failures.value = next;
+  }
+
+  /**
+   * @param {string} area
+   * @param {boolean} on
+   */
+  mark(area, on) {
+    const next = new Set(this.busy.value);
+    if (on) next.add(area);
+    else next.delete(area);
+    this.busy.value = next;
+  }
+
+  /**
+   * A change in `area`: once at a time, its failure cleared first and kept if it fails; `apply`
+   * puts the backend's answer into the reading.
+   * @template T
+   * @param {string} area
+   * @param {() => Promise<T>} call
+   * @param {(answer: T) => void} [apply]
+   * @returns {Promise<boolean>} whether it went through
+   */
+  async change(area, call, apply) {
+    if (this.busy.value.has(area)) return false;
+    this.mark(area, true);
+    this.fail(area, null);
+    try {
+      const answer = await call();
+      apply?.(answer);
+      return true;
+    } catch (error) {
+      this.fail(area, messageOf(error));
+      return false;
+    } finally {
+      this.mark(area, false);
+    }
+  }
+
+  /**
+   * Reads a reading again, quietly: its error shows through `errorOf`.
+   * @param {{ refresh: () => Promise<unknown> }} reading
+   * @returns {Promise<void>}
+   */
+  async reread(reading) {
+    await reading.refresh().catch(() => undefined);
+  }
+
+  /** @returns {boolean} whether a sheet or the page took Escape */
+  escape() {
+    return windows.front.value === "settings" && this.dismiss();
   }
 
   open() {
@@ -140,7 +211,6 @@ class Settings extends Controller {
     if (this.listView.value) this.prefetchSummaries();
     else void this.load("about");
   }
-
   stop() {
     this.stopTimers();
   }
@@ -226,28 +296,7 @@ class Settings extends Controller {
   }
 
   async ensureDevices() {
-    const tasks = [];
-    if (this.sound.value === null)
-      tasks.push((async () => {
-        try {
-          this.sound.value = await backend().call.volume();
-          this.soundError.value = "";
-        } catch (error) {
-          this.soundError.value = messageOf(error);
-        }
-      })());
-
-    if (this.brightness.value === null)
-      tasks.push((async () => {
-        try {
-          this.brightness.value = await backend().call.brightness();
-          this.brightnessError.value = "";
-        } catch (error) {
-          this.brightnessError.value = messageOf(error);
-        }
-      })());
-
-    await Promise.all(tasks);
+    await Promise.all([device.volumeLevel.ensure(), device.brightnessLevel.ensure()].map((load) => load.catch(() => undefined)));
   }
 
   prefetchSummaries() {
@@ -257,70 +306,37 @@ class Settings extends Controller {
 
   /** @param {string} name */
   async prefetchSummary(name) {
-    try {
-      if (name === "network" && this.network.value === null) this.network.value = await backend().call.network();
-      else if (name === "display" && this.display.value === null) this.display.value = await backend().call.display();
-      else if (name === "sound" && this.sound.value === null) this.sound.value = await backend().call.volume();
-      else if (name === "privacy" && this.privacy.value === null) this.privacy.value = await backend().call.privacy();
-      else if (name === "updates" && this.updates.value === null) this.updates.value = await backend().call.updates();
-      else if (name === "security") await this.loadSecurity();
-      else if (name === "about" && this.about.value === null) this.about.value = await backend().call.about();
-    } catch {
-      return;
-    }
-    if (name === "display" && this.brightness.value === null)
-      try {
-        this.brightness.value = await backend().call.brightness();
-      } catch {
-        this.brightness.value = null;
-      }
-
+    /** @type {Record<string, Array<{ ensure: () => Promise<unknown> }>>} */
+    const readings = {
+      network: [device.networkInfo],
+      display: [this.displayInfo, device.brightnessLevel],
+      sound: [device.volumeLevel],
+      privacy: [device.privacyInfo],
+      updates: [this.updatesInfo],
+      security: [this.securityInfo],
+      about: [this.aboutInfo],
+    };
+    await Promise.all((readings[name] ?? []).map((reading) => reading.ensure().catch(() => undefined)));
+    if (name === "security") this.followSecurity();
   }
 
   /** @param {string} name */
   async load(name) {
     if (name === "network") await this.loadNetwork();
     else if (name === "display") await this.loadDisplay();
-    else if (name === "sound") await this.loadSound();
-    else if (name === "privacy") await this.loadPrivacy();
+    else if (name === "sound") await this.reread(device.volumeLevel);
+    else if (name === "privacy") await this.reread(device.privacyInfo);
     else if (name === "security") await this.loadSecurity();
     else if (name === "updates") await this.loadUpdates();
     else await this.loadAbout();
   }
 
   async loadNetwork() {
-    this.networkError.value = "";
-    this.wifiError.value = "";
-    this.mobileError.value = "";
     this.wifiStatus.value = "";
     this.join.value = null;
     this.apnSheet.value = null;
-    await Promise.all([
-      (async () => {
-        try {
-          const answer = await backend().call.network();
-          if (this.page.value === "network") this.network.value = answer;
-        } catch (error) {
-          if (this.page.value === "network") this.networkError.value = messageOf(error);
-        }
-      })(),
-      (async () => {
-        try {
-          const answer = await backend().call.wifiNetworks();
-          if (this.page.value === "network") this.wifi.value = answer;
-        } catch (error) {
-          if (this.page.value === "network") this.wifiError.value = messageOf(error);
-        }
-      })(),
-      (async () => {
-        try {
-          const answer = await backend().call.mobileData();
-          if (this.page.value === "network") this.mobile.value = answer;
-        } catch (error) {
-          if (this.page.value === "network") this.mobileError.value = messageOf(error);
-        }
-      })(),
-    ]);
+    for (const area of ["network", "wifi", "mobile"]) this.fail(area, null);
+    await Promise.all([this.reread(device.networkInfo), this.reread(this.wifiList), this.reread(device.mobileData)]);
     if (this.page.value !== "network") return;
     this.scheduleWifiPoll();
   }
@@ -348,40 +364,14 @@ class Settings extends Controller {
   }
 
   async refreshWifi() {
-    try {
-      const answer = await backend().call.wifiNetworks();
-      if (this.page.value === "network") {
-        this.wifi.value = answer;
-        this.wifiError.value = "";
-      }
-    } catch (error) {
-      if (this.page.value === "network") this.wifiError.value = messageOf(error);
-    }
-    try {
-      const answer = await backend().call.mobileData();
-      if (this.page.value === "network") {
-        this.mobile.value = answer;
-        this.mobileError.value = "";
-      }
-    } catch (error) {
-      if (this.page.value === "network") this.mobileError.value = messageOf(error);
-    }
+    await Promise.all([this.reread(this.wifiList), this.reread(device.mobileData)]);
   }
 
   async changeWifiRadio() {
     const wifi = this.wifi.value;
-    if (wifi === null || this.wifiBusy.value) return;
-    this.wifiBusy.value = true;
-    this.wifiError.value = "";
+    if (wifi === null) return;
     this.wifiStatus.value = "";
-    try {
-      await backend().call.setWifi(wifi.on !== true);
-      await this.refreshWifi();
-    } catch (error) {
-      this.wifiError.value = messageOf(error);
-    } finally {
-      this.wifiBusy.value = false;
-    }
+    if (await this.change("wifi", () => backend().call.setWifi(wifi.on !== true), (answer) => device.wifiRadio.mutate(() => answer))) await this.refreshWifi();
   }
 
   /** @param {import("../../../contract.ts").WifiNetwork} entry */
@@ -393,25 +383,13 @@ class Settings extends Controller {
 
   /** @param {string} ssid */
   async joinNetwork(ssid) {
-    if (this.wifiBusy.value) return;
-    this.wifiBusy.value = true;
     this.wifiStatus.value = "Connecting…";
-    this.wifiError.value = "";
-    try {
-      const answer = await backend().call.joinWifi(ssid, "");
-      if (answer.ok) {
-        this.wifiStatus.value = "Connected";
-        await this.refreshWifi();
-      } else {
-        this.wifiStatus.value = "";
-        this.wifiError.value = answer.error;
-      }
-    } catch (error) {
-      this.wifiStatus.value = "";
-      this.wifiError.value = messageOf(error);
-    } finally {
-      this.wifiBusy.value = false;
-    }
+    const went = await this.change("wifi", () => backend().call.joinWifi(ssid, ""), (answer) => {
+      if (!answer.ok) this.fail("wifi", answer.error);
+    });
+    const joined = went && !this.failures.value.has("wifi");
+    this.wifiStatus.value = joined ? "Connected" : "";
+    if (joined) await this.refreshWifi();
   }
 
   /** @param {string} ssid */
@@ -517,7 +495,8 @@ class Settings extends Controller {
       choice = { mode: "manual", apn: pick.apn, username: pick.username, password: pick.password, ipType: "" };
     this.apnSheet.value = { ...sheet, busy: true, error: "" };
     try {
-      this.mobile.value = await backend().call.setMobileApn(choice);
+      const answer = await backend().call.setMobileApn(choice);
+      device.mobileData.mutate(() => answer);
       this.apnSheet.value = null;
     } catch (error) {
       this.apnSheet.value = { ...sheet, busy: false, error: messageOf(error) };
@@ -526,92 +505,32 @@ class Settings extends Controller {
 
   async changeMobile() {
     const mobile = this.mobile.value;
-    if (mobile === null || this.mobileBusy.value) return;
-    this.mobileBusy.value = true;
-    this.mobileError.value = "";
-    try {
-      this.mobile.value = await backend().call.setMobileData(mobile.on !== true);
-    } catch (error) {
-      this.mobileError.value = messageOf(error);
-    } finally {
-      this.mobileBusy.value = false;
-    }
+    if (mobile === null) return;
+    await this.change("mobile", () => backend().call.setMobileData(mobile.on !== true), (answer) => device.mobileData.mutate(() => answer));
   }
 
   async loadDisplay() {
-    this.displayError.value = "";
-    this.brightnessError.value = "";
-    this.screenError.value = "";
-    await Promise.all([
-      (async () => {
-        try {
-          this.display.value = await backend().call.display();
-        } catch (error) {
-          if (this.page.value === "display") this.displayError.value = messageOf(error);
-        }
-      })(),
-      (async () => {
-        try {
-          this.brightness.value = await backend().call.brightness();
-        } catch (error) {
-          if (this.page.value === "display") this.brightnessError.value = messageOf(error);
-        }
-      })(),
-      (async () => {
-        if (system.size.value !== "compact") return;
-        try {
-          this.screen.value = await backend().call.screenSettings();
-        } catch (error) {
-          if (this.page.value === "display") this.screenError.value = messageOf(error);
-        }
-      })(),
-    ]);
-  }
-
-  async loadSound() {
-    this.soundError.value = "";
-    try {
-      this.sound.value = await backend().call.volume();
-    } catch (error) {
-      this.soundError.value = messageOf(error);
-    }
-  }
-
-  async loadPrivacy() {
-    this.privacyError.value = "";
-    try {
-      this.privacy.value = await backend().call.privacy();
-    } catch (error) {
-      this.privacyError.value = messageOf(error);
-    }
+    for (const area of ["display", "brightness", "screen"]) this.fail(area, null);
+    await Promise.all([this.reread(this.displayInfo), this.reread(device.brightnessLevel), system.size.value === "compact" ? this.reread(this.screenInfo) : Promise.resolve()]);
   }
 
   async loadUpdates() {
-    this.updatesError.value = "";
-    try {
-      this.updates.value = await backend().call.updates();
-    } catch (error) {
-      this.updatesError.value = messageOf(error);
-    }
+    this.fail("updates", null);
+    await this.reread(this.updatesInfo);
     this.scheduleUpdatesPoll();
   }
 
   async loadAbout() {
-    this.aboutError.value = "";
+    this.fail("about", null);
     this.uptimeText.value = formatUptime(this.liveUptime());
     this.startUptime();
-    try {
-      this.about.value = await backend().call.about();
-      this.noteUptime(this.about.value.uptime);
+    await this.reread(this.aboutInfo);
+    const about = this.aboutInfo.peek();
+    if (about !== undefined) {
+      this.noteUptime(about.uptime);
       this.uptimeText.value = formatUptime(this.liveUptime());
-    } catch (error) {
-      if (this.page.value === "about") this.aboutError.value = messageOf(error);
     }
-    try {
-      this.gpu.value = await backend().call.gpuInfo();
-    } catch {
-      this.gpu.value = null;
-    }
+    await this.reread(this.gpuInfo);
   }
 
   /** @param {number} value */
@@ -640,13 +559,13 @@ class Settings extends Controller {
     if (kind === "volume") {
       const sound = this.sound.value;
       if (sound === null) return;
-      this.sound.value = { ...sound, level: clampLevel(level, 0) };
-      this.queueLevel("volume", this.sound.value.level);
+      const next = device.volumeLevel.mutate(() => ({ ...sound, level: clampLevel(level, 0) }));
+      this.queueLevel("volume", next.level);
     } else {
       const brightness = this.brightness.value;
       if (brightness === null) return;
-      this.brightness.value = { ...brightness, level: clampLevel(level, 1) };
-      this.queueLevel("brightness", this.brightness.value.level);
+      const next = device.brightnessLevel.mutate(() => ({ ...brightness, level: clampLevel(level, 1) }));
+      this.queueLevel("brightness", next.level);
     }
   }
 
@@ -700,149 +619,71 @@ class Settings extends Controller {
 
   /** @param {number} level */
   async changeVolume(level) {
+    this.fail("sound", null);
     try {
-      this.sound.value = await backend().call.setVolume(level);
-      this.soundError.value = "";
+      const answer = await backend().call.setVolume(level);
+      device.volumeLevel.mutate(() => answer);
     } catch (error) {
-      this.soundError.value = messageOf(error);
+      this.fail("sound", messageOf(error));
     }
   }
 
   /** @param {number} level */
   async changeBrightness(level) {
+    this.fail("brightness", null);
     try {
-      this.brightness.value = await backend().call.setBrightness(level);
-      this.brightnessError.value = "";
+      const answer = await backend().call.setBrightness(level);
+      device.brightnessLevel.mutate(() => answer);
     } catch (error) {
-      this.brightnessError.value = messageOf(error);
+      this.fail("brightness", messageOf(error));
     }
   }
 
   async changeMute() {
     const sound = this.sound.value;
-    if (sound === null || this.soundBusy.value) return;
-    this.soundBusy.value = true;
-    this.soundError.value = "";
-    try {
-      this.sound.value = await backend().call.setMuted(!sound.muted);
-    } catch (error) {
-      this.soundError.value = messageOf(error);
-    } finally {
-      this.soundBusy.value = false;
-    }
+    if (sound === null) return;
+    await this.change("sound", () => backend().call.setMuted(!sound.muted), (answer) => device.volumeLevel.mutate(() => answer));
   }
 
   /** @param {number} seconds */
   async changeScreenOff(seconds) {
-    if (this.screenBusy.value) return;
-    this.screenBusy.value = true;
-    this.screenError.value = "";
-    try {
-      this.screen.value = await backend().call.setScreenOffSeconds(seconds);
-    } catch (error) {
-      this.screenError.value = messageOf(error);
-    } finally {
-      this.screenBusy.value = false;
-    }
+    await this.change("screen", () => backend().call.setScreenOffSeconds(seconds), (answer) => this.screenInfo.mutate(() => answer));
   }
 
   /** @param {string} lockOn */
   async changeLockOn(lockOn) {
-    if (this.screenBusy.value) return;
-    this.screenBusy.value = true;
-    this.screenError.value = "";
-    try {
-      this.screen.value = await backend().call.setLockOn(lockOn);
-    } catch (error) {
-      this.screenError.value = messageOf(error);
-    } finally {
-      this.screenBusy.value = false;
-    }
+    await this.change("screen", () => backend().call.setLockOn(lockOn), (answer) => this.screenInfo.mutate(() => answer));
   }
 
   async changeBlocking() {
     const privacy = this.privacy.value;
-    if (privacy === null || this.privacyBusy.value) return;
-    this.privacyBusy.value = true;
-    this.privacyError.value = "";
-    try {
-      this.privacy.value = await backend().call.setBlocking(!privacy.blocking);
-    } catch (error) {
-      this.privacyError.value = messageOf(error);
-    } finally {
-      this.privacyBusy.value = false;
-    }
+    if (privacy === null) return;
+    await this.change("privacy", () => backend().call.setBlocking(!privacy.blocking), (answer) => device.privacyInfo.mutate(() => answer));
   }
 
   /** @param {string} outputName @param {number} scale */
   async changeScale(outputName, scale) {
-    const key = outputName + ":scale";
-    this.displayBusy.value = new Set([...this.displayBusy.value, key]);
-    const errors = new Map(this.displayErrors.value);
-    errors.delete(key);
-    this.displayErrors.value = errors;
-    try {
-      this.display.value = await backend().call.setScale(outputName, scale);
-    } catch (error) {
-      this.displayErrors.value = new Map(this.displayErrors.value).set(key, messageOf(error));
-    } finally {
-      this.displayBusy.value = new Set([...this.displayBusy.value].filter((entry) => entry !== key));
-    }
+    await this.change(outputName + ":scale", () => backend().call.setScale(outputName, scale), (answer) => this.displayInfo.mutate(() => answer));
   }
 
   /** @param {string} outputName @param {import("../../../contract.ts").DisplayMode} mode */
   async changeMode(outputName, mode) {
-    const key = outputName + ":mode";
-    this.displayBusy.value = new Set([...this.displayBusy.value, key]);
-    const errors = new Map(this.displayErrors.value);
-    errors.delete(key);
-    this.displayErrors.value = errors;
-    try {
-      this.display.value = await backend().call.setMode(outputName, mode.width, mode.height);
-    } catch (error) {
-      this.displayErrors.value = new Map(this.displayErrors.value).set(key, messageOf(error));
-    } finally {
-      this.displayBusy.value = new Set([...this.displayBusy.value].filter((entry) => entry !== key));
-    }
+    await this.change(outputName + ":mode", () => backend().call.setMode(outputName, mode.width, mode.height), (answer) => this.displayInfo.mutate(() => answer));
   }
 
   async beginCheck() {
-    this.updatesBusy.value = true;
-    this.updatesError.value = "";
-    try {
-      this.updates.value = await backend().call.checkUpdates();
-    } catch (error) {
-      this.updatesError.value = messageOf(error);
-    } finally {
-      this.updatesBusy.value = false;
-      this.scheduleUpdatesPoll();
-    }
+    await this.change("updates", () => backend().call.checkUpdates(), (answer) => this.updatesInfo.mutate(() => answer));
+    this.scheduleUpdatesPoll();
   }
 
   async beginInstall() {
-    this.updatesBusy.value = true;
-    this.updatesError.value = "";
-    try {
-      this.updates.value = await backend().call.installUpdate();
-    } catch (error) {
-      this.updatesError.value = messageOf(error);
-    } finally {
-      this.updatesBusy.value = false;
-      this.scheduleUpdatesPoll();
-    }
+    await this.change("updates", () => backend().call.installUpdate(), (answer) => this.updatesInfo.mutate(() => answer));
+    this.scheduleUpdatesPoll();
   }
 
   async doRestart() {
-    this.updatesBusy.value = true;
-    this.updatesError.value = "";
-    try {
-      await backend().call.restart();
-    } catch (error) {
-      this.updatesError.value = messageOf(error);
-    } finally {
-      this.updatesBusy.value = false;
-      this.updatesConfirm.value = false;
-    }
+    await this.change("updates", () => backend().call.restart());
+    this.updatesConfirm.value = false;
   }
 
   stopUpdatesPoll() {
@@ -859,23 +700,15 @@ class Settings extends Controller {
     this.updatesTimer = setTimeout(async () => {
       this.updatesTimer = null;
       if (this.page.value !== "updates") return;
-      try {
-        this.updates.value = await backend().call.updates();
-        this.updatesError.value = "";
-      } catch (error) {
-        this.updatesError.value = messageOf(error);
-      }
+      this.fail("updates", null);
+      await this.reread(this.updatesInfo);
       this.scheduleUpdatesPoll();
     }, 2000);
   }
 
   async loadSecurity() {
-    try {
-      this.security.value = await backend().call.security();
-      this.securityError.value = "";
-    } catch (error) {
-      this.securityError.value = messageOf(error);
-    }
+    this.fail("security", null);
+    await this.reread(this.securityInfo);
     this.followSecurity();
   }
 
@@ -891,17 +724,16 @@ class Settings extends Controller {
     this.securityTimer = setTimeout(async () => {
       this.securityTimer = null;
       try {
-        this.security.value = await backend().call.security();
-        this.securityError.value = "";
-        const current = this.security.value;
+        const current = await this.securityInfo.refresh();
+        this.fail("security", null);
         if (current.state === "idle" && this.wantKey) {
           this.wantKey = false;
           this.recoveryKey.value = await backend().call.takeRecoveryKey();
-          if (this.recoveryKey.value.length === 0) this.securityError.value = "The recovery key was made but could not be read.";
+          if (this.recoveryKey.value.length === 0) this.fail("security", "The recovery key was made but could not be read.");
         }
         if (current.state === "error") this.wantKey = false;
       } catch (failure) {
-        this.securityError.value = messageOf(failure);
+        this.fail("security", messageOf(failure));
       }
       this.followSecurity();
     }, 1000);
@@ -946,17 +778,21 @@ class Settings extends Controller {
           this.securityForm.value = { ...form, error };
           return;
         }
-        this.security.value = await backend().call.setPin(form.pin, hasPin ? form.current : "");
+        const answer = await backend().call.setPin(form.pin, hasPin ? form.current : "");
+        this.securityInfo.mutate(() => answer);
       } else if (form.kind === "recovery") {
         this.recoveryKey.value = "";
         this.wantKey = true;
-        this.security.value = await backend().call.createRecoveryKey(hasPin ? form.current : "");
+        const answer = await backend().call.createRecoveryKey(hasPin ? form.current : "");
+        this.securityInfo.mutate(() => answer);
       } else {
         await backend().call.powerwash();
-        this.security.value = { ...state, state: "working", message: "powerwash" };
+        /** @type {SecurityState} */
+        const washing = { ...state, state: "working", message: "powerwash" };
+        this.securityInfo.mutate(() => washing);
       }
       this.securityForm.value = null;
-      this.securityError.value = "";
+      this.fail("security", null);
     } catch (failure) {
       const current = this.securityForm.value;
       if (current !== null) this.securityForm.value = { ...current, error: messageOf(failure) };

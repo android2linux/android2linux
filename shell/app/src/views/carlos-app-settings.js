@@ -11,8 +11,15 @@ import { pageIcon } from "./carlos-settings-parts.js";
 class SettingsApp extends View {
   connected() {
     settings.open();
+    document.addEventListener("keydown", this._escape);
+    this.$own(() => document.removeEventListener("keydown", this._escape));
     return null;
   }
+
+  /** @param {KeyboardEvent} event */
+  _escape = (event) => {
+    if (event.key === "Escape" && settings.escape()) event.preventDefault();
+  };
 
   disconnected() {
     settings.stop();
