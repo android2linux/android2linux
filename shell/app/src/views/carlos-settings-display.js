@@ -5,6 +5,7 @@ import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
 import look from "../controllers/look.js";
 import { FONTS } from "../lib/appearance.js";
+import { NAV_BUTTONS } from "../lib/navbar.js";
 import { TEXT_SIZES } from "../lib/size.js";
 import { LOCK_CHOICES, SCALES, SCREEN_OFF_CHOICES, choiceLabel } from "../lib/settings.js";
 import { actionItem, endBox, group, item, slider, valueText } from "./carlos-settings-parts.js";
@@ -63,6 +64,12 @@ class SettingsDisplay extends View {
           ${TEXT_SIZES.map((entry) => {
             const on = entry.id === (appearance.saved.value?.textSize ?? "default");
             return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.save({ textSize: entry.id })}>${entry.name}</button>`;
+          })}
+        </div>`),
+        item("Navigation buttons", "Across the bottom, or together in the middle", html`<div class="settings-seg">
+          ${NAV_BUTTONS.map((entry) => {
+            const on = entry.id === appearance.navButtons.value;
+            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.save({ navButtons: entry.id })}>${entry.name}</button>`;
           })}
         </div>`),
       ]) : nothing}

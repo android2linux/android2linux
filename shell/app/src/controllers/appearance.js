@@ -10,6 +10,7 @@ import { appUrl } from "@lightstart/app";
 import app from "../app.js";
 import setting from "../models/setting.js";
 import { TILE_STYLES, backgroundFile, backgroundOf, fontOf, fontStack, tileStyleOf } from "../lib/appearance.js";
+import { navButtonsOf } from "../lib/navbar.js";
 
 /** @import { Setting } from "../models/setting.js" */
 
@@ -36,6 +37,8 @@ class Appearance extends Controller {
   devMenu = computed(() => this.saved.value?.devMenu === true);
   /** The phone's text size (lib/size.js TEXT_SIZES). @type {import("@lightstart/light/signals").Computed<string>} */
   textSize = computed(() => this.saved.value?.textSize ?? "default");
+  /** How the navigation bar's buttons sit (lib/navbar.js NAV_BUTTONS). @type {import("@lightstart/light/signals").Computed<"spread" | "centred">} */
+  navButtons = computed(() => navButtonsOf(this.saved.value?.navButtons));
 
   constructor() {
     super("appearance");
@@ -48,6 +51,7 @@ class Appearance extends Controller {
       root.dataset.tiles = this.tiles.value;
       root.style.setProperty("--wallpaper", 'url("' + appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)) + '")');
       root.style.setProperty("--font", fontStack(this.font.value));
+      root.dataset.navbuttons = this.navButtons.value;
       if (this.devMenu.value) root.dataset.devmenu = "on";
       else delete root.dataset.devmenu;
     });
@@ -56,7 +60,7 @@ class Appearance extends Controller {
   }
 
   /**
-   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu" | "textSize">>} changes
+   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu" | "textSize" | "navButtons">>} changes
    * @returns {Promise<void>}
    */
   async save(changes) {

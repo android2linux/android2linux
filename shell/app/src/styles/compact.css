@@ -64,14 +64,18 @@ html[data-size="compact"] *::-webkit-scrollbar {
   left: 0;
   right: 0;
   bottom: var(--navbar-inset);
-  /* The three buttons share a centred group (--navbar-width), as Android's do, not the whole width. */
-  padding: 0 max(0px, calc((100% - var(--navbar-width)) / 2));
+  /* The three buttons share the bar's width (Settings › Display › Navigation buttons: Spread), or a
+     centred group (--navbar-width) with Centred. */
+  padding: 0 var(--navbar-side);
   z-index: 46;
   display: flex;
   height: var(--navbar);
   background: transparent;
   /* A swipe up from here opens the switcher: the bar takes the gesture, not the page. */
   touch-action: none;
+}
+[data-size="compact"][data-navbuttons="centred"] .navbar {
+  padding: 0 max(var(--navbar-side), calc((100% - var(--navbar-width)) / 2));
 }
 [data-size="compact"] .navbar button {
   flex: 1;

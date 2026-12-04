@@ -45,3 +45,16 @@ export const swipedUp = (dx, dy) => -dy >= SWIPE_UP && -dy > Math.abs(dx);
  * @returns {boolean}
  */
 export const homeOpensSwitcher = (open) => !open.app && !open.search && !open.quick && !open.switcher && !open.list && !open.locked;
+
+/** How the navigation bar's three buttons sit: across its width, or together in the middle. */
+export const NAV_BUTTONS = Object.freeze(/** @type {const} */ ([
+  { id: "spread", name: "Spread" },
+  { id: "centred", name: "Centred" },
+]));
+
+/**
+ * A saved choice read into one of NAV_BUTTONS' ids; spread when unknown.
+ * @param {unknown} value
+ * @returns {"spread" | "centred"}
+ */
+export const navButtonsOf = (value) => (value === "centred" ? "centred" : "spread");
