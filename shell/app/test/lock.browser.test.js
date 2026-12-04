@@ -74,7 +74,7 @@ describe("the lock's host on the demo backend", () => {
   });
 
   it("shows the plain package in a frame and unlocks with no PIN", async () => {
-    lockLook.looks.value = [plain];
+    lockLook.lockLooks.mutate(() => [plain]);
     await lockLook.setLook("lock-plain");
     await opened().settle();
     lock.lock();
@@ -87,7 +87,7 @@ describe("the lock's host on the demo backend", () => {
   });
 
   it("falls back after three seconds when the package's files are missing", async () => {
-    lockLook.looks.value = [{ ...plain, id: "lock-missing", entry: "/test/fixtures/lock-missing/index.html" }];
+    lockLook.lockLooks.mutate(() => [{ ...plain, id: "lock-missing", entry: "/test/fixtures/lock-missing/index.html" }]);
     await opened().settle();
     lock.lock();
     await opened().settle();
@@ -103,7 +103,7 @@ describe("the lock's host on the demo backend", () => {
     /** @type {{ __desktop?: (method: string, args: unknown[]) => Promise<unknown> }} */ (globalThis).__desktop = async (method, args) =>
       method === "pinRequired" ? { ok: true, value: true } : await /** @type {(method: string, args: unknown[]) => Promise<unknown>} */ (original)(method, args);
     try {
-      lockLook.looks.value = [plain];
+      lockLook.lockLooks.mutate(() => [plain]);
       await opened().settle();
       lock.lock();
       await until(() => lock.packageShown.value);

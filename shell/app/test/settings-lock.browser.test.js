@@ -82,7 +82,7 @@ describe("Settings' Look page", () => {
 
   it("switches the layout, and with it the lock screen", async () => {
     if (lockLook.looks.value.length < 2) {
-      lockLook.looks.value = fallbackLooks.map((entry, index) => ({ ...entry, id: index === 0 ? "lock-mustache" : "lock-glance", name: index === 0 ? "Mustache" : "Glance" }));
+      lockLook.lockLooks.mutate(() => fallbackLooks.map((entry, index) => ({ ...entry, id: index === 0 ? "lock-mustache" : "lock-glance", name: index === 0 ? "Mustache" : "Glance" })));
       await opened().settle();
     }
     (await opened().find('carlos-settings-look [aria-label="Use Metro"]')).click();

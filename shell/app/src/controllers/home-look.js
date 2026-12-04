@@ -5,6 +5,7 @@
  * saving it (`home`, `homeOptions`).
  */
 import { Controller } from "@lightstart/light/controller/class";
+import { resource } from "@lightstart/light/controller/resource";
 import { computed, signal } from "@lightstart/light/signals";
 import app from "../app.js";
 import look from "./look.js";
@@ -16,8 +17,9 @@ import { TILES, partOf } from "../lib/layouts.js";
 /** @import { App } from "../../../contract.ts" */
 
 class HomeLook extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<App[]>} */
-  homes = signal(/** @type {App[]} */ ([]));
+  homeLooks = resource(() => backend().call.homeLooks(), { name: "home-look.homes", ready: false });
+  /** @type {import("@lightstart/light/signals").Computed<App[]>} */
+  homes = computed(() => this.homeLooks.value.value ?? []);
   /** The home package whose first frame is drawn ("" until one says so). @type {import("@lightstart/light/signals").Signal<string>} */
   shownId = signal("");
   /** The home package that did not draw in time: the tiles stand in for it until another is chosen. @type {import("@lightstart/light/signals").Signal<string>} */
@@ -47,10 +49,7 @@ class HomeLook extends Controller {
   }
 
   async load() {
-    try {
-      const list = await backend().call.homeLooks();
-      if (Array.isArray(list)) this.homes.value = list;
-    } catch {}
+    await this.homeLooks.refresh().catch(() => undefined);
   }
 
   /** A home package drew its first frame. @param {string} id */

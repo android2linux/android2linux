@@ -92,7 +92,7 @@ describe("a home package on Start, on the demo backend", () => {
 
   it("gives way to the tiles when a home never draws", async () => {
     const mustache = /** @type {import("../../contract.ts").App} */ (homeLook.homes.value.find((home) => home.id === "home-mustache"));
-    homeLook.homes.value = [{ ...mustache, id: "home-missing", entry: "/test/fixtures/home-missing/index.html" }];
+    homeLook.homeLooks.mutate(() => [{ ...mustache, id: "home-missing", entry: "/test/fixtures/home-missing/index.html" }]);
     await homeLook.setHome("home-missing");
     await until(() => document.querySelector("carlos-home-frame iframe") !== null);
     await until(() => document.querySelector("carlos-start .start-pages") !== null, 7000);

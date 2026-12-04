@@ -4,7 +4,8 @@
  * colours and typeface are the system theme's (controllers/look.js).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { computed, signal } from "@lightstart/light/signals";
+import { resource } from "@lightstart/light/controller/resource";
+import { computed } from "@lightstart/light/signals";
 import app from "../app.js";
 import { backend } from "../lib/backend/index.js";
 import { partOf } from "../lib/layouts.js";
@@ -17,8 +18,9 @@ import preferences from "./preferences.js";
 /** @import { Setting } from "../models/setting.js" */
 
 class LockLook extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<App[]>} */
-  looks = signal(/** @type {App[]} */ ([]));
+  lockLooks = resource(() => backend().call.lockLooks(), { name: "lock-look.looks", ready: false });
+  /** @type {import("@lightstart/light/signals").Computed<App[]>} */
+  looks = computed(() => this.lockLooks.value.value ?? []);
   look = computed(() => lookOf(this.looks.value, app.args.string("lock") ?? partOf(look.layout.value, "lock", preferences.saved.value?.lockLook)));
 
   /** @type {import("@lightstart/light/signals").Computed<LockPrivacy>} */
@@ -39,10 +41,7 @@ class LockLook extends Controller {
   }
 
   async load() {
-    try {
-      const list = await backend().call.lockLooks();
-      if (Array.isArray(list)) this.looks.value = list;
-    } catch {}
+    await this.lockLooks.refresh().catch(() => undefined);
   }
 
   /** The lock font the person chose, "" for the theme's. @type {import("@lightstart/light/signals").Computed<string>} */
