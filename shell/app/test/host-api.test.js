@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { CLIENT_CODE, hostScripts } from "../src/attach/host-api.js";
 import {
-  CLIENT_CODE,
   MAX_BODY,
   MAX_TITLE,
   argumentError,
   capabilityOf,
   eventCode,
-  hostScripts,
   isMethod,
   newToken,
   readChannelMessage,

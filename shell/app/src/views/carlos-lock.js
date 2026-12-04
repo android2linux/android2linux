@@ -11,8 +11,8 @@ import lock from "../controllers/lock.js";
 import lockLook from "../controllers/lock-look.js";
 import systemLook from "../controllers/look.js";
 import { backend } from "../lib/backend/index.js";
-import { hasControlledFrame } from "../lib/frame.js";
-import { CLIENT_CODE } from "../lib/host-api.js";
+import { hasControlledFrame } from "../attach/frame.js";
+import { CLIENT_CODE } from "../attach/host-api.js";
 import { attachLightFrame } from "../lib/light-frame.js";
 
 /** @import { App, Installed } from "../../../contract.ts" */

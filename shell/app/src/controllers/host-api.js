@@ -17,12 +17,12 @@ import {
   readRequest,
   refusal,
   responsePayload,
-  hostScripts,
   wireCode,
 } from "../lib/host-api.js";
+import { hostScripts } from "../attach/host-api.js";
 import { backgroundFile } from "../lib/appearance.js";
 import { appById } from "../lib/apps.js";
-import { hasControlledFrame } from "../lib/frame.js";
+import { hasControlledFrame } from "../attach/frame.js";
 import { homeApps, homeLive } from "../lib/home-apps.js";
 import { lockGlance } from "../lib/lock-glance.js";
 import { lockLines } from "../lib/lock-lines.js";

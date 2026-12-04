@@ -11,7 +11,7 @@ import windows from "./windows.js";
 
 /**
  * The app switcher's state: whether it is up and the open apps in the order they were last in
- * front. The cards themselves are the view's (lib/switcher.js), which sets `drive` when it connects.
+ * front. The cards themselves are the view's (attach/switcher.js), which sets `drive` when it connects.
  * @typedef {{ open: () => void, close: (options?: { to?: string | null, home?: boolean }) => Promise<void>, isOpen: () => boolean }} SwitcherDrive
  */
 

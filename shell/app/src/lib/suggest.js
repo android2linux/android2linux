@@ -30,7 +30,7 @@ export const plain = (word) => word.toLowerCase().normalize("NFD").replace(/[\u0
  * @param {SuggestOptions} [options]
  */
 export const createSuggest = (options = {}) => {
-  const storage = options.storage ?? (typeof localStorage === "undefined" ? null : localStorage);
+  const storage = options.storage ?? null;
   const fetchText = options.fetchText ?? ((url) => (typeof fetch === "function"
     ? fetch(url).then((response) => (response.ok ? response.text() : ""), () => "")
     : Promise.resolve("")));

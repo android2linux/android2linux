@@ -9,7 +9,7 @@ import {
   VARIANT_DELAY,
   variantsFor,
 } from "../lib/keyboard.js";
-import { animate } from "../lib/motion.js";
+import { animate } from "../attach/motion.js";
 
 /** @typedef {{ key: string, base: string, char: string | null, action: string | null, repeat: boolean, variants: string[] }} Entry */
 /** @typedef {{ text: string, left: number, width: number, bottom: number }} Preview */

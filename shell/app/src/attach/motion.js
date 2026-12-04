@@ -6,9 +6,9 @@
  * capture tools, over `window.__motion`); reduced motion turns movement into a cross-fade at the same
  * timings. The arithmetic (springs, FLIP's transform, a release's decision) is in motion-math.js.
  */
-import { flipTransform, releaseDecision, springCurve } from "./motion-math.js";
+import { flipTransform, releaseDecision, springCurve } from "../lib/motion-math.js";
 
-/** @import { Box, Spring } from "./motion-math.js" */
+/** @import { Box, Spring } from "../lib/motion-math.js" */
 
 export { flipTransform, releaseDecision, springCurve };
 

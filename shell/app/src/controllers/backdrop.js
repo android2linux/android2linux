@@ -7,7 +7,7 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { effect } from "@lightstart/light/signals";
 import { appUrl } from "@lightstart/app";
-import { watchBackdrop } from "../lib/backdrop.js";
+import { watchBackdrop } from "../attach/backdrop.js";
 import { backgroundFile } from "../lib/appearance.js";
 import appearance from "./appearance.js";
 import system from "./system.js";

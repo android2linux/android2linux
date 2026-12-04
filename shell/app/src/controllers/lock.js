@@ -4,7 +4,7 @@ import app from "../app.js";
 import navigation from "./navigation.js";
 import system from "./system.js";
 import { backend } from "../lib/backend/index.js";
-import { reducedMotion } from "../lib/motion.js";
+import { reducedMotion } from "../attach/motion.js";
 import { PIN_MAX, PIN_MIN, PIN_PAUSE, pinAppend, pinBackspace, waitText } from "../lib/lock.js";
 
 /** @import { Unlock } from "../../../contract.ts" */

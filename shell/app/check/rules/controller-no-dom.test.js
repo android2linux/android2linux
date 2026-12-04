@@ -26,3 +26,8 @@ test("silent on look-alike names and comments", async () => {
   });
   assert.equal(findings.length, 0);
 });
+
+test("fires on a controller importing a DOM helper from attach/", async () => {
+  const findings = await runRuleOn(rule, { "src/controllers/z.js": "import { animate } from \"../attach/motion.js\";\n" });
+  assert.equal(findings.length, 1);
+});

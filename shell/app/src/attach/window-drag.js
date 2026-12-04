@@ -7,7 +7,7 @@
  * `onMaximize` is given, so a view that already handles it does not get two toggles.
  */
 
-import { dragPlace, resizeSize } from "./desktop.js";
+import { dragPlace, resizeSize } from "../lib/desktop.js";
 
 /**
  * @typedef {{

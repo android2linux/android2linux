@@ -10,7 +10,7 @@ import { effect, signal } from "@lightstart/light/signals";
 import app from "../app.js";
 import lock from "./lock.js";
 import system from "./system.js";
-import { animate, reducedMotion, wait } from "../lib/motion.js";
+import { animate, reducedMotion, wait } from "../attach/motion.js";
 
 /** The longest the layer waits for the lock screen. */
 export const CAP_MS = 8000;

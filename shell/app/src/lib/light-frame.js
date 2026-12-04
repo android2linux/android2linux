@@ -3,7 +3,8 @@
  * content script before it navigates, then its origin as `src`. The app's window and the lock
  * screen's host both use this one path.
  */
-import { noMenuScripts, resetZoom } from "./frame.js";
+import { noMenuScripts } from "../attach/frame.js";
+import { resetZoom } from "./frame.js";
 import host from "../controllers/host-api.js";
 
 /** @import { Installed } from "../../../contract.ts" */

@@ -4,7 +4,7 @@ import windows from "../controllers/windows.js";
 import { appById } from "../lib/apps.js";
 import apps from "../controllers/apps.js";
 import { markOf } from "../lib/mark.js";
-import { attachSwitcher } from "../lib/switcher.js";
+import { attachSwitcher } from "../attach/switcher.js";
 
 class SwitcherView extends View {
   connected() {

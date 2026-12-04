@@ -7,6 +7,7 @@ import { defineRule } from "@lightstart/light/check";
 import { stripComments } from "@lightstart/light/check/strip-comments.js";
 
 const GLOBALS = /(?<![.\w$"'`-])(?:document|window|navigator|location|localStorage|sessionStorage|requestAnimationFrame|cancelAnimationFrame|matchMedia|getComputedStyle)(?![\w$"'`-]|\s*:)/g;
+const ATTACH = /from\s+["']\.\.\/attach\/[^"']+["']/g;
 const MEMBERS = /\.(?:querySelector|querySelectorAll|getElementById|addEventListener|removeEventListener|classList|dataset|style\.)/g;
 
 /**
@@ -23,6 +24,12 @@ export default defineRule({
     for (const file of ctx.files()) {
       if (!inScope(file)) continue;
       const source = stripComments(ctx.read(file) || "");
+      if (file.startsWith("src/controllers/")) {
+        ATTACH.lastIndex = 0;
+        /** @type {RegExpExecArray | null} */
+        let found;
+        while ((found = ATTACH.exec(source)) !== null) ctx.report({ file, offset: found.index, message: "a controller imports a view's DOM helper: the view that owns it calls it" });
+      }
       for (const pattern of [GLOBALS, MEMBERS]) {
         pattern.lastIndex = 0;
         /** @type {RegExpExecArray | null} */

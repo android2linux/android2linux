@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { barsOf, luminance, textFor } from "../src/lib/bars.js";
+import { barsOf } from "../src/attach/bars.js";
+import { luminance, textFor } from "../src/lib/bars.js";
 
 describe("bars", () => {
   it("reads a colour as hex, short hex or rgb()", () => {

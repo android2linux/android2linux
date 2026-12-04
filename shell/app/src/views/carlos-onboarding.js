@@ -11,7 +11,7 @@ import { THEMES } from "../lib/themes.js";
 
 /** The presets in the order the first run offers them. @type {string[]} */
 const THEME_ORDER = ["cobalt", "palette", "night", "day", "forest", "crimson", "graphite", "plum"];
-import { animate } from "../lib/motion.js";
+import { animate } from "../attach/motion.js";
 import { STEP_COUNT, firstNameOf, primaryLabel } from "../lib/onboarding.js";
 
 const NAME = app.title ?? app.name;

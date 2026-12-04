@@ -7,7 +7,8 @@ import { splitAddress } from "../lib/address.js";
 import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { markOf } from "../lib/mark.js";
-import { FRAME_READY, handlePermission, hasControlledFrame, newWindowRequest, noMenuScripts } from "../lib/frame.js";
+import { FRAME_READY, handlePermission, newWindowRequest } from "../lib/frame.js";
+import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
 /** @import { DownloadItem } from "../lib/browser.js" */

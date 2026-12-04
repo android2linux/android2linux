@@ -12,7 +12,7 @@ import {
   shiftAfterTap,
   wordBefore,
 } from "../lib/keyboard.js";
-import { createSuggest } from "../lib/suggest.js";
+import { createSuggest } from "../attach/suggest.js";
 
 /** @import { Layer, Shift } from "../lib/keyboard.js" */
 /** @import { Offers } from "../lib/suggest.js" */
