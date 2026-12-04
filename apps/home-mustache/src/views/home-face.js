@@ -11,7 +11,8 @@ import { html, key, nothing, svg } from "@lightstart/light/html";
 import home from "../controllers/home.js";
 import { BLOCK, SELAWIK, WORDS, blocksOf, dateText, fontFace, greeting, lineApp, lineWord, songAt, timeLeft } from "../lib/look.js";
 
-/** @import { HomeApp, Line, Music } from "../controllers/home.js" */
+/** @import { HomeApp } from "../controllers/home.js" */
+/** @import { Line, Music } from "@carlos/host" */
 
 const PREVIOUS = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M18 6L9 12l9 6z" fill="currentColor"></path><path d="M6 6v12"></path>`}</svg>`;
 const NEXT = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M6 6l9 6-9 6z" fill="currentColor"></path><path d="M18 6v12"></path>`}</svg>`;
