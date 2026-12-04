@@ -39,7 +39,7 @@ const homeDocument = () => {
 describe("a home package on Start, on the demo backend", () => {
   before(async () => {
     page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" } });
-    system.size.value = "compact";
+    system.width.value = 390;
     await until(() => homeLook.homes.value.some((home) => home.id === "home-mustache"));
     lock.unlock();
   });

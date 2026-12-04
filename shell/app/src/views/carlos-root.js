@@ -1,15 +1,76 @@
+/**
+ * @file The shell's root: every layer of the page, and what the controllers' state says about the
+ * document as a whole, bound here so no controller touches the page (CONVENTIONS.md): the size class
+ * and the zoom, the theme's properties and scheme, the appearance (tiles, wallpaper, typeface,
+ * navigation buttons, the developer menu), the body's classes (`locked`, `unlocking`, `covered`,
+ * `home`). It also holds back a phone's long-press menu outside fields (Chromium's Back, Reload and
+ * Inspect, which a phone's shell never shows; the developer menu lets it through), hands the
+ * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
+ * had it when the phone locks.
+ */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
+import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
+import lock from "../controllers/lock.js";
+import look from "../controllers/look.js";
 import system from "../controllers/system.js";
 import windows from "../controllers/windows.js";
 
 class Root extends View {
   connected() {
-    void appearance.$ready;
-    void system.$ready;
-    void windows.$ready;
+    const page = document.documentElement;
+    const body = document.body;
+    const bound = [
+      effect(() => {
+        page.dataset.size = system.size.value;
+        const zoom = system.zoom.value;
+        page.style.zoom = zoom === 1 ? "" : String(zoom);
+      }),
+      effect(() => {
+        for (const [name, value] of Object.entries(look.vars.value)) page.style.setProperty(name, value);
+        page.dataset.scheme = look.theme.value.scheme;
+        page.dataset.colors = look.theme.value.id;
+      }),
+      effect(() => {
+        page.dataset.tiles = appearance.tiles.value;
+        page.style.setProperty("--wallpaper", 'url("' + appearance.wallpaperUrl.value + '")');
+        page.style.setProperty("--font", appearance.fontFamily.value);
+        page.dataset.navbuttons = appearance.navButtons.value;
+        if (appearance.devMenu.value) page.dataset.devmenu = "on";
+        else delete page.dataset.devmenu;
+      }),
+      effect(() => {
+        body.classList.toggle("covered", windows.covered.value);
+        body.classList.toggle("home", windows.front.value === null);
+      }),
+      effect(() => {
+        const locked = lock.locked.value;
+        body.classList.toggle("locked", locked);
+        body.classList.toggle("unlocking", lock.leaving.value);
+        if (locked && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      }),
+      effect(() => lock.lockAtStart()),
+    ];
+    this.$own(() => {
+      for (const binding of bound) binding.dispose();
+    });
+    document.addEventListener("contextmenu", this._holdMenu, true);
+    this.$own(() => document.removeEventListener("contextmenu", this._holdMenu, true));
+    window.addEventListener("message", this._message);
+    this.$own(() => window.removeEventListener("message", this._message));
   }
+
+  /** @param {Event} event */
+  _holdMenu = (event) => {
+    if (system.size.value !== "compact" || appearance.devMenu.value) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("input, textarea, [contenteditable]") !== null) return;
+    event.preventDefault();
+  };
+
+  /** @param {MessageEvent} event */
+  _message = (event) => look.heard(event.origin, event.data);
 
   render() {
     return html`

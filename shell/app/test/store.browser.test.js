@@ -71,7 +71,7 @@ describe("the Store on the demo backend", () => {
 
   it("finds Excalidraw in the store from search", async () => {
     await backend().call.uninstallApp("excalidraw");
-    system.size.value = "compact";
+    system.width.value = 390;
     search.open();
     search.query.value = "excal";
     await opened().settle();

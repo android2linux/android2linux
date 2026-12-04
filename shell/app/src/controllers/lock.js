@@ -59,13 +59,6 @@ class Lock extends Controller {
   }
 
   connected() {
-    if (typeof document !== "undefined") {
-      const applied = effect(() => {
-        document.body.classList.toggle("locked", this.locked.value);
-        document.body.classList.toggle("unlocking", this.leaving.value);
-      });
-      this.$own(() => applied.dispose());
-    }
     this._layer = navigation.layer({
       priority: LOCK_PRIORITY,
       back: () => {
@@ -82,14 +75,6 @@ class Lock extends Controller {
       this._layer?.();
     });
     if (app.args.string("unlock") === "auto") void this._unlockAfterBoot();
-    if (typeof document !== "undefined") {
-      const atStart = effect(() => {
-        if (this._lockedAtStart || system.size.value !== "compact") return;
-        this._lockedAtStart = true;
-        this.lock();
-      });
-      this.$own(() => atStart.dispose());
-    }
     return null;
   }
 
@@ -99,7 +84,13 @@ class Lock extends Controller {
     this.packageShown.value = false;
     this.fellBack.value = false;
     this.locked.value = true;
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
+
+  /** @returns {void} */
+  lockAtStart() {
+    if (this._lockedAtStart || system.size.value !== "compact") return;
+    this._lockedAtStart = true;
+    this.lock();
   }
 
   unlock() {

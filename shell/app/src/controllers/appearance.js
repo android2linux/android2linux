@@ -3,7 +3,7 @@
  * navigation buttons and the developer menu, read from the person's choices (controllers/preferences.js).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { computed, effect } from "@lightstart/light/signals";
+import { computed } from "@lightstart/light/signals";
 import { appUrl } from "@lightstart/app";
 import app from "../app.js";
 import preferences from "./preferences.js";
@@ -33,20 +33,10 @@ class Appearance extends Controller {
     super("appearance");
   }
 
-  connected() {
-    if (typeof document === "undefined") return null;
-    const applied = effect(() => {
-      const root = document.documentElement;
-      root.dataset.tiles = this.tiles.value;
-      root.style.setProperty("--wallpaper", 'url("' + appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)) + '")');
-      root.style.setProperty("--font", fontStack(this.font.value));
-      root.dataset.navbuttons = this.navButtons.value;
-      if (this.devMenu.value) root.dataset.devmenu = "on";
-      else delete root.dataset.devmenu;
-    });
-    this.$own(() => applied.dispose());
-    return null;
-  }
+  /** The wallpaper's address, for the page's `--wallpaper`. @type {import("@lightstart/light/signals").Computed<string>} */
+  wallpaperUrl = computed(() => appUrl("/assets/wallpapers/" + backgroundFile(this.background.value)));
+  /** The typeface's CSS stack, for the page's `--font`. @type {import("@lightstart/light/signals").Computed<string>} */
+  fontFamily = computed(() => fontStack(this.font.value));
 
   /** @param {string} id */
   setTiles(id) {

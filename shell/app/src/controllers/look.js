@@ -44,26 +44,25 @@ class Look extends Controller {
     super("look");
   }
 
+  /** The theme's roles and app palette as the page's custom properties. @type {import("@lightstart/light/signals").Computed<Record<string, string>>} */
+  vars = computed(() => themeVars(this.theme.value));
+
   connected() {
-    if (typeof document === "undefined") return null;
-    const applied = effect(() => {
-      const theme = this.theme.value;
-      setCurrentTheme(theme);
-      const root = document.documentElement;
-      for (const [name, value] of Object.entries(themeVars(theme))) root.style.setProperty(name, value);
-      root.dataset.scheme = theme.scheme;
-      root.dataset.colors = theme.id;
-    });
-    this.$own(() => applied.dispose());
-    if (!isNative() && typeof window !== "undefined") {
-      const listen = (/** @type {MessageEvent} */ event) => {
-        const asked = lookMessageOf(event.origin, event.data);
-        if (asked !== null) this.visit.value = asked;
-      };
-      window.addEventListener("message", listen);
-      this.$own(() => window.removeEventListener("message", listen));
-    }
+    const current = effect(() => setCurrentTheme(this.theme.value));
+    this.$own(() => current.dispose());
     return null;
+  }
+
+  /**
+   * A message the page received: on the demo backend in a tab, what the website framing the phone
+   * asks of its look, from the origins it may come from (lib/theme.js `lookMessageOf`).
+   * @param {string} origin
+   * @param {unknown} data
+   */
+  heard(origin, data) {
+    if (isNative()) return;
+    const asked = lookMessageOf(origin, data);
+    if (asked !== null) this.visit.value = asked;
   }
 
   /** @param {string} id */

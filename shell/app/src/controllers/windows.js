@@ -7,7 +7,7 @@
  * - `covered`: whether a window covers the whole screen, so what is behind it need not be drawn.
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { computed, effect, signal } from "@lightstart/light/signals";
+import { computed, signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import { appById } from "../lib/apps.js";
@@ -61,12 +61,6 @@ class Windows extends Controller {
       if (id !== null && this.departure !== null) this.departure(id, () => this.minimizeAll());
       else this.minimizeAll();
     }));
-    if (typeof document === "undefined") return null;
-    const applied = effect(() => {
-      document.body.classList.toggle("covered", this.covered.value);
-      document.body.classList.toggle("home", this.front.value === null);
-    });
-    this.$own(() => applied.dispose());
     return null;
   }
 
