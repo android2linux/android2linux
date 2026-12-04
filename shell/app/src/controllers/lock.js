@@ -149,6 +149,7 @@ class Lock extends Controller {
   /**
    * Opens the lock the way a person sees it: it dissolves over the home, which settles in beneath
    * it, and unlocks once it is gone (DISSOLVE_MS). `unlock` itself is at once.
+   * @returns {void}
    */
   leave() {
     if (!this.locked.value || this.leaving.value) return;
