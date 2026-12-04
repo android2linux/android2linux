@@ -316,6 +316,12 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
       await page.evaluate((app) => window.__shell.open(app), id);
     }, wanted, captured, skipped);
 
+  await surface(page, outDir, size, theme, "search", async () => {
+    await page.evaluate(() => window.__shell.home());
+    await page.evaluate(() => window.__shell.search());
+  }, wanted, captured, skipped);
+  await page.evaluate(() => window.__shell.home());
+
   for (const entry of PAGES)
     await surface(page, outDir, size, theme, "settings-" + entry.id, async () => {
       await page.evaluate(() => window.__shell.home());
@@ -337,6 +343,18 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
       await page.evaluate(() => window.__shell.switcher());
     }, wanted, captured, skipped);
     await page.evaluate(() => window.__shell.home());
+
+    await surface(page, outDir, size, theme, "keyboard", async () => {
+      await page.evaluate(() => window.__shell.home());
+      await page.evaluate(() => window.__shell.keyboard());
+    }, wanted, captured, skipped);
+    await page.evaluate(() => window.__shell.keyboard());
+
+    await surface(page, outDir, size, theme, "pin", async () => {
+      await page.evaluate(() => window.__shell.lock());
+      await page.evaluate(() => window.__shell.askPin());
+    }, wanted, captured, skipped);
+    await page.evaluate(() => window.__shell.unlock());
 
     await surface(page, outDir, size, theme, "notification", async () => {
       await page.evaluate(() => window.__shell.clearNotifications());
