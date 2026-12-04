@@ -4,7 +4,10 @@
  * starts (the shell's iframe injects it on load), so `whenCarlos` waits for it. `follow` keeps a
  * signal on one of carlOS's values: it asks for it once and then takes every event that carries
  * it, owned by the controller that follows it. The shapes carlOS sends are checked before they
- * reach a signal (`isLines`, `isMusic`).
+ * reach a signal (`isLines`, `isMusic`). The theme carlOS gives a look (its ground, ink, dimmed ink
+ * and accent) becomes a Light theme object with `lightThemeOf`, which the look applies with Light's
+ * `applyTheme`, so its stylesheet reads Light's names (`--canvas-background`, `--text-color`,
+ * `--text-secondary`, `--color-primary`).
  */
 
 /**
@@ -19,6 +22,7 @@
  */
 
 /** @typedef {{ kind: string, label: string, text: string, detail: string }} Line */
+/** @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme */
 /** @typedef {{ title: string, artist: string, playing: boolean, position: number, duration: number, at: number }} Music */
 
 /**
@@ -62,4 +66,21 @@ export const follow = async (carlos, { method, event, take }) => {
   const stop = carlos.on(event, take);
   if (method !== undefined) take(await carlos.request(method).catch(() => null));
   return stop;
+};
+
+/**
+ * The theme carlOS gives a look as a Light theme object: the ground `canvas.background`, the ink
+ * `text.color`, the dimmed ink `text.secondary`, the accent `color.primary`; its dark side the same
+ * (a look pins its scheme, and Light would otherwise derive a dark side for a light theme). The
+ * typeface stays the look's own (`theme.font`), set as `--font-family-base` where the look draws.
+ * @param {Theme} theme
+ * @returns {Record<string, unknown>}
+ */
+export const lightThemeOf = (theme) => {
+  const colours = {
+    canvas: { background: theme.ground },
+    text: { color: theme.ink, secondary: theme.inkDim },
+    color: { primary: theme.accent },
+  };
+  return { name: "carlos-" + theme.id, ...colours, dark: colours };
 };

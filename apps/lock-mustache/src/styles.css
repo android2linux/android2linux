@@ -1,15 +1,13 @@
 /* The Mustache lock (design/mobile/LockMustache boards): the boot splash's ground and ink carried
    into the lock, the clock as a poster, what waits by the hand, the mustache to slide. Every colour
-   and the face come from the theme carlOS gives (custom properties on the root). Selawik, the
+   and the face come from the theme carlOS gives, applied as a Light theme (`--canvas-background`,
+   `--text-color`, `--text-secondary`). Selawik, the
    look's own face, is declared at run time (lib/look.js SELAWIK): its files exist only where the
    page is served, which the build cannot resolve. */
 
 :root {
-  --ground: #2457c5;
-  --ink: #f3ead8;
-  --ink-dim: #e3dcd4;
-  --font: Selawik, "Segoe UI", "Noto Sans", sans-serif;
-  --status: 44px;
+  --font-family-base: Selawik, "Segoe UI", "Noto Sans", sans-serif;
+  --carlos-status: 44px;
 }
 html,
 body {
@@ -19,8 +17,8 @@ body {
   background: transparent;
 }
 body {
-  font-family: var(--font);
-  color: var(--ink);
+  font-family: var(--font-family-base);
+  color: var(--text-color);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   touch-action: none;
@@ -36,10 +34,10 @@ lock-face {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding-top: var(--status);
+  padding-top: var(--carlos-status);
   box-sizing: border-box;
-  background: var(--ground);
-  color: var(--ink);
+  background: var(--canvas-background);
+  color: var(--text-color);
 }
 .mu-mark {
   display: block;
@@ -54,14 +52,14 @@ lock-face {
   transition: opacity 200ms ease;
 }
 .mu-date {
-  font: 600 11px/1 var(--font);
+  font: 600 11px/1 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 .mu-clock {
   margin: 16px 0 0 -10px;
-  font: 300 184px/0.84 var(--font);
+  font: 300 184px/0.84 var(--font-family-base);
   letter-spacing: -0.05em;
   font-feature-settings: "tnum";
 }
@@ -76,21 +74,21 @@ lock-face {
   align-items: baseline;
 }
 .mu-glance dt {
-  font: 600 11px/1.5 var(--font);
+  font: 600 11px/1.5 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 .mu-glance dd {
   margin: 0;
-  font: 400 16px/1.4 var(--font);
+  font: 400 16px/1.4 var(--font-family-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .mu-glance dd small {
   font-size: 14px;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 
 .mu-glance dd.mu-music {
@@ -107,19 +105,19 @@ lock-face {
   align-items: center;
   gap: 10px;
   margin-top: 10px;
-  font: 400 13px/1 var(--font);
-  color: var(--ink-dim);
+  font: 400 13px/1 var(--font-family-base);
+  color: var(--text-secondary);
   font-feature-settings: "tnum";
 }
 .mu-progress .line {
   flex: 1;
   height: 2px;
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  background: color-mix(in srgb, var(--text-color) 30%, transparent);
 }
 .mu-progress .line i {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--text-color);
 }
 .mu-controls {
   display: flex;
@@ -135,7 +133,7 @@ lock-face {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--text-color);
   cursor: pointer;
 }
 .mu-controls button.pp {
@@ -154,7 +152,7 @@ lock-face {
   outline: none;
 }
 .mu-slide:focus-visible {
-  box-shadow: 0 0 0 2px var(--ink);
+  box-shadow: 0 0 0 2px var(--text-color);
 }
 .mu-slide[hidden] {
   visibility: hidden;
@@ -180,8 +178,8 @@ lock-face {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 400 14px/1 var(--font);
-  color: var(--ink-dim);
+  font: 400 14px/1 var(--font-family-base);
+  color: var(--text-secondary);
   transition: opacity 150ms ease;
 }
 .mu-slide.sliding .mu-hint {
@@ -195,13 +193,13 @@ lock-face {
   height: 52px;
   display: grid;
   place-items: center;
-  color: var(--ink);
+  color: var(--text-color);
   transition: background 120ms ease, color 120ms ease;
 }
 .mu-lock.ready,
 .mu-lock.docked {
-  background: var(--ink);
-  color: var(--ground);
+  background: var(--text-color);
+  color: var(--canvas-background);
 }
 .mu-boot {
   position: absolute;

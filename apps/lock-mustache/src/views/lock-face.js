@@ -7,6 +7,8 @@
  * shows the lock before the mustache glides to the foot.
  */
 import View from "@lightstart/light";
+import { applyTheme } from "@lightstart/light/theme";
+import { lightThemeOf } from "@carlos/host";
 import { html, nothing, svg } from "@lightstart/light/html";
 import lock from "../controllers/lock.js";
 import { MARK_WIDTH, SELAWIK, clockParts, dateText, fontFace, linesBeside, progressOf, pulled, songAt, tiltOf, timeLeft } from "../lib/look.js";
@@ -46,6 +48,8 @@ class LockFace extends View {
   /** @type {{ id: number, x: number, dx: number } | null} */
   _drag = null;
   _shownOnce = false;
+  /** @type {import("@carlos/host").Theme | null} */
+  _applied = null;
   _wakes = -1;
 
   connected() {
@@ -58,12 +62,11 @@ class LockFace extends View {
 
   updated() {
     const theme = lock.theme.value;
-    const root = document.documentElement;
-    root.style.setProperty("--ground", theme.ground);
-    root.style.setProperty("--ink", theme.ink);
-    root.style.setProperty("--ink-dim", theme.inkDim);
-    root.style.setProperty("--accent", theme.accent);
-    root.style.setProperty("--font", theme.font);
+    if (theme !== this._applied) {
+      this._applied = theme;
+      applyTheme(lightThemeOf(theme));
+      document.documentElement.style.setProperty("--font-family-base", theme.font);
+    }
     this._face(theme.font, theme.fontUrl);
     if (!this._shownOnce) {
       this._shownOnce = true;
