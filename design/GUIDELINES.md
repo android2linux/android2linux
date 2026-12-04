@@ -245,9 +245,14 @@ and below the glyph takes half the tile.
 ## Implementation
 
 - `design/system/tokens.mjs` is the one source of every value above. Its build writes
-  `design/system/tokens.css` for the canvases, `shell/app/src/styles/tokens.css` (the shell's
-  first paint, in the default theme) and `shell/app/src/lib/themes.js` (every theme as data, which
-  the shell applies as it runs). None of them is edited by hand.
+  `design/system/tokens.css` for the canvases, `shell/app/src/styles/tokens.css` (the shell's static
+  values: type, layout, spacing, motion) and `shell/app/src/lib/themes.js` (every theme as data). The
+  shell applies a theme as a Light theme object, so its pages and Light's components read the
+  roles under Light's names: the ground is `--canvas-background`, text `--text-color`,
+  `--text-secondary`, `--text-muted`, the accent `--color-primary`, the surfaces and the palette
+  `--color-*`, the type roles `--font-<role>`, the layout `--layout-*`
+  (`shell/app/CONVENTIONS.md` maps each). The canvases keep the short names (`--ground`, `--text2`)
+  in `design/system/tokens.css`. None of these files is edited by hand.
 - `design/system/kit.mjs` draws the components the canvases compose; each one names the shell
   view (or `lc-*` component) that implements it, so a screen and its code use the same pieces.
 - A new screen belongs to a band in its canvas, with a note when it decides something.

@@ -117,10 +117,26 @@ content never reaches it: only the page's own context at the page's origin may c
 
 ## The page
 
-`shell/app/` is one Light app: models for what the page keeps itself (its settings), controllers
-for state and behaviour, views for drawing, `src/lib/` for pure logic (`shell/app/CONVENTIONS.md` has the rules).
-The same build runs on carlOS, in a browser tab on the demo backend (`?backend=demo`, what
-os.trycarlos.dev serves) and in the tests.
+`shell/app/` is one Light app on Light's conventions (`shell/app/CONVENTIONS.md` has the rules, and
+`light check` holds them with the project's own rules in `shell/app/check/rules/`): models for the
+data, controllers for state and behaviour that never touch the page, views for drawing, `src/attach/`
+for the DOM helpers views own, `src/lib/` for pure logic. The same build runs on carlOS, in a
+browser tab on the demo backend (`?backend=demo`, what os.trycarlos.dev serves) and in the tests.
+
+- **Data.** What the page keeps itself is the `setting` row (IndexedDB), owned by the `preferences`
+  controller. What the backend keeps (tasks, projects, duties and Today, contacts, the call log,
+  conversations, photos, the music library, the installed apps) is a model of the `device` store,
+  whose adapter type, `carlos` (`src/lib/backend/adapter.js`), answers Light's store from the
+  backend: each source is a state the backend answers whole and the models it feeds; a write calls
+  the backend and keeps the state it answers; the backend's change events (`tasks`, `callLog`,
+  `installed`) announce a `sync` to every `liveRows` over them. What the system reports (the battery,
+  the network, the volume, the displays, updates, …) is a `resource()` on the `device` or `settings`
+  controller, read again on an event, a timer or a write's answer.
+- **The page and the controllers.** `carlos-root` is the one view that binds the document: the size
+  class and the zoom, the theme (`applyTheme`), the appearance, the body's classes, the long-press
+  menu, and the document's events (activity, the power key, visibility, the fields' focus for the
+  keyboard, the Browser's shortcuts); it also owns Music's audio element (`src/attach/audio.js`) and
+  the automation hooks (`src/attach/automation.js`).
 
 - **Slots and extensions.** The page leaves places open with Light's slots (`src/slots.js`): `apps`,
   the shell's own apps as `App` records, and `settings-pages`, Settings' pages with the view that
@@ -133,18 +149,23 @@ os.trycarlos.dev serves) and in the tests.
 - **Windows.** A shell app's window is its id, drawing `carlos-app-<id>`; an installed app's is
   `app:<id>`, drawing `carlos-app-site`. On a phone every window is the whole screen and the bars
   follow what the app declares, never what is on the screen (`src/lib/bars.js`): a shell app runs
-  edge to edge, its lists ending with the navigation bar's room (`--navbar-clear`) and its command
-  bars above it, the buttons on a scrim of its ground (`--app-end`), the status bar its top
-  (`--app-top`), both by default its root's background; a site ends above the bar on a black band,
+  edge to edge, its lists ending with the navigation bar's room (`--layout-navbar-clear`) and its
+  command bars above it, the buttons on a scrim of its ground (`--carlos-app-end`), the status bar
+  its top (`--carlos-app-top`), both by default its root's background; a site ends above the bar on a black band,
   its status bar in its colour. Settings › Display's Text size sets the phone's zoom
   (`src/lib/size.js`); every frame is held at zoom 1. On a phone a long press opens no desktop menu
   outside text fields, in the page and in every controlled frame, unless Settings › About's
   developer switch keeps it, with Inspect.
 - **The look: a theme and a layout** (`controllers/look.js`, design/GUIDELINES.md "Colour" and
   "Layouts"). The theme is one system-wide choice: `design/system/tokens.mjs` derives every role
-  from a preset's seed and writes them as data (`src/lib/themes.js`), and the page sets them on
-  `<html>` with the theme's app palette, so the bars, every app's page, the boot layer, the keypad,
-  the tiles and the lock and home packages all take it; `src/lib/theme.js` derives a seed tried
+  from a preset's seed and writes them as data (`src/lib/themes.js`); `src/lib/theme.js`
+  `lightThemeOf` makes a Light theme object of it, which `carlos-root` applies with `applyTheme`
+  (`src/theme.js` is the first paint), so every stylesheet and Light's components read it under
+  Light's names (`--canvas-background`, `--text-color`, `--color-primary`, the palette and each app's
+  tile as `--color-*`), and the bars, every app's page, the boot layer, the keypad, the tiles and
+  the lock and home packages all take it; the type, the layout's sizes, the spacing and the motion
+  are `src/styles/tokens.css` (`--font-*`, `--layout-*`, `--spacing-*`, `--motion-*`). Every
+  stylesheet scopes its rules through the views that draw them (`:where(<tag>) …`); `src/lib/theme.js` derives a seed tried
   from the address bar (`theme`, `themeColor`, `themeInk`, `accent`). The layout (`src/lib/layouts.js`)
   names a lock screen and a home: Mustache (its lock and home), Metro (Glance and the tiles),
   Android to come; a lock or a home picked apart from it is the `setting` row's `lockLook` /
