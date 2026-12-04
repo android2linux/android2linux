@@ -260,6 +260,7 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
     void opened("tasks", tasks.open()).then(() => tasks.start());
     void opened("contacts", contacts.open());
     void opened("calls", calls.open());
+    void opened("messages", messages.open());
     app.start();
   },
   (error: Error) => {

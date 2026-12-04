@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
 import { Messages, RunResult, messagesService, type Run } from "../src/messages.ts";
 import { Args } from "../host/service.ts";
 
@@ -50,11 +54,14 @@ const fakeModem = (): { run: Run; calls: { command: string; args: string[] }[] }
   return { run, calls };
 };
 
+/** A folder for the old store, and carlOS's models in memory, for one case. */
 const withStore = async (run: (dir: string) => Promise<void>): Promise<void> => {
   const dir = mkdtempSync(join(tmpdir(), "os-messages-"));
+  const store = await openServedStore({ app: defineApp({ name: "messages-test", host: "web", stores }), models, memoryOnly: true });
   try {
     await run(dir);
   } finally {
+    await store.close();
     rmSync(dir, { recursive: true, force: true });
   }
 };
@@ -298,6 +305,23 @@ describe("messages", () => {
       assert.equal(first, true);
       assert.equal(second, true);
       assert.ok(elapsed < 180, "two concurrent calls took " + String(elapsed) + " ms, about one call's two waits");
+    });
+  });
+});
+
+describe("messages.jsonl", () => {
+  it("is brought into the models once, with a conversation per number, and kept as messages.jsonl.bak", async () => {
+    await withStore(async (dir) => {
+      writeFileSync(join(dir, "messages.jsonl"), [
+        JSON.stringify({ id: "a", number: "+15551230001", text: "Hello\nthere", at: 100, mine: false, state: "received", read: false }),
+        JSON.stringify({ id: "b", number: "+15551230001", text: "Hi", at: 200, mine: true, state: "sent", read: true }),
+        "not json",
+      ].join("\n") + "\n");
+      const messages = new Messages({ dir, run: async () => result("", 1), clock });
+      await messages.open();
+      assert.deepEqual(await messages.conversations(), [{ number: "+15551230001", last: "Hi", at: 200, unread: 1 }]);
+      assert.equal(existsSync(join(dir, "messages.jsonl")), false);
+      assert.equal(existsSync(join(dir, "messages.jsonl.bak")), true);
     });
   });
 });

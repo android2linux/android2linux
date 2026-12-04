@@ -1,12 +1,15 @@
 /**
  * @file SMS over ModemManager: read the messages the modem holds, keep carlOS's own copy of
- * them, group them into conversations and send one. The command runner, the store directory and
+ * them (the `message` model, with a `conversation` row per number kept up to date beside it; the
+ * old `messages.jsonl` is brought in once), and send one. The command runner, the store directory and
  * the clock are fields, so tests run it against fakes; without a modem or mmcli a call answers
  * empty (or "No modem") quickly and never throws. It never deletes anything from the modem: Chatty
  * may take the messages later. Message text and numbers are never written to a log.
  */
-import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import conversationModel from "@carlos/models/conversation.ts";
+import messageModel from "@carlos/models/message.ts";
 import type { Conversation, Message, SendResult } from "../contract.ts";
 import { parseJson, recordOf } from "../host/check.ts";
 import { RunResult, run as hostRun } from "../host/run.ts";
@@ -17,7 +20,7 @@ export { RunResult } from "../host/run.ts";
 export type { Runner as Run, RunOptions } from "../host/run.ts";
 
 export interface MessagesOptions {
-  /** The directory the store (`messages.jsonl`) lives in. */
+  /** The directory the old store (`messages.jsonl`) lives in. */
   dir: string;
   run?: Run;
   clock?: () => number;
@@ -79,66 +82,78 @@ export class Messages {
   run: Run;
   dir: string;
   clock: () => number;
-  private messages: Message[];
   private seen: Set<string>;
 
   constructor(options: MessagesOptions) {
     this.run = options.run ?? hostRun;
     this.dir = options.dir;
     this.clock = options.clock ?? (() => Date.now());
-    this.messages = [];
     this.seen = new Set();
-    this.load();
   }
 
   private file(): string {
     return join(this.dir, "messages.jsonl");
   }
 
-  private load(): void {
-    let text = "";
+  /** Bring the old `messages.jsonl` into the `message` model once (when it holds none), kept as `messages.jsonl.bak`. */
+  async open(): Promise<void> {
+    if (!existsSync(this.file())) return;
+    if ((await messageModel.count()) === 0) {
+      let text = "";
+      try {
+        text = readFileSync(this.file(), "utf8");
+      } catch {
+        text = "";
+      }
+      const numbers = new Set<string>();
+      for (const line of text.split("\n")) {
+        if (line.length === 0) continue;
+        const message = messageOf(line);
+        if (message === null || (await messageModel.exists({ id: message.id }))) continue;
+        await this.store(message);
+        numbers.add(message.number);
+      }
+      for (const number of numbers) await this.summarize(number);
+    }
     try {
-      text = readFileSync(this.file(), "utf8");
+      renameSync(this.file(), this.file() + ".bak");
     } catch {
+      // Left where it is: the model holds its rows, so the next start only tries again.
+    }
+  }
+
+  private async store(message: Message): Promise<void> {
+    await messageModel.add({ id: message.id, number: message.number, text: message.text, at: message.at, mine: message.mine, state: message.state, read: message.read });
+  }
+
+  /** Every message of a number, oldest first. */
+  private async thread(number: string): Promise<Message[]> {
+    const thread: Message[] = [];
+    for (const row of await messageModel.getAll({ where: { number }, order: [{ field: "at", direction: "asc" }] })) {
+      const message = messageOf(JSON.stringify(row));
+      if (message !== null) thread.push(message);
+    }
+    return thread;
+  }
+
+  /** A number's `conversation` row (its id the number): the last message's first line, its time and the unread count. */
+  private async summarize(number: string): Promise<void> {
+    const thread = await this.thread(number);
+    const last = thread[thread.length - 1];
+    const exists = await conversationModel.exists({ id: number });
+    if (last === undefined) {
+      if (exists) await conversationModel.remove(number);
       return;
     }
-    for (const line of text.split("\n")) {
-      if (line.length === 0) continue;
-      const message = messageOf(line);
-      if (message !== null) this.messages.push(message);
-    }
+    const row = { number, last: last.text.split("\n")[0] ?? "", at: last.at, unread: thread.filter((message) => !message.read).length };
+    if (exists) await conversationModel.edit(number, row);
+    else await conversationModel.add({ id: number, number: row.number, last: row.last, at: row.at, unread: row.unread });
   }
 
-  private append(message: Message): void {
-    this.messages.push(message);
-    try {
-      mkdirSync(this.dir, { recursive: true });
-      appendFileSync(this.file(), JSON.stringify(message) + "\n");
-    } catch {
-      // The store is carlOS's own copy; a failed write leaves the copy in memory.
-    }
-  }
-
-  /** Rewrite the whole store (a temp file then a rename) after marking messages read. */
-  private rewrite(): void {
-    try {
-      mkdirSync(this.dir, { recursive: true });
-      const temp = this.file() + ".tmp";
-      writeFileSync(temp, this.messages.map((message) => JSON.stringify(message)).join("\n") + "\n");
-      renameSync(temp, this.file());
-    } catch {
-      // Keep the in-memory copy; the next write tries again.
-    }
-  }
-
-  private has(id: string): boolean {
-    return this.messages.some((message) => message.id === id);
-  }
-
-  private unique(base: string): string {
+  private async unique(base: string): Promise<string> {
     let id = base;
     let suffix = 2;
-    while (this.has(id)) {
+    while (await messageModel.exists({ id })) {
       id = base + "#" + String(suffix);
       suffix += 1;
     }
@@ -181,6 +196,7 @@ export class Messages {
     const paths: unknown[] = Array.isArray(flat) ? flat : Array.isArray(nested) ? nested : [];
     const pending = new Set<string>();
     const fresh: string[] = [];
+    const touched = new Set<string>();
     for (const item of paths) {
       if (typeof item !== "string") continue;
       if (this.seen.has(item) || pending.has(item)) continue;
@@ -214,55 +230,45 @@ export class Messages {
       // Keyed on what the message is, not its D-Bus path: ModemManager numbers the paths afresh
       // when it restarts, and the messages stay on the modem.
       const id = number + "@" + (Number.isFinite(parsed) ? String(at) : timestamp) + "#" + hashOf(text);
-      if (this.has(id)) {
+      if (await messageModel.exists({ id })) {
         this.seen.add(path);
         continue;
       }
-      this.append({ id, number, text, at, mine, state, read: mine });
+      await this.store({ id, number, text, at, mine, state, read: mine });
+      touched.add(number);
       this.seen.add(path);
     }
+    for (const number of touched) await this.summarize(number);
   }
 
   /** One row per number, the last message's first line, most recent conversation first. */
   async conversations(): Promise<Conversation[]> {
     await this.sync();
-    const byNumber = new Map<string, Conversation>();
-    for (const message of this.messages) {
-      const first = message.text.split("\n")[0] ?? "";
-      const existing = byNumber.get(message.number);
-      if (existing === undefined) {
-        byNumber.set(message.number, {
-          number: message.number,
-          last: first,
-          at: message.at,
-          unread: message.read ? 0 : 1,
-        });
-      } else {
-        if (message.at >= existing.at) {
-          existing.last = first;
-          existing.at = message.at;
-        }
-        if (!message.read) existing.unread += 1;
-      }
+    const list: Conversation[] = [];
+    for (const row of await conversationModel.getAll({ order: [{ field: "at", direction: "desc" }] })) {
+      list.push({
+        number: typeof row["number"] === "string" ? row["number"] : "",
+        last: typeof row["last"] === "string" ? row["last"] : "",
+        at: typeof row["at"] === "number" ? row["at"] : 0,
+        unread: typeof row["unread"] === "number" ? row["unread"] : 0,
+      });
     }
-    return [...byNumber.values()].sort((left, right) => right.at - left.at);
+    return list;
   }
 
   /** A number's messages, oldest first; reading one marks its received messages read. */
   async conversation(number: string): Promise<Message[]> {
     await this.sync();
+    const thread = await this.thread(number);
     let changed = false;
-    for (const message of this.messages) {
-      if (message.number === number && !message.read) {
-        message.read = true;
-        changed = true;
-      }
+    for (const message of thread) {
+      if (message.read) continue;
+      message.read = true;
+      await messageModel.edit(message.id, { read: true });
+      changed = true;
     }
-    if (changed) this.rewrite();
-    return this.messages
-      .filter((message) => message.number === number)
-      .sort((left, right) => left.at - right.at)
-      .map((message) => ({ ...message }));
+    if (changed) await this.summarize(number);
+    return thread;
   }
 
   async send(number: string, text: string): Promise<SendResult> {
@@ -286,8 +292,9 @@ export class Messages {
       this.seen.add(path);
     }
     const at = this.clock();
-    const id = this.unique((path.length > 0 ? path : "local") + "@" + String(at));
-    this.append({ id, number, text, at, mine: true, state, read: true });
+    const id = await this.unique((path.length > 0 ? path : "local") + "@" + String(at));
+    await this.store({ id, number, text, at, mine: true, state, read: true });
+    await this.summarize(number);
     return ok ? { ok: true, error: "" } : { ok: false, error: "Could not send" };
   }
 }
