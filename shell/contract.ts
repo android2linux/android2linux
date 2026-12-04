@@ -983,6 +983,8 @@ export interface Events {
   volumeKey: Volume;
   /** Volume down and the power key took a screenshot: its file, in Pictures. */
   screenshot: string;
+  /** The power key is turning the screen off in a moment: the page fades it to black first. */
+  screenFading: boolean;
   terminal: TerminalEvent;
   /** The whole Tasks store after a change. */
   tasks: TasksState;

@@ -30,6 +30,7 @@ class Root extends View {
       <carlos-powersheet></carlos-powersheet>
       <carlos-volume-hud></carlos-volume-hud>
       <carlos-screen-flash></carlos-screen-flash>
+      <carlos-screen-dim></carlos-screen-dim>
       <carlos-keyboard id="keyboard" hidden></carlos-keyboard>
       <carlos-onboarding></carlos-onboarding>
       <carlos-navbar id="navbar" class="navbar"></carlos-navbar>

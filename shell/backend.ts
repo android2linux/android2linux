@@ -212,8 +212,9 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 // The power key's hold, sent by the session's power-key script; the page opens the power sheet.
 process.on("SIGUSR1", () => emitShell("powerHold", true));
 // A key the session's scripts tell of (phone/session.sh): they name it in carlos-key, "volume" after
-// a volume key stepped the sink (the page shows the level), or "screenshot" and its file (volume
-// down with the power key); a missing file is the volume.
+// a volume key stepped the sink (the page shows the level), "screenshot" and its file (volume down
+// with the power key), or "screen-off" (the power key turns the screen off in a moment: the page
+// fades it to black); a missing file is the volume.
 process.on("SIGUSR2", () => {
   const file = join(process.env["XDG_RUNTIME_DIR"] ?? "/tmp", "carlos-key");
   let key = "volume";
@@ -224,6 +225,7 @@ process.on("SIGUSR2", () => {
     key = "volume";
   }
   if (key.startsWith("screenshot ")) emitShell("screenshot", key.slice("screenshot ".length));
+  else if (key === "screen-off") emitShell("screenFading", true);
   else void devices.volume().then((volume) => emitShell("volumeKey", volume));
 });
 

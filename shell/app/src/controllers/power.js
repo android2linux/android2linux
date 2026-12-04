@@ -7,6 +7,13 @@ import { backend } from "../lib/backend/index.js";
 
 const ACTIVITY = ["pointerdown", "keydown", "wheel"];
 
+/** How long the screen takes to fade to black before it goes off, in milliseconds. */
+export const FADE_OFF_MS = 260;
+/** How long the black takes to lift when the screen comes back on, in milliseconds. */
+export const FADE_ON_MS = 200;
+/** A fade whose screen never went off lifts after this, so a screen that stays on is never left black. @type {number} */
+const FADE_GIVE_UP_MS = 1500;
+
 /**
  * @typedef {{ screenOffSeconds: number, lockOn: "screen-off" | "power-key" }} ScreenSettings
  */
@@ -16,6 +23,12 @@ class Power extends Controller {
   sheet = signal(false);
   /** @type {import("@lightstart/light/signals").Signal<boolean>} */
   screenOn = signal(true);
+  /**
+   * The black over the screen as it goes off and comes back (carlos-screen-dim): "in" fades to it,
+   * "out" lifts it, "" is none.
+   * @type {import("@lightstart/light/signals").Signal<"" | "in" | "out">}
+   */
+  dim = signal(/** @type {"" | "in" | "out"} */ (""));
 
   _screenOn = true;
   _screenOffSeconds = 60;
@@ -27,6 +40,10 @@ class Power extends Controller {
   _idle = null;
   /** @type {(() => void) | null} */
   _layer = null;
+  /** The idle timer's fade, which a touch still cancels. @type {ReturnType<typeof setTimeout> | null} */
+  _fading = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _dimTimer = null;
 
   constructor() {
     super("power");
@@ -34,7 +51,10 @@ class Power extends Controller {
 
   connected() {
     if (typeof document !== "undefined") {
-      const activity = () => this.rearm();
+      const activity = () => {
+        this._cancelFade();
+        this.rearm();
+      };
       for (const name of ACTIVITY) document.addEventListener(name, activity, true);
       this.$own(() => {
         for (const name of ACTIVITY) document.removeEventListener(name, activity, true);
@@ -50,10 +70,13 @@ class Power extends Controller {
     }
     const listen = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
     this.$own(listen("screen", (value) => this._screen(value === true)));
+    this.$own(listen("screenFading", () => this._fadeOut()));
     this.$own(listen("powerHold", () => {
       if (this._compact()) this.openSheet();
     }));
     this.$own(() => {
+      if (this._fading !== null) clearTimeout(this._fading);
+      if (this._dimTimer !== null) clearTimeout(this._dimTimer);
       if (this._idle !== null) clearTimeout(this._idle);
       this._layer?.();
     });
@@ -95,6 +118,15 @@ class Power extends Controller {
       this.rearm();
       return;
     }
+    if (this._fading !== null) return;
+    this._fadeOut();
+    this._fading = setTimeout(() => {
+      this._fading = null;
+      this._off();
+    }, FADE_OFF_MS);
+  }
+
+  _off() {
     this._askedOff = true;
     if (this._lockOn === "screen-off") lock.lock();
     void this._touchScreen(false).then((went) => {
@@ -106,9 +138,42 @@ class Power extends Controller {
     if (!this._compact()) return;
     if (this._screenOn) {
       this._askedOff = false;
-      lock.lock();
-      void this._touchScreen(false);
+      this._fadeOut();
+      setTimeout(() => {
+        lock.lock();
+        void this._touchScreen(false);
+      }, FADE_OFF_MS);
     } else void this._touchScreen(true);
+  }
+
+  /** The screen fades to black; it lifts again if the screen never goes off. @returns {void} */
+  _fadeOut() {
+    if (!this._compact()) return;
+    this.dim.value = "in";
+    if (this._dimTimer !== null) clearTimeout(this._dimTimer);
+    this._dimTimer = setTimeout(() => {
+      this._dimTimer = null;
+      if (this._screenOn && this.dim.value === "in") this._lift();
+    }, FADE_GIVE_UP_MS);
+  }
+
+  /** The black fades away, the screen back on (or the fade given up). @returns {void} */
+  _lift() {
+    if (this.dim.value === "") return;
+    this.dim.value = "out";
+    if (this._dimTimer !== null) clearTimeout(this._dimTimer);
+    this._dimTimer = setTimeout(() => {
+      this._dimTimer = null;
+      this.dim.value = "";
+    }, FADE_ON_MS);
+  }
+
+  /** A touch during the idle timer's fade keeps the screen on. @returns {void} */
+  _cancelFade() {
+    if (this._fading === null) return;
+    clearTimeout(this._fading);
+    this._fading = null;
+    this._lift();
   }
 
   wake() {
@@ -158,6 +223,7 @@ class Power extends Controller {
       if (!byIdle) lock.lock();
     } else {
       this._askedOff = false;
+      this._lift();
       this.rearm();
     }
   }

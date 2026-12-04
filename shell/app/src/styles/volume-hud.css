@@ -78,3 +78,40 @@ carlos-screen-flash {
     animation-duration: 1ms;
   }
 }
+
+/* The screen going off and coming back (carlos-screen-dim, controllers/power.js): black fades over
+   everything in a quarter of a second before the panel turns off, and lifts quicker when it is back. */
+carlos-screen-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+.screen-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.screen-dim.in {
+  pointer-events: auto;
+  animation: screen-dim-in 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.screen-dim.out {
+  animation: screen-dim-out 200ms ease-out forwards;
+}
+@keyframes screen-dim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes screen-dim-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-dim.in,
+  .screen-dim.out {
+    animation-duration: 1ms;
+  }
+}
