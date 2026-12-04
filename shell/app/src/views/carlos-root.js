@@ -6,7 +6,8 @@
  * `home`). It also holds back a phone's long-press menu outside fields (Chromium's Back, Reload and
  * Inspect, which a phone's shell never shows; the developer menu lets it through), hands the
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
- * had it when the phone locks.
+ * had it when the phone locks. The person's activity, the power key and the page's visibility go to
+ * the power and weather controllers.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
@@ -14,7 +15,9 @@ import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
 import lock from "../controllers/lock.js";
 import look from "../controllers/look.js";
+import power, { ACTIVITY } from "../controllers/power.js";
 import system from "../controllers/system.js";
+import weather from "../controllers/weather.js";
 import windows from "../controllers/windows.js";
 
 class Root extends View {
@@ -59,7 +62,26 @@ class Root extends View {
     this.$own(() => document.removeEventListener("contextmenu", this._holdMenu, true));
     window.addEventListener("message", this._message);
     this.$own(() => window.removeEventListener("message", this._message));
+    for (const name of ACTIVITY) document.addEventListener(name, this._activity, true);
+    this.$own(() => {
+      for (const name of ACTIVITY) document.removeEventListener(name, this._activity, true);
+    });
+    document.addEventListener("keydown", this._powerKey, true);
+    this.$own(() => document.removeEventListener("keydown", this._powerKey, true));
+    document.addEventListener("visibilitychange", this._visibility);
+    this.$own(() => document.removeEventListener("visibilitychange", this._visibility));
   }
+
+  _activity = () => power.activity();
+
+  /** @param {KeyboardEvent} event */
+  _powerKey = (event) => {
+    if (event.key !== "Power") return;
+    event.preventDefault();
+    power.powerKey();
+  };
+
+  _visibility = () => weather.visible(document.visibilityState !== "hidden");
 
   /** @param {Event} event */
   _holdMenu = (event) => {

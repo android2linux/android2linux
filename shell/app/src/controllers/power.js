@@ -5,7 +5,8 @@ import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import { backend } from "../lib/backend/index.js";
 
-const ACTIVITY = ["pointerdown", "keydown", "wheel"];
+/** What counts as the person using the phone (carlos-root listens for them). */
+export const ACTIVITY = ["pointerdown", "keydown", "wheel"];
 
 /** How long the screen takes to fade to black before it goes off, in milliseconds. */
 export const FADE_OFF_MS = 260;
@@ -49,25 +50,19 @@ class Power extends Controller {
     super("power");
   }
 
+  /** @returns {void} */
+  activity() {
+    this._cancelFade();
+    this.rearm();
+  }
+
+  /** @returns {void} */
+  powerKey() {
+    void backend().log("info", "power key");
+    this.press();
+  }
+
   connected() {
-    if (typeof document !== "undefined") {
-      const activity = () => {
-        this._cancelFade();
-        this.rearm();
-      };
-      for (const name of ACTIVITY) document.addEventListener(name, activity, true);
-      this.$own(() => {
-        for (const name of ACTIVITY) document.removeEventListener(name, activity, true);
-      });
-      const key = (/** @type {KeyboardEvent} */ event) => {
-        if (event.key !== "Power") return;
-        event.preventDefault();
-        void backend().log("info", "power key");
-        this.press();
-      };
-      document.addEventListener("keydown", key, true);
-      this.$own(() => document.removeEventListener("keydown", key, true));
-    }
     const listen = backend().on;
     this.$own(listen("screen", (on) => this._screen(on)));
     this.$own(listen("screenFading", () => this._fadeOut()));

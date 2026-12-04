@@ -19,21 +19,19 @@ class WeatherController extends Controller {
     this.$own(() => {
       if (this._timer !== null) clearTimeout(this._timer);
     });
-    if (typeof document !== "undefined") {
-      const visibility = () => {
-        if (document.visibilityState === "hidden") {
-          this._hiddenAt = Date.now();
-          return;
-        }
-        const away = this._hiddenAt === 0 ? 0 : Date.now() - this._hiddenAt;
-        this._hiddenAt = 0;
-        if (away >= REFRESH) void this.refresh();
-      };
-      document.addEventListener("visibilitychange", visibility);
-      this.$own(() => document.removeEventListener("visibilitychange", visibility));
-    }
     void this.refresh();
     return null;
+  }
+
+  /** @param {boolean} shown whether the page shows (carlos-root follows its visibility) */
+  visible(shown) {
+    if (!shown) {
+      this._hiddenAt = Date.now();
+      return;
+    }
+    const away = this._hiddenAt === 0 ? 0 : Date.now() - this._hiddenAt;
+    this._hiddenAt = 0;
+    if (away >= REFRESH) void this.refresh();
   }
 
   /** @param {number} wait */
