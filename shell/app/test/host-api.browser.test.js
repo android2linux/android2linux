@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
 import manifest from "../.light/app.js";
+import { deviceStores } from "./fixtures/device-stores.js";
 import apps from "../src/controllers/apps.js";
 import { backend } from "../src/lib/backend/index.js";
 
@@ -48,7 +49,7 @@ const lightApp = {
 
 describe("a Light app's window", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: deviceStores() });
   });
 
   after(async () => {

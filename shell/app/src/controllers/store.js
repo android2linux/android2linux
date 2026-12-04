@@ -9,6 +9,7 @@ import { signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import apps from "./apps.js";
 import { backend } from "../lib/backend/index.js";
+import installed from "../models/installed.js";
 
 /** @import { App, Catalogue, InstallChoice, Installed } from "../../../contract.ts" */
 
@@ -228,7 +229,7 @@ class Store extends Controller {
   /** @param {App} app @param {InstallChoice} choice */
   async install(app, choice) {
     try {
-      await backend().call.installApp(app, choice);
+      await installed.add({ ...app, ...choice });
       this.sheet.value = null;
     } catch (error) {
       const message = messageOf(error);
@@ -242,7 +243,7 @@ class Store extends Controller {
   /** @param {string} id @param {InstallChoice} choice */
   async update(id, choice) {
     try {
-      await backend().call.updateInstalled(id, choice);
+      await installed.edit(id, { ...choice });
     } catch (error) {
       const message = messageOf(error);
       this.error.value = message;
@@ -253,7 +254,7 @@ class Store extends Controller {
   /** @param {string} id */
   async uninstall(id) {
     try {
-      await backend().call.uninstallApp(id);
+      await installed.remove(id);
       this.menu.value = null;
     } catch (error) {
       const message = messageOf(error);

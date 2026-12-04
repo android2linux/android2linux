@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
 import manifest from "../.light/app.js";
+import { deviceStores } from "./fixtures/device-stores.js";
 import apps from "../src/controllers/apps.js";
 import start from "../src/controllers/start.js";
 import windows from "../src/controllers/windows.js";
@@ -30,7 +31,7 @@ const until = async (done, timeout = 3000) => {
 
 describe("an installed app is an app", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: deviceStores() });
   });
 
   after(async () => {

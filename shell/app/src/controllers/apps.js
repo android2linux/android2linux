@@ -1,21 +1,23 @@
 /**
- * @file The apps this machine has: the shell's own and the installed ones, kept from the backend
- * and its `installed` event. Windows for installed apps are named `app:<id>`; this controller opens
+ * @file The apps this machine has: the shell's own and the installed ones (the device store's
+ * `installed` model, followed with `liveRows`; installing, changing and uninstalling go through it,
+ * and the backend's `installed` event keeps it current). A window of an app that is gone closes. Windows for installed apps are named `app:<id>`; this controller opens
  * them, finds their record, and builds the list All apps and Start show.
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { computed, signal } from "@lightstart/light/signals";
-import { backend } from "../lib/backend/index.js";
+import { liveRows } from "@lightstart/light/model/binder";
+import { computed, effect } from "@lightstart/light/signals";
 import { appList, appOfWindow, windowEntry, windowId } from "../lib/installed.js";
 import { apps as appsSlot } from "../slots.js";
 import windows from "./windows.js";
+import installed from "../models/installed.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { ShellApp } from "../slots.js" */
 
 class Apps extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<Installed[]>} */
-  installed = signal(/** @type {Installed[]} */ ([]));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Installed>} */
+  installed = /** @type {import("@lightstart/light/model/binder").LiveRows<Installed>} */ (/** @type {unknown} */ (liveRows(this, installed, () => ({}))));
   /** The shell's own apps, in the slot's order. @type {import("@lightstart/light/signals").Computed<readonly ShellApp[]>} */
   shell = computed(() => appsSlot.items.value);
   /** @type {import("@lightstart/light/signals").Computed<import("../lib/installed.js").AppListEntry[]>} */
@@ -26,24 +28,13 @@ class Apps extends Controller {
   }
 
   connected() {
-    this.$own(backend().on("installed", (value) => this.apply(value)));
-    return this.load();
-  }
-
-  /** @returns {Promise<void>} */
-  async load() {
-    try {
-      this.apply(await backend().call.installedApps());
-    } catch {}
-  }
-
-  /** @param {unknown} value */
-  apply(value) {
-    if (!Array.isArray(value)) return;
-    const next = /** @type {Installed[]} */ (value);
-    this.installed.value = next;
-    const live = new Set(next.map((record) => windowId(record.id)));
-    for (const win of windows.list.value) if (win.id.startsWith("app:") && !live.has(win.id)) windows.close(win.id);
+    const gone = effect(() => {
+      const live = new Set(this.installed.value.map((record) => windowId(record.id)));
+      if (this.installed.pending) return;
+      for (const win of windows.list.peek()) if (win.id.startsWith("app:") && !live.has(win.id)) windows.close(win.id);
+    });
+    this.$own(() => gone.dispose());
+    return null;
   }
 
   /** @param {string} id @returns {Installed | null} */
