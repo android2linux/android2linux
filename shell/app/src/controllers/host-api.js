@@ -19,15 +19,15 @@ import {
   responsePayload,
   wireCode,
 } from "../lib/host-api.js";
-import { hostScripts } from "../attach/host-api.js";
+import { hostScripts } from "../lib/host-scripts.js";
 import { backgroundFile } from "../lib/appearance.js";
 import { appById } from "../lib/apps.js";
-import { hasControlledFrame } from "../attach/frame.js";
 import { homeApps, homeLive } from "../lib/home-apps.js";
 import { lockGlance } from "../lib/lock-glance.js";
 import { lockLines } from "../lib/lock-lines.js";
 import { lockMusic, musicChanged } from "../lib/lock-music.js";
 import appearance from "./appearance.js";
+import system from "./system.js";
 import apps from "./apps.js";
 import boot, { CAP_MS } from "./boot.js";
 import device from "./device.js";
@@ -282,7 +282,7 @@ class HostApi extends Controller {
     return homeApps({
       entries,
       live: homeLive({ hub: hub.summary.value.apps, missed: start.missedCalls.value, tasksLeft: Math.max(0, state.total - state.done) }),
-      icons: hasControlledFrame() ? "/.carlos/icons/" : "/icons/",
+      icons: system.controlledFrames.peek() ? "/.carlos/icons/" : "/icons/",
       ground: look.theme.value.roles.ground,
     });
   }
@@ -322,7 +322,7 @@ class HostApi extends Controller {
       installed: apps.installed.value,
       wallpaper: "/.carlos/wallpapers/" + backgroundFile(appearance.background.value),
       privacy: lockLook.privacy.value,
-      icons: hasControlledFrame() ? "/.carlos/icons/" : "/icons/",
+      icons: system.controlledFrames.peek() ? "/.carlos/icons/" : "/icons/",
     });
   }
 

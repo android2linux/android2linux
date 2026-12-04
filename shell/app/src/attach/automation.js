@@ -1,26 +1,25 @@
 /**
  * @file The automation hooks other programs drive carlOS through over the DevTools protocol:
  * `window.__browser` for the phone's benchmark and the screenshot tools, `window.__shell` for the
- * shell's apps and state, and `window.__settings` for Settings' pages. It publishes them when the
- * controllers connect and removes them when it stops.
+ * shell's apps and state, and `window.__settings` for Settings' pages. carlos-root publishes them
+ * when it connects and removes them when it goes.
  */
-import { Controller } from "@lightstart/light/controller/class";
-import apps from "./apps.js";
-import browser from "./browser.js";
-import desktop from "./desktop.js";
-import keyboard from "./keyboard.js";
-import lock from "./lock.js";
-import notifications from "./notifications.js";
-import power from "./power.js";
-import quick from "./quick.js";
-import search from "./search.js";
-import settings from "./settings.js";
-import switcher from "./switcher.js";
-import system from "./system.js";
-import screenshot from "./screenshot.js";
-import volumeHud from "./volume-hud.js";
-import weather from "./weather.js";
-import windows from "./windows.js";
+import apps from "../controllers/apps.js";
+import browser from "../controllers/browser.js";
+import desktop from "../controllers/desktop.js";
+import keyboard from "../controllers/keyboard.js";
+import lock from "../controllers/lock.js";
+import notifications from "../controllers/notifications.js";
+import power from "../controllers/power.js";
+import quick from "../controllers/quick.js";
+import search from "../controllers/search.js";
+import settings from "../controllers/settings.js";
+import switcher from "../controllers/switcher.js";
+import system from "../controllers/system.js";
+import screenshot from "../controllers/screenshot.js";
+import volumeHud from "../controllers/volume-hud.js";
+import weather from "../controllers/weather.js";
+import windows from "../controllers/windows.js";
 
 /** @import { SiteNotificationEvent } from "../../../contract.ts" */
 
@@ -64,12 +63,8 @@ import windows from "./windows.js";
  * @typedef {typeof window & { __browser?: BrowserHooks, __shell?: ShellHooks, __settings?: SettingsHooks }} AutomatedWindow
  */
 
-class Automation extends Controller {
-  constructor() {
-    super("automation");
-  }
-
-  connected() {
+/** @returns {() => void} the teardown */
+export const attachAutomation = () => {
     const hooks = /** @type {AutomatedWindow} */ (window);
     hooks.__browser = {
       openTab: (url) => browser.openTab(url),
@@ -131,13 +126,9 @@ class Automation extends Controller {
       },
       page: () => settings.page.value,
     };
-    this.$own(() => {
+    return () => {
       delete hooks.__browser;
       delete hooks.__shell;
       delete hooks.__settings;
-    });
-    return null;
-  }
-}
-
-export default new Automation();
+    };
+};

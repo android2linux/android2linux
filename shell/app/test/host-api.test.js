@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CLIENT_CODE, hostScripts } from "../src/attach/host-api.js";
+import { CLIENT_CODE, hostScripts } from "../src/lib/host-scripts.js";
 import {
   MAX_BODY,
   MAX_TITLE,

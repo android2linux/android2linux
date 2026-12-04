@@ -8,7 +8,8 @@
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
  * had it when the phone locks. The person's activity, the power key and the page's visibility go to
  * the power and weather controllers; the bars' heights to the host API, for homes; the person's reduced-motion choice to the system's; the
- * keys to the browser's shortcuts; Music's audio element (attach/audio.js); the fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
+ * keys to the browser's shortcuts; Music's audio element (attach/audio.js); the automation hooks
+ * (attach/automation.js); the fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
@@ -26,6 +27,8 @@ import weather from "../controllers/weather.js";
 import windows from "../controllers/windows.js";
 import { EDITABLE, wordBefore } from "../lib/keyboard.js";
 import { attachAudio } from "../attach/audio.js";
+import { attachAutomation } from "../attach/automation.js";
+import { hasControlledFrame } from "../attach/frame.js";
 import music from "../controllers/music.js";
 
 /**
@@ -103,7 +106,9 @@ class Root extends View {
     followMotion();
     motion.addEventListener("change", followMotion);
     this.$own(() => motion.removeEventListener("change", followMotion));
+    system.controlledFrames.value = hasControlledFrame();
     this.$own(attachAudio(music));
+    this.$own(attachAutomation());
     keyboard.useStorage(localStorage);
     this.$own(keyboard.blurField.on(() => {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();

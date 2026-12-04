@@ -10,7 +10,7 @@ import look from "../controllers/look.js";
 import host from "../controllers/host-api.js";
 import { backend } from "../lib/backend/index.js";
 import { hasControlledFrame } from "../attach/frame.js";
-import { CLIENT_CODE } from "../attach/host-api.js";
+import { CLIENT_CODE } from "../lib/host-scripts.js";
 import { attachLightFrame } from "../lib/light-frame.js";
 
 /** @import { App, Installed } from "../../../contract.ts" */
