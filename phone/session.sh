@@ -35,6 +35,13 @@ extra=$(cat "$state/chromium-flags" 2>/dev/null || true)
 session_start="dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
 [ -x /usr/libexec/pipewire-launcher ] && session_start="$session_start; /usr/libexec/pipewire-launcher"
 
+# The Redmi Note 9 Pro's speaker amplifier starts at 16 of its 28 gain steps (16.5 dB), quiet even at
+# full volume; 22 (19.5 dB) sounds right. Raised, never lowered, and only on this phone's card.
+if grep -qs "Xiaomi-miatoll" /proc/asound/cards; then
+  gain=$(amixer -c 0 sget "Amp Gain" 2>/dev/null | sed -n 's/.*Mono: \([0-9]*\) .*/\1/p')
+  [ -n "$gain" ] && [ "$gain" -lt 22 ] && amixer -c 0 -q sset "Amp Gain" 22
+fi
+
 # The shell's window fitted to the screen, whatever its size (a phone's panel, a PC's window, a
 # virtual machine's): floating, the screen's logical width, 25 px taller than it and 25 px above
 # its top edge, so Chromium's own title bar on an app window lies above the screen and the page
