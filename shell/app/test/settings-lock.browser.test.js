@@ -18,6 +18,20 @@ const opened = () => {
 };
 
 /**
+ * One option of a named choice (an lc-segmented): the radio with that text in the group so named.
+ * @param {string} host
+ * @param {string} group
+ * @param {string} name
+ * @returns {Promise<HTMLElement>}
+ */
+const option = async (host, group, name) => {
+  const radiogroup = await opened().find(host + ' [role="radiogroup"][aria-label="' + group + '"]');
+  const radio = [...radiogroup.querySelectorAll('[role="radio"]')].find((entry) => entry.textContent?.trim() === name);
+  if (!(radio instanceof HTMLElement)) throw new Error("no option " + name + " in " + group);
+  return radio;
+};
+
+/**
  * @param {() => boolean} done
  * @param {number} [timeout]
  * @returns {Promise<void>}
@@ -66,7 +80,7 @@ describe("Settings' Lock screen page", () => {
   });
 
   it("changes what the lock's messages show", async () => {
-    const names = await opened().find('carlos-settings-lock [aria-label="Messages: Names"]');
+    const names = await option("carlos-settings-lock", "Messages", "Names");
     names.click();
     await until(() => lockLook.privacy.value.messages === "names");
     assert.equal(lockLook.privacy.value.messages, "names");
@@ -101,9 +115,9 @@ describe("Settings' Look page", () => {
   });
 
   it("picks a lock screen apart from the layout, and back", async () => {
-    (await opened().find('carlos-settings-look [aria-label="Lock screen: Glance"]')).click();
+    (await option("carlos-settings-look", "Lock screen", "Glance")).click();
     await until(() => lockLook.look.value?.id === "lock-glance" && look.layout.value.id === "mustache");
-    (await opened().find('carlos-settings-look [aria-label="Lock screen: The layout\'s"]')).click();
+    (await option("carlos-settings-look", "Lock screen", "The layout's")).click();
     await until(() => lockLook.look.value?.id === "lock-mustache");
   });
 });
