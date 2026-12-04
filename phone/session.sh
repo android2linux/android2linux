@@ -73,6 +73,11 @@ shot=$XDG_RUNTIME_DIR/carlos-screenshot
 cat > "$shot" <<'KEY'
 #!/bin/sh
 swaymsg -r -t get_outputs | grep -q '"power": true' || exit 0
+# The shell first takes its own passing things off the screen (a banner, the volume level), so a
+# screenshot shows the screen, not the last screenshot's notice.
+printf 'screenshot-prepare\n' > "$XDG_RUNTIME_DIR/carlos-key"
+pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
+sleep 0.15
 mkdir -p "$HOME/Pictures"
 file="$HOME/Pictures/Screenshot $(date '+%Y-%m-%d %H-%M-%S').png"
 grim "$file" || exit 0
@@ -84,11 +89,21 @@ chmod +x "$shot"
 # Volume down waits a quarter of a second, or its release if sooner, as Android does: with the
 # power key in that time it is a screenshot, and the volume is never touched. Pressed while the
 # power key is already down (not yet held long enough for the power sheet), it is one at once.
+# Its marker says what the press is and when its key last moved (uptime, hundredths of a second):
+# sway runs a --release binding only when no other key came between, so after the pair the release
+# never comes, and a marker not refreshed for 0.8 s (longer than the key's repeat delay) is a
+# leftover, not a held key.
 volume=$XDG_RUNTIME_DIR/carlos-volume-key
 cat > "$volume" <<'KEY'
 #!/bin/sh
 power=$XDG_RUNTIME_DIR/carlos-power-down
 held=$XDG_RUNTIME_DIR/carlos-volume-down
+read -r up _ < /proc/uptime
+now=${up%.*}${up#*.}
+state=""
+last=0
+[ -f "$held" ] && read -r state last < "$held"
+[ -n "$state" ] && [ $((now - ${last:-0})) -gt 80 ] && state=""
 tell() {
   printf 'volume\n' > "$XDG_RUNTIME_DIR/carlos-key"
   pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
@@ -97,36 +112,42 @@ step_down() {
   wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
   tell
 }
+# The power key is down now (its marker fresh, under 3 s, and not held for the power sheet).
+power_down() {
+  [ -f "$power" ] || return 1
+  [ $(($(date +%s) - $(stat -c %Y "$power"))) -le 3 ] || return 1
+  [ "$(cat "$power" 2>/dev/null)" != held ]
+}
 case "${1:-}" in
   up)
     wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
     tell
     ;;
   down)
-    state=$(cat "$held" 2>/dev/null)
-    # The key repeats while held: after a screenshot nothing more; while stepping, another step.
-    [ "$state" = combo ] && exit 0
-    [ "$state" = stepping ] && { step_down; exit 0; }
-    [ -n "$state" ] && exit 0
-    if [ -f "$power" ] && [ "$(cat "$power" 2>/dev/null)" != held ]; then
-      printf 'combo\n' > "$held"
+    case "$state" in
+      combo) printf 'combo %s\n' "$now" > "$held"; exit 0 ;;
+      stepping) printf 'stepping %s\n' "$now" > "$held"; step_down; exit 0 ;;
+      p*) printf '%s %s\n' "$state" "$now" > "$held"; exit 0 ;;
+    esac
+    if power_down; then
+      printf 'combo %s\n' "$now" > "$held"
       printf 'combo\n' > "$power"
       exec "$XDG_RUNTIME_DIR/carlos-screenshot"
     fi
-    token="$$ $(date +%s)"
-    printf '%s\n' "$token" > "$held"
+    token="p$$"
+    printf '%s %s\n' "$token" "$now" > "$held"
     (
       sleep 0.25
-      [ "$(cat "$held" 2>/dev/null)" = "$token" ] || exit 0
-      printf 'stepping\n' > "$held"
+      read -r mine at < "$held" 2>/dev/null || exit 0
+      [ "$mine" = "$token" ] || exit 0
+      printf 'stepping %s\n' "$at" > "$held"
       step_down
     ) </dev/null >/dev/null 2>&1 &
     ;;
   released)
-    state=$(cat "$held" 2>/dev/null)
     rm -f "$held"
     # A tap shorter than the wait: its one step now.
-    case "$state" in combo|stepping|"") ;; *) step_down ;; esac
+    case "$state" in p*) step_down ;; esac
     ;;
 esac
 KEY
@@ -192,14 +213,29 @@ case "${1:-}" in
     # sway's --no-repeat keeps a held key from pressing again; a marker already here means a press
     # is being timed, so a stray repeat must not restart it (it would turn the release into a
     # short press and the screen off under the power card).
-    [ -f "$down" ] && exit 0
-    # Volume down already down: a screenshot. Within its wait the volume was never touched; held
-    # longer, its steps stand.
+    # A marker over 3 s old is a press whose release sway never delivered (it runs a --release
+    # binding only when no other key came between, as after volume down and power together).
+    # The key has no repeat, so a press comes only after a release: a pair's or a hold's marker
+    # still here is that leftover; a press being timed only, if under 3 s old, a stray repeat.
+    if [ -f "$down" ]; then
+      case "$(cat "$down" 2>/dev/null)" in
+        combo|held) ;;
+        *) [ $(($(date +%s) - $(stat -c %Y "$down"))) -le 3 ] && exit 0 ;;
+      esac
+      rm -f "$down"
+    fi
+    # Volume down already down (its marker moved within 0.8 s): a screenshot. Within its wait the
+    # volume was never touched; held longer, its steps stand.
     held=$XDG_RUNTIME_DIR/carlos-volume-down
-    if [ -f "$held" ] && [ "$(cat "$held" 2>/dev/null)" != combo ]; then
-      printf 'combo\n' > "$held"
-      printf 'combo\n' > "$down"
-      exec "$XDG_RUNTIME_DIR/carlos-screenshot"
+    if [ -f "$held" ]; then
+      read -r state last < "$held"
+      read -r up _ < /proc/uptime
+      now=${up%.*}${up#*.}
+      if [ "$state" != combo ] && [ $((now - ${last:-0})) -le 80 ]; then
+        printf 'combo %s\n' "$now" > "$held"
+        printf 'combo\n' > "$down"
+        exec "$XDG_RUNTIME_DIR/carlos-screenshot"
+      fi
     fi
     token="$$ $(date +%s)"
     printf '%s\n' "$token" > "$down"
