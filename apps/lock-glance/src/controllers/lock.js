@@ -1,13 +1,14 @@
 /**
  * @file Glance's state: the theme and what the lock may show (the person, today, the projects, the
  * messages, the weather, the wallpaper) as carlOS gives them, the time, and where the lock is in its
- * life. It talks to carlOS only through `window.carlos`, which may arrive after this starts (the
- * shell's iframe injects it on load), so it waits for it.
+ * life. It talks to carlOS only through its host API (`@carlos/host`): it waits for the client,
+ * then follows what carlOS sends.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
+import { follow, whenCarlos } from "@carlos/host";
 
-/** @import { Carlos } from "../dev-carlos.js" */
+/** @import { Carlos } from "@carlos/host" */
 
 /**
  * @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme
@@ -28,21 +29,6 @@ export const WALLPAPER = Object.freeze({ id: "wallpaper", name: "Wallpaper", gro
 
 /** @type {Glance} */
 export const EMPTY = Object.freeze({ person: { name: "", picture: null }, today: null, projects: [], hub: { total: 0, apps: [] }, weather: null, wallpaper: "" });
-
-/**
- * @param {number} [waitMs]
- * @returns {Promise<Carlos | null>}
- */
-const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
-  const started = Date.now();
-  const look = () => {
-    const found = /** @type {{ carlos?: Carlos }} */ (/** @type {unknown} */ (window)).carlos;
-    if (found !== undefined) resolve(found);
-    else if (Date.now() - started > waitMs) resolve(null);
-    else setTimeout(look, 20);
-  };
-  look();
-});
 
 /**
  * @param {unknown} value
@@ -86,11 +72,9 @@ class Lock extends Controller {
     await carlos.ready;
     const info = /** @type {{ theme?: Theme } | null} */ (await carlos.request("lock.info").catch(() => null));
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
-    const glance = await carlos.request("lock.glance").catch(() => null);
-    if (isGlance(glance)) this.glance.value = glance;
-    this.$own(carlos.on("lock.glance", (/** @type {unknown} */ value) => {
+    this.$own(await follow(carlos, { method: "lock.glance", event: "lock.glance", take: (value) => {
       if (isGlance(value)) this.glance.value = value;
-    }));
+    } }));
     this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
       if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
     }));
