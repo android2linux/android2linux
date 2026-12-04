@@ -8,7 +8,7 @@ Round one of the refactor onto Light (2026-12-02 to 12-04, about 110 commits) mo
 - the stylesheets onto tag scopes;
 - Settings onto `lc-*` components.
 
-This audit measures what is left across the whole OS, before round two is planned. It has one file per area. Each file gives:
+This audit measures what is left across the whole OS, before round two is planned. The plan built on it is [../round-two.md](../round-two.md). It has one file per area. Each file gives:
 1. the counts;
 2. what breaks Light's conventions, with examples at `file:line`;
 3. what Light already offers;
