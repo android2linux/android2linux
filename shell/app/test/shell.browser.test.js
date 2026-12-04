@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { MemoryAdapterType } from "@lightstart/app/stores.ts";
+import { DeviceAdapterType } from "../src/lib/backend/adapter.js";
 import manifest from "../.light/app.js";
 import windows from "../src/controllers/windows.js";
 import navigation from "../src/controllers/navigation.js";
@@ -18,7 +20,7 @@ const opened = () => {
 
 describe("the shell on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: [new MemoryAdapterType(), new DeviceAdapterType()] });
   });
 
   after(async () => {
@@ -59,8 +61,8 @@ describe("the shell on the demo backend", () => {
   });
 
   it("holds back the long press's menu on a phone, except in a field", () => {
-    const before = system.size.value;
-    system.size.value = "compact";
+    const before = system.width.value;
+    system.width.value = 390;
     const menu = (/** @type {Element} */ target) => {
       const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
       target.dispatchEvent(event);
@@ -71,11 +73,11 @@ describe("the shell on the demo backend", () => {
     try {
       assert.equal(menu(document.body), true);
       assert.equal(menu(field), false);
-      system.size.value = "expanded";
+      system.width.value = 1440;
       assert.equal(menu(document.body), false);
     } finally {
       field.remove();
-      system.size.value = before;
+      system.width.value = before;
     }
   });
 });

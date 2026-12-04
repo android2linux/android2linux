@@ -8,7 +8,7 @@ export default defineApp({
   root: "carlos-root",
   scheme: "dark",
   stores: {
-    main: { adapter: "indexeddb" },
+    main: {},
     session: { adapter: "memory" },
     device: { adapter: "carlos" },
   },

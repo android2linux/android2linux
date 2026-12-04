@@ -1,10 +1,23 @@
+/**
+ * @file Tasks: the backend's projects, tasks, duties and Today as models of the device store
+ * (lib/backend/adapter.js), followed with `liveRows`; plain adds and edits go through the models,
+ * and the actions that are not (toggling, planning for today) call the backend and hand the state it
+ * answers to the store. The rest is what the app shows: its view, the open project and the sheet.
+ */
 import { Controller } from "@lightstart/light/controller/class";
+import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
+import { acceptState } from "../lib/backend/adapter.js";
+import duty from "../models/duty.js";
+import project from "../models/project.js";
+import task from "../models/task.js";
+import todayModel from "../models/today.js";
 import { COLORS, nextOf, openCount, planCandidates, projectSummary, tasksOf, todayString, tomorrowString } from "../lib/tasks.js";
 import windows from "./windows.js";
 
-/** @import { DutyInput, TasksState } from "../../../contract.ts" */
+/** @import { Duty, Project, Task, TasksState, TodayItem } from "../../../contract.ts" */
+/** @typedef {import("@lightstart/light/model/binder").LiveRows<Task>} TaskRows */
 
 /** @typedef {"today" | "projects" | "duties" | "project"} TasksView */
 /** @typedef {"add" | "plan" | "newProject" | "edit" | "delete" | "duty" | "lock"} SheetKind */
@@ -24,9 +37,6 @@ import windows from "./windows.js";
  *   projectId: string,
  * }} Sheet
  */
-
-/** @type {TasksState} */
-const EMPTY = { projects: [], tasks: [], duties: [], today: [], done: 0, total: 0 };
 
 /**
  * @param {SheetKind} kind
@@ -51,8 +61,14 @@ const emptySheet = (kind) => ({
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
 
 class Tasks extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<TasksState>} */
-  state = signal(EMPTY);
+  /** @type {TaskRows} */
+  taskRows = /** @type {TaskRows} */ (/** @type {unknown} */ (liveRows(this, task, () => ({ order: "created" }))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Project>} */
+  projectRows = /** @type {import("@lightstart/light/model/binder").LiveRows<Project>} */ (/** @type {unknown} */ (liveRows(this, project, () => ({ order: "created" }))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Duty>} */
+  dutyRows = /** @type {import("@lightstart/light/model/binder").LiveRows<Duty>} */ (/** @type {unknown} */ (liveRows(this, duty, () => ({ order: "created" }))));
+  /** Today's rows in the backend's order, each with its task's or duty's id. @type {import("@lightstart/light/model/binder").LiveRows<TodayItem & { item: string }>} */
+  todayRows = /** @type {import("@lightstart/light/model/binder").LiveRows<TodayItem & { item: string }>} */ (/** @type {unknown} */ (liveRows(this, todayModel, () => ({}))));
   /** @type {import("@lightstart/light/signals").Signal<TasksView>} */
   view = signal(/** @type {TasksView} */ ("today"));
   /** @type {import("@lightstart/light/signals").Signal<string | null>} */
@@ -64,21 +80,23 @@ class Tasks extends Controller {
 
   active = false;
 
-  today = computed(() => this.state.value.today);
-  tasks = computed(() => this.state.value.tasks);
-  duties = computed(() => this.state.value.duties);
-  done = computed(() => this.state.value.done);
-  total = computed(() => this.state.value.total);
-  projects = computed(() => this.state.value.projects.map((project) => projectSummary(project, this.state.value.tasks)));
+  /** @type {import("@lightstart/light/signals").Computed<TodayItem[]>} */
+  today = computed(() => this.todayRows.value.map(({ item, ...row }) => ({ ...row, id: item })));
+  tasks = computed(() => this.taskRows.value);
+  duties = computed(() => this.dutyRows.value);
+  done = computed(() => this.todayRows.value.filter((row) => row.done).length);
+  total = computed(() => this.todayRows.value.length);
+  projects = computed(() => this.projectRows.value.map((entry) => projectSummary(entry, this.taskRows.value)));
+  /** The whole of Tasks in the backend's shape, for the lock's and the home's lines. @type {import("@lightstart/light/signals").Computed<TasksState>} */
+  state = computed(() => ({ projects: this.projectRows.value, tasks: this.taskRows.value, duties: this.dutyRows.value, today: this.today.value, done: this.done.value, total: this.total.value }));
 
   constructor() {
     super("tasks");
   }
 
   connected() {
-    this.$own(backend().on("tasks", (next) => this.apply(next)));
     this.$own(windows.onBack("tasks", () => this.back()));
-    return this.reload();
+    return null;
   }
 
   /**
@@ -98,25 +116,16 @@ class Tasks extends Controller {
     return false;
   }
 
-  /**
-   * @returns {Promise<void>}
-   */
-  async reload() {
-    try {
-      this.apply(await backend().call.tasks());
-    } catch {}
-  }
-
   /** @param {TasksState} next */
   apply(next) {
     if (typeof next !== "object" || next === null || !Array.isArray(next.projects)) return;
-    this.state.value = next;
+    acceptState("tasks", next);
   }
 
   attach() {
     if (this.active) return;
     this.active = true;
-    void this.reload();
+    void this.taskRows.refresh();
   }
 
   detach() {
@@ -150,26 +159,26 @@ class Tasks extends Controller {
 
   /** @param {string} id */
   projectById(id) {
-    return this.state.value.projects.find((project) => project.id === id) ?? null;
+    return this.projectRows.value.find((entry) => entry.id === id) ?? null;
   }
 
   /** @param {string} id */
   tasksOf(id) {
-    return tasksOf(this.state.value.tasks, id);
+    return tasksOf(this.taskRows.value, id);
   }
 
   /** @param {string} id */
   openCount(id) {
-    return openCount(this.state.value.tasks, id);
+    return openCount(this.taskRows.value, id);
   }
 
   /** @param {string} id */
   nextOf(id) {
-    return nextOf(this.state.value.tasks, id);
+    return nextOf(this.taskRows.value, id);
   }
 
   planCandidates() {
-    return planCandidates(this.state.value.tasks, todayString());
+    return planCandidates(this.taskRows.value, todayString());
   }
 
   /**
@@ -177,7 +186,7 @@ class Tasks extends Controller {
    * @param {string} itemId
    */
   toggle(itemId) {
-    const item = this.state.value.today.find((entry) => entry.id === itemId);
+    const item = this.today.value.find((entry) => entry.id === itemId);
     if (item === undefined) return;
     void this.request(item.kind === "duty" ? backend().call.toggleDuty(itemId) : backend().call.toggleTask(itemId));
   }
@@ -192,7 +201,7 @@ class Tasks extends Controller {
     const clean = title.trim();
     if (clean.length === 0) return;
     try {
-      this.apply(await backend().call.addTask({ title: clean, project: projectId, due: todayString(), today: true }));
+      await task.add({ title: clean, project: projectId, due: todayString(), today: true });
     } catch {}
   }
 
@@ -285,7 +294,7 @@ class Tasks extends Controller {
       today: sheet.when === "today",
     };
     try {
-      this.apply(await backend().call.addTask(input));
+      await task.add(input);
       this.closeSheet();
     } catch (error) {
       this.sheetError.value = messageOf(error);
@@ -298,8 +307,8 @@ class Tasks extends Controller {
     const name = sheet.name.trim();
     if (name.length === 0) return;
     try {
-      if (sheet.kind === "edit") this.apply(await backend().call.updateProject(sheet.projectId, { name, color: sheet.color }));
-      else this.apply(await backend().call.addProject({ name, color: sheet.color }));
+      if (sheet.kind === "edit") await project.edit(sheet.projectId, { name, color: sheet.color });
+      else await project.add({ name, color: sheet.color });
       this.closeSheet();
     } catch (error) {
       this.sheetError.value = messageOf(error);
@@ -311,10 +320,9 @@ class Tasks extends Controller {
     if (sheet === null) return;
     const title = sheet.title.trim();
     if (title.length === 0) return;
-    /** @type {DutyInput} */
     const input = { title, days: [...sheet.days].sort((left, right) => left - right), time: sheet.time.trim().length > 0 ? sheet.time.trim() : null };
     try {
-      this.apply(await backend().call.addDuty(input));
+      await duty.add(input);
       this.closeSheet();
     } catch (error) {
       this.sheetError.value = messageOf(error);
@@ -324,7 +332,7 @@ class Tasks extends Controller {
   /** @param {string} id */
   async planTask(id) {
     try {
-      this.apply(await backend().call.updateTask(id, { today: true }));
+      await task.edit(id, { today: true });
     } catch (error) {
       this.sheetError.value = messageOf(error);
     }
@@ -335,7 +343,7 @@ class Tasks extends Controller {
     if (sheet === null) return;
     const id = sheet.projectId;
     try {
-      this.apply(await backend().call.deleteProject(id));
+      await project.remove(id);
       this.closeSheet();
       if (this.currentProject.value === id) {
         this.view.value = "projects";
@@ -351,7 +359,7 @@ class Tasks extends Controller {
     const sheet = this.sheet.value;
     if (sheet === null) return;
     try {
-      this.apply(await backend().call.updateProject(sheet.projectId, { lock }));
+      await project.edit(sheet.projectId, { lock });
       this.closeSheet();
     } catch (error) {
       this.sheetError.value = messageOf(error);
