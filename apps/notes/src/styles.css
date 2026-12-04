@@ -1,15 +1,4 @@
 
-:root {
-  --app-ground: #14161c;
-  --app-surface: #1c1f27;
-  --app-raised: #262a34;
-  --app-line: #2b303b;
-  --app-text: #f2f3f5;
-  --app-muted: #a5abb8;
-  --app-amber: #f0a30a;
-  --app-danger: #ff8a8a;
-}
-
 html,
 body {
   height: 100%;
@@ -17,26 +6,26 @@ body {
 
 body {
   margin: 0;
-  background: var(--app-ground);
-  color: var(--app-text);
+  background: var(--canvas-background);
+  color: var(--text-color);
   font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-button:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--app-amber);
+:where(html) button:focus-visible,
+:where(html) textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-.app {
+:where(app-root, app-root *).app {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-.topbar {
+:where(app-root, app-root *).topbar {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -45,11 +34,11 @@ textarea:focus-visible {
   gap: 8px;
   height: 52px;
   padding: 0 8px;
-  background: var(--app-amber);
+  background: var(--color-primary);
   color: #14161c;
 }
 
-.topbar h1 {
+:where(app-root, app-root *).topbar h1 {
   flex: 1;
   margin: 0;
   font-size: 17px;
@@ -58,7 +47,7 @@ textarea:focus-visible {
   letter-spacing: 0.01em;
 }
 
-.bar-button {
+:where(app-root, app-root *).bar-button {
   min-width: 44px;
   height: 44px;
   padding: 0 12px;
@@ -71,25 +60,25 @@ textarea:focus-visible {
   cursor: pointer;
 }
 
-.bar-button:hover {
+:where(app-root, app-root *).bar-button:hover {
   background: rgba(20, 22, 28, 0.12);
 }
 
-.bar-button:active {
+:where(app-root, app-root *).bar-button:active {
   transform: scale(0.97);
 }
 
-.bar-spacer {
+:where(app-root, app-root *).bar-spacer {
   width: 44px;
 }
 
-.content {
+:where(app-root, app-root *).content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-.list {
+:where(notes-list, notes-list *).list {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
@@ -97,7 +86,7 @@ textarea:focus-visible {
   flex-direction: column;
 }
 
-.note {
+:where(notes-list, notes-list *).note {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -105,7 +94,7 @@ textarea:focus-visible {
   box-sizing: border-box;
   padding: 14px 16px;
   border: 0;
-  border-bottom: 1px solid var(--app-line);
+  border-bottom: 1px solid var(--border-color);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -113,16 +102,16 @@ textarea:focus-visible {
   cursor: pointer;
 }
 
-.note:hover {
-  background: var(--app-surface);
+:where(notes-list, notes-list *).note:hover {
+  background: var(--color-surface);
 }
 
-.note:active {
-  background: var(--app-raised);
+:where(notes-list, notes-list *).note:active {
+  background: var(--color-raised);
   transform: scale(0.99);
 }
 
-.note-title {
+:where(notes-list, notes-list *).note-title {
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
@@ -130,19 +119,19 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
-.note-when {
+:where(notes-list, notes-list *).note-when {
   font-size: 12px;
-  color: var(--app-muted);
+  color: var(--text-muted);
 }
 
-.empty {
+:where(notes-list, notes-list *, note-editor, note-editor *).empty {
   padding: 32px 16px;
   margin: 0;
-  color: var(--app-muted);
+  color: var(--text-muted);
   text-align: center;
 }
 
-.editor {
+:where(note-editor, note-editor *).editor {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -152,7 +141,7 @@ textarea:focus-visible {
   box-sizing: border-box;
 }
 
-.note-text {
+:where(note-editor, note-editor *).note-text {
   flex: 1;
   width: 100%;
   box-sizing: border-box;
@@ -168,33 +157,33 @@ textarea:focus-visible {
   outline: none;
 }
 
-.editor-actions {
+:where(note-editor, note-editor *).editor-actions {
   display: flex;
   justify-content: flex-end;
   padding: 8px 16px 24px;
 }
 
-.delete {
+:where(note-editor, note-editor *).delete {
   height: 44px;
   padding: 0 16px;
   border: 0;
-  background: var(--app-surface);
-  color: var(--app-danger);
+  background: var(--color-surface);
+  color: var(--color-danger);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.delete:hover {
-  background: var(--app-raised);
+:where(note-editor, note-editor *).delete:hover {
+  background: var(--color-raised);
 }
 
-.delete:active {
+:where(note-editor, note-editor *).delete:active {
   transform: scale(0.97);
 }
 
 @media (max-width: 600px) {
-  .content {
+  :where(app-root, app-root *).content {
     padding-bottom: 76px;
   }
 }
