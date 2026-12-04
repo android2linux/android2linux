@@ -1,6 +1,7 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import appearance from "../controllers/appearance.js";
+import power from "../controllers/power.js";
 import settings from "../controllers/settings.js";
 import system from "../controllers/system.js";
 import { gigabytes } from "../lib/settings.js";
@@ -38,6 +39,7 @@ class SettingsAbout extends View {
       ])}
       ${group("Developer", [
         item("Long-press menu", "Chromium's menu, with Inspect, in the shell, apps and sites; an app takes it when it next opens", endBox(toggle(appearance.devMenu.value, "Long-press menu", false, () => void appearance.setDevMenu(!appearance.devMenu.value)))),
+        item("Stay awake while charging", "The screen stays on, and the phone never sleeps, while the battery charges", endBox(toggle(power.stayAwake.value, "Stay awake while charging", false, () => void power.setStayAwake(!power.stayAwake.value)))),
       ])}
     `;
   }

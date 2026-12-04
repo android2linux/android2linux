@@ -19,6 +19,7 @@ const setting = defineModel("setting", {
   booted: T.boolean({ defaultValue: false }),
   quiet: T.boolean({ defaultValue: false }),
   devMenu: T.boolean({ defaultValue: false }),
+  stayAwake: T.boolean({ defaultValue: false }),
   textSize: T.string({ defaultValue: "default" }),
   navButtons: T.string({ defaultValue: "spread" }),
   callsSeenAt: T.number({ defaultValue: 0 }),

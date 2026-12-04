@@ -1,7 +1,9 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal } from "@lightstart/light/signals";
+import { computed, effect, signal } from "@lightstart/light/signals";
+import device from "./device.js";
 import lock from "./lock.js";
 import navigation, { LAYER } from "./navigation.js";
+import preferences from "./preferences.js";
 import system from "./system.js";
 import { backend } from "../lib/backend/index.js";
 
@@ -30,6 +32,8 @@ class Power extends Controller {
    * @type {import("@lightstart/light/signals").Signal<"" | "in" | "out">}
    */
   dim = signal(/** @type {"" | "in" | "out"} */ (""));
+  stayAwake = computed(() => preferences.saved.value?.stayAwake === true);
+  awake = computed(() => this.stayAwake.value && device.batteryInfo.value.value?.charging === "yes");
 
   _screenOn = true;
   _screenOffSeconds = 60;
@@ -80,6 +84,11 @@ class Power extends Controller {
       this.rearm();
     });
     this.$own(() => sized.dispose());
+    const charging = effect(() => {
+      void this.awake.value;
+      this.rearm();
+    });
+    this.$own(() => charging.dispose());
     return this.load();
   }
 
@@ -190,7 +199,13 @@ class Power extends Controller {
   rearm() {
     if (this._idle !== null) clearTimeout(this._idle);
     this._idle = null;
+    if (this.awake.value) return;
     if (this._compact() && this._screenOn && this._screenOffSeconds > 0) this._idle = setTimeout(() => this._sleep(), this._screenOffSeconds * 1000);
+  }
+
+  /** @param {boolean} on */
+  setStayAwake(on) {
+    return preferences.save({ stayAwake: on });
   }
 
   /** @param {unknown} value */
