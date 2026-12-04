@@ -5,9 +5,9 @@ probes, the scripted demo videos). It is the same demo a browser tab runs: `fake
 `data/` (the page's `public/demo/`) and registers the page's own demo handlers
 (`app/src/lib/backend/demo/handlers.ts`) for the contract's methods, and `serve-models.ts` serves
 carlOS's models and the device on the app's port with the page's demo keeper
-(`app/src/lib/backend/demo/keeper.js`), seeding the rows from those handlers, as the backend serves
-them on the phone. A tool that registers its own handlers records them with `recordHandlers` and
-serves with `serveDemoModels` before `app.start()`.
+(`app/src/lib/backend/demo/keeper.js`) as the backend serves them on the phone, seeded with the
+demo's rows. A tool that registers its own handlers serves with `serveDemoModels(app, rows)` before
+`app.start()`, giving the rows it wants shown (none by default).
 
 Everything here is invented. The people, phone numbers (`+55 11 5555-01xx` and `+1 555-01xx`, the
 reserved fictional ranges), conversations, calls, files and tasks are safe to publish. No real
@@ -20,7 +20,7 @@ name, number, address or private network name is used.
   has an `offset` in minutes before now, so a run always looks recent; the real time is computed
   when the backend loads.
 - `calls.json`: 12 recent calls, also with `offset` in minutes.
-- `tasks.json`: the projects, tasks and duties behind the Tasks app, plus the order of Today. A
+- `tasks.json`: the projects, tasks and duties behind the Tasks app (Today is reckoned from them). A
   task's due date is `dueInDays` from today, so the week moves with the run.
 - `files.json`: the folder tree Files shows and the home's storage numbers, with each entry's
   modification as minutes before now.

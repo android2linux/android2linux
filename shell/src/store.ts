@@ -1199,13 +1199,6 @@ export const storeService = (store: Store): Service =>
     name: "store",
     methods: [
       method("storeCatalogue", ["boolean"], (args) => store.catalogue(args.bool(0))),
-      method("installedApps", [], () => {
-        const value: unknown = store.list();
-        return Promise.resolve(value);
-      }),
-      asyncMethod("installApp", ["value", "value"], (args) => store.installApp(args.value(0), args.value(1))),
-      asyncMethod("updateInstalled", ["string", "value"], (args) => store.updateInstalled(args.str(0), args.value(1))),
-      asyncMethod("uninstallApp", ["string"], (args) => store.uninstallApp(args.str(0))),
       method("appAdapter", ["string"], (args) => store.appAdapter(args.str(0))),
       method("appOrigin", ["string"], (args) => store.appOrigin(args.str(0))),
       method("lockLooks", [], () => {

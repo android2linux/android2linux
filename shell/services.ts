@@ -19,8 +19,6 @@ import type { Auth } from "./src/auth.ts";
 import { authService } from "./src/auth.ts";
 import type { Messages } from "./src/messages.ts";
 import { messagesService } from "./src/messages.ts";
-import type { Contacts } from "./src/contacts.ts";
-import { contactsService } from "./src/contacts.ts";
 import type { Calls } from "./src/calls.ts";
 import { callsService } from "./src/calls.ts";
 import type { Tasks } from "./src/tasks.ts";
@@ -51,7 +49,6 @@ export interface Parts {
   me: Me;
   auth: Auth;
   messages: Messages;
-  contacts: Contacts;
   calls: Calls;
   tasks: Tasks;
   devices: Devices;
@@ -72,7 +69,6 @@ export const composeServices = (parts: Parts): Service[] => [
   meService(parts.me),
   authService(parts.auth),
   messagesService(parts.messages),
-  contactsService(parts.contacts),
   callsService(parts.calls),
   tasksService(parts.tasks),
   devicesService(parts.devices),

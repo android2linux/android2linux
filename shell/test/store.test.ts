@@ -1331,20 +1331,17 @@ describe("store service", () => {
       assert.equal(service.name, "store");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["storeCatalogue", "installedApps", "installApp", "updateInstalled", "uninstallApp", "appAdapter", "appOrigin", "lockLooks", "homeLooks", "inspectSite"],
+        ["storeCatalogue", "appAdapter", "appOrigin", "lockLooks", "homeLooks", "inspectSite"],
       );
       assert.deepEqual(service.events, ["installed"]);
 
       const catalogue = (await service.methods[0]!.invoke(new Args([false]))) as Catalogue;
       assert.equal(catalogue.apps[0]?.id, "one");
 
-      const installed = (await service.methods[2]!.invoke(new Args([validApp({ id: "via" }), choiceOf()]))) as Installed[];
-      assert.equal(installed[0]?.id, "via");
-
-      const adapter = (await service.methods[5]!.invoke(new Args(["via"]))) as { css: string; js: string; runAt: string };
+      const adapter = (await service.methods[1]!.invoke(new Args(["via"]))) as { css: string; js: string; runAt: string };
       assert.deepEqual(adapter, { css: "", js: "", runAt: "document-idle" });
 
-      const origin = (await service.methods[6]!.invoke(new Args(["via"]))) as string;
+      const origin = (await service.methods[2]!.invoke(new Args(["via"]))) as string;
       assert.equal(origin, "");
     });
   });

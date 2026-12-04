@@ -265,11 +265,6 @@ export class Photos {
     return "Pictures/" + name;
   }
 
-  /** Every photo in Pictures, newest first, the rows brought in step. */
-  photos(): Promise<PhotoEntry[]> {
-    return this.index();
-  }
-
   /** Pictures as they are on disk, newest first (no camera labels). */
   private read(): PhotoEntry[] {
     const folder = join(this.home, "Pictures");
@@ -446,10 +441,8 @@ export const photosService = (photos: Photos): Service =>
   defineService({
     name: "photos",
     methods: [
-      asyncMethod("photos", [], () => photos.photos()),
       asyncMethod("photoThumbs", ["strings"], (args) => photos.photoThumbs(args.strings(0))),
       asyncMethod("photoView", ["string"], (args) => photos.photoView(args.str(0))),
-      asyncMethod("deletePhoto", ["string"], (args) => photos.deletePhoto(args.str(0))),
     ],
     events: [],
   });

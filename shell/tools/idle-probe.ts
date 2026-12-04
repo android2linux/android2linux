@@ -17,7 +17,7 @@ import { ChromiumApp, str } from "../src/app.ts";
 import type { About, Display, Duty, Entry, Listing, Network, Place, Privacy, Project, Storage, Task, TasksState, TodayItem, Updates } from "../contract.ts";
 import { projects as designProjects, today as designToday } from "../../design/system/data.mjs";
 import { pageDir } from "./page.ts";
-import { recordHandlers, serveDemoModels } from "./demo/serve-models.ts";
+import { NO_ROWS, serveDemoModels } from "./demo/serve-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const shell = join(here, "..");
@@ -638,37 +638,29 @@ const main = async (): Promise<void> => {
     flags: ["--headless=new", "--no-proxy-server", phone ? "--window-size=360,800" : "--window-size=1920,1200"],
     iwa: true,
   });
-  const handlers = recordHandlers(app);
   app.handle("systemInfo", () => Promise.resolve({ hostname: hostname(), uptime: uptime(), kernel: release() }));
   const profile = readFileSync(join(shell, "..", "design", "assets", "profile.jpg"));
   app.handle("me", () => Promise.resolve({ name: "Alan", picture: "data:image/jpeg;base64," + profile.toString("base64") }));
   app.handle("pinRequired", () => Promise.resolve(true));
   app.handle("unlock", (args: unknown[]) => Promise.resolve({ ok: str(args, 0) === "2468", wait: 0 }));
   const fakeTasks = buildFakeTasks();
-  app.handle("tasks", () => Promise.resolve(fakeTasks.tasks()));
-  app.handle("addTask", (args: unknown[]) => Promise.resolve(fakeTasks.addTask(recordOf(args[0]))));
-  app.handle("addTaskFromText", (args: unknown[]) => Promise.resolve(fakeTasks.addTaskFromText(args[0], args[1])));
-  app.handle("updateTask", (args: unknown[]) => Promise.resolve(fakeTasks.updateTask(args[0], recordOf(args[1]))));
-  app.handle("toggleTask", (args: unknown[]) => Promise.resolve(fakeTasks.toggleTask(args[0])));
-  app.handle("deleteTask", (args: unknown[]) => Promise.resolve(fakeTasks.deleteTask(args[0])));
-  app.handle("addProject", (args: unknown[]) => Promise.resolve(fakeTasks.addProject(recordOf(args[0]))));
-  app.handle("updateProject", (args: unknown[]) => Promise.resolve(fakeTasks.updateProject(args[0], recordOf(args[1]))));
-  app.handle("deleteProject", (args: unknown[]) => Promise.resolve(fakeTasks.deleteProject(args[0])));
-  app.handle("addDuty", (args: unknown[]) => Promise.resolve(fakeTasks.addDuty(recordOf(args[0]))));
-  app.handle("updateDuty", (args: unknown[]) => Promise.resolve(fakeTasks.updateDuty(args[0], recordOf(args[1]))));
-  app.handle("toggleDuty", (args: unknown[]) => Promise.resolve(fakeTasks.toggleDuty(args[0])));
-  app.handle("deleteDuty", (args: unknown[]) => Promise.resolve(fakeTasks.deleteDuty(args[0])));
   const fakeNow = Date.now();
   app.handle("messagesAvailable", () => Promise.resolve(true));
-  app.handle("conversations", () => Promise.resolve([
-    { number: "+15551230001", last: "Are we still on for coffee at 4?", at: fakeNow - 120000, unread: 2 },
-    { number: "+15551230002", last: "Sent the photos from Saturday", at: fakeNow - 3600000, unread: 0 },
-  ]));
-  app.handle("conversation", () => Promise.resolve([
-    { id: "a", number: "+15551230001", text: "Morning! Are we still on for coffee today?", at: fakeNow - 600000, mine: false, state: "received", read: true },
-    { id: "b", number: "+15551230001", text: "Yes, 4 at the usual place?", at: fakeNow - 300000, mine: true, state: "sent", read: true },
-  ]));
-  app.handle("sendMessage", () => Promise.resolve({ ok: true, error: "" }));
+  const taskRows = fakeTasks.tasks();
+  const rows = {
+    ...NO_ROWS,
+    projects: taskRows.projects.map((entry) => ({ ...entry })),
+    tasks: taskRows.tasks.map((entry) => ({ ...entry })),
+    duties: taskRows.duties.map((entry) => ({ ...entry })),
+    conversations: [
+      { id: "+15551230001", number: "+15551230001", last: "Are we still on for coffee at 4?", at: fakeNow - 120000, unread: 2 },
+      { id: "+15551230002", number: "+15551230002", last: "Sent the photos from Saturday", at: fakeNow - 3600000, unread: 0 },
+    ],
+    messages: [
+      { id: "a", number: "+15551230001", text: "Morning! Are we still on for coffee today?", at: fakeNow - 600000, mine: false, state: "received", read: true },
+      { id: "b", number: "+15551230001", text: "Yes, 4 at the usual place?", at: fakeNow - 300000, mine: true, state: "sent", read: true },
+    ],
+  };
   app.handle("gpuInfo", () => app.gpuInfo());
   app.handle("places", () => Promise.resolve(fake.places));
   app.handle("listDir", (args: unknown[]) => {
@@ -749,7 +741,7 @@ const main = async (): Promise<void> => {
   app.onConnect = () => {
     if (resolveReady !== null) resolveReady();
   };
-  await serveDemoModels(app, handlers);
+  await serveDemoModels(app, rows);
   app.start();
 
   const typeOf = (value: unknown): string => (typeof value === "string" ? value : "");

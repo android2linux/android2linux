@@ -530,5 +530,5 @@ export const callsService = (calls: Calls): Service =>
       asyncMethod("sendTones", ["string"], (args) => calls.sendTones(args.str(0))),
       asyncMethod("setCallAudio", ["boolean", "boolean"], (args) => calls.setAudio(args.bool(0), args.bool(1))),
     ],
-    events: ["call", "callLog"],
+    events: ["call"],
   });

@@ -110,7 +110,6 @@ const calls = new Calls({
 // The person's projects, tasks and duties live there too, and push reminder events.
 const tasks = new Tasks({
   dir: stateDir,
-  emitTasks: (state) => route("tasks", "tasks", state),
   emitReminder: (reminder) => route("tasks", "reminder", reminder),
 });
 
@@ -145,7 +144,6 @@ host = new ServiceHost(
     me,
     auth,
     messages,
-    contacts,
     calls,
     tasks,
     devices,

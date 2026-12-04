@@ -36,16 +36,10 @@ export interface Api {
   /** Take a photo with the camera at its full size and save it to Pictures: its path relative to
    * the home, and the viewfinder's last frame as a JPEG data URL for a thumbnail. */
   takePhoto(): Photo;
-  /** Every photo in Pictures, newest first. */
-  photos(): PhotoEntry[];
   /** Small square-ish thumbnails (the long side 256 px) as JPEG data URLs, for these names. */
   photoThumbs(names: string[]): PhotoThumb[];
   /** A photo at screen size (the long side 1600 px at most) as a JPEG data URL. */
   photoView(name: string): string;
-  /** Move a photo to the Trash (freedesktop: ~/.local/share/Trash); answers the photos left. */
-  deletePhoto(name: string): PhotoEntry[];
-  /** Every album under the home's Music folder, grouped by their tags, with their tracks. */
-  musicLibrary(): MusicAlbum[];
   /** Small covers (the long side 512 px) as JPEG data URLs, for these album ids. */
   musicCovers(albumIds: string[]): MusicCover[];
   /** A loopback URL the page's <audio> can load for this track; "" when it is not there. */
@@ -66,20 +60,6 @@ export interface Api {
   pressKey(key: string): boolean;
   /** Whether a modem with messaging is available (mmcli and a modem). */
   messagesAvailable(): boolean;
-  /** One row per number, the last message's first line, most recent first. */
-  conversations(): Conversation[];
-  /** A number's messages, oldest first; reading them marks them read. */
-  conversation(number: string): Message[];
-  /** Send an SMS; a validation or modem failure answers `ok: false` with a plain reason. */
-  sendMessage(number: string, text: string): SendResult;
-  /** The person's contacts, as the store holds them. */
-  contacts(): Contact[];
-  /** Add (id "") or change a contact; answers the whole store. */
-  saveContact(contact: Contact): Contact[];
-  /** Remove a contact; answers the store without it. */
-  deleteContact(id: string): Contact[];
-  /** Add the cards of a .vcf file under the home, merging cards with a known name. */
-  importContacts(path: string): { added: number; contacts: Contact[] };
   /** The current call, the recent calls (newest first) and the call audio. */
   calls(): CallsState;
   /** Place a call; an invalid number answers a call that never started. */
@@ -93,37 +73,10 @@ export interface Api {
   /** Set the call's audio; the loudspeaker stays the only route. */
   setCallAudio(speaker: boolean, muted: boolean): CallAudio;
   // Tasks. Each change answers the whole store and the backend emits "tasks" with it.
-  /** Today's duties, today's and overdue tasks, and the projects, tasks and duties behind them. */
-  tasks(): TasksState;
-  addTask(input: TaskInput): TasksState;
-  /** Read the day and the time from a phrase (English or Portuguese) and add it. */
-  addTaskFromText(text: string, project?: string | null): TasksState;
-  updateTask(id: string, patch: TaskPatch): TasksState;
-  toggleTask(id: string): TasksState;
-  deleteTask(id: string): TasksState;
-  addProject(input: ProjectInput): TasksState;
-  updateProject(id: string, patch: ProjectPatch): TasksState;
-  /** Remove the project; its tasks stay, with no project. */
-  deleteProject(id: string): TasksState;
-  addDuty(input: DutyInput): TasksState;
-  updateDuty(id: string, patch: DutyPatch): TasksState;
-  /** Tick or untick a duty for today; the run of due days follows. */
-  toggleDuty(id: string): TasksState;
-  deleteDuty(id: string): TasksState;
-  /** Send the reminder again in `minutes`; false when the reminder is not one of today's. */
-  snooze(kind: "task" | "duty", id: string, minutes: number): boolean;
   // Store. The catalogue is cached for an hour; every change answers the installed list and the
   // backend emits "installed" with it.
   /** The apps the catalogue offers, from the hour's cache or the network; refresh fetches again. */
   storeCatalogue(refresh: boolean): Catalogue;
-  /** The apps installed on this machine, newest last. */
-  installedApps(): Installed[];
-  /** Add an app or replace the one with the same id (keeping its addedAt); an invalid app, or one of kind "shell", is refused unchanged. */
-  installApp(app: App, choice: InstallChoice): Installed[];
-  /** Change what an installed app was allowed, its tile and its notifications. */
-  updateInstalled(id: string, choice: InstallChoice): Installed[];
-  /** Remove an app and clear the site's stored data; answers the installed list without it. */
-  uninstallApp(id: string): Installed[];
   /** The installed app's phone layout, for the page to inject into its frame. */
   appAdapter(id: string): AdapterCode;
   /** Where an installed Light app is served, for the page to open in its frame; "" when it is not one */
@@ -846,16 +799,12 @@ export interface Events {
   /** The power key is turning the screen off in a moment: the page fades it to black first. */
   screenFading: boolean;
   terminal: TerminalEvent;
-  /** The whole Tasks store after a change. */
-  tasks: TasksState;
   /** The installed apps after an install, an update or an uninstall. */
   installed: Installed[];
   /** A duty or timed task whose time has come, once a day or again after a snooze. */
   reminder: ReminderEvent;
   /** The current call whenever it changes, null when there is none. */
   call: CallInfo | null;
-  /** The recent calls, newest first, whenever the log changes. */
-  callLog: CallLogEntry[];
   /**
    * The home's topics, for Metro's Start: an offer an app makes (null for none), the week's
    * running, whether there is a Workshop. Only the demo sends them today; a tile without one is a

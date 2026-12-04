@@ -10,6 +10,8 @@ import {
   type DemoCatalogue,
   type DemoData,
   type DemoPhotoSet,
+  type DemoRows,
+  type FakeBackend,
 } from "./handlers.ts";
 
 export type Handler = (args: unknown[]) => Promise<unknown>;
@@ -48,8 +50,8 @@ const photoSet = async (): Promise<DemoPhotoSet | null> => {
   }
 };
 
-/** Every demo handler by its method's name, over the demo's data. */
-export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<Map<string, Handler>> => {
+/** The demo's handlers by their method's name, and the demo itself, over the demo's data. */
+const loadDemo = async (options: DemoLoadOptions = {}): Promise<{ handlers: Map<string, Handler>; demo: FakeBackend }> => {
   const emit = options.emit ?? ((): void => undefined);
     const [tasks, conversations, contacts, calls, files, music, catalogue, mustache, glance, homeMustache] = await Promise.all([
     json("/demo/tasks.json"),
@@ -77,7 +79,7 @@ export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<M
     homes,
   } as DemoData;
   const handlers = new Map<string, Handler>();
-  createDemoHandlers(
+  const demo = createDemoHandlers(
     {
       handle: (name, fn) => handlers.set(name, fn),
       emit,
@@ -101,5 +103,11 @@ export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<M
   handlers.set("setNotifyHosts", () => Promise.resolve(true));
   handlers.set("insertText", () => Promise.resolve(undefined));
   handlers.set("pressKey", () => Promise.resolve(undefined));
-  return handlers;
+  return { handlers, demo };
 };
+
+/** Every demo handler by its method's name, over the demo's data. */
+export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<Map<string, Handler>> => (await loadDemo(options)).handlers;
+
+/** The demo's rows, as the stores are seeded with them. */
+export const loadDemoRows = async (): Promise<DemoRows> => (await loadDemo()).demo.rows();

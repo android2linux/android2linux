@@ -5,10 +5,13 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { defineApp } from "@lightstart/app";
 import { openServedStore } from "@lightstart/app/serve";
+import dutyModel from "@carlos/models/duty.ts";
 import { models } from "@carlos/models/index.ts";
+import projectModel from "@carlos/models/project.ts";
 import { stores } from "@carlos/models/stores.ts";
+import taskModel from "@carlos/models/task.ts";
+import { todayItems, type TodayDuty } from "@carlos/models/tasks-rules.ts";
 import { parseTask, Tasks, tasksService } from "../src/tasks.ts";
-import { Args } from "../host/service.ts";
 import type { ReminderEvent } from "../contract.ts";
 
 /** A folder for the old file, and carlOS's models in memory, for one case. */
@@ -25,18 +28,20 @@ const withStore = async (run: (dir: string) => Promise<void>): Promise<void> => 
 
 const at = (day: number, hours = 12, minutes = 0): number => new Date(2026, 10, day, hours, minutes).getTime();
 
+const dutiesOf = async (): Promise<TodayDuty[]> => (await dutyModel.getAll({})) as unknown as TodayDuty[];
+
 describe("tasks store", () => {
   it("starts empty, and brings the old tasks.json in once, kept as tasks.json.bak", async () => {
     await withStore(async (dir) => {
       const empty = new Tasks({ dir, clock: () => at(22) });
       await empty.open();
-      assert.deepEqual(await empty.state(), { projects: [], tasks: [], duties: [], today: [], done: 0, total: 0 });
+      assert.deepEqual([await projectModel.count(), await taskModel.count(), await dutyModel.count()], [0, 0, 0]);
 
       for (const text of ["{ not json", "[]", "null", JSON.stringify({ projects: [1], tasks: "x", duties: {} })]) {
         writeFileSync(join(dir, "tasks.json"), text);
         const again = new Tasks({ dir, clock: () => at(22) });
         await again.open();
-        assert.deepEqual(await again.state(), { projects: [], tasks: [], duties: [], today: [], done: 0, total: 0 });
+        assert.deepEqual([await projectModel.count(), await taskModel.count(), await dutyModel.count()], [0, 0, 0]);
       }
 
       writeFileSync(join(dir, "tasks.json"), JSON.stringify({
@@ -46,79 +51,76 @@ describe("tasks store", () => {
       }));
       const migrated = new Tasks({ dir, clock: () => at(22) });
       await migrated.open();
-      const state = await migrated.state();
-      assert.deepEqual(state.projects.map((project) => [project.id, project.name, project.color, project.lock]), [["p1", "carlOS", "#0f766e", "counts"]]);
-      assert.deepEqual(state.tasks.map((task) => [task.id, task.project, task.created]), [["t1", "p1", 2]]);
-      assert.equal(state.duties[0]?.id, "d1");
+      const projects = await projectModel.getAll({});
+      const tasks = await taskModel.getAll({});
+      const duties = await dutyModel.getAll({});
+      assert.deepEqual(projects.map((project) => [project["id"], project["name"], project["color"], project["lock"]]), [["p1", "carlOS", "#0f766e", "counts"]]);
+      assert.deepEqual(tasks.map((task) => [task["id"], task["project"], task["created"]]), [["t1", "p1", 2]]);
+      assert.equal(duties[0]?.["id"], "d1");
       assert.equal(existsSync(join(dir, "tasks.json")), false);
       assert.equal(existsSync(join(dir, "tasks.json.bak")), true);
 
       writeFileSync(join(dir, "tasks.json"), JSON.stringify({ projects: [], tasks: [{ id: "t2", title: "Twice", created: 4 }], duties: [] }));
       await new Tasks({ dir, clock: () => at(22) }).open();
-      assert.equal((await migrated.state()).tasks.length, 1, "a store that holds rows brings nothing in again");
+      assert.equal(await taskModel.count(), 1, "a store that holds rows brings nothing in again");
     });
   });
 
-  it("keeps its rows in the models: another Tasks reads them back", async () => {
-    await withStore(async (dir) => {
-      const first = new Tasks({ dir, clock: () => at(22) });
-      const project = (await first.addProject({ name: "carlOS" })).projects[0];
-      assert.ok(project !== undefined);
-      await first.addTask({ title: "Ship it", project: project.id, due: "2026-11-22" });
-      await first.addDuty({ title: "Water", days: [0], time: "16:00" });
+  it("keeps its rows in the models", async () => {
+    await withStore(async () => {
+      const project = await projectModel.add({ name: "carlOS" });
+      await taskModel.add({ title: "Ship it", project: project.id, due: "2026-11-22" });
+      await dutyModel.add({ title: "Water", days: [0], time: "16:00" });
 
-      const state = await new Tasks({ dir, clock: () => at(22) }).state();
-      assert.equal(state.projects.length, 1);
-      assert.equal(state.projects[0]?.name, "carlOS");
-      assert.equal(state.tasks[0]?.title, "Ship it");
-      assert.equal(state.duties[0]?.days[0], 0);
+      const projects = await projectModel.getAll({});
+      const tasks = await taskModel.getAll({});
+      const duties = await dutyModel.getAll({});
+      assert.equal(projects.length, 1);
+      assert.equal(projects[0]?.["name"], "carlOS");
+      assert.equal(tasks[0]?.["title"], "Ship it");
+      assert.equal((duties[0]?.["days"] as number[])[0], 0);
     });
   });
 
   it("adds, toggles and deletes a project, a task and a duty", async () => {
     await withStore(async (dir) => {
       const tasks = new Tasks({ dir, clock: () => at(22) });
-      const project = (await tasks.addProject({ name: "Taxes 2026" })).projects[0];
-      assert.ok(project !== undefined);
-      assert.match(project.color, /^#[0-9a-f]{6}$/);
+      const project = await projectModel.add({ name: "Taxes 2026" });
+      assert.match(String(project.color), /^#[0-9a-f]{6}$/);
       assert.equal(project.lock, "titles");
 
-      const added = await tasks.addTask({ title: "Gather receipts", project: project.id });
-      const task = added.tasks[0];
-      assert.ok(task !== undefined);
+      const task = await taskModel.add({ title: "Gather receipts", project: project.id });
       assert.equal(task.project, project.id);
       const ticked = await tasks.toggleTask(task.id);
       assert.equal(ticked.tasks[0]?.done, true);
       assert.ok(ticked.tasks[0]?.doneAt !== null);
-      assert.equal((await tasks.deleteTask(task.id)).tasks.length, 0);
+      await taskModel.remove(task.id);
+      assert.equal((await taskModel.getAll({})).length, 0);
 
-      const duty = (await tasks.addDuty({ title: "Stretch", days: [0, 1, 2], time: "08:00" })).duties[0];
-      assert.ok(duty !== undefined);
+      const duty = await dutyModel.add({ title: "Stretch", days: [0, 1, 2], time: "08:00" });
       assert.equal((await tasks.toggleDuty(duty.id)).duties[0]?.streak, 1);
-      assert.equal((await tasks.deleteDuty(duty.id)).duties.length, 0);
+      await dutyModel.remove(duty.id);
+      assert.equal((await dutyModel.getAll({})).length, 0);
 
-      await tasks.addTask({ title: "In a project", project: project.id });
-      const removed = await tasks.deleteProject(project.id);
-      assert.equal(removed.projects.length, 0);
-      assert.equal(removed.tasks[0]?.project, null);
+      const inProject = await taskModel.add({ title: "In a project", project: project.id });
+      await projectModel.remove(project.id);
+      assert.equal((await projectModel.getAll({})).length, 0);
+      assert.equal((await taskModel.get(inProject.id))?.["project"], null);
     });
   });
 
   it("lists Today untimed in creation order, then timed by time, with the counts", async () => {
     await withStore(async (dir) => {
-      let now = at(22, 12, 0);
+      const now = at(22, 12, 0);
       const tasks = new Tasks({ dir, clock: () => now });
-      await tasks.addTask({ title: "First", due: "2026-11-22" });
-      now = at(22, 12, 1);
-      await tasks.addTask({ title: "Second", today: true });
-      now = at(22, 12, 2);
-      await tasks.addDuty({ title: "Evening", days: [0], time: "20:00" });
-      now = at(22, 12, 3);
-      await tasks.addTask({ title: "Morning", due: "2026-11-22", time: "09:00" });
+      await taskModel.add({ title: "First", due: "2026-11-22", created: at(22, 12, 0) });
+      await taskModel.add({ title: "Second", today: true, created: at(22, 12, 1) });
+      await dutyModel.add({ title: "Evening", days: [0], time: "20:00", created: at(22, 12, 2) });
+      await taskModel.add({ title: "Morning", due: "2026-11-22", time: "09:00", created: at(22, 12, 3) });
 
-      const state = await tasks.state();
+      const today = todayItems(await taskModel.getAll({}), await dutiesOf(), now);
       assert.deepEqual(
-        state.today.map((item) => [item.title, item.time, item.kind]),
+        today.map((item) => [item.title, item.time, item.kind]),
         [
           ["First", null, "task"],
           ["Second", null, "task"],
@@ -126,10 +128,10 @@ describe("tasks store", () => {
           ["Evening", "20:00", "duty"],
         ],
       );
-      assert.equal(state.total, 4);
-      assert.equal(state.done, 0);
+      assert.equal(today.length, 4);
+      assert.equal(today.filter((item) => item.done).length, 0);
 
-      const id = state.today[0]?.id;
+      const id = today[0]?.id;
       assert.ok(id !== undefined);
       const ticked = await tasks.toggleTask(id);
       assert.equal(ticked.done, 1);
@@ -140,36 +142,30 @@ describe("tasks store", () => {
   it("puts overdue open tasks in Today but not overdue done ones", async () => {
     await withStore(async (dir) => {
       const tasks = new Tasks({ dir, clock: () => at(22) });
-      await tasks.addTask({ title: "Late", due: "2026-11-20" });
-      await tasks.addTask({ title: "Finished late", due: "2026-11-20" });
-      await tasks.addTask({ title: "Today", due: "2026-11-22" });
-      await tasks.addTask({ title: "Later", due: "2026-11-25" });
-      const done = (await tasks.state()).tasks.find((task) => task.title === "Finished late");
-      assert.ok(done !== undefined);
-      await tasks.toggleTask(done.id);
+      await taskModel.add({ title: "Late", due: "2026-11-20", created: at(22, 0, 1) });
+      const finished = await taskModel.add({ title: "Finished late", due: "2026-11-20", created: at(22, 0, 2) });
+      await taskModel.add({ title: "Today", due: "2026-11-22", created: at(22, 0, 3) });
+      await taskModel.add({ title: "Later", due: "2026-11-25", created: at(22, 0, 4) });
+      await tasks.toggleTask(finished.id);
 
+      const today = todayItems(await taskModel.getAll({}), await dutiesOf(), at(22));
       assert.deepEqual(
-        (await tasks.state()).today.map((item) => item.title),
+        today.map((item) => item.title),
         ["Late", "Today"],
       );
     });
   });
 
   it("shows a duty only on the weekdays it is due", async () => {
-    await withStore(async (dir) => {
-      let now = at(22);
-      const tasks = new Tasks({ dir, clock: () => now });
-      await tasks.addDuty({ title: "Mon Wed Fri", days: [1, 3, 5] });
-      assert.equal((await tasks.state()).today.some((item) => item.kind === "duty"), false);
-
-      now = at(23);
-      assert.deepEqual(
-        (await tasks.state()).today.filter((item) => item.kind === "duty").map((item) => item.title),
-        ["Mon Wed Fri"],
-      );
-
-      now = at(24);
-      assert.equal((await tasks.state()).today.some((item) => item.kind === "duty"), false);
+    await withStore(async () => {
+      await dutyModel.add({ title: "Mon Wed Fri", days: [1, 3, 5] });
+      const dutiesOn = async (now: number): Promise<string[]> =>
+        todayItems(await taskModel.getAll({}), await dutiesOf(), now)
+          .filter((item) => item.kind === "duty")
+          .map((item) => item.title);
+      assert.deepEqual(await dutiesOn(at(22)), []);
+      assert.deepEqual(await dutiesOn(at(23)), ["Mon Wed Fri"]);
+      assert.deepEqual(await dutiesOn(at(24)), []);
     });
   });
 
@@ -177,19 +173,20 @@ describe("tasks store", () => {
     await withStore(async (dir) => {
       let now = at(20);
       const tasks = new Tasks({ dir, clock: () => now });
-      const duty = (await tasks.addDuty({ title: "Read" })).duties[0];
-      assert.ok(duty !== undefined);
+      const duty = await dutyModel.add({ title: "Read" });
 
       assert.equal((await tasks.toggleDuty(duty.id)).duties[0]?.streak, 1);
       now = at(21);
       assert.equal((await tasks.toggleDuty(duty.id)).duties[0]?.streak, 2);
 
       now = at(22);
-      assert.equal((await tasks.state()).duties[0]?.doneOn, "2026-11-21");
-      assert.equal((await tasks.state()).duties[0]?.streak, 2);
+      await tasks.checkReminders();
+      assert.equal((await dutyModel.get(duty.id))?.["doneOn"], "2026-11-21");
+      assert.equal((await dutyModel.get(duty.id))?.["streak"], 2);
 
       now = at(23);
-      assert.equal((await tasks.state()).duties[0]?.streak, 0);
+      await tasks.checkReminders();
+      assert.equal((await dutyModel.get(duty.id))?.["streak"], 0);
       assert.equal((await tasks.toggleDuty(duty.id)).duties[0]?.streak, 1);
     });
   });
@@ -199,9 +196,8 @@ describe("tasks store", () => {
       let now = at(22, 16, 5);
       const sent: ReminderEvent[] = [];
       const tasks = new Tasks({ dir, clock: () => now, emitReminder: (reminder) => sent.push(reminder) });
-      const duty = (await tasks.addDuty({ title: "Water", days: [0], time: "16:00" })).duties[0];
-      assert.ok(duty !== undefined);
-      await tasks.addTask({ title: "Old", due: "2026-11-22", time: "15:00" });
+      const duty = await dutyModel.add({ title: "Water", days: [0], time: "16:00" });
+      await taskModel.add({ title: "Old", due: "2026-11-22", time: "15:00" });
 
       assert.deepEqual((await tasks.checkReminders()).map((reminder) => reminder.title), ["Water"]);
       assert.equal(sent.length, 1);
@@ -219,27 +215,40 @@ describe("tasks store", () => {
   it("refuses bad input and clips what it keeps", async () => {
     await withStore(async (dir) => {
       const tasks = new Tasks({ dir, clock: () => at(22) });
-      assert.equal((await tasks.addTask({ title: "   " })).tasks.length, 0);
-      assert.equal((await tasks.addTask({ title: 5 })).tasks.length, 0);
-      assert.equal((await tasks.addProject({ name: "" })).projects.length, 0);
-      assert.equal((await tasks.addDuty({ title: "" })).duties.length, 0);
+      await assert.rejects(taskModel.add({ title: "   " }), /title is required/);
+      await assert.rejects(taskModel.add({ title: 5 as unknown as string }), /title is required/);
+      await assert.rejects(projectModel.add({ name: "" }), /name is required/);
+      await assert.rejects(dutyModel.add({ title: "" }), /title is required/);
 
-      const long = (await tasks.addTask({ title: "x".repeat(300), due: "2026-13-40", time: "25:00" })).tasks[0];
-      assert.ok(long !== undefined);
-      assert.equal(long.title.length, 200);
-      assert.equal(long.due, null);
-      assert.equal(long.time, null);
+      const long = await taskModel.add({ title: "x".repeat(300) });
+      assert.equal(String(long["title"]).length, 200);
 
-      const project = (await tasks.addProject({ name: "p".repeat(100), color: "red", lock: "everything" })).projects[0];
-      assert.ok(project !== undefined);
-      assert.equal(project.name.length, 60);
-      assert.match(project.color, /^#[0-9a-f]{6}$/);
-      assert.equal(project.lock, "titles");
+      const project = await projectModel.add({ name: "p".repeat(100), color: "red" });
+      assert.equal(String(project["name"]).length, 60);
+      assert.match(String(project["color"]), /^#[0-9a-f]{6}$/);
+      assert.equal(project["lock"], "titles");
 
-      const duty = (await tasks.addDuty({ title: "Days", days: [-1, 9, 1.5, 3] })).duties[0];
-      assert.ok(duty !== undefined);
-      assert.deepEqual(duty.days, [3]);
-      assert.deepEqual((await tasks.addDuty({ title: "Every day" })).duties[1]?.days, [0, 1, 2, 3, 4, 5, 6]);
+      const duty = await dutyModel.add({ title: "Days", days: [3] });
+      assert.deepEqual(duty["days"], [3]);
+      const daily = await dutyModel.add({ title: "Every day" });
+      assert.deepEqual(daily["days"], [0, 1, 2, 3, 4, 5, 6]);
+
+      const odd = await taskModel.add({ title: "Odd", due: "tomorrow", time: "25:99" });
+      assert.deepEqual([odd["due"], odd["time"]], [null, null], "a day or a time that is not one is none");
+      const dated = await taskModel.edit(String(odd["id"]), { due: "2026-11-23", time: "16:30" });
+      assert.deepEqual([dated["due"], dated["time"]], ["2026-11-23", "16:30"]);
+      assert.equal((await taskModel.edit(String(odd["id"]), { time: "4pm" }))["time"], null);
+
+      const days = await dutyModel.add({ title: "Some days", days: [3, -1, 9, 1.5, 1, 3], time: "7am" });
+      assert.deepEqual([days["days"], days["time"]], [[1, 3], null], "only weekdays, once each, in order");
+      assert.deepEqual((await dutyModel.edit(String(days["id"]), { days: "weekends" as unknown as number[] }))["days"], [1, 3], "days that are not a list leave them as they are");
+      assert.deepEqual((await dutyModel.edit(String(days["id"]), { days: [6, 0] }))["days"], [0, 6]);
+
+      const locked = await projectModel.add({ name: "Locked", lock: "secret" });
+      assert.equal(locked["lock"], "titles", "a lock it cannot have is the titles");
+      assert.equal((await projectModel.edit(String(locked["id"]), { lock: "counts" }))["lock"], "counts");
+      const kept = await projectModel.edit(String(locked["id"]), { lock: "secret", color: "red" });
+      assert.deepEqual([kept["lock"], kept["color"]], ["counts", locked["color"]], "a change it cannot make is left out");
 
       assert.equal(await tasks.snooze("nope", duty.id, 5), false);
       assert.equal(await tasks.snooze("duty", duty.id, Number.NaN), false);
@@ -273,8 +282,7 @@ describe("parseTask", () => {
   it("puts a parsed phrase into the store", async () => {
     await withStore(async (dir) => {
       const tasks = new Tasks({ dir, clock: () => now });
-      const project = (await tasks.addProject({ name: "Inbox-ish" })).projects[0];
-      assert.ok(project !== undefined);
+      const project = await projectModel.add({ name: "Inbox-ish" });
       const state = await tasks.addTaskFromText("call the bank tomorrow at 16", project.id);
       assert.equal(state.tasks[0]?.title, "Call the bank");
       assert.equal(state.tasks[0]?.due, "2026-11-23");
@@ -285,30 +293,12 @@ describe("parseTask", () => {
 });
 
 describe("tasks service", () => {
-  it("answers its name, methods, events, and a call reaches the module", async () => {
+  it("answers its name, methods, events", async () => {
     await withStore(async (dir) => {
       const service = tasksService(new Tasks({ dir, clock: () => at(22) }));
       assert.equal(service.name, "tasks");
-      assert.deepEqual(service.methods.map((entry) => entry.name), [
-        "tasks",
-        "addTask",
-        "addTaskFromText",
-        "updateTask",
-        "toggleTask",
-        "deleteTask",
-        "addProject",
-        "updateProject",
-        "deleteProject",
-        "addDuty",
-        "updateDuty",
-        "toggleDuty",
-        "deleteDuty",
-        "snooze",
-      ]);
-      assert.deepEqual(service.events, ["tasks", "reminder"]);
-      const state = await service.methods[1]?.invoke(new Args([{ title: "From service" }]));
-      const tasks = (state as { tasks: { title: string }[] }).tasks;
-      assert.equal(tasks[0]?.title, "From service");
+      assert.deepEqual(service.methods, []);
+      assert.deepEqual(service.events, ["reminder"]);
     });
   });
 });

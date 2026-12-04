@@ -332,17 +332,9 @@ describe("messages service", () => {
       const fake = fakeModem();
       const service = messagesService(new Messages({ dir, run: fake.run, clock }));
       assert.equal(service.name, "messages");
-      assert.deepEqual(service.methods.map((entry) => entry.name), [
-        "messagesAvailable",
-        "conversations",
-        "conversation",
-        "sendMessage",
-      ]);
+      assert.deepEqual(service.methods.map((entry) => entry.name), ["messagesAvailable"]);
       assert.deepEqual(service.events, []);
       assert.equal(await service.methods[0]?.invoke(new Args([])), true);
-      const list = await service.methods[1]?.invoke(new Args([]));
-      assert.ok(Array.isArray(list));
-      assert.equal((list as unknown[]).length, 2);
     });
   });
 });

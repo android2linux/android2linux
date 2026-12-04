@@ -115,7 +115,7 @@ describe("photos", () => {
       utimesSync(png, new Date(2020, 0, 1), new Date(2020, 0, 1));
       writeFileSync(join(folder, "notes.txt"), "no");
       mkdirSync(join(folder, "nested.jpg"));
-      const list = (await photos.photos());
+      const list = (await photos.index());
       assert.deepEqual(list.map((photo) => photo.name), ["IMG_20240102_030405.jpg", "shot.PNG", "older.jpg"]);
       assert.equal(list[0].width, 320);
       assert.equal(list[0].height, 240);
@@ -134,12 +134,12 @@ describe("photos", () => {
   it("keeps the camera that took each photo", async () => {
     await withHome(async (_home, photos) => {
       photos.save(makeJpeg(64, 48), "Ultrawide · 8 MP");
-      const list = (await photos.photos());
+      const list = (await photos.index());
       assert.equal(list.length, 1);
       assert.equal(list[0].camera, "Ultrawide · 8 MP");
       assert.equal(String((await photoModel.get(list[0].name))?.["camera"]), "Ultrawide · 8 MP", "the label is kept in the photo's row");
       photos.save(makeJpeg(64, 48));
-      assert.equal((await photos.photos()).find((photo) => photo.name !== list[0].name)?.camera, "");
+      assert.equal((await photos.index()).find((photo) => photo.name !== list[0].name)?.camera, "");
     });
   });
 
@@ -151,7 +151,7 @@ describe("photos", () => {
       mkdirSync(dirname(indexFile), { recursive: true });
       writeFileSync(indexFile, JSON.stringify({ "old.jpg": "Main · 13 MP" }));
       await photos.open();
-      assert.equal((await photos.photos())[0]?.camera, "Main · 13 MP");
+      assert.equal((await photos.index())[0]?.camera, "Main · 13 MP");
       assert.equal(existsSync(indexFile), false);
       assert.equal(existsSync(indexFile + ".bak"), true);
     });
@@ -262,17 +262,13 @@ describe("photos", () => {
 
   it("exposes the photos service", async () => {
     await withHome(async (home) => {
-      const folder = join(home, "Pictures");
-      mkdirSync(folder);
-      writeFileSync(join(folder, "one.jpg"), makeJpeg(64, 48));
       const service = photosService(new Photos(home));
       assert.equal(service.name, "photos");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["photos", "photoThumbs", "photoView", "deletePhoto"],
+        ["photoThumbs", "photoView"],
       );
-      const list = (await service.methods[0]?.invoke(new Args([]))) as { name: string }[];
-      assert.deepEqual(list.map((photo) => photo.name), ["one.jpg"]);
+      await assert.rejects(service.methods[1]?.invoke(new Args(["one.jpg"])), /no such photo/);
     });
   });
 });

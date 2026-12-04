@@ -12,7 +12,6 @@ import { ChromiumApp } from "../src/app.ts";
 import { Auth } from "../src/auth.ts";
 import { Calls } from "../src/calls.ts";
 import { Camera } from "../src/camera.ts";
-import { Contacts } from "../src/contacts.ts";
 import { Devices } from "../src/devices.ts";
 import { Files } from "../src/files.ts";
 import { Me } from "../src/me.ts";
@@ -84,7 +83,6 @@ describe("backend parity", () => {
       const me = new Me({ home, user: "parity", stateDir: state, passwd: () => "" });
       const auth = new Auth({ user: "parity", check: () => false, paths: [] });
       const messages = new Messages({ dir: state, run: runner, clock: () => 0 });
-      const contacts = new Contacts({ dir: state, home });
       const calls = new Calls({ dir: state, run: runner, watch: () => {}, ring: () => {}, clock: () => 0 });
       const tasks = new Tasks({ dir: state, clock: () => 0 });
       const devices = new Devices({ run: runner });
@@ -117,7 +115,6 @@ describe("backend parity", () => {
           me,
           auth,
           messages,
-          contacts,
           calls,
           tasks,
           devices,

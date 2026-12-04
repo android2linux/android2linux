@@ -318,9 +318,6 @@ export const messagesService = (messages: Messages): Service =>
     name: "messages",
     methods: [
       method("messagesAvailable", [], () => messages.available()),
-      method("conversations", [], () => messages.conversations()),
-      method("conversation", ["string"], (args) => messages.conversation(args.str(0))),
-      method("sendMessage", ["string", "string"], (args) => messages.send(args.str(0), args.str(1))),
     ],
     events: [],
   });

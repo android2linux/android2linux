@@ -13,7 +13,6 @@ import { onChange } from "@lightstart/light/model";
 import contactModel from "@carlos/models/contact.ts";
 import { sameNumber } from "@carlos/models/rules.ts";
 import { readJson } from "../host/json-file.ts";
-import { defineService, method, type Service } from "../host/service.ts";
 
 /** The largest vCard file this will read. */
 const MAX_VCARD = 5 * 1024 * 1024;
@@ -52,13 +51,6 @@ const contactOf = (value: unknown, requireId = true): Contact | null => {
   }
   return { id, name: stringOf(record["name"]).trim(), numbers, favorite: record["favorite"] === true };
 };
-
-const copy = (contact: Contact): Contact => ({
-  id: contact.id,
-  name: contact.name,
-  numbers: contact.numbers.map((number) => ({ number: number.number, kind: number.kind })),
-  favorite: contact.favorite,
-});
 
 /** The display name of a vCard's N property: given and family, in that order. */
 const nameFromN = (value: string): string => {
@@ -240,33 +232,14 @@ export class Contacts {
     this.people = people;
   }
 
-  /** Every contact, in the store's order. */
+  /** Every contact, in the store's order; the import answers them. */
   contacts(): Contact[] {
-    return this.people.map(copy);
-  }
-
-  /** Add a contact (its id "") or change one; answers the whole list. */
-  async save(value: unknown): Promise<Contact[]> {
-    const contact = contactOf(value, false);
-    if (contact === null) return this.contacts();
-    const record = recordOf(value);
-    const requested = record === null ? "" : stringOf(record["id"]).trim();
-    const numbers = contact.numbers.map((entry) => ({ number: entry.number, kind: entry.kind }));
-    if (requested.length > 0 && (await contactModel.exists({ id: requested }))) {
-      await contactModel.edit(requested, { name: contact.name, numbers, favorite: contact.favorite });
-    } else if (requested.length > 0) {
-      await contactModel.add({ id: requested, name: contact.name, numbers, favorite: contact.favorite });
-    } else {
-      await contactModel.add({ name: contact.name, numbers, favorite: contact.favorite });
-    }
-    await this.reload();
-    return this.contacts();
-  }
-
-  async delete(id: string): Promise<Contact[]> {
-    if (id.length > 0 && (await contactModel.exists({ id }))) await contactModel.remove(id);
-    await this.reload();
-    return this.contacts();
+    return this.people.map((contact) => ({
+      id: contact.id,
+      name: contact.name,
+      numbers: contact.numbers.map((number) => ({ number: number.number, kind: number.kind })),
+      favorite: contact.favorite,
+    }));
   }
 
   /** The contact's name for a number, matched by its digits, or "". */
@@ -335,15 +308,3 @@ export class Contacts {
     return { added, contacts: this.contacts() };
   }
 }
-
-export const contactsService = (contacts: Contacts): Service =>
-  defineService({
-    name: "contacts",
-    methods: [
-      method("contacts", [], () => contacts.contacts()),
-      method("saveContact", ["value"], (args) => contacts.save(args.value(0))),
-      method("deleteContact", ["string"], (args) => contacts.delete(args.str(0))),
-      method("importContacts", ["string"], (args) => contacts.import(args.str(0))),
-    ],
-    events: [],
-  });

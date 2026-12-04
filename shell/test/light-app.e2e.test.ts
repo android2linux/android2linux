@@ -211,11 +211,6 @@ describe("a Light app end to end", () => {
       assert.deepEqual(installed[0]?.granted, ["system:battery"], "only the battery was granted");
       assert.equal(store.appOrigin("hello"), origin);
 
-      const installedIds = await app.evaluate(
-        `window.__desktop('installedApps', []).then((reply) => (reply.value || []).map((record) => record.id))`,
-      );
-      assert.deepEqual(installedIds, ["hello"], "the page sees the installed app through the Store");
-
       // Drive the page as a person does: open Start and click the app's row in All apps. The
       // automation hook's open only launches the shell's own apps, not installed ones.
       const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);

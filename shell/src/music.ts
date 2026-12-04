@@ -594,7 +594,6 @@ export const musicService = (music: Music): Service =>
   defineService({
     name: "music",
     methods: [
-      asyncMethod("musicLibrary", [], () => music.library()),
       asyncMethod("musicCovers", ["strings"], (args) => music.covers(args.strings(0))),
       asyncMethod("musicTrack", ["string"], (args) => music.track(args.str(0))),
     ],

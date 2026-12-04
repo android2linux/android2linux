@@ -40,14 +40,5 @@
     { "title": "Inbox to zero", "time": null, "days": [0, 1, 2, 3, 4, 5, 6], "streak": 4, "doneToday": false },
     { "title": "Read 30 minutes", "time": "21:00", "days": [0, 1, 2, 3, 4, 5, 6], "streak": 9, "doneToday": false },
     { "title": "Water the plants", "time": null, "days": [1, 4], "streak": 6, "doneToday": false }
-  ],
-  "todayOrder": [
-    { "kind": "duty", "title": "Run 5 km" },
-    { "kind": "duty", "title": "Standup" },
-    { "kind": "task", "title": "Lock screen on the phone", "project": "carlos" },
-    { "kind": "task", "title": "Book the flat", "project": "lisbon" },
-    { "kind": "task", "title": "Dentist" },
-    { "kind": "duty", "title": "Read 30 minutes" },
-    { "kind": "task", "title": "Send the receipts to Ana", "project": "taxes" }
   ]
 }

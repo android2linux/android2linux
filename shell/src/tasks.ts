@@ -10,28 +10,21 @@ import { join } from "node:path";
 import dutyModel from "@carlos/models/duty.ts";
 import projectModel from "@carlos/models/project.ts";
 import taskModel from "@carlos/models/task.ts";
+import { ALL_DAYS, PROJECT_COLORS, clipped, daysOf, isLock } from "@carlos/models/rules.ts";
 import { dateOf, dueOf, minutesOf, minutesOfTime, onToday, parseTask, runBroken, timeOf, timeValue, todayItems, toggledDuty } from "@carlos/models/tasks-rules.ts";
 import type { Duty, Project, ReminderEvent, Task, TasksState } from "../contract.ts";
 import { recordOf } from "../host/check.ts";
 import { readJson } from "../host/json-file.ts";
-import { defineService, method, type Service } from "../host/service.ts";
-
-/** The colours a project takes when the page gives none: eight that stay apart on Start. */
-const COLORS = ["#4f46e5", "#0f766e", "#c2410c", "#475569", "#be185d", "#0369a1", "#4d7c0f", "#7c3aed"];
-const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+import { defineService, type Service } from "../host/service.ts";
 
 export interface TasksOptions {
   /** The directory the old `tasks.json` lives in. */
   dir: string;
   clock?: () => number;
-  emitTasks?: (state: TasksState) => void;
   emitReminder?: (reminder: ReminderEvent) => void;
 }
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
-
-const clipped = (value: unknown, limit: number): string =>
-  typeof value === "string" ? value.trim().slice(0, limit) : "";
 
 const numberOr = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
@@ -39,20 +32,7 @@ const numberOr = (value: unknown, fallback: number): number =>
 const colorOf = (value: unknown, fallback: string): string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
 
-const lockOf = (value: unknown): Project["lock"] =>
-  value === "titles" || value === "counts" || value === "hidden" ? value : "titles";
-
-const isLock = (value: unknown): value is Project["lock"] =>
-  value === "titles" || value === "counts" || value === "hidden";
-
-const daysOf = (value: unknown, fallback: number[]): number[] => {
-  if (!Array.isArray(value)) return [...fallback];
-  const days = new Set<number>();
-  for (const item of value) {
-    if (typeof item === "number" && Number.isInteger(item) && item >= 0 && item <= 6) days.add(item);
-  }
-  return [...days].sort((left, right) => left - right);
-};
+const lockOf = (value: unknown): Project["lock"] => (isLock(value) ? value : "titles");
 
 const projectOf = (value: unknown, index: number): Project | null => {
   const item = recordOf(value);
@@ -63,7 +43,7 @@ const projectOf = (value: unknown, index: number): Project | null => {
   return {
     id,
     name,
-    color: colorOf(item["color"], COLORS[index % COLORS.length] ?? COLORS[0]),
+    color: colorOf(item["color"], PROJECT_COLORS[index % PROJECT_COLORS.length] ?? PROJECT_COLORS[0]),
     lock: lockOf(item["lock"]),
     created: numberOr(item["created"], 0),
   };
@@ -111,7 +91,6 @@ export type { ParsedTask } from "@carlos/models/tasks-rules.ts";
 export class Tasks {
   dir: string;
   clock: () => number;
-  private emitTasks: ((state: TasksState) => void) | null;
   private emitReminder: ((reminder: ReminderEvent) => void) | null;
   /** The day each reminder was last sent, so each fires once a day. */
   private reminded: Map<string, string>;
@@ -122,7 +101,6 @@ export class Tasks {
   constructor(options: TasksOptions) {
     this.dir = options.dir;
     this.clock = options.clock ?? (() => Date.now());
-    this.emitTasks = options.emitTasks ?? null;
     this.emitReminder = options.emitReminder ?? null;
     this.reminded = new Map();
     this.snoozes = new Map();
@@ -202,7 +180,7 @@ export class Tasks {
     }
   }
 
-  async state(): Promise<TasksState> {
+  private async current(): Promise<TasksState> {
     const now = this.clock();
     const { projects, tasks, duties } = await this.rows();
     await this.normalize(duties, dateOf(now));
@@ -210,143 +188,39 @@ export class Tasks {
     return { projects, tasks, duties, today, done: today.filter((item) => item.done).length, total: today.length };
   }
 
-  private async emitState(): Promise<TasksState> {
-    const next = await this.state();
-    if (this.emitTasks !== null) this.emitTasks(next);
-    return next;
-  }
-
-  async addTask(input: unknown): Promise<TasksState> {
-    const value = recordOf(input) ?? {};
-    const title = clipped(value["title"], 200);
-    if (title.length === 0) return this.state();
-    await taskModel.add({
-      title,
-      project: await this.projectId(value["project"]),
-      due: dueOf(value["due"]),
-      time: timeValue(value["time"]),
-      today: value["today"] === true,
-      done: false,
-      doneAt: null,
-      created: this.clock(),
-    });
-    return this.emitState();
-  }
-
-  async updateTask(id: unknown, patch: unknown): Promise<TasksState> {
-    if (typeof id !== "string" || !(await taskModel.exists({ id }))) return this.state();
-    const value = recordOf(patch);
-    const changes: Record<string, unknown> = {};
-    if (value !== null) {
-      if ("title" in value) {
-        const title = clipped(value["title"], 200);
-        if (title.length > 0) changes["title"] = title;
-      }
-      if ("project" in value) changes["project"] = await this.projectId(value["project"]);
-      if ("due" in value) changes["due"] = dueOf(value["due"]);
-      if ("time" in value) changes["time"] = timeValue(value["time"]);
-      if ("today" in value && typeof value["today"] === "boolean") changes["today"] = value["today"];
-    }
-    if (Object.keys(changes).length > 0) await taskModel.edit(id, changes);
-    return this.emitState();
-  }
-
   async toggleTask(id: unknown): Promise<TasksState> {
     const task = typeof id === "string" ? taskOf(await taskModel.get(id)) : null;
-    if (task === null) return this.state();
-    const done = !task.done;
-    await taskModel.edit(task.id, { done, doneAt: done ? this.clock() : null });
-    return this.emitState();
-  }
-
-  async deleteTask(id: unknown): Promise<TasksState> {
-    if (typeof id !== "string" || !(await taskModel.exists({ id }))) return this.state();
-    await taskModel.remove(id);
-    return this.emitState();
-  }
-
-  async addProject(input: unknown): Promise<TasksState> {
-    const value = recordOf(input) ?? {};
-    const name = clipped(value["name"], 60);
-    if (name.length === 0) return this.state();
-    await projectModel.add({ name, color: colorOf(value["color"], ""), lock: lockOf(value["lock"]), created: this.clock() });
-    return this.emitState();
-  }
-
-  async updateProject(id: unknown, patch: unknown): Promise<TasksState> {
-    if (typeof id !== "string" || !(await projectModel.exists({ id }))) return this.state();
-    const value = recordOf(patch);
-    const changes: Record<string, unknown> = {};
-    if (value !== null) {
-      if ("name" in value) {
-        const name = clipped(value["name"], 60);
-        if (name.length > 0) changes["name"] = name;
-      }
-      if ("color" in value && typeof value["color"] === "string" && /^#[0-9a-f]{6}$/i.test(value["color"])) {
-        changes["color"] = value["color"].toLowerCase();
-      }
-      if ("lock" in value && isLock(value["lock"])) changes["lock"] = value["lock"];
+    if (task !== null) {
+      const done = !task.done;
+      await taskModel.edit(task.id, { done, doneAt: done ? this.clock() : null });
     }
-    if (Object.keys(changes).length > 0) await projectModel.edit(id, changes);
-    return this.emitState();
-  }
-
-  /** The project goes; its tasks stay, with no project (the project model's own rule). */
-  async deleteProject(id: unknown): Promise<TasksState> {
-    if (typeof id !== "string" || !(await projectModel.exists({ id }))) return this.state();
-    await projectModel.remove(id);
-    return this.emitState();
-  }
-
-  async addDuty(input: unknown): Promise<TasksState> {
-    const value = recordOf(input) ?? {};
-    const title = clipped(value["title"], 200);
-    if (title.length === 0) return this.state();
-    await dutyModel.add({ title, days: daysOf(value["days"], ALL_DAYS), time: timeValue(value["time"]), doneOn: null, streak: 0, created: this.clock() });
-    return this.emitState();
-  }
-
-  async updateDuty(id: unknown, patch: unknown): Promise<TasksState> {
-    const duty = typeof id === "string" ? dutyOf(await dutyModel.get(id)) : null;
-    if (duty === null) return this.state();
-    const value = recordOf(patch);
-    const changes: Record<string, unknown> = {};
-    if (value !== null) {
-      if ("title" in value) {
-        const title = clipped(value["title"], 200);
-        if (title.length > 0) changes["title"] = title;
-      }
-      if ("days" in value) changes["days"] = daysOf(value["days"], duty.days);
-      if ("time" in value) changes["time"] = timeValue(value["time"]);
-    }
-    if (Object.keys(changes).length > 0) await dutyModel.edit(duty.id, changes);
-    return this.emitState();
+    return this.current();
   }
 
   /** Done today, or undone: the run grows when the last due day was done too, and shrinks back. */
   async toggleDuty(id: unknown): Promise<TasksState> {
     const duty = typeof id === "string" ? dutyOf(await dutyModel.get(id)) : null;
-    if (duty === null) return this.state();
-    await dutyModel.edit(duty.id, toggledDuty(duty, dateOf(this.clock())));
-    return this.emitState();
-  }
-
-  async deleteDuty(id: unknown): Promise<TasksState> {
-    if (typeof id !== "string" || !(await dutyModel.exists({ id }))) return this.state();
-    await dutyModel.remove(id);
-    return this.emitState();
+    if (duty !== null) await dutyModel.edit(duty.id, toggledDuty(duty, dateOf(this.clock())));
+    return this.current();
   }
 
   /** Read the day, the time and the title from a phrase and add it as a task. */
   async addTaskFromText(text: unknown, project: unknown): Promise<TasksState> {
     const parsed = parseTask(textOf(text), this.clock());
-    return this.addTask({
-      title: parsed.title,
-      project: await this.projectId(project),
-      due: parsed.due,
-      time: parsed.time,
-      today: parsed.today,
-    });
+    const title = clipped(parsed.title, 200);
+    if (title.length > 0) {
+      await taskModel.add({
+        title,
+        project: await this.projectId(project),
+        due: dueOf(parsed.due),
+        time: timeValue(parsed.time),
+        today: parsed.today,
+        done: false,
+        doneAt: null,
+        created: this.clock(),
+      });
+    }
+    return this.current();
   }
 
   /** A duty due today or a task due today or overdue, as the reminder it would be; null otherwise. */
@@ -433,24 +307,9 @@ export class Tasks {
   }
 }
 
-export const tasksService = (tasks: Tasks): Service =>
+export const tasksService = (_tasks: Tasks): Service =>
   defineService({
     name: "tasks",
-    methods: [
-      method("tasks", [], () => tasks.state()),
-      method("addTask", ["value"], (args) => tasks.addTask(args.value(0))),
-      method("addTaskFromText", ["string", "value"], (args) => tasks.addTaskFromText(args.str(0), args.value(1))),
-      method("updateTask", ["string", "value"], (args) => tasks.updateTask(args.str(0), args.value(1))),
-      method("toggleTask", ["string"], (args) => tasks.toggleTask(args.str(0))),
-      method("deleteTask", ["string"], (args) => tasks.deleteTask(args.str(0))),
-      method("addProject", ["value"], (args) => tasks.addProject(args.value(0))),
-      method("updateProject", ["string", "value"], (args) => tasks.updateProject(args.str(0), args.value(1))),
-      method("deleteProject", ["string"], (args) => tasks.deleteProject(args.str(0))),
-      method("addDuty", ["value"], (args) => tasks.addDuty(args.value(0))),
-      method("updateDuty", ["string", "value"], (args) => tasks.updateDuty(args.str(0), args.value(1))),
-      method("toggleDuty", ["string"], (args) => tasks.toggleDuty(args.str(0))),
-      method("deleteDuty", ["string"], (args) => tasks.deleteDuty(args.str(0))),
-      method("snooze", ["value", "value", "number"], (args) => tasks.snooze(args.value(0), args.value(1), args.num(2))),
-    ],
-    events: ["tasks", "reminder"],
+    methods: [],
+    events: ["reminder"],
   });

@@ -3,7 +3,7 @@
  * picture, the catalogue) and the look packages the page carries, and hands the handlers prepared
  * objects. The handler logic is the page's own (`app/src/lib/backend/demo/handlers.ts`), as a tab's
  * demo uses it, so this file is the only part that touches the filesystem. It also serves carlOS's
- * models and the device on the app's port (serve-models.ts), seeded from those handlers.
+ * models and the device on the app's port (serve-models.ts), seeded with the demo's rows.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { hostname, release, uptime } from "node:os";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import type { ChromiumApp } from "../../src/app.ts";
 import type { PhotoEntry } from "../../contract.ts";
 import { createDemoHandlers, type DemoCatalogue, type DemoData, type DemoPhotoSet, type FakeBackend } from "../../app/src/lib/backend/demo/handlers.ts";
-import { recordHandlers, serveDemoModels } from "./serve-models.ts";
+import { serveDemoModels } from "./serve-models.ts";
 
 export type { FakeBackend } from "../../app/src/lib/backend/demo/handlers.ts";
 
@@ -136,7 +136,6 @@ export const installFakeBackend = async (app: ChromiumApp, options: { data?: str
     if (!existsSync(path)) return "";
     return "data:" + mimeOf(extname(file).toLowerCase()) + ";base64," + readFileSync(path).toString("base64");
   };
-  const handlers = recordHandlers(app);
   const backend = createDemoHandlers(app, {
     data,
     mediaUrl,
@@ -147,6 +146,6 @@ export const installFakeBackend = async (app: ChromiumApp, options: { data?: str
     homeTopics: options.homeTopics,
     freshPerson: options.freshPerson,
   });
-  await serveDemoModels(app, handlers);
+  await serveDemoModels(app, backend.rows());
   return backend;
 };

@@ -1,7 +1,7 @@
 /**
  * @file What keeps carlOS's models and owns the device where no backend does: the demo's worker in
- * a tab (src/worker.js) and the native tools (shell/tools/demo/). Given a way to ask the demo's
- * handlers, it seeds the stores from the demo's data when they are first opened empty, answers
+ * a tab (src/worker.js) and the native tools (shell/tools/demo/). Given the demo's rows, it seeds
+ * the stores with them when they are first opened empty, answers
  * carlOS's actions (`@carlos/models/actions.ts`) over its own rows with the rules the backend uses
  * (`@carlos/models/tasks-rules.ts`), and owns the device's readings, the demo's made-up ones
  * (device.ts), mirrored to the page with the device's actions on them, as the backend does on the
@@ -28,39 +28,28 @@ import track from "../../../models/track.js";
 /** @import { MirrorSignal } from "@lightstart/rpc" */
 /** @import { WorkerDefinition } from "@lightstart/app/serve" */
 /** @import { Reading } from "@carlos/models/device.ts" */
-/** @typedef {(name: string, args?: unknown[]) => Promise<unknown>} Ask */
-
-/** @param {unknown} value @returns {Record<string, unknown>[]} */
-const records = (value) => (Array.isArray(value) ? value.filter((entry) => typeof entry === "object" && entry !== null) : []);
-
-/** @param {unknown} value @param {string} key @returns {unknown} */
-const field = (value, key) => (typeof value === "object" && value !== null ? /** @type {Record<string, unknown>} */ (value)[key] : undefined);
+/** @import { DemoRows } from "./handlers.ts" */
+/** @typedef {() => Promise<DemoRows>} Rows */
 
 /**
  * Seed the stores from the demo's data, once: nothing when they already hold the demo's apps.
  * @param {Store} store
- * @param {Ask} ask
+ * @param {Rows} rows
  */
-const seed = async (store, ask) => {
+const seed = async (store, rows) => {
   if ((await store.count("installed")) > 0 || (await store.count("task")) > 0) return;
-  const tasks = await ask("tasks");
-  for (const row of records(field(tasks, "projects"))) await project.add(row);
-  for (const row of records(field(tasks, "tasks"))) await task.add(row);
-  for (const row of records(field(tasks, "duties"))) await duty.add(row);
-  for (const row of records(await ask("contacts"))) await contact.add(row);
-  for (const row of records(field(await ask("calls"), "log"))) await call.add(row);
-  for (const row of records(await ask("conversations"))) {
-    const number = String(row["number"]);
-    await conversation.add({ ...row, id: number });
-    for (const entry of records(await ask("conversation", [number]))) await message.add(entry);
-  }
-  for (const row of records(await ask("photos"))) await photo.add({ ...row, id: String(row["name"]) });
-  for (const row of records(await ask("musicLibrary"))) {
-    const albumId = String(row["id"]);
-    await album.add({ id: albumId, name: String(row["name"] ?? ""), artist: String(row["artist"] ?? ""), year: Number(row["year"] ?? 0) });
-    for (const entry of records(row["tracks"])) await track.add({ ...entry, album: albumId });
-  }
-  for (const row of records(await ask("installedApps"))) await installed.add(row);
+  const demo = await rows();
+  for (const row of demo.projects) await project.add(row);
+  for (const row of demo.tasks) await task.add(row);
+  for (const row of demo.duties) await duty.add(row);
+  for (const row of demo.contacts) await contact.add(row);
+  for (const row of demo.calls) await call.add(row);
+  for (const row of demo.conversations) await conversation.add(row);
+  for (const row of demo.messages) await message.add(row);
+  for (const row of demo.photos) await photo.add(row);
+  for (const row of demo.albums) await album.add(row);
+  for (const row of demo.tracks) await track.add(row);
+  for (const row of demo.installed) await installed.add(row);
 };
 
 const demoDeviceParts = () => {
@@ -105,14 +94,14 @@ const summarize = async (number) => {
 
 /**
  * The keeper's part of a worker, as `defineWorker` takes it.
- * @param {Ask} ask the demo's handlers, by their method's name
+ * @param {Rows} rows the demo's rows, read when the stores are first seeded
  * @returns {WorkerDefinition}
  */
-export const demoKeeper = (ask) => {
+export const demoKeeper = (rows) => {
   const device = demoDeviceParts();
   return {
     opened: async ({ store }) => {
-      await seed(store, ask);
+      await seed(store, rows);
     },
     mirror: device.mirror,
     serve: {

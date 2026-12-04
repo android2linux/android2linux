@@ -1,6 +1,7 @@
 /**
- * @file What the models' hooks share: text trimmed to a length, a row's creation time, and the
- * colours a new project takes in turn.
+ * @file What the models' hooks share: text trimmed to a length, a row's creation time, a change
+ * without a field it may not make, the colours a new project takes in turn, a project's lock and a
+ * duty's days.
  */
 import type { Row } from "@lightstart/light/model/types.ts";
 
@@ -14,6 +15,27 @@ export const clipped = (value: unknown, limit: number): string => (typeof value 
 export const createdOf = (row: Row): number => {
   const created = row["created"];
   return typeof created === "number" && created > 0 ? created : Date.now();
+};
+
+/** A row (or a change) without one field. */
+export const without = (row: Row, key: string): Row => {
+  const next: Row = {};
+  for (const name of Object.keys(row)) if (name !== key) next[name] = row[name];
+  return next;
+};
+
+/** Whether a project's lock line is one it can have: its titles, its counts, or hidden. */
+export const isLock = (value: unknown): value is "titles" | "counts" | "hidden" => value === "titles" || value === "counts" || value === "hidden";
+
+/** Every weekday, Sunday first. */
+export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+/** A duty's weekdays: whole numbers from 0 (Sunday) to 6, once each, in order; `fallback` when it is not a list. */
+export const daysOf = (value: unknown, fallback: number[]): number[] => {
+  if (!Array.isArray(value)) return [...fallback];
+  const days: number[] = [];
+  for (const item of value) if (typeof item === "number" && Number.isInteger(item) && item >= 0 && item <= 6 && !days.includes(item)) days.push(item);
+  return days.sort((left, right) => left - right);
 };
 
 /** A phone number's digits, for comparing two spellings of it. */

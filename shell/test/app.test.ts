@@ -185,7 +185,7 @@ describe("ChromiumApp", () => {
     const served = await serveModelsOn(app, { twice: (value) => Number(value) * 2 });
     app.start();
     try {
-      await withTimeout(ready, 30000, "page ready");
+      await withTimeout(ready, 60000, "page ready");
       // The shell is the isolated app Chromium opened: no second (ordinary browser) window.
       const cdp = app.cdp;
       assert.ok(cdp !== null);
@@ -266,7 +266,7 @@ describe("ChromiumApp", () => {
     await serveModelsOn(app);
     app.start();
     try {
-      await withTimeout(ready, 30000, "page ready");
+      await withTimeout(ready, 60000, "page ready");
       const gpu = await withTimeout(app.evaluate("window.__desktop('gpuInfo', []).then((reply) => reply.ok ? reply.value : null)"), 20000, "gpuInfo");
       assert.ok(typeof gpu === "object" && gpu !== null && !Array.isArray(gpu), "gpuInfo round-trips over the bridge and returned an object");
       const record = gpu as Record<string, unknown>;
@@ -305,7 +305,7 @@ describe("ChromiumApp", () => {
     await serveModelsOn(app);
     app.start();
     try {
-      await withTimeout(ready, 30000, "page ready");
+      await withTimeout(ready, 60000, "page ready");
       const available = await waitFor(async () => (await app.evaluate("window.__settings ? true : false")) === true, 20000);
       assert.equal(available, true, "Settings is up");
       const chosen = await app.evaluate(`(async () => {

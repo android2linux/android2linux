@@ -413,7 +413,7 @@ describe("calls service", () => {
         "sendTones",
         "setCallAudio",
       ]);
-      assert.deepEqual(service.events, ["call", "callLog"]);
+      assert.deepEqual(service.events, ["call"]);
       assert.deepEqual(await service.methods[5]?.invoke(new Args([false, true])), {
         available: false,
         speaker: true,

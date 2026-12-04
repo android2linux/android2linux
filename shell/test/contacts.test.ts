@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -7,8 +7,8 @@ import { defineApp } from "@lightstart/app";
 import { openServedStore } from "@lightstart/app/serve";
 import { models } from "@carlos/models/index.ts";
 import { stores } from "@carlos/models/stores.ts";
-import { Contacts, contactsService } from "../src/contacts.ts";
-import { Args } from "../host/service.ts";
+import contactModel from "@carlos/models/contact.ts";
+import { Contacts } from "../src/contacts.ts";
 import type { Contact } from "../contract.ts";
 
 interface Store {
@@ -45,12 +45,19 @@ const vcard = (home: string, name: string, text: string): string => {
   return path;
 };
 
-const contact = (name: string, numbers: { number: string; kind: string }[]): Contact => ({
-  id: "",
-  name,
-  numbers,
-  favorite: false,
-});
+/** The contact rows as the model keeps them. */
+const stored = async (): Promise<Contact[]> => {
+  const people: Contact[] = [];
+  for (const row of await contactModel.getAll({})) {
+    people.push({
+      id: String(row["id"]),
+      name: String(row["name"]),
+      numbers: row["numbers"] as Contact["numbers"],
+      favorite: row["favorite"] === true,
+    });
+  }
+  return people;
+};
 
 describe("contacts", () => {
   it("reads a vCard 2.1 with QUOTED-PRINTABLE UTF-8 and a bare TEL type", async () => {
@@ -92,9 +99,9 @@ describe("contacts", () => {
       vcard(home, "three.vcf", text);
       const contacts = await opened(dir, home);
       await contacts.import("three.vcf");
-      assert.equal(contacts.contacts()[0]?.name, "Ana Maria");
+      assert.equal((await stored())[0]?.name, "Ana Maria");
       assert.deepEqual(
-        contacts.contacts()[0]?.numbers.map((number) => number.kind),
+        (await stored())[0]?.numbers.map((number) => number.kind),
         ["mobile", "work"],
       );
     });
@@ -113,15 +120,15 @@ describe("contacts", () => {
       vcard(home, "four.vcf", text);
       const contacts = await opened(dir, home);
       await contacts.import("four.vcf");
-      assert.equal(contacts.contacts()[0]?.name, "Joao Silva");
-      assert.equal(contacts.contacts()[0]?.numbers[0]?.kind, "home");
+      assert.equal((await stored())[0]?.name, "Joao Silva");
+      assert.equal((await stored())[0]?.numbers[0]?.kind, "home");
     });
   });
 
   it("merges a card's new numbers into the contact with the same name", async () => {
     await withStore(async ({ home, dir }) => {
       const contacts = await opened(dir, home);
-      await contacts.save(contact("Alice", [{ number: "+55 21 5550-0110", kind: "mobile" }]));
+      await contactModel.add({ name: "Alice", numbers: [{ number: "+55 21 5550-0110", kind: "mobile" }], favorite: false });
       const text = [
         "BEGIN:VCARD",
         "VERSION:3.0",
@@ -165,9 +172,9 @@ describe("contacts", () => {
 
   it("matches numbers by their digits, including the last eight", async () => {
     await withStore(async ({ home, dir }) => {
+      await contactModel.add({ name: "Mae", numbers: [{ number: "+55 21 5550-0142", kind: "mobile" }], favorite: false });
+      await contactModel.add({ name: "Short", numbers: [{ number: "1234", kind: "home" }], favorite: false });
       const contacts = await opened(dir, home);
-      await contacts.save(contact("Mae", [{ number: "+55 21 5550-0142", kind: "mobile" }]));
-      await contacts.save(contact("Short", [{ number: "1234", kind: "home" }]));
       assert.equal(contacts.nameFor("21 5550-0142"), "Mae");
       assert.equal(contacts.nameFor("+552155500142"), "Mae");
       assert.equal(contacts.nameFor("+55 21 5550-0199"), "");
@@ -178,55 +185,19 @@ describe("contacts", () => {
 
   it("keeps its rows in the model: changes and deletes, read back by another Contacts", async () => {
     await withStore(async ({ home, dir }) => {
-      const first = await opened(dir, home);
-      const saved = await first.save({ ...contact("Carol", [{ number: "+55 21 5550-0130", kind: "mobile" }]), favorite: true });
-      const id = saved[0]?.id ?? "";
+      const added = await contactModel.add({ name: "Carol", numbers: [{ number: "+55 21 5550-0130", kind: "mobile" }], favorite: true });
+      const id = String(added["id"]);
       assert.match(id, /^[a-z0-9]+$/);
 
       const second = await opened(dir, home);
-      assert.equal(second.contacts()[0]?.favorite, true);
-      await second.save({ id, name: "Carol Lima", numbers: [{ number: "+55 21 5550-0131", kind: "work" }], favorite: true });
-      assert.equal(second.contacts()[0]?.name, "Carol Lima");
+      assert.equal(second.nameFor("+55 21 5550-0130"), "Carol");
+      await contactModel.edit(id, { name: "Carol Lima", numbers: [{ number: "+55 21 5550-0131", kind: "work" }], favorite: true });
+      assert.equal((await stored())[0]?.name, "Carol Lima");
 
       const third = await opened(dir, home);
-      assert.equal(third.contacts()[0]?.name, "Carol Lima");
-      assert.deepEqual(await third.delete(id), []);
-      assert.deepEqual((await opened(dir, home)).contacts(), []);
-    });
-  });
-});
-
-describe("contacts service", () => {
-  it("answers its name, methods, and a call reaches the module", async () => {
-    await withStore(async ({ home, dir }) => {
-      const service = contactsService(await opened(dir, home));
-      assert.equal(service.name, "contacts");
-      assert.deepEqual(service.methods.map((entry) => entry.name), [
-        "contacts",
-        "saveContact",
-        "deleteContact",
-        "importContacts",
-      ]);
-      assert.deepEqual(service.events, []);
-      const saved = await service.methods[1]?.invoke(
-        new Args([contact("Eve", [{ number: "+55 21 5550-0150", kind: "mobile" }])]),
-      );
-      assert.equal((saved as Contact[]).length, 1);
-      assert.equal((saved as Contact[])[0]?.name, "Eve");
-    });
-  });
-});
-
-describe("contacts.json", () => {
-  it("is brought into the model once and kept as contacts.json.bak", async () => {
-    await withStore(async ({ home, dir }) => {
-      writeFileSync(join(dir, "contacts.json"), JSON.stringify({ contacts: [{ id: "c1", name: " Dora ", numbers: [{ number: "+55 21 5550-0160", kind: "mobile" }, { number: "21 5550-0160", kind: "home" }], favorite: true }] }));
-      const contacts = await opened(dir, home);
-      assert.deepEqual(contacts.contacts(), [{ id: "c1", name: "Dora", numbers: [{ number: "+55 21 5550-0160", kind: "mobile" }], favorite: true }]);
-      assert.equal(existsSync(join(dir, "contacts.json")), false);
-      assert.equal(existsSync(join(dir, "contacts.json.bak")), true);
-      assert.equal(contacts.nameFor("5550-0160 21"), "");
-      assert.equal(contacts.nameFor("+552155500160"), "Dora");
+      assert.equal(third.nameFor("+55 21 5550-0131"), "Carol Lima");
+      await contactModel.remove(id);
+      assert.deepEqual(await contactModel.getAll({}), []);
     });
   });
 });

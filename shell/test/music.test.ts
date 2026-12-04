@@ -475,10 +475,10 @@ describe("music", () => {
       assert.equal(service.name, "music");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["musicLibrary", "musicCovers", "musicTrack"],
+        ["musicCovers", "musicTrack"],
       );
-      const albums = await service.methods[0]?.invoke(new Args([]));
-      assert.deepEqual(albums, []);
+      const covers = await service.methods[0]?.invoke(new Args([[]]));
+      assert.deepEqual(covers, []);
     });
   });
 });

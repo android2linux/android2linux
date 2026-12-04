@@ -19,7 +19,6 @@ import type {
   Display,
   Duty,
   Entry,
-  InstallChoice,
   Installed,
   Listing,
   Message,
@@ -31,12 +30,9 @@ import type {
   Place,
   Project,
   SecurityState,
-  SendResult,
   Storage,
   Task,
-  TasksState,
   TerminalStatus,
-  TodayItem,
   Updates,
   WifiNetworks,
 } from "../../../../../contract.ts";
@@ -95,17 +91,10 @@ interface DutySeed {
   doneToday: boolean;
 }
 
-interface TodaySeed {
-  kind: "task" | "duty";
-  title: string;
-  project?: string | null;
-}
-
 interface TasksFile {
   projects: ProjectSeed[];
   tasks: TaskSeed[];
   duties: DutySeed[];
-  todayOrder: TodaySeed[];
 }
 
 /** A file entry as `files.json` keeps it: its modification as minutes before now. */
@@ -147,13 +136,29 @@ export interface DemoAlbumSeed {
 }
 
 /** What a caller may do after a handler has been installed. */
+/** A row as a model takes it. */
+export type DemoRow = Record<string, unknown>;
+
+/** The demo's rows as carlOS's models keep them, for whoever keeps the models to seed its stores with. */
+export interface DemoRows {
+  projects: DemoRow[];
+  tasks: DemoRow[];
+  duties: DemoRow[];
+  contacts: DemoRow[];
+  calls: DemoRow[];
+  conversations: DemoRow[];
+  messages: DemoRow[];
+  photos: DemoRow[];
+  albums: DemoRow[];
+  tracks: DemoRow[];
+  installed: DemoRow[];
+}
+
 export interface FakeBackend {
   /** Ring an incoming call from a contact (its id or number); null when there is no such contact. */
   emitIncomingCall(contactId: string): CallInfo | null;
-  /** Append an incoming SMS to a conversation (a contact's id or its number); null when none. */
-  emitMessage(conversation: string, text: string): Message | null;
-  /** The conversations as the list handler answers them, for a script to pick a number. */
-  conversations(): Conversation[];
+  /** The demo's rows, as the stores are seeded with them. */
+  rows(): DemoRows;
 }
 
 /** The data the handlers work on, already parsed from the JSON files beside this module. */
@@ -313,9 +318,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("pinRequired", () => Promise.resolve(true));
   app.handle("unlock", (args: unknown[]) => Promise.resolve({ ok: str(args, 0) === "2468", wait: 0 }));
 
-  // Tasks: `tasks.json`'s projects, tasks and duties in memory, with the same edits as before.
-  const COLORS = ["#4f46e5", "#0f766e", "#c2410c", "#475569", "#be185d", "#0369a1", "#4d7c0f", "#7c3aed"];
-  const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+  // Tasks: `tasks.json`'s projects, tasks and duties, as the stores are seeded with them.
   const tasksFile = env.data.tasks;
   const today = dateText(now());
   let taskClock = 0;
@@ -345,194 +348,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     streak: seed.streak,
     created: stamp(),
   }));
-  const todayOrder: Array<{ kind: "task" | "duty"; id: string }> = [];
-  for (const entry of tasksFile.todayOrder) {
-    if (entry.kind === "duty") {
-      const duty = duties.find((item) => item.title === entry.title);
-      if (duty !== undefined) todayOrder.push({ kind: "duty", id: duty.id });
-    } else {
-      const task = tasks.find((item) => item.title === entry.title && (entry.project === undefined || item.project === entry.project));
-      if (task !== undefined) todayOrder.push({ kind: "task", id: task.id });
-    }
-  }
-
-  const dueToday = (task: Task): boolean => {
-    const current = dateText(now());
-    return task.today || task.due === current || (task.due !== null && task.due < current && !task.done);
-  };
-
-  const tasksState = (): TasksState => {
-    const current = dateText(now());
-    const items: TodayItem[] = [];
-    const seen = new Set<string>();
-    for (const entry of todayOrder) {
-      const key = entry.kind + ":" + entry.id;
-      if (seen.has(key)) continue;
-      if (entry.kind === "duty") {
-        const duty = duties.find((item) => item.id === entry.id);
-        if (duty === undefined) continue;
-        seen.add(key);
-        items.push({ kind: "duty", id: duty.id, title: duty.title, time: duty.time, done: duty.doneOn === current, project: null });
-      } else {
-        const task = tasks.find((item) => item.id === entry.id);
-        if (task === undefined) continue;
-        seen.add(key);
-        items.push({ kind: "task", id: task.id, title: task.title, time: task.time, done: task.done, project: task.project });
-      }
-    }
-    for (const task of tasks) {
-      const key = "task:" + task.id;
-      if (seen.has(key) || !dueToday(task)) continue;
-      seen.add(key);
-      items.push({ kind: "task", id: task.id, title: task.title, time: task.time, done: task.done, project: task.project });
-    }
-    const done = items.filter((item) => item.done).length;
-    return {
-      projects: projects.map((project) => ({ ...project })),
-      tasks: tasks.map((task) => ({ ...task })),
-      duties: duties.map((duty) => ({ ...duty, days: [...duty.days] })),
-      today: items,
-      done,
-      total: items.length,
-    };
-  };
-
-  const textOf = (value: unknown, limit: number): string => (typeof value === "string" ? value.trim().slice(0, limit) : "");
-  const timeOf = (value: unknown): string | null => (typeof value === "string" && /^\d{2}:\d{2}$/.test(value) ? value : null);
-  const dueOf = (value: unknown): string | null => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
-  const lockOf = (value: unknown): Project["lock"] => (value === "titles" || value === "counts" || value === "hidden" ? value : "titles");
-  const daysOf = (value: unknown): number[] =>
-    Array.isArray(value) ? [...new Set(value.filter((day): day is number => typeof day === "number" && day >= 0 && day <= 6))].sort((left, right) => left - right) : [...ALL_DAYS];
-
-  const addTask = (input: Record<string, unknown>): TasksState => {
-    const title = textOf(input["title"], 200);
-    if (title.length === 0) return tasksState();
-    tasks.push({
-      id: nextId("task-"),
-      title,
-      project: validProject(input["project"]),
-      due: dueOf(input["due"]),
-      time: timeOf(input["time"]),
-      today: input["today"] === true,
-      done: false,
-      doneAt: null,
-      created: stamp(),
-    });
-    return tasksState();
-  };
-
-  const addTaskFromText = (text: unknown, project: unknown): TasksState => {
-    const title = textOf(text, 200);
-    return addTask({ title, project: validProject(project), due: dateText(now()), today: true });
-  };
-
-  const updateTask = (id: unknown, patch: Record<string, unknown>): TasksState => {
-    const task = tasks.find((item) => item.id === id);
-    if (task === undefined) return tasksState();
-    if ("title" in patch) {
-      const title = textOf(patch["title"], 200);
-      if (title.length > 0) task.title = title;
-    }
-    if ("project" in patch) task.project = validProject(patch["project"]);
-    if ("due" in patch) task.due = dueOf(patch["due"]);
-    if ("time" in patch) task.time = timeOf(patch["time"]);
-    if ("today" in patch && typeof patch["today"] === "boolean") task.today = patch["today"];
-    return tasksState();
-  };
-
-  const toggleTask = (id: unknown): TasksState => {
-    const task = tasks.find((item) => item.id === id);
-    if (task === undefined) return tasksState();
-    task.done = !task.done;
-    task.doneAt = task.done ? stamp() : null;
-    return tasksState();
-  };
-
-  const deleteTask = (id: unknown): TasksState => {
-    const index = tasks.findIndex((item) => item.id === id);
-    if (index >= 0) tasks.splice(index, 1);
-    return tasksState();
-  };
-
-  const addProject = (input: Record<string, unknown>): TasksState => {
-    const name = textOf(input["name"], 60);
-    if (name.length === 0) return tasksState();
-    const color = typeof input["color"] === "string" && /^#[0-9a-f]{6}$/i.test(input["color"]) ? input["color"] : COLORS[projects.length % COLORS.length] ?? COLORS[0];
-    projects.push({ id: nextId("project-"), name, color, lock: lockOf(input["lock"]), created: stamp() });
-    return tasksState();
-  };
-
-  const updateProject = (id: unknown, patch: Record<string, unknown>): TasksState => {
-    const project = projects.find((item) => item.id === id);
-    if (project === undefined) return tasksState();
-    if ("name" in patch) {
-      const name = textOf(patch["name"], 60);
-      if (name.length > 0) project.name = name;
-    }
-    if ("color" in patch && typeof patch["color"] === "string" && /^#[0-9a-f]{6}$/i.test(patch["color"])) project.color = patch["color"].toLowerCase();
-    if ("lock" in patch) project.lock = lockOf(patch["lock"]);
-    return tasksState();
-  };
-
-  const deleteProject = (id: unknown): TasksState => {
-    const index = projects.findIndex((item) => item.id === id);
-    if (index >= 0) projects.splice(index, 1);
-    for (const task of tasks) if (task.project === id) task.project = null;
-    return tasksState();
-  };
-
-  const addDuty = (input: Record<string, unknown>): TasksState => {
-    const title = textOf(input["title"], 200);
-    if (title.length === 0) return tasksState();
-    duties.push({ id: nextId("duty-"), title, days: daysOf(input["days"]), time: timeOf(input["time"]), doneOn: null, streak: 0, created: stamp() });
-    return tasksState();
-  };
-
-  const updateDuty = (id: unknown, patch: Record<string, unknown>): TasksState => {
-    const duty = duties.find((item) => item.id === id);
-    if (duty === undefined) return tasksState();
-    if ("title" in patch) {
-      const title = textOf(patch["title"], 200);
-      if (title.length > 0) duty.title = title;
-    }
-    if ("days" in patch) duty.days = daysOf(patch["days"]);
-    if ("time" in patch) duty.time = timeOf(patch["time"]);
-    return tasksState();
-  };
-
-  const toggleDuty = (id: unknown): TasksState => {
-    const duty = duties.find((item) => item.id === id);
-    if (duty === undefined) return tasksState();
-    const current = dateText(now());
-    if (duty.doneOn === current) {
-      duty.doneOn = null;
-      duty.streak = Math.max(0, duty.streak - 1);
-    } else {
-      duty.doneOn = current;
-      duty.streak += 1;
-    }
-    return tasksState();
-  };
-
-  const deleteDuty = (id: unknown): TasksState => {
-    const index = duties.findIndex((item) => item.id === id);
-    if (index >= 0) duties.splice(index, 1);
-    return tasksState();
-  };
-
-  app.handle("tasks", () => Promise.resolve(tasksState()));
-  app.handle("addTask", (args: unknown[]) => Promise.resolve(addTask(recordOf(args[0]))));
-  app.handle("addTaskFromText", (args: unknown[]) => Promise.resolve(addTaskFromText(args[0], args[1])));
-  app.handle("updateTask", (args: unknown[]) => Promise.resolve(updateTask(args[0], recordOf(args[1]))));
-  app.handle("toggleTask", (args: unknown[]) => Promise.resolve(toggleTask(args[0])));
-  app.handle("deleteTask", (args: unknown[]) => Promise.resolve(deleteTask(args[0])));
-  app.handle("addProject", (args: unknown[]) => Promise.resolve(addProject(recordOf(args[0]))));
-  app.handle("updateProject", (args: unknown[]) => Promise.resolve(updateProject(args[0], recordOf(args[1]))));
-  app.handle("deleteProject", (args: unknown[]) => Promise.resolve(deleteProject(args[0])));
-  app.handle("addDuty", (args: unknown[]) => Promise.resolve(addDuty(recordOf(args[0]))));
-  app.handle("updateDuty", (args: unknown[]) => Promise.resolve(updateDuty(args[0], recordOf(args[1]))));
-  app.handle("toggleDuty", (args: unknown[]) => Promise.resolve(toggleDuty(args[0])));
-  app.handle("deleteDuty", (args: unknown[]) => Promise.resolve(deleteDuty(args[0])));
 
   // Messages: `conversations.json`'s threads in memory; a sent message joins its own thread.
   const conversationSeeds = env.data.conversations;
@@ -563,34 +378,12 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       })
       .sort((left, right) => right.at - left.at);
 
-  const threadFor = (number: string): { number: string; messages: Message[] } => {
-    const existing = conversationsState.find((thread) => thread.number === number);
-    if (existing !== undefined) return existing;
-    const created = { number, messages: [] };
-    conversationsState.push(created);
-    return created;
-  };
 
   app.handle("messagesAvailable", () => Promise.resolve(true));
-  app.handle("conversations", () => Promise.resolve(conversationList()));
-  app.handle("conversation", (args: unknown[]) => {
-    const thread = conversationsState.find((entry) => entry.number === str(args, 0));
-    if (thread === undefined) return Promise.resolve([]);
-    for (const message of thread.messages) if (!message.mine) message.read = true;
-    return Promise.resolve([...thread.messages].sort((left, right) => left.at - right.at).map((message) => ({ ...message })));
-  });
-  app.handle("sendMessage", (args: unknown[]) => {
-    const number = str(args, 0);
-    const text = str(args, 1);
-    if (number.length === 0) return Promise.resolve({ ok: false, error: "No number" });
-    const thread = threadFor(number);
-    thread.messages.push({ id: nextId("msg-"), number, text, at: now(), mine: true, state: "sent", read: true });
-    return Promise.resolve({ ok: true, error: "" } satisfies SendResult);
-  });
 
   // Phone: the people in `contacts.json`, the calls in `calls.json`, and a live call on top.
   const contactsSeed = env.data.contacts;
-  let contacts: Contact[] = contactsSeed.map((contact) => ({ ...contact, numbers: contact.numbers.map((number) => ({ ...number })) }));
+  const contacts: Contact[] = contactsSeed.map((contact) => ({ ...contact, numbers: contact.numbers.map((number) => ({ ...number })) }));
   const contactFor = (value: string): Contact | undefined => {
     const digits = digitsOf(value);
     const found = contacts.find((contact) => contact.id === value);
@@ -618,37 +411,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   let phoneAudio: CallAudio = { available: true, speaker: true, muted: false };
   let phoneCall: CallInfo | null = null;
 
-  app.handle("contacts", () => Promise.resolve(contacts));
-  app.handle("saveContact", (args: unknown[]) => {
-    const input = recordOf(args[0]);
-    const numbers: Array<{ number: string; kind: string }> = [];
-    const list = Array.isArray(input["numbers"]) ? input["numbers"] : [];
-    for (const item of list) {
-      const entry = recordOf(item);
-      const number = typeof entry["number"] === "string" ? entry["number"].trim() : "";
-      if (number.length === 0) continue;
-      const kind = typeof entry["kind"] === "string" && entry["kind"].length > 0 ? entry["kind"] : "mobile";
-      numbers.push({ number, kind });
-    }
-    const name = typeof input["name"] === "string" ? input["name"].trim() : "";
-    const id = typeof input["id"] === "string" ? input["id"] : "";
-    const favorite = input["favorite"] === true;
-    if (id.length === 0) {
-      contacts = [...contacts, { id: nextId("contact-new-"), name, numbers, favorite }];
-    } else {
-      contacts = contacts.map((contact) => (contact.id === id ? { ...contact, name, numbers, favorite } : contact));
-    }
-    return Promise.resolve(contacts);
-  });
-  app.handle("deleteContact", (args: unknown[]) => {
-    const id = str(args, 0);
-    contacts = contacts.filter((contact) => contact.id !== id);
-    return Promise.resolve(contacts);
-  });
-  app.handle("importContacts", () => {
-    contacts = [...contacts, { id: nextId("contact-imported-"), name: "Renata Lopes", numbers: [{ number: "+55 11 5555-0120", kind: "mobile" }], favorite: false }];
-    return Promise.resolve({ added: 1, contacts });
-  });
   app.handle("calls", () => Promise.resolve({ current: phoneCall, log: phoneLog.map((entry) => ({ ...entry })), audio: { ...phoneAudio } } satisfies CallsState));
   app.handle("dial", (args: unknown[]) => {
     const number = str(args, 0);
@@ -778,8 +540,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
 
   // Photos: `data/photos/` when it has images, otherwise the gradients.
   const photoSet = env.photos ?? gradientPhotos(now);
-  let currentPhotos: PhotoEntry[] = photoSet.entries;
-  app.handle("photos", () => Promise.resolve(currentPhotos.map((entry) => ({ ...entry }))));
+  const currentPhotos: PhotoEntry[] = photoSet.entries;
   app.handle("photoThumbs", (args: unknown[]) => {
     const names = Array.isArray(args[0]) ? args[0] : [];
     const answer: PhotoThumb[] = [];
@@ -791,11 +552,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     return Promise.resolve(answer);
   });
   app.handle("photoView", (args: unknown[]) => Promise.resolve(photoSet.views.get(str(args, 0)) ?? ""));
-  app.handle("deletePhoto", (args: unknown[]) => {
-    const name = str(args, 0);
-    currentPhotos = currentPhotos.filter((entry) => entry.name !== name);
-    return Promise.resolve(currentPhotos.map((entry) => ({ ...entry })));
-  });
 
   // Music: the generated albums in `music.json`, their covers, and each track's URL. The wrapper
   // decides how a file becomes a URL (a data URL in Node, a relative path in the page).
@@ -813,7 +569,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     const cover = env.mediaUrl(seed.cover);
     if (cover.length > 0) musicCovers.set(seed.id, cover);
   }
-  app.handle("musicLibrary", () => Promise.resolve(musicAlbums.map((album) => ({ ...album, tracks: album.tracks.map((track) => ({ ...track })) }))));
   app.handle("musicCovers", (args: unknown[]) => {
     const ids = Array.isArray(args[0]) ? args[0] : [];
     const answer: MusicCover[] = [];
@@ -973,27 +728,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       addedAt: entry.addedAt,
       updatedAt: entry.updatedAt,
     }));
-  const grantedIn = (uses: string[], value: unknown): string[] => {
-    if (!Array.isArray(value)) return [];
-    const granted: string[] = [];
-    for (const item of value) {
-      if (typeof item === "string" && uses.includes(item) && !granted.includes(item)) granted.push(item);
-    }
-    return granted;
-  };
-  const choiceOf = (uses: string[], value: unknown): InstallChoice => {
-    const record = recordOf(value);
-    return {
-      granted: grantedIn(uses, record["granted"]),
-      start: record["start"] === true,
-      notifications: record["notifications"] === true,
-    };
-  };
-  const announceInstalled = (): Installed[] => {
-    const list = cloneInstalled(installed);
-    app.emit("installed", list);
-    return list;
-  };
   for (const entry of catalogueFile.defaults) {
     const app = catalogueFile.apps.find((candidate) => candidate.id === entry.id);
     if (app === undefined) continue;
@@ -1014,37 +748,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     fetchedAt: now(),
     offline: false,
   });
-  const installApp = (rawApp: unknown, rawChoice: unknown): Installed[] => {
-    const source = recordOf(rawApp);
-    const id = typeof source["id"] === "string" ? source["id"] : "";
-    // The shell's own apps are never installable from the Store.
-    if (source["kind"] === "shell" || id.length === 0) return cloneInstalled(installed);
-    const appRecord = rawApp as App;
-    const choice = choiceOf(appRecord.uses, rawChoice);
-    const existing = installed.find((entry) => entry.id === id);
-    const record: Installed = {
-      ...cloneApp(appRecord),
-      granted: choice.granted,
-      start: choice.start,
-      notifications: choice.notifications,
-      addedAt: existing !== undefined ? existing.addedAt : now(),
-      updatedAt: now(),
-    };
-    installed = existing !== undefined ? installed.map((entry) => (entry.id === id ? record : entry)) : [...installed, record];
-    return announceInstalled();
-  };
-  const updateInstalled = (id: string, rawChoice: unknown): Installed[] => {
-    installed = installed.map((entry) => {
-      if (entry.id !== id) return entry;
-      const choice = choiceOf(entry.uses, rawChoice);
-      return { ...entry, granted: choice.granted, start: choice.start, notifications: choice.notifications, updatedAt: now() };
-    });
-    return announceInstalled();
-  };
-  const uninstallApp = (id: string): Installed[] => {
-    installed = installed.filter((entry) => entry.id !== id);
-    return announceInstalled();
-  };
   const inspectSite = (url: string): App => {
     let host = "";
     try {
@@ -1074,10 +777,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     };
   };
   app.handle("storeCatalogue", () => Promise.resolve(storeCatalogue()));
-  app.handle("installedApps", () => Promise.resolve(cloneInstalled(installed)));
-  app.handle("installApp", (args: unknown[]) => Promise.resolve(installApp(args[0], args[1])));
-  app.handle("updateInstalled", (args: unknown[]) => Promise.resolve(updateInstalled(str(args, 0), args[1])));
-  app.handle("uninstallApp", (args: unknown[]) => Promise.resolve(uninstallApp(str(args, 0))));
   app.handle("appAdapter", () => Promise.resolve({ css: "", js: "", runAt: "document-idle" })); // The demo carries no adapter code.
   app.handle("appOrigin", () => Promise.resolve("")); // The demo serves no Light apps.
   app.handle("lockLooks", () => Promise.resolve(env.data.locks));
@@ -1086,7 +785,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
 
   // The demo has no terminal, security or session controls, and nothing to snooze: answer "not
   // here" in the contract's shape.
-  app.handle("snooze", () => Promise.resolve(false));
   app.handle("terminalStatus", () => Promise.resolve({ available: false, mode: "none" } satisfies TerminalStatus));
   app.handle("terminalOpen", () => Promise.resolve(""));
   app.handle("terminalWrite", () => Promise.resolve(undefined));
@@ -1122,7 +820,19 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   }
 
   return {
-    conversations: conversationList,
+    rows: (): DemoRows => ({
+      projects: projects.map((project) => ({ ...project })),
+      tasks: tasks.map((task) => ({ ...task })),
+      duties: duties.map((duty) => ({ ...duty, days: [...duty.days] })),
+      contacts: contacts.map((contact) => ({ ...contact, numbers: contact.numbers.map((number) => ({ ...number })) })),
+      calls: phoneLog.map((entry) => ({ ...entry })),
+      conversations: conversationList().map((entry) => ({ ...entry, id: entry.number })),
+      messages: conversationsState.flatMap((thread) => thread.messages.map((message) => ({ ...message }))),
+      photos: currentPhotos.map((entry) => ({ ...entry, id: entry.name })),
+      albums: musicAlbums.map((album) => ({ id: album.id, name: album.name, artist: album.artist, year: album.year })),
+      tracks: musicAlbums.flatMap((album) => album.tracks.map((track) => ({ ...track, album: album.id }))),
+      installed: cloneInstalled(installed).map((entry) => ({ ...entry })),
+    }),
     emitIncomingCall: (contactId: string): CallInfo | null => {
       const contact = contactFor(contactId);
       if (contact === undefined) return null;
@@ -1130,16 +840,6 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
       phoneCall = { id: nextId("call-in-"), number, name: contact.name, direction: "in", state: "ringing", startedAt: now(), answeredAt: 0 };
       app.emit("call", phoneCall);
       return { ...phoneCall };
-    },
-    // The contract has no SMS event: the shell polls the conversations, so this changes the state
-    // they are read from and the next poll carries the new message.
-    emitMessage: (conversation: string, text: string): Message | null => {
-      const contact = contactFor(conversation);
-      if (contact === undefined) return null;
-      const number = contact.numbers[0]?.number ?? conversation;
-      const message: Message = { id: nextId("msg-"), number, text, at: now(), mine: false, state: "received", read: false };
-      threadFor(number).messages.push(message);
-      return { ...message };
     },
   };
 };
