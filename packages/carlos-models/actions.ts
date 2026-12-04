@@ -1,0 +1,93 @@
+/**
+ * @file The actions on carlOS's rows that are more than a row's write: what the page asks of
+ * whoever keeps the models (the backend on the phone, the demo's worker in a tab) through the
+ * worker channel, `worker.request(name, payload)`. A plain add, edit or remove goes through the
+ * model's own api instead, its rules in the model's hooks.
+ */
+
+/** Each action's name, what it is handed and what it answers. */
+export interface CarlosActions {
+  /** Done, or undone, now. */
+  "tasks.toggle": { payload: { id: string }; result: null };
+  /** Done today, or undone: the duty's run grows or shrinks. */
+  "tasks.toggleDuty": { payload: { id: string }; result: null };
+  /** A phrase read into a task (its day and time), in a project or none. */
+  "tasks.fromText": { payload: { text: string; project: string | null }; result: null };
+  /** Remind of a duty or a task again in so many minutes. */
+  "tasks.snooze": { payload: { kind: "task" | "duty"; id: string; minutes: number }; result: boolean };
+  /** Pictures looked at again: the rows in step with the folder. */
+  "photos.scan": { payload: null; result: null };
+  /** A photo moved to the Trash, its row gone. */
+  "photos.delete": { payload: { name: string }; result: null };
+  /** Music looked at again: the rows in step with the folders. */
+  "music.scan": { payload: null; result: null };
+  /** The modem's new messages read into the rows. */
+  "messages.sync": { payload: null; result: null };
+  /** A conversation read: its messages, oldest first, marked read. */
+  "messages.read": { payload: { number: string }; result: ThreadMessage[] };
+  /** A text sent and kept. */
+  "messages.send": { payload: { number: string; text: string }; result: { ok: boolean; error: string } };
+  /** The modem's calls looked at again (the log is the rows). */
+  "calls.refresh": { payload: null; result: null };
+  /** The cards of a .vcf under the home added to the contacts. */
+  "contacts.import": { payload: { path: string }; result: { added: number } };
+  /** An app installed (its bundle or phone layout fetched first), with what it may do. */
+  "apps.install": { payload: { app: Record<string, unknown>; choice: Record<string, unknown> }; result: null };
+  /** What an installed app may do changed. */
+  "apps.update": { payload: { id: string; choice: Record<string, unknown> }; result: null };
+  /** An app uninstalled: its files and its site's stored data with it. */
+  "apps.uninstall": { payload: { id: string }; result: null };
+}
+
+/** A message of a conversation, as `messages.read` answers it. */
+export interface ThreadMessage {
+  id: string;
+  number: string;
+  text: string;
+  at: number;
+  mine: boolean;
+  state: string;
+  read: boolean;
+}
+
+export type ActionName = keyof CarlosActions;
+
+/** Every action's name. */
+export const ACTION_NAMES: ActionName[] = [
+  "tasks.toggle",
+  "tasks.toggleDuty",
+  "tasks.fromText",
+  "tasks.snooze",
+  "photos.scan",
+  "photos.delete",
+  "music.scan",
+  "messages.sync",
+  "messages.read",
+  "messages.send",
+  "calls.refresh",
+  "contacts.import",
+  "apps.install",
+  "apps.update",
+  "apps.uninstall",
+];
+
+/** A payload's text field, "" when it has none. */
+export const textField = (payload: unknown, key: string): string => {
+  if (typeof payload !== "object" || payload === null) return "";
+  const value = (payload as Record<string, unknown>)[key];
+  return typeof value === "string" ? value : "";
+};
+
+/** A payload's number field, 0 when it has none. */
+export const numberField = (payload: unknown, key: string): number => {
+  if (typeof payload !== "object" || payload === null) return 0;
+  const value = (payload as Record<string, unknown>)[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+};
+
+/** A payload's record field, {} when it has none. */
+export const recordField = (payload: unknown, key: string): Record<string, unknown> => {
+  if (typeof payload !== "object" || payload === null) return {};
+  const value = (payload as Record<string, unknown>)[key];
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+};

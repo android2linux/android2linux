@@ -35,6 +35,7 @@ import { defineWorker, openServedStore, serveModels } from "@lightstart/app/serv
 import type { Port } from "@lightstart/rpc";
 import { models } from "@carlos/models/index.ts";
 import { stores } from "@carlos/models/stores.ts";
+import { carlosActions } from "./src/actions.ts";
 
 const valueAfter = (args: string[], name: string): string => {
   const at = args.indexOf(name);
@@ -253,7 +254,13 @@ process.stderr.write("carlos-shell: " + platform.describe() + "\n");
 const modelApp = defineApp({ name: "carlos-os", host: "web", stores });
 openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(stateDir, "db")), new MemoryAdapterType()] }).then(
   (modelStore) => {
-    serveModels({ app: modelApp, models, port: app.port as unknown as Port, store: modelStore, worker: defineWorker({}) });
+    serveModels({
+      app: modelApp,
+      models,
+      port: app.port as unknown as Port,
+      store: modelStore,
+      worker: defineWorker({ serve: carlosActions({ tasks, photos, music, messages, calls, contacts, store }) }),
+    });
     process.stderr.write("carlos-shell: models served from " + join(stateDir, "db") + "\n");
     // Each keeper brings its old file into the models once; tasks then reminds.
     const opened = (name: string, opening: Promise<void>): Promise<void> =>
@@ -263,7 +270,7 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
     void opened("tasks", tasks.open()).then(() => tasks.start());
     void opened("contacts", contacts.open());
     void opened("calls", calls.open());
-    void opened("messages", messages.open());
+    void opened("messages", messages.open()).then(() => messages.start());
     void opened("photos", photos.open());
     void opened("music", music.open());
     void opened("settings", settings.open());

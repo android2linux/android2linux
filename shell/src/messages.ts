@@ -83,6 +83,7 @@ export class Messages {
   dir: string;
   clock: () => number;
   private seen: Set<string>;
+  private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(options: MessagesOptions) {
     this.run = options.run ?? hostRun;
@@ -120,6 +121,19 @@ export class Messages {
     } catch {
       // Left where it is: the model holds its rows, so the next start only tries again.
     }
+  }
+
+  /** Read the modem's new messages into the rows now, then every 30 seconds. */
+  start(): void {
+    if (this.timer !== null) return;
+    void this.conversations().catch(() => undefined);
+    this.timer = setInterval(() => void this.conversations().catch(() => undefined), 30000);
+  }
+
+  stop(): void {
+    if (this.timer === null) return;
+    clearInterval(this.timer);
+    this.timer = null;
   }
 
   private async store(message: Message): Promise<void> {
