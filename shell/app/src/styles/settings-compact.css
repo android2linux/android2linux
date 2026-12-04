@@ -202,15 +202,6 @@
 :where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-seg {
   width: 100%;
 }
-:where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-seg button {
-  flex: 1;
-  height: 44px;
-  padding: 0 4px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-btn {
-  min-height: 44px;
-  padding: 0 18px;
-}
 :where(html)[data-size="compact"] :where(carlos-settings-security, carlos-settings-security *, carlos-settings-updates, carlos-settings-updates *).settings-state {
   flex: 1 1 100%;
   text-align: left;
@@ -301,9 +292,6 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field .settings-btn {
-  min-height: 44px;
-}
 :where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet .settings-error {
   margin: 0;
 }
@@ -311,10 +299,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-actions .settings-btn {
-  min-height: 44px;
-  padding: 0 20px;
 }
 
 /* A choice: one row per value, the current one marked with a check. */
@@ -473,9 +457,23 @@
   color: var(--color-on-primary);
 }
 
-/* Settings' switches at a phone's size: a larger track and thumb (Light's lc-switch, its variables). */
+/* Settings' switches and choices at a phone's size (Light's lc-switch and lc-segmented, their
+   variables): a larger track and thumb, choices that share the row equally, and buttons, all 44 px
+   tall. */
 :where(html)[data-size="compact"] {
   --lc-switch-width: 48px;
   --lc-switch-height: 28px;
   --lc-switch-thumb-size: 18px;
+  --lc-segmented-option-flex: 1;
+  --lc-segmented-option-min-height: 44px;
+  --lc-segmented-option-padding: 0 4px;
+  --lc-button-md-height: 44px;
+  --lc-button-md-padding-x: 18px;
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field {
+  --lc-button-md-height: 44px;
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-actions {
+  --lc-button-md-height: 44px;
+  --lc-button-md-padding-x: 20px;
 }

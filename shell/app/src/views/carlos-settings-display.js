@@ -8,7 +8,7 @@ import { FONTS } from "../lib/appearance.js";
 import { NAV_BUTTONS } from "../lib/navbar.js";
 import { TEXT_SIZES } from "../lib/size.js";
 import { LOCK_CHOICES, SCALES, SCREEN_OFF_CHOICES, choiceLabel } from "../lib/settings.js";
-import { actionItem, endBox, group, item, slider, valueText } from "./carlos-settings-parts.js";
+import { actionItem, choices, endBox, group, item, slider, valueText } from "./carlos-settings-parts.js";
 /** @import { Output } from "../../../contract.ts" */
 
 class SettingsDisplay extends View {
@@ -37,15 +37,10 @@ class SettingsDisplay extends View {
         `))}
       </select>
     `;
-    const seg = html`
-      <div class="settings-seg">
-        ${SCALES.map((scale) => {
-          const on = Math.abs(output.scale - scale) < 0.001;
-          return html`<button type="button" class=${on ? "on" : ""} ?disabled=${scaleBusy} aria-pressed=${on ? "true" : "false"}
-            @click=${() => { if (!on) void settings.changeScale(output.name, scale); }}>${Math.round(scale * 100) + "%"}</button>`;
-        })}
-      </div>
-    `;
+    const scaleNow = SCALES.find((scale) => Math.abs(output.scale - scale) < 0.001);
+    const seg = choices(SCALES.map((scale) => ({ value: String(scale), label: Math.round(scale * 100) + "%" })), scaleNow === undefined ? "" : String(scaleNow), (value) => {
+      void settings.changeScale(output.name, Number(value));
+    }, scaleBusy);
     return group(output.description.length > 0 ? output.description : output.name, [
       item("Resolution", "The size and refresh rate", select, settings.displayErrors.value.get(modeKey)),
       item("Scale", "How large interface elements are", seg, settings.displayErrors.value.get(scaleKey)),
@@ -60,18 +55,8 @@ class SettingsDisplay extends View {
     return html`
       ${group(null, [this.lookItem()])}
       ${compact ? group(null, [
-        item("Text size", "Everything on the phone, larger or smaller", html`<div class="settings-seg">
-          ${TEXT_SIZES.map((entry) => {
-            const on = entry.id === appearance.textSize.value;
-            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.setTextSize(entry.id)}>${entry.name}</button>`;
-          })}
-        </div>`),
-        item("Navigation buttons", "Across the bottom, or together in the middle", html`<div class="settings-seg">
-          ${NAV_BUTTONS.map((entry) => {
-            const on = entry.id === appearance.navButtons.value;
-            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.setNavButtons(entry.id)}>${entry.name}</button>`;
-          })}
-        </div>`),
+        item("Text size", "Everything on the phone, larger or smaller", choices(TEXT_SIZES.map((entry) => ({ value: entry.id, label: entry.name })), appearance.textSize.value, (value) => void appearance.setTextSize(value))),
+        item("Navigation buttons", "Across the bottom, or together in the middle", choices(NAV_BUTTONS.map((entry) => ({ value: entry.id, label: entry.name })), appearance.navButtons.value, (value) => void appearance.setNavButtons(value === "centred" ? "centred" : "spread"))),
       ]) : nothing}
       ${settings.displayError.value.length > 0 ? html`<p class="settings-error">${settings.displayError.value}</p>` : nothing}
       ${display === null ? html`

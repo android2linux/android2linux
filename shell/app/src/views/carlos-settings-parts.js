@@ -74,7 +74,7 @@ export const group = (eyebrow, entries) => html`
  * @returns {Template}
  */
 export const button = (label, onClick, { primary = false, disabled = false } = {}) => html`
-  <button type="button" class=${"settings-btn" + (primary ? " primary" : "")} ?disabled=${disabled} @click=${disabled ? null : onClick}>${label}</button>
+  <lc-button class="settings-btn" variant=${primary ? "primary" : nothing} ?disabled=${disabled} @click=${disabled ? null : onClick}>${label}</lc-button>
 `;
 
 /**
@@ -86,6 +86,19 @@ export const button = (label, onClick, { primary = false, disabled = false } = {
  */
 export const toggle = (on, label, busy, onClick) => html`
   <lc-switch ?checked=${on} ?disabled=${busy} aria-label=${label} @change=${onClick}></lc-switch>
+`;
+
+/**
+ * A choice among a few (Light's lc-segmented, dressed by the theme).
+ * @param {ReadonlyArray<{ value: string, label: string }>} options
+ * @param {string} current
+ * @param {(value: string) => void} pick
+ * @param {boolean} [disabled]
+ * @returns {Template}
+ */
+export const choices = (options, current, pick, disabled = false) => html`
+  <lc-segmented class="settings-seg" block .options=${options} value=${current} ?disabled=${disabled}
+    @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => pick(String(event.detail.value))}></lc-segmented>
 `;
 
 /** @param {string} [extra] @returns {Template} */
