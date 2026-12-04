@@ -1,9 +1,19 @@
+/**
+ * @file Phone: the contacts and the call log, models of the device store (lib/backend/adapter.js)
+ * followed with `liveRows` (a contact saved or deleted through the model; the log follows the
+ * backend's `callLog` event), and what the app shows: its pivot, the person open, the keypad and
+ * the sheets.
+ */
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { liveRows } from "@lightstart/light/model/binder";
+import { computed, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
 import messages from "./messages.js";
 import { backend } from "../lib/backend/index.js";
+import { acceptState } from "../lib/backend/adapter.js";
 import { contactById } from "../lib/phone.js";
+import call from "../models/call.js";
+import contact from "../models/contact.js";
 
 /** @import { CallLogEntry, Contact } from "../../../contract.ts" */
 
@@ -15,12 +25,14 @@ const PIVOTS = ["recents", "people", "keypad"];
 class Phone extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<string>} */
   view = signal("recents");
-  /** @type {import("@lightstart/light/signals").Signal<Contact[]>} */
-  contacts = signal(/** @type {Contact[]} */ ([]));
-  /** @type {import("@lightstart/light/signals").Signal<CallLogEntry[]>} */
-  log = signal(/** @type {CallLogEntry[]} */ ([]));
-  /** @type {import("@lightstart/light/signals").Signal<Contact | null>} */
-  currentPerson = signal(/** @type {Contact | null} */ (null));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */
+  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({}))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<CallLogEntry>} */
+  log = /** @type {import("@lightstart/light/model/binder").LiveRows<CallLogEntry>} */ (/** @type {unknown} */ (liveRows(this, call, () => ({}))));
+  /** @type {import("@lightstart/light/signals").Signal<string | null>} */
+  currentPersonId = signal(/** @type {string | null} */ (null));
+  /** @type {import("@lightstart/light/signals").Computed<Contact | null>} */
+  currentPerson = computed(() => (this.currentPersonId.value === null ? null : contactById(this.contacts.value, this.currentPersonId.value)));
   keypadText = signal("");
   /** @type {import("@lightstart/light/signals").Signal<Overlay | null>} */
   overlay = signal(/** @type {Overlay | null} */ (null));
@@ -39,9 +51,6 @@ class Phone extends Controller {
 
   connected() {
     this.$own(windows.onBack("phone", () => this.back()));
-    this.$own(backend().on("callLog", (next) => {
-      if (Array.isArray(next)) this.log.value = next;
-    }));
     this.$own(backend().on("call", () => {
       void this.loadCalls();
     }));
@@ -56,7 +65,7 @@ class Phone extends Controller {
   close() {
     this.closeOverlay();
     this.view.value = "recents";
-    this.currentPerson.value = null;
+    this.currentPersonId.value = null;
     this.personFrom = "people";
     this.keypadText.value = "";
   }
@@ -64,27 +73,21 @@ class Phone extends Controller {
   /** @returns {Promise<void>} */
   async loadContacts() {
     try {
-      const list = await backend().call.contacts();
-      this.contacts.value = Array.isArray(list) ? list : [];
-    } catch {
-      this.contacts.value = [];
-    }
+      acceptState("contacts", await backend().call.contacts());
+    } catch {}
   }
 
   /** @returns {Promise<void>} */
   async loadCalls() {
     try {
-      const state = await backend().call.calls();
-      if (state !== null && typeof state === "object" && Array.isArray(state.log)) this.log.value = state.log;
-    } catch {
-      this.log.value = [];
-    }
+      acceptState("calls", await backend().call.calls());
+    } catch {}
   }
 
   /** @param {string} next */
   setView(next) {
     this.view.value = next;
-    if (next !== "person") this.currentPerson.value = null;
+    if (next !== "person") this.currentPersonId.value = null;
     this.closeOverlay();
   }
 
@@ -109,7 +112,7 @@ class Phone extends Controller {
   openPerson(person) {
     if (this.view.value !== "person") this.personFrom = this.view.value;
     this.view.value = "person";
-    this.currentPerson.value = person;
+    this.currentPersonId.value = person.id;
     this.closeOverlay();
   }
 
@@ -152,7 +155,7 @@ class Phone extends Controller {
     void Promise.resolve(backend().call.importContacts(path)).then(
       (result) => {
         const added = result !== null && typeof result === "object" && typeof result.added === "number" ? result.added : 0;
-        if (result !== null && typeof result === "object") this.contacts.value = result.contacts;
+        if (result !== null && typeof result === "object") acceptState("contacts", result.contacts);
         this.importStatus.value = added === 1 ? "Added 1 contact." : "Added " + String(added) + " contacts.";
         this.importStatusShown.value = true;
       },
@@ -206,17 +209,9 @@ class Phone extends Controller {
     const numbers = this.contactRows.value
       .map((row) => ({ number: row.number.trim(), kind: row.kind.trim() || "mobile" }))
       .filter((row) => row.number.length > 0);
-    void Promise.resolve(backend().call.saveContact({
-      id: person === null ? "" : person.id,
-      name,
-      numbers,
-      favorite: person === null ? false : person.favorite === true,
-    })).then(
-      (next) => {
-        this.contacts.value = next;
-        this.closeOverlay();
-        if (person !== null) this.currentPerson.value = contactById(next, person.id);
-      },
+    const saved = person === null ? contact.add({ name, numbers, favorite: false }) : contact.edit(person.id, { name, numbers });
+    void saved.then(
+      () => this.closeOverlay(),
       (failure) => {
         this.contactError.value = failure instanceof Error ? failure.message : String(failure);
       },
@@ -231,12 +226,11 @@ class Phone extends Controller {
   deleteContact() {
     const overlay = this.overlay.value;
     if (overlay === null || overlay.kind !== "delete") return;
-    void Promise.resolve(backend().call.deleteContact(overlay.person.id)).then(
-      (next) => {
-        this.contacts.value = next;
+    void contact.remove(overlay.person.id).then(
+      () => {
         this.closeOverlay();
         this.view.value = "people";
-        this.currentPerson.value = null;
+        this.currentPersonId.value = null;
       },
       () => {},
     );
@@ -250,7 +244,7 @@ class Phone extends Controller {
     }
     if (this.view.value === "person") {
       this.view.value = this.personFrom;
-      this.currentPerson.value = null;
+      this.currentPersonId.value = null;
       return true;
     }
     return false;
