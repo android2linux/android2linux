@@ -3,6 +3,10 @@
  * read what the app asked carlos for from its controlled frame's title over CDP (never by
  * evaluating code inside the frame). The battery is granted, the network is not.
  */
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
 import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -192,6 +196,8 @@ describe("a Light app end to end", () => {
       fetchBytes,
       emitInstalled: (apps) => app.emit("installed", apps),
     });
+    await openServedStore({ app: defineApp({ name: "light-app-test", host: "web", stores }), models, memoryOnly: true });
+    await store.open();
     new ServiceHost([storeService(store), powerService("/sys/class/power_supply")]).register(app);
     setLightApps({ dir: state, installed: (id) => store.isLightApp(id) });
     const ready = readyPromise(app);
@@ -277,7 +283,7 @@ describe("a Light app end to end", () => {
 
       let threw = false;
       try {
-        store.uninstallApp("hello");
+        await store.uninstallApp("hello");
       } catch (error) {
         threw = true;
         t.diagnostic("uninstall threw: " + String(error));

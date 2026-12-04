@@ -1,3 +1,8 @@
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
+import installedModel from "@carlos/models/installed.ts";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,11 +35,13 @@ interface Harness {
   clock: Clock;
   emitted: Installed[][];
   cleared: string[];
-  store: (overrides?: Partial<StoreOptions>) => Store;
+  /** A Store over the case's options, opened (its installed rows read). */
+  store: (overrides?: Partial<StoreOptions>) => Promise<Store>;
 }
 
 const withStore = async (run: (harness: Harness) => Promise<void> | void): Promise<void> => {
   const root = mkdtempSync(join(tmpdir(), "carlos-store-"));
+  const modelStore = await openServedStore({ app: defineApp({ name: "store-test", host: "web", stores }), models, memoryOnly: true });
   try {
     const bodies = new Map<string, string>();
     const bytes = new Map<string, Buffer>();
@@ -96,10 +103,15 @@ const withStore = async (run: (harness: Harness) => Promise<void> | void): Promi
       clock,
       emitted,
       cleared,
-      store: (overrides = {}) => new Store({ ...defaults, ...overrides }),
+      store: async (overrides = {}) => {
+        const store = new Store({ ...defaults, ...overrides });
+        await store.open();
+        return store;
+      },
     };
     await run(harness);
   } finally {
+    await modelStore.close();
     rmSync(root, { recursive: true, force: true });
   }
 };
@@ -214,11 +226,27 @@ const choiceOf = (overrides: Record<string, unknown> = {}): Record<string, unkno
   ...overrides,
 });
 
-const readInstalled = (harness: Harness): Installed[] =>
-  JSON.parse(readFileSync(join(harness.share, "installed.json"), "utf8")) as Installed[];
+/** The installed rows the model keeps, oldest first. */
+const readInstalled = async (_harness: Harness): Promise<Installed[]> =>
+  (await installedModel.getAll({ order: [{ field: "addedAt", direction: "asc" }] })) as unknown as Installed[];
 
 const readCatalogue = (harness: Harness): unknown =>
   JSON.parse(readFileSync(harness.cache, "utf8")) as unknown;
+
+describe("store installed.json", () => {
+  it("is brought into the installed model once, kept as installed.json.bak, and the defaults wait for it", async () => {
+    await withStore(async (harness) => {
+      mkdirSync(harness.share, { recursive: true });
+      writeFileSync(join(harness.share, "installed.json"), JSON.stringify([{ ...validApp({ id: "kept" }), granted: [], start: true, notifications: false, addedAt: 5, updatedAt: 6 }]));
+      const store = await harness.store();
+      assert.deepEqual(store.list().map((app) => [app.id, app.start, app.addedAt]), [["kept", true, 5]]);
+      assert.equal(existsSync(join(harness.share, "installed.json")), false);
+      assert.equal(existsSync(join(harness.share, "installed.json.bak")), true);
+      await store.installDefaults();
+      assert.deepEqual(harness.calls, [], "a machine that had apps installs no defaults");
+    });
+  });
+});
 
 describe("store catalogue", () => {
   it("fetches, validates, drops bad rows and caches for an hour with its base", async () => {
@@ -234,7 +262,7 @@ describe("store catalogue", () => {
           validApp({ id: "nourl", entry: undefined }),
         ]),
       );
-      const store = harness.store();
+      const store = await harness.store();
       const catalogue = await store.catalogue(false);
 
       assert.deepEqual(harness.calls, [CATALOGUE_URL]);
@@ -279,7 +307,7 @@ describe("store catalogue", () => {
         CATALOGUE_URL,
         catalogueBody([{ id: "plain", kind: "site", name: "  Plain  ", entry: "https://plain.example/" }]),
       );
-      const catalogue = await harness.store().catalogue(false);
+      const catalogue = await (await harness.store()).catalogue(false);
       assert.deepEqual(catalogue.apps, [
         {
           id: "plain",
@@ -310,7 +338,7 @@ describe("store catalogue", () => {
         CATALOGUE_URL,
         catalogueBody([validApp({ id: "one", name: "One" })]),
       );
-      const store = harness.store();
+      const store = await harness.store();
       const fresh = await store.catalogue(false);
       assert.equal(fresh.offline, false);
 
@@ -330,7 +358,7 @@ describe("store catalogue", () => {
         CATALOGUE_URL,
         catalogueBody([validApp({ id: "one", name: "One" })]),
       );
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
 
       for (const body of ["not json at all", JSON.stringify({ other: [] }), JSON.stringify([])]) {
@@ -346,7 +374,7 @@ describe("store catalogue", () => {
   it("answers an empty offline catalogue when there is no cache", async () => {
     await withStore(async (harness) => {
       harness.failures.add(CATALOGUE_URL);
-      const answer: Catalogue = await harness.store().catalogue(false);
+      const answer: Catalogue = await (await harness.store()).catalogue(false);
       assert.deepEqual(answer, { base: "", apps: [], defaults: [], fetchedAt: 0, offline: true });
     });
   });
@@ -357,12 +385,12 @@ describe("store catalogue", () => {
         CATALOGUE_URL,
         catalogueBody([validApp({ id: "one", name: "One" })]),
       );
-      const first = harness.store();
+      const first = await harness.store();
       const catalogue = await first.catalogue(false);
       await first.installApp(validApp({ id: "kept", name: "Kept" }), choiceOf());
 
       harness.failures.add(CATALOGUE_URL);
-      const second = harness.store();
+      const second = await harness.store();
       assert.deepEqual(second.list(), first.list());
       assert.deepEqual(second.list()[0]?.id, "kept");
 
@@ -391,14 +419,14 @@ describe("store defaults", () => {
           ],
         ),
       );
-      const store = harness.store();
+      const store = await harness.store();
       const catalogue = await store.catalogue(false);
       assert.deepEqual(catalogue.defaults, [{ id: "two", start: true }]);
 
       const cached = readCatalogue(harness) as { defaults: unknown };
       assert.deepEqual(cached.defaults, [{ id: "two", start: true }]);
 
-      const second = harness.store();
+      const second = await harness.store();
       const reread = await second.catalogue(false);
       assert.deepEqual(reread.defaults, [{ id: "two", start: true }]);
     });
@@ -423,7 +451,7 @@ describe("store defaults", () => {
           ],
         ),
       );
-      const store = harness.store();
+      const store = await harness.store();
       await store.installDefaults();
 
       const apps = store.list();
@@ -432,7 +460,7 @@ describe("store defaults", () => {
       assert.deepEqual(apps.map((app) => app.granted), [[], ["notifications", "location"], ["notifications"]]);
       assert.deepEqual(apps.map((app) => app.notifications), [false, true, true]);
       assert.deepEqual(apps.map((app) => app.addedAt), [START, START, START]);
-      assert.deepEqual(readInstalled(harness), apps);
+      assert.deepEqual(await readInstalled(harness), apps);
 
       harness.clock.advance(5000);
       await store.installDefaults();
@@ -444,7 +472,7 @@ describe("store defaults", () => {
   it("waits, writing nothing, while the catalogue lists no defaults", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "one" })], BASE, []));
-      const store = harness.store();
+      const store = await harness.store();
       await store.installDefaults();
       assert.deepEqual(store.list(), []);
       assert.equal(existsSync(join(harness.share, "installed.json")), false);
@@ -468,17 +496,17 @@ describe("store defaults", () => {
         ),
       );
       harness.failures.add(BASE + "wa/a.js");
-      const store = harness.store();
+      const store = await harness.store();
       await store.installDefaults();
       assert.deepEqual(store.list().map((app) => app.id), ["hn"]);
-      assert.deepEqual(readInstalled(harness).map((app) => app.id), ["hn"]);
+      assert.deepEqual((await readInstalled(harness)).map((app) => app.id), ["hn"]);
     });
   });
 
   it("writes nothing when the catalogue cannot be had", async () => {
     await withStore(async (harness) => {
       harness.failures.add(CATALOGUE_URL);
-      const store = harness.store();
+      const store = await harness.store();
       await store.installDefaults();
       assert.deepEqual(store.list(), []);
       assert.equal(existsSync(join(harness.share, "installed.json")), false);
@@ -489,7 +517,7 @@ describe("store defaults", () => {
 describe("store installApp", () => {
   it("adds a valid app, saves it, emits it and takes its times from the clock", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       const answer = await store.installApp(validApp({ id: "fresh", name: "Fresh" }), choiceOf());
 
       assert.equal(answer.length, 1);
@@ -501,15 +529,13 @@ describe("store installApp", () => {
       assert.equal(answer[0]?.notifications, true);
       assert.equal(harness.emitted.length, 1);
       assert.deepEqual(harness.emitted[0], answer);
-      assert.deepEqual(readInstalled(harness), answer);
+      assert.deepEqual(await readInstalled(harness), answer);
     });
   });
 
   it("intersects granted with the app's uses", async () => {
     await withStore(async (harness) => {
-      const answer = await harness
-        .store()
-        .installApp(
+      const answer = await (await harness.store()).installApp(
           validApp({ id: "grant", uses: ["notifications", "location"] }),
           choiceOf({ granted: ["notifications", "camera", "location"] }),
         );
@@ -519,7 +545,7 @@ describe("store installApp", () => {
 
   it("replaces the same id but keeps the first addedAt and moves updatedAt", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       const first = await store.installApp(validApp({ id: "same", name: "First" }), choiceOf());
       const firstAddedAt = first[0]!.addedAt;
 
@@ -533,14 +559,14 @@ describe("store installApp", () => {
       assert.equal(replaced[0]?.addedAt, firstAddedAt);
       assert.equal(replaced[0]?.updatedAt, START + 5000);
       assert.equal(replaced[0]?.start, false);
-      assert.deepEqual(readInstalled(harness), replaced);
+      assert.deepEqual(await readInstalled(harness), replaced);
       assert.equal(harness.emitted.length, 2);
     });
   });
 
   it("drops an invalid path from the icon and the adapter", async () => {
     await withStore(async (harness) => {
-      const answer = await harness.store().installApp(
+      const answer = await (await harness.store()).installApp(
         validApp({
           source: "site",
           icon: { name: "", url: "", file: "../x", text: "", ink: false },
@@ -557,10 +583,10 @@ describe("store installApp", () => {
 
   it("refuses invalid apps and shell apps, leaving the list unchanged", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       await store.installApp(validApp({ id: "keep", name: "Keep" }), choiceOf());
       const before = store.list();
-      const savedBefore = readInstalled(harness);
+      const savedBefore = await readInstalled(harness);
       const emittedBefore = harness.emitted.length;
 
       const invalid: unknown[] = [
@@ -584,7 +610,7 @@ describe("store installApp", () => {
       }
 
       assert.deepEqual(store.list(), before);
-      assert.deepEqual(readInstalled(harness), savedBefore);
+      assert.deepEqual(await readInstalled(harness), savedBefore);
       assert.equal(harness.emitted.length, emittedBefore, "a refused app is not announced");
     });
   });
@@ -592,7 +618,7 @@ describe("store installApp", () => {
   it("fetches the adapter files from the catalogue base and saves their text", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       const app = validApp({
         id: "whatsapp",
@@ -624,7 +650,7 @@ describe("store installApp", () => {
       const jsUrl = BASE + "whatsapp/extension/adapter.js";
       harness.bodies.set(cssUrl, "css");
       harness.bodies.set(jsUrl, "js");
-      const store = harness.store();
+      const store = await harness.store();
 
       await store.installApp(
         validApp({
@@ -641,7 +667,7 @@ describe("store installApp", () => {
   it("refuses the install when a layout file cannot be fetched, saving nothing", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       const app = validApp({
         id: "whatsapp",
@@ -662,7 +688,7 @@ describe("store installApp", () => {
   it("fetches nothing for an app without an adapter", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "plain" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       await store.installApp(validApp({ id: "plain", adapter: null }), choiceOf());
       assert.deepEqual(harness.calls, [CATALOGUE_URL]);
@@ -674,7 +700,7 @@ describe("store installApp", () => {
   it("fetches nothing for a site the person added, even with an adapter field", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "someone" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       await store.installApp(
         validApp({
@@ -694,7 +720,7 @@ describe("store installApp", () => {
   it("replaces the layout files on a reinstall", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       const app = validApp({
         id: "whatsapp",
@@ -721,7 +747,7 @@ describe("store installApp", () => {
 
   it("answers the empty layout for an unknown id", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       assert.deepEqual(store.appAdapter("missing"), { css: "", js: "", runAt: "document-idle" });
     });
   });
@@ -731,7 +757,7 @@ describe("store Light apps", () => {
   it("installs a bundle from the catalogue, writing every file and current", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
 
       const logo = Buffer.from([0, 1, 2, 255, 128]);
@@ -765,7 +791,7 @@ describe("store Light apps", () => {
   it("refuses a files.json invalid in each way, changing nothing", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
 
       const tooMany = Array.from({ length: 501 }, (_all, index) => ({ path: "f" + String(index) + ".txt", size: 1 }));
@@ -792,7 +818,7 @@ describe("store Light apps", () => {
   it("keeps the previous version and current when a file fetch fails", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
 
       setBundle(harness, "notes", "1.0.0", [{ path: "index.html", body: "first" }]);
@@ -824,7 +850,7 @@ describe("store Light apps", () => {
   it("keeps the current version and the one before it when a new one arrives", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       const root = join(harness.share, "apps", "notes");
 
@@ -842,7 +868,7 @@ describe("store Light apps", () => {
 
   it("refuses a light app that did not come from the catalogue", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       const answer = await store.installApp(
         lightRecord({ id: "local", source: "site" }),
         choiceOf(),
@@ -856,7 +882,7 @@ describe("store Light apps", () => {
   it("answers appOrigin for a light app, a site and an unknown id", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord()]));
-      const store = harness.store({ port: 4567 });
+      const store = await harness.store({ port: 4567 });
       await store.catalogue(false);
       setBundle(harness, "notes", "1.0.0", [{ path: "index.html", body: "hi" }]);
       await store.installApp(lightRecord(), choiceOf());
@@ -890,7 +916,7 @@ describe("store lock screens", () => {
           }),
         ]),
       );
-      const apps = (await harness.store().catalogue(false)).apps;
+      const apps = (await (await harness.store()).catalogue(false)).apps;
       const look = apps.find((app) => app.id === "lock-mustache");
       assert.equal(look?.lock?.theme, "", "a theme that is not an id suggests none");
       assert.equal(look?.lock?.mark, "");
@@ -905,13 +931,13 @@ describe("store lock screens", () => {
     await withStore(async (harness) => {
       const record = lockRecord({ id: "lock-system", name: "System" });
       writeSystem(harness.system, record, "1.0.0", "system lock");
-      const store = harness.store({ systemDir: harness.system, port: 4567 });
+      const store = await harness.store({ systemDir: harness.system, port: 4567 });
 
       assert.deepEqual(store.list(), []);
       assert.equal(store.isLightApp("lock-system"), true);
       assert.equal(store.appOrigin("lock-system"), "http://lock-system.apps.localhost:4567/");
 
-      assert.deepEqual(store.uninstallApp("lock-system"), []);
+      assert.deepEqual(await store.uninstallApp("lock-system"), []);
       assert.deepEqual(harness.emitted, [], "refusing to uninstall announces nothing");
 
       const installing = lockRecord({ id: "lock-system", name: "Over the system" });
@@ -928,7 +954,7 @@ describe("store lock screens", () => {
         CATALOGUE_URL,
         catalogueBody([lockRecord({ id: "lock-installed", name: "Installed" }), lightRecord()]),
       );
-      const store = harness.store({ systemDir: harness.system });
+      const store = await harness.store({ systemDir: harness.system });
       await store.catalogue(false);
 
       setBundle(harness, "lock-installed", "1.0.0", [{ path: "index.html", body: "lock" }]);
@@ -967,7 +993,7 @@ describe("store homes", () => {
           lockRecord({ home: { theme: "cobalt", options: [], preview: "" } }),
         ]),
       );
-      const apps = (await harness.store().catalogue(false)).apps;
+      const apps = (await (await harness.store()).catalogue(false)).apps;
       const home = apps.find((app) => app.id === "home-mustache")?.home;
       assert.equal(home?.theme, "palette");
       assert.deepEqual(home?.options, [{ id: "marks", name: "Marks", choices, default: "a" }]);
@@ -983,7 +1009,7 @@ describe("store homes", () => {
       writeSystem(harness.system, homeRecord({ id: "home-system", name: "System" }), "1.0.0", "system home");
       writeSystem(harness.system, lockRecord({ id: "lock-system", name: "Lock" }), "1.0.0", "system lock");
       harness.bodies.set(CATALOGUE_URL, catalogueBody([homeRecord({ id: "home-installed", name: "Installed" })]));
-      const store = harness.store({ systemDir: harness.system, port: 4567 });
+      const store = await harness.store({ systemDir: harness.system, port: 4567 });
       await store.catalogue(false);
       setBundle(harness, "home-installed", "1.0.0", [{ path: "index.html", body: "home" }]);
       await store.installApp(homeRecord({ id: "home-installed", name: "Installed" }), choiceOf());
@@ -993,7 +1019,7 @@ describe("store homes", () => {
       assert.deepEqual(store.homeLooks().map((app) => app.id), ["home-system", "home-installed"]);
       assert.equal(store.homeLooks()[0]?.source, "shell");
       assert.deepEqual(store.lockLooks().map((app) => app.id), ["lock-system"]);
-      assert.deepEqual(store.uninstallApp("home-system").map((app) => app.id), ["home-installed"], "a system home is never uninstalled");
+      assert.deepEqual((await store.uninstallApp("home-system")).map((app) => app.id), ["home-installed"], "a system home is never uninstalled");
     });
   });
 });
@@ -1001,11 +1027,11 @@ describe("store homes", () => {
 describe("store updateInstalled", () => {
   it("changes the grants, the tile and the notifications, keeping addedAt", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       const first = await store.installApp(validApp({ id: "update" }), choiceOf());
       harness.clock.advance(10000);
 
-      const answer = store.updateInstalled(
+      const answer = await store.updateInstalled(
         "update",
         choiceOf({ granted: ["location", "camera"], start: false, notifications: false }),
       );
@@ -1014,18 +1040,18 @@ describe("store updateInstalled", () => {
       assert.deepEqual(answer[0]?.granted, ["location"]);
       assert.equal(answer[0]?.start, false);
       assert.equal(answer[0]?.notifications, false);
-      assert.deepEqual(readInstalled(harness), answer);
+      assert.deepEqual(await readInstalled(harness), answer);
       assert.equal(harness.emitted.length, 2);
     });
   });
 
   it("changes nothing for an unknown id", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       await store.installApp(validApp({ id: "keep" }), choiceOf());
       const before = store.list();
       const emittedBefore = harness.emitted.length;
-      const answer = store.updateInstalled("missing", choiceOf());
+      const answer = await store.updateInstalled("missing", choiceOf());
       assert.deepEqual(answer, before);
       assert.deepEqual(store.list(), before);
       assert.equal(harness.emitted.length, emittedBefore);
@@ -1036,12 +1062,12 @@ describe("store updateInstalled", () => {
 describe("store uninstallApp", () => {
   it("removes the app, saves, emits and clears its origin", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       await store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
-      const answer = store.uninstallApp("gone");
+      const answer = await store.uninstallApp("gone");
 
       assert.deepEqual(answer, []);
-      assert.deepEqual(readInstalled(harness), []);
+      assert.deepEqual(await readInstalled(harness), []);
       assert.equal(harness.emitted.length, 2);
       assert.deepEqual(harness.emitted[1], []);
       assert.deepEqual(harness.cleared, ["https://example.org"]);
@@ -1051,7 +1077,7 @@ describe("store uninstallApp", () => {
   it("removes the app's saved layout folder, and a missing one is fine", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "whatsapp" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       harness.bodies.set(BASE + "whatsapp/extension/adapter.css", "css");
       harness.bodies.set(BASE + "whatsapp/extension/adapter.js", "js");
@@ -1064,23 +1090,23 @@ describe("store uninstallApp", () => {
       );
       assert.ok(existsSync(join(harness.share, "apps", "whatsapp")));
 
-      store.uninstallApp("whatsapp");
+      await store.uninstallApp("whatsapp");
       assert.equal(existsSync(join(harness.share, "apps", "whatsapp")), false);
 
-      assert.doesNotThrow(() => store.uninstallApp("whatsapp"));
+      await assert.doesNotReject(() => store.uninstallApp("whatsapp"));
     });
   });
 
   it("does not clear anything for a light app, and removes its bundle folder", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([lightRecord({ id: "light", name: "Light" })]));
-      const store = harness.store();
+      const store = await harness.store();
       await store.catalogue(false);
       setBundle(harness, "light", "1.0.0", [{ path: "index.html", body: "hi" }]);
       await store.installApp(lightRecord({ id: "light", name: "Light" }), choiceOf());
       assert.ok(existsSync(join(harness.share, "apps", "light")));
 
-      const answer = store.uninstallApp("light");
+      const answer = await store.uninstallApp("light");
       assert.deepEqual(answer, []);
       assert.deepEqual(harness.cleared, []);
       assert.equal(existsSync(join(harness.share, "apps", "light")), false);
@@ -1089,7 +1115,7 @@ describe("store uninstallApp", () => {
 
   it("does not throw when clearing the site data rejects", async () => {
     await withStore(async (harness) => {
-      const store = harness.store({
+      const store = await harness.store({
         clearSiteData: async (origin) => {
           harness.cleared.push(origin);
           throw new Error("the cleaner failed");
@@ -1098,8 +1124,8 @@ describe("store uninstallApp", () => {
       await store.installApp(validApp({ id: "gone", entry: "https://example.org/path" }), choiceOf());
 
       let answer: Installed[] = [];
-      assert.doesNotThrow(() => {
-        answer = store.uninstallApp("gone");
+      await assert.doesNotReject(async () => {
+        answer = await store.uninstallApp("gone");
       });
       await new Promise<void>((resolve) => setImmediate(resolve));
       assert.deepEqual(answer, []);
@@ -1109,11 +1135,11 @@ describe("store uninstallApp", () => {
 
   it("changes nothing for an unknown id and does not clear anything", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       await store.installApp(validApp({ id: "keep" }), choiceOf());
       const before = store.list();
       const emittedBefore = harness.emitted.length;
-      const answer = store.uninstallApp("missing");
+      const answer = await store.uninstallApp("missing");
       assert.deepEqual(answer, before);
       assert.deepEqual(store.list(), before);
       assert.equal(harness.emitted.length, emittedBefore);
@@ -1125,7 +1151,7 @@ describe("store uninstallApp", () => {
 describe("store inspectSite", () => {
   it("rejects a non-HTTPS address", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
       await assert.rejects(store.inspectSite("http://example.org/"), /HTTPS/);
       await assert.rejects(store.inspectSite("not a url"), /HTTPS/);
       assert.deepEqual(harness.calls, [], "it does not fetch a non-HTTPS site");
@@ -1151,7 +1177,7 @@ describe("store inspectSite", () => {
           ],
         }),
       );
-      const store = harness.store();
+      const store = await harness.store();
       const answer = await store.inspectSite(page);
 
       assert.deepEqual(answer, {
@@ -1181,7 +1207,7 @@ describe("store inspectSite", () => {
     await withStore(async (harness) => {
       const page = "https://example.org/page";
       harness.bodies.set(page, '<link rel="icon" href="/favicon.png"><title>A site</title>');
-      const answer = await harness.store().inspectSite(page);
+      const answer = await (await harness.store()).inspectSite(page);
       assert.equal(answer.kind, "site");
       assert.equal(answer.icon.url, "https://example.org/favicon.png");
       assert.equal(answer.name, "A site");
@@ -1202,7 +1228,7 @@ describe("store inspectSite", () => {
           ],
         }),
       );
-      const answer = await harness.store().inspectSite(page);
+      const answer = await (await harness.store()).inspectSite(page);
       assert.equal(answer.icon.url, "https://example.org/sub/icons/192.png");
     });
   });
@@ -1215,14 +1241,14 @@ describe("store inspectSite", () => {
         "https://example.org/m.json",
         JSON.stringify({ name: "Eight", theme_color: "#11223380", icons: [] }),
       );
-      const answer = await harness.store().inspectSite(page);
+      const answer = await (await harness.store()).inspectSite(page);
       assert.equal(answer.color, "#112233");
     });
   });
 
   it("falls back to apple-touch-icon, then rel=icon, then the title, then the host", async () => {
     await withStore(async (harness) => {
-      const store = harness.store();
+      const store = await harness.store();
 
       harness.bodies.set(
         "https://example.org/a",
@@ -1258,7 +1284,7 @@ describe("store inspectSite", () => {
         page,
         '<link rel="apple-touch-icon" href="http://example.org/apple.png"><link rel="icon" href="http://example.org/favicon.png"><title>Still Named</title>',
       );
-      const answer = await harness.store().inspectSite(page);
+      const answer = await (await harness.store()).inspectSite(page);
       assert.equal(answer.icon.url, "");
       assert.equal(answer.name, "Still Named");
     });
@@ -1271,14 +1297,14 @@ describe("store inspectSite", () => {
         page,
         '<meta name="theme-color" content="#ABCDEF"><title>Meta</title>',
       );
-      const meta = await harness.store().inspectSite(page);
+      const meta = await (await harness.store()).inspectSite(page);
       assert.equal(meta.color, "#abcdef");
 
       harness.bodies.set(
         "https://example.org/three",
         '<meta name="theme-color" content="#0f0"><title>Meta three</title>',
       );
-      const three = await harness.store().inspectSite("https://example.org/three");
+      const three = await (await harness.store()).inspectSite("https://example.org/three");
       assert.equal(three.color, "#00ff00");
 
       harness.bodies.set(
@@ -1289,7 +1315,7 @@ describe("store inspectSite", () => {
         "https://example.org/m.json",
         JSON.stringify({ name: "M", icons: [] }),
       );
-      const fromMeta = await harness.store().inspectSite("https://example.org/manifest-meta");
+      const fromMeta = await (await harness.store()).inspectSite("https://example.org/manifest-meta");
       assert.equal(fromMeta.color, "#123456");
     });
   });
@@ -1299,7 +1325,7 @@ describe("store service", () => {
   it("names its methods in order and answers through invoke", async () => {
     await withStore(async (harness) => {
       harness.bodies.set(CATALOGUE_URL, catalogueBody([validApp({ id: "one", name: "One" })]));
-      const store = harness.store();
+      const store = await harness.store();
       const service = storeService(store);
 
       assert.equal(service.name, "store");

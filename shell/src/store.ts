@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import { get as httpsGet } from "node:https";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { onChange } from "@lightstart/light/model";
+import installedModel from "@carlos/models/installed.ts";
 import { recordOf } from "../host/check.ts";
 import { readJson, writeJson } from "../host/json-file.ts";
 import { defineService, method, asyncMethod, type Service } from "../host/service.ts";
@@ -446,6 +448,12 @@ const copyCatalogue = (catalogue: Catalogue): Catalogue => ({
   offline: catalogue.offline,
 });
 
+/** An installed app as the model's row: every field of its record, as JSON keeps it. */
+const rowOf = (app: Installed): Record<string, unknown> => {
+  const parsed: unknown = JSON.parse(JSON.stringify(app));
+  return recordOf(parsed) ?? {};
+};
+
 const copyApps = (apps: Installed[]): Installed[] =>
   apps.map((app) => ({
     ...app,
@@ -668,6 +676,7 @@ export class Store {
   private apps: Installed[];
   private systemApps: App[];
   private cached: Catalogue | null;
+  private stopWatching: (() => void) | null = null;
 
   constructor(options: StoreOptions) {
     this.dir = options.dir;
@@ -679,7 +688,7 @@ export class Store {
     this.clock = options.clock ?? (() => Date.now());
     this.emitInstalled = options.emitInstalled ?? null;
     this.clearSiteData = options.clearSiteData ?? null;
-    this.apps = this.loadInstalled();
+    this.apps = [];
     this.systemApps = this.loadSystem();
     this.cached = this.loadCatalogue();
   }
@@ -720,23 +729,38 @@ export class Store {
     return this.systemApps.find((entry) => entry.id === id);
   }
 
-  private loadInstalled(): Installed[] {
-    const value = readJson(this.installedFile());
-    if (!Array.isArray(value)) return [];
-    const apps: Installed[] = [];
-    for (const entry of value) {
-      const app = installedOf(entry, 0);
-      if (app !== null) apps.push(app);
+  /**
+   * Bring the old `installed.json` into the `installed` model once (when it holds no app yet; the
+   * file is kept as `installed.json.bak`), read the rows, and read them again whenever the model
+   * changes, so the shell's own checks (a Light app's origin, the lock and home looks) answer at once.
+   */
+  async open(): Promise<void> {
+    if (existsSync(this.installedFile())) {
+      if ((await installedModel.count()) === 0) {
+        const value = readJson(this.installedFile());
+        const list: unknown[] = Array.isArray(value) ? value : [];
+        for (const entry of list) {
+          const app = installedOf(entry, 0);
+          if (app !== null && !(await installedModel.exists({ id: app.id }))) await installedModel.add(rowOf(app));
+        }
+      }
+      try {
+        renameSync(this.installedFile(), this.installedFile() + ".bak");
+      } catch {
+        // Left where it is: the model holds its rows, so the next start only tries again.
+      }
     }
-    return apps;
+    await this.reload();
+    if (this.stopWatching === null) this.stopWatching = onChange("installed", undefined, () => void this.reload());
   }
 
-  private saveInstalled(): void {
-    try {
-      writeJson(this.installedFile(), this.apps);
-    } catch (error) {
-      process.stderr.write("carlos-shell: could not save the installed apps: " + messageOf(error) + "\n");
+  private async reload(): Promise<void> {
+    const apps: Installed[] = [];
+    for (const row of await installedModel.getAll({ order: [{ field: "addedAt", direction: "asc" }] })) {
+      const app = installedOf(row, 0);
+      if (app !== null) apps.push(app);
     }
+    this.apps = apps;
   }
 
   private loadCatalogue(): Catalogue | null {
@@ -818,7 +842,7 @@ export class Store {
    * exists. An offline first start with no catalogue writes nothing, so the next start tries again.
    */
   async installDefaults(): Promise<void> {
-    if (existsSync(this.installedFile())) return;
+    if (existsSync(this.installedFile()) || existsSync(this.installedFile() + ".bak") || (await installedModel.count()) > 0) return;
     const catalogue = await this.catalogue(false);
     if (catalogue.defaults.length === 0) {
       process.stderr.write("carlos-shell: the default apps wait for a catalogue that lists them\n");
@@ -837,7 +861,6 @@ export class Store {
         process.stderr.write("carlos-shell: default app " + app.id + " not installed: " + messageOf(error) + "\n");
       }
     }
-    this.saveInstalled();
   }
 
   list(): Installed[] {
@@ -992,12 +1015,9 @@ export class Store {
       writeText(join(folder, "adapter.css"), adapter.css);
       writeText(join(folder, "adapter.js"), adapter.js);
     }
-    if (existing !== undefined) {
-      this.apps = this.apps.map((entry) => (entry.id === installed.id ? installed : entry));
-    } else {
-      this.apps.push(installed);
-    }
-    this.saveInstalled();
+    if (existing !== undefined) await installedModel.edit(installed.id, rowOf(installed));
+    else await installedModel.add(rowOf(installed));
+    await this.reload();
     return this.announce();
   }
 
@@ -1063,7 +1083,7 @@ export class Store {
   }
 
   /** Change what an installed app was allowed, its tile and its notifications. */
-  updateInstalled(id: string, choice: unknown): Installed[] {
+  async updateInstalled(id: string, choice: unknown): Promise<Installed[]> {
     const existing = this.apps.find((entry) => entry.id === id);
     if (existing === undefined) return this.list();
     const chosen = recordOf(choice);
@@ -1074,18 +1094,18 @@ export class Store {
       notifications: chosen?.["notifications"] === true,
       updatedAt: this.clock(),
     };
-    this.apps = this.apps.map((entry) => (entry.id === id ? updated : entry));
-    this.saveInstalled();
+    await installedModel.edit(id, { granted: [...updated.granted], start: updated.start, notifications: updated.notifications, updatedAt: updated.updatedAt });
+    await this.reload();
     return this.announce();
   }
 
   /** Remove an app and clear the site's stored data; a failed clear is logged, not thrown. */
-  uninstallApp(id: string): Installed[] {
+  async uninstallApp(id: string): Promise<Installed[]> {
     if (this.systemApp(id) !== undefined) return this.list();
     const app = this.apps.find((entry) => entry.id === id);
     if (app === undefined) return this.list();
-    this.apps = this.apps.filter((entry) => entry.id !== id);
-    this.saveInstalled();
+    await installedModel.remove(id);
+    await this.reload();
     rmSync(join(this.dir, "apps", id), { recursive: true, force: true });
     if (this.clearSiteData !== null && (app.kind === "site" || app.kind === "pwa")) {
       let origin = "";
@@ -1184,14 +1204,8 @@ export const storeService = (store: Store): Service =>
         return Promise.resolve(value);
       }),
       asyncMethod("installApp", ["value", "value"], (args) => store.installApp(args.value(0), args.value(1))),
-      method("updateInstalled", ["string", "value"], (args) => {
-        const value: unknown = store.updateInstalled(args.str(0), args.value(1));
-        return Promise.resolve(value);
-      }),
-      method("uninstallApp", ["string"], (args) => {
-        const value: unknown = store.uninstallApp(args.str(0));
-        return Promise.resolve(value);
-      }),
+      asyncMethod("updateInstalled", ["string", "value"], (args) => store.updateInstalled(args.str(0), args.value(1))),
+      asyncMethod("uninstallApp", ["string"], (args) => store.uninstallApp(args.str(0))),
       method("appAdapter", ["string"], (args) => store.appAdapter(args.str(0))),
       method("appOrigin", ["string"], (args) => store.appOrigin(args.str(0))),
       method("lockLooks", [], () => {

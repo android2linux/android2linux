@@ -154,7 +154,6 @@ host = new ServiceHost(
   }),
 );
 host.register(app);
-void store.installDefaults().catch((error: Error) => process.stderr.write("carlos-shell: the default apps could not be installed: " + error.message + "\n"));
 const emitShell = host.emitter("shell", (name, value) => app.emit(name, value));
 
 app.on("shown", (value) => {
@@ -261,6 +260,9 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
     void opened("contacts", contacts.open());
     void opened("calls", calls.open());
     void opened("messages", messages.open());
+    void opened("installed apps", store.open()).then(() =>
+      store.installDefaults().catch((error: Error) => process.stderr.write("carlos-shell: the default apps could not be installed: " + error.message + "\n")),
+    );
     app.start();
   },
   (error: Error) => {
