@@ -1,6 +1,6 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
-import appearance from "./appearance.js";
+import preferences from "./preferences.js";
 import system from "./system.js";
 
 /**
@@ -22,7 +22,7 @@ class Notifications extends Controller {
   items = signal(/** @type {Notice[]} */ ([]));
   /** The notice showing as a banner, or null. @type {import("@lightstart/light/signals").Signal<Notice | null>} */
   banner = signal(/** @type {Notice | null} */ (null));
-  quiet = computed(() => appearance.saved.value?.quiet === true);
+  quiet = computed(() => preferences.saved.value?.quiet === true);
   /** @type {string[]} */
   _pending = [];
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -118,7 +118,7 @@ class Notifications extends Controller {
 
   /** @param {boolean} on */
   async setQuiet(on) {
-    await appearance.save({ quiet: on });
+    await preferences.save({ quiet: on });
     if (on) {
       this._pending = [];
       if (this.banner.value !== null) this._hideBanner();

@@ -7,14 +7,13 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
 import app from "../app.js";
-import lockLook from "./lock-look.js";
 import look from "./look.js";
+import preferences from "./preferences.js";
 import { backend } from "../lib/backend/index.js";
 import { argOptionsOf, homeOf, homeOptionsOf, savedOptionsOf } from "../lib/home-look.js";
 import { TILES, partOf } from "../lib/layouts.js";
 
 /** @import { App } from "../../../contract.ts" */
-/** @import { Setting } from "../models/setting.js" */
 
 class HomeLook extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<App[]>} */
@@ -25,7 +24,7 @@ class HomeLook extends Controller {
   failedId = signal("");
 
   /** The home package to show, or null for the tiles. @type {import("@lightstart/light/signals").Computed<App | null>} */
-  home = computed(() => homeOf(this.homes.value, app.args.string("home") ?? partOf(look.layout.value, "home", lockLook.saved.value?.homeLook)));
+  home = computed(() => homeOf(this.homes.value, app.args.string("home") ?? partOf(look.layout.value, "home", preferences.saved.value?.homeLook)));
 
   /** The home Start shows: the chosen package, unless it failed to draw; null for the tiles. @type {import("@lightstart/light/signals").Computed<App | null>} */
   shown = computed(() => {
@@ -36,7 +35,7 @@ class HomeLook extends Controller {
   /** The home's id, "tiles" for the shell's own. @type {import("@lightstart/light/signals").Computed<string>} */
   chosenId = computed(() => this.home.value?.id ?? TILES);
 
-  options = computed(() => homeOptionsOf(this.home.value, savedOptionsOf(lockLook.saved.value?.homeOptions), argOptionsOf(app.args.string("homeOptions"))));
+  options = computed(() => homeOptionsOf(this.home.value, savedOptionsOf(preferences.saved.value?.homeOptions), argOptionsOf(app.args.string("homeOptions"))));
 
   constructor() {
     super("home-look");
@@ -54,11 +53,6 @@ class HomeLook extends Controller {
     } catch {}
   }
 
-  /** @param {Partial<Pick<Setting, "homeLook" | "homeOptions">>} changes */
-  save(changes) {
-    return lockLook.save(changes);
-  }
-
   /** A home package drew its first frame. @param {string} id */
   drawn(id) {
     this.shownId.value = id;
@@ -71,12 +65,12 @@ class HomeLook extends Controller {
 
   /** @param {string} id a home package's id, "tiles", or "" for the layout's */
   setHome(id) {
-    return this.save({ homeLook: id });
+    return preferences.save({ homeLook: id });
   }
 
   /** @param {string} option @param {string} choice */
   setOption(option, choice) {
-    return this.save({ homeOptions: JSON.stringify({ ...savedOptionsOf(lockLook.saved.value?.homeOptions), [option]: choice }) });
+    return preferences.save({ homeOptions: { ...savedOptionsOf(preferences.saved.value?.homeOptions), [option]: choice } });
   }
 }
 

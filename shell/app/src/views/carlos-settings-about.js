@@ -37,7 +37,7 @@ class SettingsAbout extends View {
         actionItem("Run setup again", "The first-use steps: your name, picture and look", endBox(html`<lc-icon name="os-right"></lc-icon>`), () => void settings.runSetup()),
       ])}
       ${group("Developer", [
-        item("Long-press menu", "Chromium's menu, with Inspect, in the shell, apps and sites; an app takes it when it next opens", endBox(toggle(appearance.devMenu.value, "Long-press menu", false, () => void appearance.save({ devMenu: !appearance.devMenu.value })))),
+        item("Long-press menu", "Chromium's menu, with Inspect, in the shell, apps and sites; an app takes it when it next opens", endBox(toggle(appearance.devMenu.value, "Long-press menu", false, () => void appearance.setDevMenu(!appearance.devMenu.value)))),
       ])}
     `;
   }

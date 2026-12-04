@@ -4,37 +4,29 @@
  * colours and typeface are the system theme's (controllers/look.js).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import app from "../app.js";
-import setting from "../models/setting.js";
 import { backend } from "../lib/backend/index.js";
 import { partOf } from "../lib/layouts.js";
 import { lookOf } from "../lib/lock-look.js";
 import look from "./look.js";
+import preferences from "./preferences.js";
 
 /** @import { App } from "../../../contract.ts" */
 /** @import { LockPrivacy } from "../lib/lock-lines.js" */
 /** @import { Setting } from "../models/setting.js" */
 
-const SETTINGS_ID = "device";
-
 class LockLook extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<App[]>} */
   looks = signal(/** @type {App[]} */ ([]));
-  /** @type {import("@lightstart/light/model/binder").LiveRows<Setting>} */
-  rows = liveRows(this, setting, () => ({ where: { id: SETTINGS_ID } }));
-
-  saved = computed(() => this.rows.value[0] ?? null);
-
-  look = computed(() => lookOf(this.looks.value, app.args.string("lock") ?? partOf(look.layout.value, "lock", this.saved.value?.lockLook)));
+  look = computed(() => lookOf(this.looks.value, app.args.string("lock") ?? partOf(look.layout.value, "lock", preferences.saved.value?.lockLook)));
 
   /** @type {import("@lightstart/light/signals").Computed<LockPrivacy>} */
   privacy = computed(() => ({
-    messages: this.saved.value?.lockMessages === "names" ? "names" : "count",
-    task: this.saved.value?.lockTask === "count" ? "count" : "title",
-    weather: this.saved.value?.lockWeather !== false,
-    music: this.saved.value?.lockMusic !== false,
+    messages: preferences.saved.value?.lockMessages === "names" ? "names" : "count",
+    task: preferences.saved.value?.lockTask === "count" ? "count" : "title",
+    weather: preferences.saved.value?.lockWeather !== false,
+    music: preferences.saved.value?.lockMusic !== false,
   }));
 
   constructor() {
@@ -53,23 +45,17 @@ class LockLook extends Controller {
     } catch {}
   }
 
-  /**
-   * @param {Partial<Pick<Setting, "lockLook" | "lockFont" | "lockMessages" | "lockTask" | "lockWeather" | "lockMusic" | "homeLook" | "homeOptions">>} changes
-   * @returns {Promise<void>}
-   */
-  async save(changes) {
-    if (this.saved.value === null) await setting.add({ id: SETTINGS_ID, ...changes });
-    else await setting.edit(SETTINGS_ID, changes);
-  }
+  /** The lock font the person chose, "" for the theme's. @type {import("@lightstart/light/signals").Computed<string>} */
+  font = computed(() => preferences.saved.value?.lockFont ?? "");
 
   /** @param {string} id */
   setLook(id) {
-    return this.save({ lockLook: id });
+    return preferences.save({ lockLook: id });
   }
 
   /** @param {string} id */
   setFont(id) {
-    return this.save({ lockFont: id });
+    return preferences.save({ lockFont: id });
   }
 
   /** @param {Partial<LockPrivacy>} patch */
@@ -80,7 +66,7 @@ class LockLook extends Controller {
     if (patch.task === "title" || patch.task === "count") changes.lockTask = patch.task;
     if (typeof patch.weather === "boolean") changes.lockWeather = patch.weather;
     if (typeof patch.music === "boolean") changes.lockMusic = patch.music;
-    return this.save(changes);
+    return preferences.save(changes);
   }
 }
 

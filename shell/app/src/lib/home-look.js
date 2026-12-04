@@ -26,22 +26,26 @@ export const homeOf = (homes, chosen) => {
 };
 
 /**
- * The saved choices, read from their JSON: an object of option id to choice id; anything else is {}.
- * @param {unknown} json
+ * The home's settings as saved: an object of option ids and choices (an older row kept them as a
+ * JSON string, read the same way); anything else is {}.
+ * @param {unknown} saved
  * @returns {Record<string, string>}
  */
-export const savedOptionsOf = (json) => {
-  if (typeof json !== "string" || json.length === 0) return {};
-  try {
-    const value = JSON.parse(json);
-    if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
-    /** @type {Record<string, string>} */
-    const out = {};
-    for (const [id, choice] of Object.entries(value)) if (typeof choice === "string") out[id] = choice;
-    return out;
-  } catch {
-    return {};
+export const savedOptionsOf = (saved) => {
+  let value = saved;
+  if (typeof saved === "string") {
+    if (saved.length === 0) return {};
+    try {
+      value = JSON.parse(saved);
+    } catch {
+      return {};
+    }
   }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const [id, choice] of Object.entries(value)) if (typeof choice === "string") out[id] = choice;
+  return out;
 };
 
 /**

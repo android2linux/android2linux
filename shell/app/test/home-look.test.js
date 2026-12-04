@@ -64,7 +64,8 @@ describe("a home's own settings", () => {
     assert.deepEqual(homeOptionsOf(null, { layout: "words" }), {});
   });
 
-  it("are read from their saved JSON and from a URL's pairs, anything else is none", () => {
+  it("are read from their saved object, an older row's JSON and a URL's pairs, anything else is none", () => {
+    assert.deepEqual(savedOptionsOf({ layout: "words", n: 3 }), { layout: "words" });
     assert.deepEqual(savedOptionsOf('{"layout":"words","n":3}'), { layout: "words" });
     assert.deepEqual(savedOptionsOf("[1]"), {});
     assert.deepEqual(savedOptionsOf("{bad"), {});

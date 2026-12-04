@@ -53,7 +53,7 @@ class SettingsLock extends View {
   }
 
   render() {
-    const currentFont = fontOf(lockLook.saved.value?.lockFont);
+    const currentFont = fontOf(lockLook.font.value);
     const privacy = lockLook.privacy.value;
     const rows = [
       item("Messages", "Who wrote, or only how many", endBox(this.choice("Messages", privacy.messages,

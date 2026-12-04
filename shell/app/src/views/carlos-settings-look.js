@@ -12,6 +12,7 @@ import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
 import homeLook from "../controllers/home-look.js";
 import lockLook from "../controllers/lock-look.js";
+import preferences from "../controllers/preferences.js";
 import look from "../controllers/look.js";
 import { BACKGROUNDS, FONTS, TILE_STYLES } from "../lib/appearance.js";
 import { backend, isNative } from "../lib/backend/index.js";
@@ -154,8 +155,8 @@ class SettingsLook extends View {
     const layoutsOwn = { id: "", name: "The layout's" };
     const locks = [layoutsOwn, ...lockLook.looks.value.map((entry) => ({ id: entry.id, name: entry.name }))];
     const homes = [layoutsOwn, { id: TILES, name: "Tiles" }, ...homeLook.homes.value.map((entry) => ({ id: entry.id, name: entry.name }))];
-    const savedLock = lockLook.saved.value?.lockLook ?? "";
-    const savedHome = lockLook.saved.value?.homeLook ?? "";
+    const savedLock = preferences.saved.value?.lockLook ?? "";
+    const savedHome = preferences.saved.value?.homeLook ?? "";
     return group("Lock screen and home", [
       item("Lock screen", layout.name + "'s, or any other", endBox(this.choice("Lock screen", savedLock, locks, (id) => void lockLook.setLook(id)))),
       item("Home", layout.name + "'s, or any other", endBox(this.choice("Home", savedHome, homes, (id) => void homeLook.setHome(id)))),

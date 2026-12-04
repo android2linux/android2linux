@@ -1,7 +1,7 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { effect, signal } from "@lightstart/light/signals";
 import app from "../app.js";
-import appearance from "./appearance.js";
+import preferences from "./preferences.js";
 import boot from "./boot.js";
 import lock from "./lock.js";
 import navigation, { LAYER } from "./navigation.js";
@@ -43,7 +43,7 @@ class Onboarding extends Controller {
 
   connected() {
     const watch = effect(() => {
-      const saved = appearance.saved.value;
+      const saved = preferences.saved.value;
       if (saved === null || this._autoStarted || boot.done.value !== true) return;
       const setup = app.args.string("setup");
       const forced = app.args.flag("onboarding");
@@ -174,7 +174,7 @@ class Onboarding extends Controller {
   async complete() {
     await this.savePerson();
     try {
-      await appearance.save({ onboarded: true });
+      await preferences.save({ onboarded: true });
     } catch {}
     this.shown.value = false;
     this.closing.value = false;

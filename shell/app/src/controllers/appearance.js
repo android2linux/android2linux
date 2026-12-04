@@ -1,20 +1,14 @@
 /**
- * @file The appearance controller.
- *
- * - `saved`: the saved row, or the defaults until it has loaded.
+ * @file The appearance: the tiles' style, the background, the typeface, the text size, the
+ * navigation buttons and the developer menu, read from the person's choices (controllers/preferences.js).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { liveRows } from "@lightstart/light/model/binder";
 import { computed, effect } from "@lightstart/light/signals";
 import { appUrl } from "@lightstart/app";
 import app from "../app.js";
-import setting from "../models/setting.js";
+import preferences from "./preferences.js";
 import { TILE_STYLES, backgroundFile, backgroundOf, fontOf, fontStack, tileStyleOf } from "../lib/appearance.js";
 import { navButtonsOf } from "../lib/navbar.js";
-
-/** @import { Setting } from "../models/setting.js" */
-
-const SETTINGS_ID = "device";
 
 /**
  * Before themes, `theme` in the address named the tile style: an old link still gets its tiles.
@@ -24,21 +18,16 @@ const SETTINGS_ID = "device";
 const oldTiles = (value) => (value !== undefined && TILE_STYLES.some((style) => style.id === value) ? value : undefined);
 
 class Appearance extends Controller {
-  /** @type {import("@lightstart/light/model/binder").LiveRows<Setting>} */
-  rows = liveRows(this, setting, () => ({ where: { id: SETTINGS_ID } }));
-
-  saved = computed(() => this.rows.value[0] ?? null);
-
   /** Metro's tile style. @type {import("@lightstart/light/signals").Computed<string>} */
-  tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? oldTiles(app.args.string("theme")) ?? this.saved.value?.tiles));
-  background = computed(() => backgroundOf(app.args.string("background") ?? this.saved.value?.background));
-  font = computed(() => fontOf(this.saved.value?.font));
+  tiles = computed(() => tileStyleOf(app.args.string("tiles") ?? oldTiles(app.args.string("theme")) ?? preferences.saved.value?.tiles));
+  background = computed(() => backgroundOf(app.args.string("background") ?? preferences.saved.value?.background));
+  font = computed(() => fontOf(preferences.saved.value?.font));
   /** Developer: Chromium's long-press menu (Inspect) in the shell, apps and sites on a phone. @type {import("@lightstart/light/signals").Computed<boolean>} */
-  devMenu = computed(() => this.saved.value?.devMenu === true);
+  devMenu = computed(() => preferences.saved.value?.devMenu === true);
   /** The phone's text size (lib/size.js TEXT_SIZES). @type {import("@lightstart/light/signals").Computed<string>} */
-  textSize = computed(() => this.saved.value?.textSize ?? "default");
+  textSize = computed(() => preferences.saved.value?.textSize ?? "default");
   /** How the navigation bar's buttons sit (lib/navbar.js NAV_BUTTONS). @type {import("@lightstart/light/signals").Computed<"spread" | "centred">} */
-  navButtons = computed(() => navButtonsOf(this.saved.value?.navButtons));
+  navButtons = computed(() => navButtonsOf(preferences.saved.value?.navButtons));
 
   constructor() {
     super("appearance");
@@ -59,28 +48,34 @@ class Appearance extends Controller {
     return null;
   }
 
-  /**
-   * @param {Partial<Pick<Setting, "theme" | "layout" | "tiles" | "background" | "font" | "onboarded" | "booted" | "quiet" | "lockLook" | "homeLook" | "devMenu" | "textSize" | "navButtons">>} changes
-   * @returns {Promise<void>}
-   */
-  async save(changes) {
-    if (this.saved.value === null) await setting.add({ id: SETTINGS_ID, ...changes });
-    else await setting.edit(SETTINGS_ID, changes);
-  }
-
   /** @param {string} id */
   setTiles(id) {
-    return this.save({ tiles: tileStyleOf(id) });
+    return preferences.save({ tiles: tileStyleOf(id) });
   }
 
   /** @param {string} id */
   setBackground(id) {
-    return this.save({ background: backgroundOf(id) });
+    return preferences.save({ background: backgroundOf(id) });
   }
 
   /** @param {string} id */
   setFont(id) {
-    return this.save({ font: fontOf(id) });
+    return preferences.save({ font: fontOf(id) });
+  }
+
+  /** @param {string} id one of lib/size.js TEXT_SIZES */
+  setTextSize(id) {
+    return preferences.save({ textSize: id });
+  }
+
+  /** @param {"spread" | "centred"} id */
+  setNavButtons(id) {
+    return preferences.save({ navButtons: navButtonsOf(id) });
+  }
+
+  /** @param {boolean} on */
+  setDevMenu(on) {
+    return preferences.save({ devMenu: on });
   }
 }
 

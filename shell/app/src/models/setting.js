@@ -14,7 +14,7 @@ const setting = defineModel("setting", {
   lockWeather: T.boolean({ defaultValue: true }),
   lockMusic: T.boolean({ defaultValue: true }),
   homeLook: T.string({ defaultValue: "" }),
-  homeOptions: T.string({ defaultValue: "" }),
+  homeOptions: T.object({ defaultValue: {} }),
   onboarded: T.boolean({ defaultValue: false }),
   booted: T.boolean({ defaultValue: false }),
   quiet: T.boolean({ defaultValue: false }),

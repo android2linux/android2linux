@@ -62,14 +62,14 @@ class SettingsDisplay extends View {
       ${compact ? group(null, [
         item("Text size", "Everything on the phone, larger or smaller", html`<div class="settings-seg">
           ${TEXT_SIZES.map((entry) => {
-            const on = entry.id === (appearance.saved.value?.textSize ?? "default");
-            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.save({ textSize: entry.id })}>${entry.name}</button>`;
+            const on = entry.id === appearance.textSize.value;
+            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.setTextSize(entry.id)}>${entry.name}</button>`;
           })}
         </div>`),
         item("Navigation buttons", "Across the bottom, or together in the middle", html`<div class="settings-seg">
           ${NAV_BUTTONS.map((entry) => {
             const on = entry.id === appearance.navButtons.value;
-            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.save({ navButtons: entry.id })}>${entry.name}</button>`;
+            return html`<button type="button" class=${on ? "on" : ""} aria-pressed=${on ? "true" : "false"} @click=${() => void appearance.setNavButtons(entry.id)}>${entry.name}</button>`;
           })}
         </div>`),
       ]) : nothing}

@@ -9,7 +9,7 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, effect, signal } from "@lightstart/light/signals";
 import app from "../app.js";
-import appearance from "./appearance.js";
+import preferences from "./preferences.js";
 import { fontStack } from "../lib/appearance.js";
 import { isNative } from "../lib/backend/index.js";
 import { layoutOf } from "../lib/layouts.js";
@@ -21,18 +21,18 @@ class Look extends Controller {
   visit = signal({ theme: "", layout: "" });
 
   theme = computed(() =>
-    themeOf(this.visit.value.theme || app.args.string("theme") || appearance.saved.value?.theme, {
+    themeOf(this.visit.value.theme || app.args.string("theme") || preferences.saved.value?.theme, {
       ground: app.args.string("themeColor"),
       ink: app.args.string("themeInk"),
       accent: app.args.string("accent"),
     }),
   );
 
-  layout = computed(() => layoutOf(this.visit.value.layout || app.args.string("layout") || appearance.saved.value?.layout));
+  layout = computed(() => layoutOf(this.visit.value.layout || app.args.string("layout") || preferences.saved.value?.layout));
 
   /** The typeface lock screens and homes draw with: the lock's choice. @type {import("@lightstart/light/signals").Computed<{ font: string, fontUrl: string }>} */
   face = computed(() => {
-    const id = lockFontOf(appearance.saved.value?.lockFont, app.args.string("lockFont"));
+    const id = lockFontOf(preferences.saved.value?.lockFont, app.args.string("lockFont"));
     const file = fontFileOf(id);
     return { font: fontStack(id), fontUrl: file.length > 0 ? "/.carlos/fonts/" + file : "" };
   });
@@ -68,12 +68,12 @@ class Look extends Controller {
 
   /** @param {string} id */
   setTheme(id) {
-    return appearance.save({ theme: id });
+    return preferences.save({ theme: id });
   }
 
   /** A layout brings its own lock screen and home: what was picked apart from the last one goes. @param {string} id */
   setLayout(id) {
-    return appearance.save({ layout: id, lockLook: "", homeLook: "" });
+    return preferences.save({ layout: id, lockLook: "", homeLook: "" });
   }
 }
 
