@@ -1,4 +1,5 @@
 import { defineApp } from "@lightstart/app";
+import "./lib/backend/adapter.js";
 
 export default defineApp({
   name: "carlos-os",
@@ -9,6 +10,7 @@ export default defineApp({
   stores: {
     main: { adapter: "indexeddb" },
     session: { adapter: "memory" },
+    device: { adapter: "carlos" },
   },
   args: {
     backend: { choices: ["native", "demo"], description: "Which backend answers: the phone's own, or the demo in the tab" },

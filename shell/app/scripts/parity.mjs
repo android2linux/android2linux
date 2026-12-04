@@ -29,6 +29,7 @@ const SETTLE_MS = 600;
 const RUN_FOR_MS = 150;
 const SURFACE_TIMEOUT_MS = 15000;
 const CHANNEL_TOLERANCE = 8;
+const STABLE_TRIES = 8;
 
 const WEATHER = { temp: 21, icon: "sun", place: "Rio de Janeiro", code: 0 };
 
@@ -210,6 +211,23 @@ const settle = async (page) => {
 };
 
 /**
+ * A screenshot taken once two in a row agree, so a surface still painting (a frame loading, a
+ * picture decoding) is not caught half drawn; after `STABLE_TRIES` the last one is kept.
+ * @param {import("playwright").Page} page
+ * @returns {Promise<Buffer>}
+ */
+const stableShot = async (page) => {
+  let last = await page.screenshot({ animations: "disabled", caret: "hide" });
+  for (let i = 0; i < STABLE_TRIES; i++) {
+    await page.waitForTimeout(250);
+    const next = await page.screenshot({ animations: "disabled", caret: "hide" });
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  return last;
+};
+
+/**
  * @param {import("playwright").Page} page
  * @param {string} outDir
  * @param {Size} size
@@ -231,7 +249,7 @@ const surface = async (page, outDir, size, theme, surface, action, wanted, captu
     await withTimeout((async () => {
       await action();
       await settle(page);
-      await page.screenshot({ path: join(outDir, name + ".png"), animations: "disabled", caret: "hide" });
+      await writeFile(join(outDir, name + ".png"), await stableShot(page));
     })(), SURFACE_TIMEOUT_MS, name);
     captured.push({ name: surface, file: name + ".png", size: size.name, theme });
     console.log("captured", name);
