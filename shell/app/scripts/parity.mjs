@@ -200,6 +200,20 @@ const openPage = async (page, baseUrl, theme, layout) => {
 };
 
 /**
+ * Home, and time for it to finish: on a phone the front window shrinks into its tile before the
+ * windows are put away, on timers the paused clock has to run, or the next surface would be put
+ * away with them.
+ * @param {import("playwright").Page} page
+ * @returns {Promise<void>}
+ */
+const goHome = async (page) => {
+  await page.evaluate(() => window.__shell.home());
+  await stayAwake(page);
+  await page.clock.runFor(1500);
+  await page.waitForTimeout(100);
+};
+
+/**
  * Counts as the person's activity (a wheel on the document, which nothing scrolls by), so the
  * phone's idle timer (60 s on the demo) never dims the screen under a capture.
  * @param {import("playwright").Page} page
@@ -319,7 +333,7 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
 
   await surface(page, outDir, size, theme, "home", async () => {
     await page.evaluate(() => window.__shell.unlock());
-    await page.evaluate(() => window.__shell.home());
+    await goHome(page);
   }, wanted, captured, skipped);
   await page.evaluate(() => window.__shell.unlock());
 
@@ -332,19 +346,19 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
 
   for (const id of apps)
     await surface(page, outDir, size, theme, "app-" + id, async () => {
-      await page.evaluate(() => window.__shell.home());
+      await goHome(page);
       await page.evaluate((app) => window.__shell.open(app), id);
     }, wanted, captured, skipped);
 
   await surface(page, outDir, size, theme, "search", async () => {
-    await page.evaluate(() => window.__shell.home());
+    await goHome(page);
     await page.evaluate(() => window.__shell.search());
   }, wanted, captured, skipped);
-  await page.evaluate(() => window.__shell.home());
+  await goHome(page);
 
   for (const entry of PAGES)
     await surface(page, outDir, size, theme, "settings-" + entry.id, async () => {
-      await page.evaluate(() => window.__shell.home());
+      await goHome(page);
       await page.evaluate((name) => window.__settings.show(name), entry.id);
     }, wanted, captured, skipped);
 
@@ -352,20 +366,20 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
     for (const name of ["quick", "switcher", "notification"]) skipped.push({ name: size.name + "-" + theme + "-" + name, reason: "compact-only surface" });
    else {
     await surface(page, outDir, size, theme, "quick", async () => {
-      await page.evaluate(() => window.__shell.home());
+      await goHome(page);
       await page.evaluate(() => window.__shell.quick());
     }, wanted, captured, skipped);
     await page.evaluate(() => window.__shell.quick());
 
     await surface(page, outDir, size, theme, "switcher", async () => {
-      await page.evaluate(() => window.__shell.home());
+      await goHome(page);
       await page.evaluate(() => window.__shell.open("browser"));
       await page.evaluate(() => window.__shell.switcher());
     }, wanted, captured, skipped);
-    await page.evaluate(() => window.__shell.home());
+    await goHome(page);
 
     await surface(page, outDir, size, theme, "keyboard", async () => {
-      await page.evaluate(() => window.__shell.home());
+      await goHome(page);
       await page.evaluate(() => window.__shell.keyboard());
     }, wanted, captured, skipped);
     await page.evaluate(() => window.__shell.keyboard());
@@ -422,7 +436,7 @@ const captureMetro = async (browser, url, outDir, size, theme, wanted, captured,
   }, wanted, captured, skipped);
   await surface(page, outDir, size, theme, "metro", async () => {
     await page.evaluate(() => window.__shell.unlock());
-    await page.evaluate(() => window.__shell.home());
+    await goHome(page);
   }, wanted, captured, skipped);
   await context.close();
 };
