@@ -39,29 +39,27 @@ class PhoneApp extends View {
     const count = typeof entry.count === "number" ? entry.count : 0;
     const how = entry.missed ? "Missed" : entry.direction === "out" ? "Outgoing" : "Incoming";
     return html`
-      <div class="phone-callrow" @click=${() => {
+      <lc-list-row static @click=${() => {
         if (known !== null) phone.openPerson(known.contact);
         else phone.placeCall(entry.number);
       }}>
-        ${name.length > 0
-          ? html`<span class="phone-avatar" style=${"background:" + avatarColour(name)}>${initialOf(name)}</span>`
-          : html`<span class="phone-avatar unknown"><lc-icon name="os-user"></lc-icon></span>`}
-        <div class="phone-grow">
-          <div class=${"phone-who" + (entry.missed ? " missed" : "")}>
-            <span class="phone-who-name">${who}</span>
-            ${count > 1 ? html`<span class="phone-count"> (${count})</span>` : nothing}
-          </div>
-          <div class="phone-how">
-            <lc-icon name=${"os-" + (entry.missed ? "callin" : entry.direction === "out" ? "callout" : "callin")}></lc-icon>
-            <span>${how + " · " + (name.length > 0 ? "mobile" : "Rio de Janeiro")}</span>
-          </div>
+        <span slot="leading" class=${"phone-avatar" + (name.length > 0 ? "" : " unknown")} style=${name.length > 0 ? "background:" + avatarColour(name) : ""}>
+          ${name.length > 0 ? initialOf(name) : html`<lc-icon name="os-user"></lc-icon>`}
+        </span>
+        <div slot="label" class=${"phone-who" + (entry.missed ? " missed" : "")}>
+          <span class="phone-who-name">${who}</span>
+          ${count > 1 ? html`<span class="phone-count"> (${count})</span>` : nothing}
         </div>
-        <span class="phone-time">${formatTime(entry.at)}</span>
-        <button class="phone-dial" type="button" aria-label=${"Call " + who} @click=${(/** @type {Event} */ event) => {
+        <div slot="label" class="phone-how">
+          <lc-icon name=${"os-" + (entry.missed ? "callin" : entry.direction === "out" ? "callout" : "callin")}></lc-icon>
+          <span>${how + " · " + (name.length > 0 ? "mobile" : "Rio de Janeiro")}</span>
+        </div>
+        <span slot="trailing" class="phone-time">${formatTime(entry.at)}</span>
+        <button slot="trailing" class="phone-dial" type="button" aria-label=${"Call " + who} @click=${(/** @type {Event} */ event) => {
           event.stopPropagation();
           phone.placeCall(entry.number);
         }}><lc-icon name="os-phone"></lc-icon></button>
-      </div>
+      </lc-list-row>
     `;
   }
 
@@ -69,17 +67,9 @@ class PhoneApp extends View {
   personRow(person) {
     const first = (person.numbers || [])[0];
     return html`
-      <div class="phone-person" tabindex="0" role="button" @click=${() => phone.openPerson(person)} @keydown=${(/** @type {KeyboardEvent} */ event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        phone.openPerson(person);
-      }}>
-        <span class="phone-avatar" style=${"background:" + avatarColour(person.name)}>${initialOf(person.name)}</span>
-        <div class="phone-grow">
-          <div class="phone-person-name">${person.name}</div>
-          <div class="phone-person-kind">${first !== undefined ? first.kind : ""}</div>
-        </div>
-      </div>
+      <lc-list-row label=${person.name} hint=${first !== undefined ? first.kind : ""} @select=${() => phone.openPerson(person)}>
+        <span slot="leading" class="phone-avatar" style=${"background:" + avatarColour(person.name)}>${initialOf(person.name)}</span>
+      </lc-list-row>
     `;
   }
 
@@ -94,9 +84,10 @@ class PhoneApp extends View {
     if (people.length === 0)
       return html`
         <lc-empty-state description="No people yet. People come from a .vcf file (Google Contacts and Android export one) or are added here."></lc-empty-state>
-        <button class="phone-import-row" type="button" aria-label="Import contacts" @click=${() => phone.openImport()}>
-          <lc-icon name="os-download"></lc-icon><span class="phone-grow">Import contacts</span><lc-icon name="os-chevron"></lc-icon>
-        </button>
+        <lc-list-row size="sm" label="Import contacts" @select=${() => phone.openImport()}>
+          <lc-icon slot="leading" name="os-download"></lc-icon>
+          <lc-icon slot="trailing" name="os-chevron"></lc-icon>
+        </lc-list-row>
       `;
 
     /** @type {Map<string, Contact[]>} */
@@ -230,11 +221,11 @@ class PhoneApp extends View {
         <div class="phone-eyebrow">Numbers</div>
         <div class="phone-numberrows">
           ${phone.contactRows.value.map((row, index) => html`
-            <div class="phone-numberrow">
-              <input class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="+55 21 5550-0100" aria-label="Number" .value=${row.number} @input=${(/** @type {Event} */ event) => phone.setContactNumber(index, /** @type {HTMLInputElement} */ (event.target).value)}>
-              <input class="phone-field phone-kindfield" type="text" spellcheck="false" autocomplete="off" placeholder="mobile" aria-label="Kind" .value=${row.kind} @input=${(/** @type {Event} */ event) => phone.setContactKind(index, /** @type {HTMLInputElement} */ (event.target).value)}>
-              <button class="phone-numremove" type="button" aria-label="Remove number" @click=${() => phone.removeContactRow(index)}><lc-icon name="os-x"></lc-icon></button>
-            </div>
+            <lc-list-row static>
+              <input slot="label" class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="+55 21 5550-0100" aria-label="Number" .value=${row.number} @input=${(/** @type {Event} */ event) => phone.setContactNumber(index, /** @type {HTMLInputElement} */ (event.target).value)}>
+              <input slot="label" class="phone-field phone-kindfield" type="text" spellcheck="false" autocomplete="off" placeholder="mobile" aria-label="Kind" .value=${row.kind} @input=${(/** @type {Event} */ event) => phone.setContactKind(index, /** @type {HTMLInputElement} */ (event.target).value)}>
+              <button slot="trailing" class="phone-numremove" type="button" aria-label="Remove number" @click=${() => phone.removeContactRow(index)}><lc-icon name="os-x"></lc-icon></button>
+            </lc-list-row>
           `)}
         </div>
         <button class="phone-addnumber" type="button" aria-label="Add number" @click=${() => phone.addContactRow()}><lc-icon name="os-plus"></lc-icon><span>Add number</span></button>
@@ -394,7 +385,7 @@ class PhoneApp extends View {
       /** @type {HTMLInputElement | null} */ (this.$(".phone-sheet .phone-field"))?.focus();
 
     if (kind === "contact" && phone.contactRows.value.length > this._rowCount && this._overlayKind === "contact") {
-      const rows = this.$$(".phone-numberrow");
+      const rows = this.$$(".phone-numberrows lc-list-row");
       const last = /** @type {Element | undefined} */ (rows[rows.length - 1]);
       /** @type {HTMLInputElement | null} */ (last?.querySelector(".phone-field"))?.focus();
     }

@@ -211,21 +211,27 @@
   flex-direction: column;
   margin: 8px 0 20px;
 }
-:where(carlos-app-photos, carlos-app-photos *).pv-info-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 0;
+:where(carlos-app-photos, carlos-app-photos *).pv-info lc-list-row {
+  --lc-list-row-gap: 16px;
+  --lc-list-row-padding: 9px 0;
+  --lc-list-row-color: currentColor;
+  --lc-list-row-label-size: 13px;
+  --lc-list-row-label-font-weight: 400;
+  --lc-list-row-meta-size: 13px;
+  --lc-list-row-meta-font-weight: 400;
+}
+:where(carlos-app-photos, carlos-app-photos *).pv-info lc-list-row [part~=lc-list-row-row] {
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
-:where(carlos-app-photos, carlos-app-photos *).pv-info-label {
+:where(carlos-app-photos, carlos-app-photos *).pv-info lc-list-row [part~=lc-list-row-label] {
   color: var(--text-secondary);
-  font: var(--font-label);
+  line-height: 1.3;
 }
-:where(carlos-app-photos, carlos-app-photos *).pv-info-value {
+:where(carlos-app-photos, carlos-app-photos *).pv-info lc-list-row [part~=lc-list-row-meta] {
   text-align: right;
-  font: var(--font-label);
   overflow-wrap: anywhere;
+  line-height: 1.3;
+  color: inherit;
 }
 :where(carlos-app-photos, carlos-app-photos *).pv-actions {
   display: flex;

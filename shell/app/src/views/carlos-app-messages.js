@@ -14,21 +14,13 @@ class MessagesApp extends View {
   thread(entry) {
     const who = nameFor(messages.contacts.value, entry.number);
     return html`
-      <div class="messages-thread" tabindex="0" role="button" @click=${() => void messages.openConversation(entry.number)} @keydown=${(/** @type {KeyboardEvent} */ event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        void messages.openConversation(entry.number);
-      }}>
-        <span class="messages-avatar" style=${"background:" + avatarColour(who)}>${avatarChar(who)}</span>
-        <div class="messages-thread-body">
-          <div class="messages-thread-number">${who}</div>
-          <div class="messages-thread-last">${entry.last}</div>
-        </div>
-        <div class="messages-thread-meta">
+      <lc-list-row label=${who} hint=${entry.last} @select=${() => void messages.openConversation(entry.number)}>
+        <span slot="leading" class="messages-avatar" style=${"background:" + avatarColour(who)}>${avatarChar(who)}</span>
+        <div slot="trailing" class="messages-thread-meta">
           <span class="messages-time">${formatTime(entry.at)}</span>
           ${entry.unread > 0 ? html`<span class="messages-unread">${entry.unread}</span>` : nothing}
         </div>
-      </div>
+      </lc-list-row>
     `;
   }
 
@@ -36,16 +28,12 @@ class MessagesApp extends View {
   suggestion(entry) {
     const who = nameFor(messages.contacts.value, entry.number);
     return html`
-      <div class="messages-thread" tabindex="0" role="button" @click=${() => {
+      <lc-list-row label=${who} hint="Message" @select=${() => {
         messages.newTo.value = entry.number;
         /** @type {HTMLInputElement | null} */ (this.$(".messages-new-input"))?.focus();
       }}>
-        <span class="messages-avatar" style=${"background:" + avatarColour(who)}>${avatarChar(who)}</span>
-        <div class="messages-thread-body">
-          <div class="messages-thread-number">${who}</div>
-          <div class="messages-thread-last">Message</div>
-        </div>
-      </div>
+        <span slot="leading" class="messages-avatar" style=${"background:" + avatarColour(who)}>${avatarChar(who)}</span>
+      </lc-list-row>
     `;
   }
 

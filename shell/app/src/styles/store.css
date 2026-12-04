@@ -670,24 +670,12 @@ carlos-store-app-page {
 }
 
 /* Search's "From the store" row: the same tile, with Install at its end. */
-:where(carlos-search, carlos-search *).search-store-row {
-  width: 100%;
-  border: 0;
-  background: none;
-  color: var(--text-color);
-  text-align: left;
-  cursor: pointer;
-}
-:where(carlos-search, carlos-search *).search-store-row .store-kind .store-glyph-img {
+:where(carlos-search, carlos-search *).search-results lc-list-row .store-kind .store-glyph-img {
   width: 22px;
   height: 22px;
 }
-:where(carlos-search, carlos-search *).search-store-row .store-kind .store-glyph-text {
+:where(carlos-search, carlos-search *).search-results lc-list-row .store-kind .store-glyph-text {
   font: 600 20px/1 var(--font-family-base);
-}
-:where(carlos-search, carlos-search *).search-store-row .store-btn {
-  flex: none;
-  margin-left: auto;
 }
 
 /* The desktop (anything but a phone): the nav pane, wider shelves, the sheet as a dialog. */
@@ -879,10 +867,6 @@ carlos-store-app-page {
   height: 34px;
 }
 
-:where(carlos-search, carlos-search *).search-store-row .search-row-text {
-  flex: 1;
-  min-width: 0;
-}
 :where(carlos-search, carlos-search *, carlos-windows, carlos-windows *).search-cell .app-icon .store-glyph-img {
   width: 22px;
   height: 22px;

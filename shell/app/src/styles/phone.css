@@ -55,12 +55,38 @@
   flex: 1;
 }
 
-:where(carlos-app-phone, carlos-app-phone *).phone-callrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 64px;
-  padding: 0 var(--layout-margin);
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row {
+  --lc-list-row-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 20px;
+  --lc-list-row-label-font-weight: 300;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row [part~=lc-list-row-row] {
+  min-height: 64px;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row [part~=lc-list-row-label] {
+  line-height: 1.2;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row [part~=lc-list-row-hint] {
+  margin-top: 0;
+  line-height: 1.35;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row[size="sm"] {
+  --lc-list-row-sm-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 14px;
+  --lc-list-row-label-font-weight: 400;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row[size="sm"] [part~=lc-list-row-row] {
+  min-height: 56px;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row[size="sm"] [part~=lc-list-row-label] {
+  line-height: 1.45;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row[size="sm"] lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(carlos-app-phone, carlos-app-phone *) lc-list-row[size="sm"] lc-icon[slot="trailing"] {
+  color: var(--text-muted);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-avatar {
   display: grid;
@@ -141,20 +167,6 @@
   font: 300 22px/1 var(--font-family-base);
   text-transform: lowercase;
 }
-:where(carlos-app-phone, carlos-app-phone *).phone-person {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 64px;
-  padding: 0 var(--layout-margin);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-person-name {
-  font: 300 20px/1.2 var(--font-family-base);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-person-kind {
-  color: var(--text-secondary);
-  font: var(--font-caption);
-}
 
 :where(carlos-app-phone, carlos-app-phone *) lc-empty-state {
   --lc-empty-state-padding: 18px var(--layout-margin);
@@ -163,23 +175,6 @@
 }
 :where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *) lc-empty-state {
   --lc-empty-state-desc-size: 15px;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-import-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 56px;
-  padding: 0 var(--layout-margin);
-  color: var(--text-color);
-  font: var(--font-body);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-import-row svg {
-  width: 20px;
-  height: 20px;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-import-row svg:last-child {
-  margin-left: auto;
-  color: var(--text-muted);
 }
 
 /* A person: the name large, the picture as a square, then what can be done. */
@@ -384,12 +379,19 @@
   flex-direction: column;
   gap: 8px;
 }
-:where(carlos-app-phone, carlos-app-phone *).phone-numberrow {
-  display: flex;
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrows lc-list-row {
+  --lc-list-row-padding: 0;
+  --lc-list-row-gap: 6px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrows lc-list-row [part~=lc-list-row-row] {
+  min-height: 44px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrows lc-list-row [part~=lc-list-row-text] {
+  flex-direction: row;
   align-items: center;
   gap: 6px;
 }
-:where(carlos-app-phone, carlos-app-phone *).phone-numberrow .phone-field {
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrows .phone-field {
   flex: 1;
   min-width: 0;
 }

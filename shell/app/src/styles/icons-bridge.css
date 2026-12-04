@@ -235,14 +235,6 @@ lc-icon {
   width: 20px;
   height: 20px;
 }
-:where(carlos-app-phone, carlos-app-phone *).phone-import-row lc-icon {
-  width: 20px;
-  height: 20px;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-import-row lc-icon:last-child {
-  margin-left: auto;
-  color: var(--text-muted);
-}
 :where(carlos-app-phone, carlos-app-phone *).phone-kind lc-icon {
   width: 22px;
   height: 22px;
@@ -341,7 +333,7 @@ lc-icon {
   width: 18px;
   height: 18px;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow .kind lc-icon {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row .kind lc-icon {
   width: 20px;
   height: 20px;
 }

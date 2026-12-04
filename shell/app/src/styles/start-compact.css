@@ -487,28 +487,18 @@
 :where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .search-eyebrow {
   margin: 16px var(--layout-margin) 6px;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row {
+  --lc-list-row-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 15px;
+}
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row [part~=lc-list-row-row] {
   min-height: 56px;
-  padding: 0 var(--layout-margin);
-  color: var(--text-color);
-  background: none;
-  text-align: left;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow > div {
-  flex: 1;
-  min-width: 0;
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row [part~=lc-list-row-hint] {
+  margin-top: 0;
+  line-height: 1.35;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow > div > div:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--font-body);
-}
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow .kind {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row .kind {
   display: grid;
   place-items: center;
   width: 40px;
@@ -517,15 +507,11 @@
   background: var(--color-raised);
   color: var(--text-color);
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow .kind svg {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row .kind svg {
   width: 20px;
   height: 20px;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow .caption {
-  color: var(--text-secondary);
-  font: var(--font-caption);
-}
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .lrow:active {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results lc-list-row [part~=lc-list-row-row]:active {
   background: var(--color-hover);
 }
 
@@ -535,7 +521,7 @@
   display: flex;
   flex-direction: column;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-results .search-add-row .kind {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-add lc-list-row .kind {
   background: var(--color-crimson);
   color: #fff;
 }

@@ -240,7 +240,7 @@ class PhotosApp extends View {
    * @param {string} value
    */
   _infoRow(label, value) {
-    return html`<div class="pv-info-row"><span class="pv-info-label">${label}</span><span class="pv-info-value">${value}</span></div>`;
+    return html`<lc-list-row static label=${label} meta=${value}></lc-list-row>`;
   }
 
   /**

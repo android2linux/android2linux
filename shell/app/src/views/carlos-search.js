@@ -18,10 +18,9 @@ import { matchApps } from "../lib/store.js";
  * @param {() => void} action
  */
 const row = (icon, title, caption, action) => html`
-  <button type="button" class="lrow rich search-row" @click=${action}>
-    <span class="kind"><lc-icon name=${"os-" + (icon)}></lc-icon></span>
-    <div><div>${title}</div><div class="caption">${caption}</div></div>
-  </button>`;
+  <lc-list-row label=${title} hint=${caption} @select=${action}>
+    <span slot="leading" class="kind"><lc-icon name=${"os-" + (icon)}></lc-icon></span>
+  </lc-list-row>`;
 
 class SearchView extends View {
   connected() {
@@ -62,11 +61,10 @@ class SearchView extends View {
   /** @param {App} app */
   _storeRow(app) {
     const icon = markOf(app);
-    return html`<button type="button" class="lrow rich search-row search-store-row" @click=${() => search.showInStore(app)}>
-      <span class="kind store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${app}></carlos-app-mark></span>
-      <div class="search-row-text"><div>${app.name}</div><div class="caption">${this._storeCaption(app)}</div></div>
-      <span class="store-btn primary small">Install</span>
-    </button>`;
+    return html`<lc-list-row label=${app.name} hint=${this._storeCaption(app)} @select=${() => search.showInStore(app)}>
+      <span slot="leading" class="kind store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${app}></carlos-app-mark></span>
+      <span slot="trailing" class="store-btn primary small">Install</span>
+    </lc-list-row>`;
   }
 
   chips() {
@@ -95,10 +93,9 @@ class SearchView extends View {
     return html`<div class="search-body"><div class="search-results">
       <div class="search-add">
         <div class="search-eyebrow">Add</div>
-        <button type="button" class="lrow rich search-row search-add-row" @click=${() => void search.addTask(query)}>
-          <span class="kind"><lc-icon name="os-plus"></lc-icon></span>
-          <div><div>${parsed.title}</div><div class="caption">${parsed.caption}</div></div>
-        </button>
+        <lc-list-row label=${parsed.title} hint=${parsed.caption} @select=${() => void search.addTask(query)}>
+          <span slot="leading" class="kind"><lc-icon name="os-plus"></lc-icon></span>
+        </lc-list-row>
         ${this.chips()}
       </div>
       ${entries.length === 0 ? nothing : html`<div class="search-eyebrow">Apps</div>${this.cells(entries)}`}
