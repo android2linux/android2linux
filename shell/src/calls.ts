@@ -1,15 +1,17 @@
 /**
  * @file Phone calls over ModemManager: the current call, the log carlOS keeps because the modem
- * forgets, and the phone's audio routes. mmcli is run the way messages.ts runs it, with a replaceable
+ * forgets (the `call` model, its last 500; the old `calls.json` is brought in once), and the phone's
+ * audio routes. mmcli is run the way messages.ts runs it, with a replaceable
  * runner; a D-Bus monitor says when to look again, so a call is not found by polling. Without a
  * modem or mmcli every answer is empty and nothing throws. Numbers are never written to a log.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import type { CallAudio, CallInfo, CallLogEntry, CallsState } from "../contract.ts";
 import { parseJson, recordOf } from "../host/check.ts";
-import { readJson, writeJson } from "../host/json-file.ts";
+import callModel from "@carlos/models/call.ts";
+import { readJson } from "../host/json-file.ts";
 import { run as hostRun } from "../host/run.ts";
 import type { Runner as Run } from "../host/run.ts";
 import { asyncMethod, defineService, type Service } from "../host/service.ts";
@@ -23,7 +25,7 @@ export interface NameBook {
 }
 
 export interface CallsOptions {
-  /** The directory the log (`calls.json`) lives in. */
+  /** The directory the old log (`calls.json`) lives in. */
   dir: string;
   contacts?: NameBook;
   run?: Run;
@@ -168,6 +170,9 @@ const entryOf = (value: unknown): CallLogEntry | null => {
   };
 };
 
+/** How many calls the log keeps. */
+const LOG_SIZE = 500;
+
 const copyCall = (call: CallInfo): CallInfo => ({ ...call });
 
 const sameCall = (left: CallInfo | null, right: CallInfo | null): boolean => {
@@ -200,7 +205,6 @@ export class Calls {
   private emitCall: (call: CallInfo | null) => void;
   private emitLog: (log: CallLogEntry[]) => void;
   private call: CallInfo | null;
-  private log: CallLogEntry[];
   private muted: boolean;
   private audioOn: boolean;
   private lastState: CallInfo["state"] | null;
@@ -220,7 +224,6 @@ export class Calls {
     this.emitCall = options.emitCall ?? (() => {});
     this.emitLog = options.emitLog ?? (() => {});
     this.call = null;
-    this.log = [];
     this.muted = false;
     this.audioOn = false;
     this.lastState = null;
@@ -229,7 +232,6 @@ export class Calls {
     this.running = null;
     this.pending = false;
     this.debounce = null;
-    this.load();
     (options.watch ?? defaultWatch)(() => this.schedule());
   }
 
@@ -237,29 +239,36 @@ export class Calls {
     return join(this.dir, "calls.json");
   }
 
-  private load(): void {
-    const parsed = readJson(this.file());
-    const wrapper = recordOf(parsed);
-    const list = Array.isArray(parsed)
-      ? parsed
-      : wrapper !== null && Array.isArray(wrapper["log"])
-        ? wrapper["log"]
-        : [];
-    const entries: CallLogEntry[] = [];
-    for (const item of list) {
-      const entry = entryOf(item);
-      if (entry !== null) entries.push(entry);
+  /** Bring the old `calls.json` into the `call` model once (when it holds no call yet), kept as `calls.json.bak`. */
+  async open(): Promise<void> {
+    if (!existsSync(this.file())) return;
+    if ((await callModel.count()) === 0) {
+      const parsed = readJson(this.file());
+      const wrapper = recordOf(parsed);
+      const list = Array.isArray(parsed) ? parsed : wrapper !== null && Array.isArray(wrapper["log"]) ? wrapper["log"] : [];
+      let kept = 0;
+      for (const item of list) {
+        const entry = entryOf(item);
+        if (entry === null || kept >= LOG_SIZE) continue;
+        await callModel.add({ id: entry.id, number: entry.number, name: entry.name, direction: entry.direction, missed: entry.missed, at: entry.at, seconds: entry.seconds });
+        kept += 1;
+      }
     }
-    this.log = entries.slice(0, 500);
+    try {
+      renameSync(this.file(), this.file() + ".bak");
+    } catch {
+      // Left where it is: the model holds its rows, so the next start only tries again.
+    }
   }
 
-  /** The log on disk, written atomically. */
-  private save(): void {
-    try {
-      writeJson(this.file(), { log: this.log });
-    } catch {
-      // Keep the in-memory log; the next change tries again.
+  /** The log, newest first, as many as it keeps. */
+  private async logEntries(): Promise<CallLogEntry[]> {
+    const entries: CallLogEntry[] = [];
+    for (const row of await callModel.getAll({ order: [{ field: "at", direction: "desc" }], limit: LOG_SIZE })) {
+      const entry = entryOf(row);
+      if (entry !== null) entries.push(entry);
     }
+    return entries;
   }
 
   private schedule(): void {
@@ -275,10 +284,10 @@ export class Calls {
   }
 
   /** The current call, the log and the audio; it does not ask the modem. */
-  state(): CallsState {
+  async state(): Promise<CallsState> {
     return {
       current: this.call === null ? null : copyCall(this.call),
-      log: this.log.map((entry) => ({ ...entry })),
+      log: await this.logEntries(),
       audio: this.audioState(),
     };
   }
@@ -304,8 +313,8 @@ export class Calls {
     this.emitCall(next);
   }
 
-  private emitLogNow(): void {
-    this.emitLog(this.log.map((entry) => ({ ...entry })));
+  private async emitLogNow(): Promise<void> {
+    this.emitLog(await this.logEntries());
   }
 
   /** A call is over: ring and audio off, one log entry, then the modem's call is deleted. */
@@ -331,10 +340,10 @@ export class Calls {
         at: call.startedAt,
         seconds,
       };
-      this.log.unshift(entry);
-      if (this.log.length > 500) this.log.length = 500;
-      this.save();
-      this.emitLogNow();
+      await callModel.add({ id: entry.id, number: entry.number, name: entry.name, direction: entry.direction, missed: entry.missed, at: entry.at, seconds: entry.seconds });
+      const beyond = await callModel.getAll({ order: [{ field: "at", direction: "desc" }], offset: LOG_SIZE });
+      for (const row of beyond) await callModel.remove(String(row["id"]));
+      await this.emitLogNow();
     }
     await this.run("mmcli", ["-m", "any", "--voice-delete-call=" + call.id]);
     this.emitCurrent();
@@ -511,7 +520,10 @@ export const callsService = (calls: Calls): Service =>
   defineService({
     name: "calls",
     methods: [
-      asyncMethod("calls", [], () => calls.refresh().then(() => calls.state())),
+      asyncMethod("calls", [], async () => {
+        await calls.refresh();
+        return calls.state();
+      }),
       asyncMethod("dial", ["string"], (args) => calls.dial(args.str(0))),
       asyncMethod("answer", [], () => calls.answer()),
       asyncMethod("hangup", [], () => calls.hangup()),

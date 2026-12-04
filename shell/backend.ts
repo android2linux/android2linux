@@ -252,14 +252,14 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
   (modelStore) => {
     serveModels({ app: modelApp, models, port: app.port as unknown as Port, store: modelStore, worker: defineWorker({}) });
     process.stderr.write("carlos-shell: models served from " + join(stateDir, "db") + "\n");
-    // Tasks brings its old file into the models once, then reminds.
-    tasks.open().then(
-      () => tasks.start(),
-      (error: Error) => {
-        process.stderr.write("carlos-shell: the tasks could not be brought in: " + error.message + "\n");
-        tasks.start();
-      },
-    );
+    // Each keeper brings its old file into the models once; tasks then reminds.
+    const opened = (name: string, opening: Promise<void>): Promise<void> =>
+      opening.catch((error: Error) => {
+        process.stderr.write("carlos-shell: the " + name + " could not be brought in: " + error.message + "\n");
+      });
+    void opened("tasks", tasks.open()).then(() => tasks.start());
+    void opened("contacts", contacts.open());
+    void opened("calls", calls.open());
     app.start();
   },
   (error: Error) => {

@@ -1,5 +1,9 @@
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -81,11 +85,14 @@ const fakeModem = (initial: Record<string, FakeCall> = {}): Fake => {
   };
 };
 
+/** A folder for the old log, and carlOS's models in memory, for one case. */
 const withDir = async (run: (dir: string) => Promise<void>): Promise<void> => {
   const dir = mkdtempSync(join(tmpdir(), "os-calls-"));
+  const store = await openServedStore({ app: defineApp({ name: "calls-test", host: "web", stores }), models, memoryOnly: true });
   try {
     await run(dir);
   } finally {
+    await store.close();
     rmSync(dir, { recursive: true, force: true });
   }
 };
@@ -179,12 +186,12 @@ describe("calls", () => {
         contacts: { nameFor: () => "Mae" },
       });
       await calls.refresh();
-      assert.equal(calls.state().current?.state, "ringing");
-      assert.equal(calls.state().current?.answeredAt, 0);
+      assert.equal((await calls.state()).current?.state, "ringing");
+      assert.equal((await calls.state()).current?.answeredAt, 0);
       now = 2000;
       fake.setState(INCOMING, "terminated");
       await calls.refresh();
-      const first = calls.state();
+      const first = (await calls.state());
       assert.equal(first.current, null);
       assert.deepEqual(first.log, [
         {
@@ -205,11 +212,11 @@ describe("calls", () => {
       now = 4000;
       fake.setState(OUTGOING, "active");
       await calls.refresh();
-      assert.equal(calls.state().current?.answeredAt, 4000);
+      assert.equal((await calls.state()).current?.answeredAt, 4000);
       now = 10000;
       fake.setState(OUTGOING, "terminated");
       await calls.refresh();
-      const log = calls.state().log;
+      const log = (await calls.state()).log;
       assert.equal(log.length, 2);
       assert.equal(log[0]?.seconds, 6);
       assert.equal(log[0]?.missed, false);
@@ -225,12 +232,12 @@ describe("calls", () => {
       const calls = new Calls({ dir, run: fake.run, watch: () => {}, ring: () => {}, clock: () => 5000 });
       await calls.refresh();
       await calls.answer();
-      assert.equal(calls.state().current?.state, "active");
+      assert.equal((await calls.state()).current?.state, "active");
       assert.ok(fake.runs.some((call) => call.args.includes("--accept")));
       await calls.hangup();
-      assert.equal(calls.state().current, null);
+      assert.equal((await calls.state()).current, null);
       assert.ok(fake.runs.some((call) => call.args.includes("--hangup")));
-      assert.equal(calls.state().log[0]?.missed, false);
+      assert.equal((await calls.state()).log[0]?.missed, false);
     });
   });
 
@@ -268,7 +275,7 @@ describe("calls", () => {
         clock: () => 7000,
         voiceDevice: () => true,
       });
-      assert.deepEqual(calls.state().audio, { available: true, speaker: true, muted: false });
+      assert.deepEqual((await calls.state()).audio, { available: true, speaker: true, muted: false });
       await calls.refresh();
       assert.deepEqual(amixerRuns(fake), AUDIO_ON);
 
@@ -284,7 +291,7 @@ describe("calls", () => {
       fake.setState(OUTGOING, "terminated");
       await calls.refresh();
       assert.deepEqual(amixerRuns(fake), AUDIO_OFF.concat([]));
-      assert.deepEqual(calls.state().audio, { available: true, speaker: true, muted: false });
+      assert.deepEqual((await calls.state()).audio, { available: true, speaker: true, muted: false });
     });
   });
 
@@ -305,7 +312,7 @@ describe("calls", () => {
       assert.ok(watcher.changed !== null);
       if (watcher.changed !== null) watcher.changed();
       await delay(250);
-      assert.equal(calls.state().current?.number, "+55 21 5550-0126");
+      assert.equal((await calls.state()).current?.number, "+55 21 5550-0126");
     });
   });
 
@@ -314,7 +321,7 @@ describe("calls", () => {
       const run: Run = async () => result("", -1, "spawn mmcli ENOENT");
       const calls = new Calls({ dir, run, watch: () => {}, ring: () => {}, clock: () => 9000, voiceDevice: () => false });
       await calls.refresh();
-      assert.deepEqual(calls.state(), {
+      assert.deepEqual((await calls.state()), {
         current: null,
         log: [],
         audio: { available: false, speaker: true, muted: false },
@@ -325,11 +332,11 @@ describe("calls", () => {
       await calls.hangup();
       await calls.sendTones("123");
       assert.deepEqual(await calls.setAudio(true, true), { available: false, speaker: true, muted: true });
-      assert.equal(calls.state().current, null);
+      assert.equal((await calls.state()).current, null);
     });
   });
 
-  it("keeps the log on disk, newest first and at most 500", async () => {
+  it("keeps the log in the call model, newest first and at most 500", async () => {
     await withDir(async (dir) => {
       const fake = fakeModem();
       let now = 100;
@@ -344,8 +351,23 @@ describe("calls", () => {
         now += 100;
       }
       const again = new Calls({ dir, run: fake.run, watch: () => {}, ring: () => {}, clock: () => now });
-      assert.equal(again.state().log.length, 3);
-      assert.equal(again.state().log[0]?.at, 500);
+      assert.equal((await again.state()).log.length, 3);
+      assert.equal((await again.state()).log[0]?.at, 500);
+    });
+  });
+
+  it("brings the old calls.json into the model once, kept as calls.json.bak", async () => {
+    await withDir(async (dir) => {
+      writeFileSync(join(dir, "calls.json"), JSON.stringify({ log: [
+        { id: "a@1", number: "+55 21 5550-0131", name: "Dora", direction: "in", missed: true, at: 100, seconds: 0 },
+        { id: "b@2", number: "+55 21 5550-0132", name: "", direction: "out", missed: false, at: 200, seconds: 30 },
+      ] }));
+      const fake = fakeModem();
+      const calls = new Calls({ dir, run: fake.run, watch: () => {}, ring: () => {}, clock: () => 300 });
+      await calls.open();
+      assert.deepEqual((await calls.state()).log.map((entry) => [entry.id, entry.missed, entry.at]), [["b@2", false, 200], ["a@1", true, 100]]);
+      assert.equal(existsSync(join(dir, "calls.json")), false);
+      assert.equal(existsSync(join(dir, "calls.json.bak")), true);
     });
   });
 

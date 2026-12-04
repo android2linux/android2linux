@@ -1,21 +1,25 @@
 /**
- * @file The person's contacts: names, their numbers and favourites, kept in `contacts.json` in the
- * state directory, and an import of the vCards Google Contacts and Android export. The directory
- * and home are fields, so tests run it against a temporary store; a missing or unreadable file is
- * an empty list, never an exception. Numbers are matched by their digits, never written to a log.
+ * @file The person's contacts: names, their numbers and favourites, kept as carlOS's `contact`
+ * model (its hooks trim a name and keep each number once), and an import of the vCards Google
+ * Contacts and Android export. The old `contacts.json` is brought in once. The rows are read into
+ * a cache so a call's or a message's name is found at once. Numbers are matched by their digits,
+ * never written to a log.
  */
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve, sep } from "node:path";
 import type { Contact, ContactNumber } from "../contract.ts";
 import { recordOf } from "../host/check.ts";
-import { readJson, writeJson } from "../host/json-file.ts";
+import { onChange } from "@lightstart/light/model";
+import contactModel from "@carlos/models/contact.ts";
+import { sameNumber } from "@carlos/models/rules.ts";
+import { readJson } from "../host/json-file.ts";
 import { defineService, method, type Service } from "../host/service.ts";
 
 /** The largest vCard file this will read. */
 const MAX_VCARD = 5 * 1024 * 1024;
 
 export interface ContactsOptions {
-  /** The directory the store (`contacts.json`) lives in. */
+  /** The directory the old `contacts.json` lives in. */
   dir: string;
   /** The home a `.vcf` import is read under. */
   home: string;
@@ -55,17 +59,6 @@ const copy = (contact: Contact): Contact => ({
   numbers: contact.numbers.map((number) => ({ number: number.number, kind: number.kind })),
   favorite: contact.favorite,
 });
-
-/** A number's digits, for comparing two spellings of it. */
-const digitsOf = (number: string): string => number.replace(/[^0-9]/g, "");
-
-const sameNumber = (left: string, right: string): boolean => {
-  const a = digitsOf(left);
-  const b = digitsOf(right);
-  if (a.length === 0 || b.length === 0) return left.trim() === right.trim();
-  if (a === b) return true;
-  return a.length >= 8 && b.length >= 8 && a.slice(-8) === b.slice(-8);
-};
 
 /** The display name of a vCard's N property: given and family, in that order. */
 const nameFromN = (value: string): string => {
@@ -198,48 +191,53 @@ const cardsOf = (text: string): RawCard[] => {
 export class Contacts {
   dir: string;
   home: string;
+  /** The contact rows as last read, so a name is found at once (a call's log, a message's sender). */
   private people: Contact[];
+  private stopWatching: (() => void) | null;
 
   constructor(options: ContactsOptions) {
     this.dir = options.dir;
     this.home = options.home;
     this.people = [];
-    this.load();
+    this.stopWatching = null;
   }
 
   private file(): string {
     return join(this.dir, "contacts.json");
   }
 
-  private load(): void {
-    const parsed = readJson(this.file());
-    const wrapper = recordOf(parsed);
-    const list = Array.isArray(parsed)
-      ? parsed
-      : wrapper !== null && Array.isArray(wrapper["contacts"])
-        ? wrapper["contacts"]
-        : [];
-    for (const item of list) {
-      const contact = contactOf(item);
-      if (contact !== null) this.people.push(contact);
+  /**
+   * Bring the old `contacts.json` into the model once (when it holds no contact yet; the file is kept
+   * as `contacts.json.bak`), read the rows, and read them again whenever the model changes.
+   */
+  async open(): Promise<void> {
+    if (existsSync(this.file())) {
+      if ((await contactModel.count()) === 0) {
+        const parsed = readJson(this.file());
+        const wrapper = recordOf(parsed);
+        const list = Array.isArray(parsed) ? parsed : wrapper !== null && Array.isArray(wrapper["contacts"]) ? wrapper["contacts"] : [];
+        for (const item of list) {
+          const contact = contactOf(item);
+          if (contact !== null) await contactModel.add({ id: contact.id, name: contact.name, numbers: contact.numbers.map((entry) => ({ number: entry.number, kind: entry.kind })), favorite: contact.favorite });
+        }
+      }
+      try {
+        renameSync(this.file(), this.file() + ".bak");
+      } catch {
+        // Left where it is: the model holds its rows, so the next start only tries again.
+      }
     }
+    await this.reload();
+    if (this.stopWatching === null) this.stopWatching = onChange("contact", undefined, () => void this.reload());
   }
 
-  /** The whole store on disk, written atomically. */
-  private persist(): void {
-    try {
-      writeJson(this.file(), { contacts: this.people });
-    } catch {
-      // Keep the in-memory copy; the next change tries again.
+  private async reload(): Promise<void> {
+    const people: Contact[] = [];
+    for (const row of await contactModel.getAll({})) {
+      const contact = contactOf(row);
+      if (contact !== null) people.push(contact);
     }
-  }
-
-  private id(): string {
-    let id = "";
-    do {
-      id = Math.random().toString(36).slice(2, 10);
-    } while (id.length === 0 || this.people.some((contact) => contact.id === id));
-    return id;
+    this.people = people;
   }
 
   /** Every contact, in the store's order. */
@@ -247,35 +245,27 @@ export class Contacts {
     return this.people.map(copy);
   }
 
-  /** Add a contact (its id "") or change one; answers the whole store. */
-  save(value: unknown): Contact[] {
+  /** Add a contact (its id "") or change one; answers the whole list. */
+  async save(value: unknown): Promise<Contact[]> {
     const contact = contactOf(value, false);
     if (contact === null) return this.contacts();
     const record = recordOf(value);
     const requested = record === null ? "" : stringOf(record["id"]).trim();
-    const numbers: ContactNumber[] = [];
-    for (const number of contact.numbers) {
-      if (!numbers.some((entry) => sameNumber(entry.number, number.number))) numbers.push(number);
-    }
-    const name = contact.name.trim();
-    if (requested.length === 0) {
-      this.people.push({ id: this.id(), name, numbers, favorite: contact.favorite });
+    const numbers = contact.numbers.map((entry) => ({ number: entry.number, kind: entry.kind }));
+    if (requested.length > 0 && (await contactModel.exists({ id: requested }))) {
+      await contactModel.edit(requested, { name: contact.name, numbers, favorite: contact.favorite });
+    } else if (requested.length > 0) {
+      await contactModel.add({ id: requested, name: contact.name, numbers, favorite: contact.favorite });
     } else {
-      const at = this.people.findIndex((person) => person.id === requested);
-      const person: Contact = { id: requested, name, numbers, favorite: contact.favorite };
-      if (at >= 0) this.people[at] = person;
-      else this.people.push(person);
+      await contactModel.add({ name: contact.name, numbers, favorite: contact.favorite });
     }
-    this.persist();
+    await this.reload();
     return this.contacts();
   }
 
-  delete(id: string): Contact[] {
-    const at = this.people.findIndex((contact) => contact.id === id);
-    if (at >= 0) {
-      this.people.splice(at, 1);
-      this.persist();
-    }
+  async delete(id: string): Promise<Contact[]> {
+    if (id.length > 0 && (await contactModel.exists({ id }))) await contactModel.remove(id);
+    await this.reload();
     return this.contacts();
   }
 
@@ -314,7 +304,7 @@ export class Contacts {
   }
 
   /** Add the cards of a .vcf under the home, merging those with a known name. */
-  import(path: string): { added: number; contacts: Contact[] } {
+  async import(path: string): Promise<{ added: number; contacts: Contact[] }> {
     const file = this.vcardPath(path);
     if (file.length === 0) return { added: 0, contacts: this.contacts() };
     let text = "";
@@ -323,28 +313,25 @@ export class Contacts {
     } catch {
       return { added: 0, contacts: this.contacts() };
     }
+    await this.reload();
     let added = 0;
-    let changed = false;
     for (const card of cardsOf(text)) {
       const name = card.name.trim();
       if (name.length === 0) continue;
       const existing = this.people.find((contact) => contact.name.toLowerCase() === name.toLowerCase());
       if (existing !== undefined) {
-        for (const number of card.numbers) {
-          if (existing.numbers.some((entry) => sameNumber(entry.number, number.number))) continue;
-          existing.numbers.push({ number: number.number, kind: number.kind });
-          changed = true;
-        }
+        const fresh = card.numbers.filter((number) => !existing.numbers.some((entry) => sameNumber(entry.number, number.number)));
+        if (fresh.length === 0) continue;
+        for (const number of fresh) existing.numbers.push({ number: number.number, kind: number.kind });
+        await contactModel.edit(existing.id, { numbers: existing.numbers.map((entry) => ({ number: entry.number, kind: entry.kind })) });
         continue;
       }
-      const numbers = card.numbers.filter(
-        (number, index) => card.numbers.findIndex((entry) => sameNumber(entry.number, number.number)) === index,
-      );
-      this.people.push({ id: this.id(), name, numbers, favorite: false });
+      const row = await contactModel.add({ name, numbers: card.numbers.map((entry) => ({ number: entry.number, kind: entry.kind })), favorite: false });
+      const kept = contactOf(row);
+      if (kept !== null) this.people.push(kept);
       added += 1;
-      changed = true;
     }
-    if (changed) this.persist();
+    await this.reload();
     return { added, contacts: this.contacts() };
   }
 }
