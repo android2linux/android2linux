@@ -5,7 +5,7 @@
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
-import { computed, signal } from "@lightstart/light/signals";
+import { computed, event, signal } from "@lightstart/light/signals";
 import { backend, isNative } from "../lib/backend/index.js";
 import { acceptState } from "../lib/backend/adapter.js";
 import albumModel from "../models/album.js";
@@ -53,6 +53,8 @@ class Music extends Controller {
   _index = -1;
   /** @type {HTMLAudioElement | null} */
   _audio = null;
+  /** @type {import("@lightstart/light/signals").Emitter<number>} */
+  pressedPlay = event();
   /** @type {Map<string, string>} */
   _trackUrls = new Map();
 
@@ -61,38 +63,46 @@ class Music extends Controller {
   }
 
   connected() {
-    if (typeof Audio === "undefined") return this.refresh();
-    const audio = new Audio();
-    audio.preload = "metadata";
-    audio.hidden = true;
-    this._audio = audio;
-    const time = () => this._updateProgress();
-    const metadata = () => this._updateDuration();
-    const play = () => { this.playing.value = true; };
-    const pause = () => { this.playing.value = false; };
-    const ended = () => this._ended();
-    const error = () => {
-      this.playing.value = false;
-      void this._log("warn", "music: could not play " + String(audio.error === null ? "" : audio.error.code + " " + audio.error.message));
-    };
-    audio.addEventListener("timeupdate", time);
-    audio.addEventListener("loadedmetadata", metadata);
-    audio.addEventListener("play", play);
-    audio.addEventListener("pause", pause);
-    audio.addEventListener("ended", ended);
-    audio.addEventListener("error", error);
-    this.$own(() => {
-      audio.pause();
-      audio.removeEventListener("timeupdate", time);
-      audio.removeEventListener("loadedmetadata", metadata);
-      audio.removeEventListener("play", play);
-      audio.removeEventListener("pause", pause);
-      audio.removeEventListener("ended", ended);
-      audio.removeEventListener("error", error);
-      audio.removeAttribute("src");
-      this._audio = null;
-    });
     return this.refresh();
+  }
+
+  /**
+   * The audio element the player plays through (carlos-root's attachAudio makes it and wires its
+   * events to the methods below), or null when it is gone.
+   * @param {HTMLAudioElement | null} audio
+   */
+  useAudio(audio) {
+    if (audio === null && this._audio !== null) {
+      this._audio.pause();
+      this._audio.removeAttribute("src");
+    }
+    this._audio = audio;
+  }
+
+  /** @returns {void} */
+  audioTime() {
+    this._updateProgress();
+  }
+
+  /** @returns {void} */
+  audioMetadata() {
+    this._updateDuration();
+  }
+
+  /** @param {boolean} playing */
+  audioPlaying(playing) {
+    this.playing.value = playing;
+  }
+
+  /** @returns {void} */
+  audioEnded() {
+    this._ended();
+  }
+
+  /** @param {string} reason */
+  audioFailed(reason) {
+    this.playing.value = false;
+    void this._log("warn", "music: could not play " + reason);
   }
 
   /** @param {MusicAlbum} album @returns {string} */
@@ -367,8 +377,7 @@ class Music extends Controller {
     }
     this._publish();
     this.playing.value = true;
-    if (fromPress && typeof window !== "undefined")
-      window.dispatchEvent(new CustomEvent("carlos:play", { detail: { at: performance.now() } }));
+    if (fromPress) this.pressedPlay.emit(performance.now());
 
     try {
       await audio.play();
