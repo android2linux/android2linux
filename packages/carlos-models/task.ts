@@ -1,9 +1,22 @@
 import T from "@lightstart/light/types";
 import { defineModel } from "@lightstart/light/model";
 import type { ModelRow } from "@lightstart/light/model";
+import type { Row } from "@lightstart/light/model/types.ts";
+import { clipped, createdOf } from "./rules.ts";
 
 const task = defineModel("task", {
   $store: "device",
+  $hooks: {
+    /** A task's title is trimmed to 200 characters; it is made now unless it says when. */
+    beforeAdd: (data: Row): Row => ({ ...data, title: clipped(data["title"], 200), created: createdOf(data) }),
+    /** Done now, or undone: `doneAt` follows `done` unless the change sets it itself. */
+    beforeEdit: (data: Row): Row => {
+      const next: Row = { ...data };
+      if ("title" in next) next["title"] = clipped(next["title"], 200);
+      if (typeof next["done"] === "boolean" && !("doneAt" in next)) next["doneAt"] = next["done"] === true ? Date.now() : null;
+      return next;
+    },
+  },
   title: T.string({ required: true }),
   project: T.string({ defaultValue: null, nullable: true }),
   due: T.string({ defaultValue: null, nullable: true }),

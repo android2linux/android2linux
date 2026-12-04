@@ -60,7 +60,9 @@ rm -rf "$out" "/tmp/phone-exp$suffix.tgz"
 mkdir -p "$out/bin" "$out/share/carlos-shell/light/native/desktop"
 { git log --oneline -1; echo "light $light"; } > "$out/commit"
 cd shell
-SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos-shell"
+# At scriptc 0.5.0's default -O2 a model write crashes in its runtime (scr_dyn_typed_ref_materialize
+# under the store's add); -O0 runs it. Back to the default once scriptc fixes it.
+SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos-shell" --optimization dev
 rm -f "$out"/bin/*.ll
 CARLOS_PAGE_INSTALL=0 app/build.sh "$out/share/carlos-shell/web"
 cp light/packages/light/native/desktop/client.js "$out/share/carlos-shell/light/native/desktop/"

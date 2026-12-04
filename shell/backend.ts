@@ -239,7 +239,6 @@ process.on("SIGUSR2", () => {
 
 watchScreen((on) => emitShell("screen", on));
 
-tasks.start();
 
 // One journal line says how the system around the shell looks; nothing reads it yet.
 const platform = readPlatform({ requestsDir: requestsArg });
@@ -253,6 +252,14 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
   (modelStore) => {
     serveModels({ app: modelApp, models, port: app.port as unknown as Port, store: modelStore, worker: defineWorker({}) });
     process.stderr.write("carlos-shell: models served from " + join(stateDir, "db") + "\n");
+    // Tasks brings its old file into the models once, then reminds.
+    tasks.open().then(
+      () => tasks.start(),
+      (error: Error) => {
+        process.stderr.write("carlos-shell: the tasks could not be brought in: " + error.message + "\n");
+        tasks.start();
+      },
+    );
     app.start();
   },
   (error: Error) => {
