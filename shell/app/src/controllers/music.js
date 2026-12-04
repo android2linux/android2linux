@@ -1,10 +1,15 @@
 /**
- * @file Music's player: the library, the queue and one hidden <audio>. A track that cannot load
- * leaves play() waiting forever, so the audio's error stops the player.
+ * @file Music's player: the library (the device store's album and track models, followed with
+ * `liveRows`), the queue and one hidden <audio>. A track that cannot load leaves play() waiting
+ * forever, so the audio's error stops the player.
  */
 import { Controller } from "@lightstart/light/controller/class";
+import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend, isNative } from "../lib/backend/index.js";
+import { acceptState } from "../lib/backend/adapter.js";
+import albumModel from "../models/album.js";
+import trackModel from "../models/track.js";
 import { randomIndex, stepIndex } from "../lib/music.js";
 
 /** @import { MusicAlbum, MusicTrack } from "../../../contract.ts" */
@@ -12,8 +17,15 @@ import { randomIndex, stepIndex } from "../lib/music.js";
 /** @typedef {{ album: MusicAlbum, track: MusicTrack }} QueueEntry */
 
 class Music extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<MusicAlbum[]>} */
-  albums = signal(/** @type {MusicAlbum[]} */ ([]));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks">>} */
+  albumRows = /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks">>} */ (/** @type {unknown} */ (liveRows(this, albumModel, () => ({}))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<MusicTrack & { album: string }>} */
+  trackRows = /** @type {import("@lightstart/light/model/binder").LiveRows<MusicTrack & { album: string }>} */ (/** @type {unknown} */ (liveRows(this, trackModel, () => ({}))));
+  /** Every album with its tracks in track order, as the backend lists them. @type {import("@lightstart/light/signals").Computed<MusicAlbum[]>} */
+  albums = computed(() => this.albumRows.value.map((album) => ({
+    ...album,
+    tracks: this.trackRows.value.filter((entry) => entry.album === album.id).map(({ album: _album, ...entry }) => entry),
+  })));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
   covers = signal(/** @type {Map<string, string>} */ (new Map()));
   /** @type {import("@lightstart/light/signals").Signal<"now" | "collection">} */
@@ -96,11 +108,10 @@ class Music extends Controller {
   async refresh() {
     this.loading.value = true;
     try {
-      const list = await backend().call.musicLibrary();
-      this.albums.value = Array.isArray(list) ? list.filter((album) => album !== null && typeof album === "object" && Array.isArray(album.tracks)) : [];
+      acceptState("music", await backend().call.musicLibrary());
+      await Promise.all([this.albumRows.refresh(), this.trackRows.refresh()]);
     } catch (error) {
       await this._log("warn", "music: " + String(error));
-      this.albums.value = [];
     }
     this.loading.value = false;
     const missing = this.albums.value.map((album) => album.id).filter((id) => !this.covers.value.has(id));
