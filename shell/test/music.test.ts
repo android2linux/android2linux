@@ -443,7 +443,7 @@ describe("music", () => {
       assert.equal(service.name, "music");
       assert.deepEqual(
         service.methods.map((entry) => entry.name),
-        ["musicLibrary", "musicCovers"],
+        ["musicLibrary", "musicCovers", "musicTrack"],
       );
       const albums = await service.methods[0]?.invoke(new Args([]));
       assert.deepEqual(albums, []);

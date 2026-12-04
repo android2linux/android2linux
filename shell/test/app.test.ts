@@ -140,7 +140,7 @@ describe("ChromiumApp", () => {
         service.methods.map((entry) => entry.name),
         ["blocklist", "cameraUrl", "musicStream", "setNotifyHosts", "insertText", "pressKey", "gpuInfo", "systemInfo"],
       );
-      assert.deepEqual(service.events, ["open", "download", "siteNotification", "screen", "powerHold", "tick"]);
+      assert.deepEqual(service.events, ["open", "download", "siteNotification", "screen", "powerHold", "volumeKey", "screenshot", "screenshotPrepare", "screenFading", "tick"]);
 
       const info = (await service.methods[7]!.invoke(new Args([]))) as Record<string, unknown>;
       assert.equal(info["hostname"], hostname());
@@ -319,15 +319,15 @@ describe("ChromiumApp", () => {
         if (!metro) return { error: "metro", page: window.__settings.page() };
         const veil = await until(() => document.querySelector('.look-bg[aria-label="Veil Nebula"]'));
         if (!veil) return { error: "veil", page: window.__settings.page() };
-        const background = await pick('.look-bg[aria-label="Veil Nebula"]', () => root.style.getPropertyValue("--wallpaper").includes("veil-nebula"));
-        if (!background) return { error: "background", wallpaper: root.style.getPropertyValue("--wallpaper"), page: window.__settings.page() };
+        const background = await pick('.look-bg[aria-label="Veil Nebula"]', () => root.style.getPropertyValue("--carlos-wallpaper").includes("veil-nebula"));
+        if (!background) return { error: "background", wallpaper: root.style.getPropertyValue("--carlos-wallpaper"), page: window.__settings.page() };
         const geist = await until(() => document.querySelector('.look-font[aria-label="Geist"]'));
         if (!geist) return { error: "geist", page: window.__settings.page() };
-        const font = await pick('.look-font[aria-label="Geist"]', () => root.style.getPropertyValue("--font").startsWith('"Geist"'));
-        if (!font) return { error: "font", font: root.style.getPropertyValue("--font"), page: window.__settings.page() };
+        const font = await pick('.look-font[aria-label="Geist"]', () => root.style.getPropertyValue("--font-family-base").startsWith('"Geist"'));
+        if (!font) return { error: "font", font: root.style.getPropertyValue("--font-family-base"), page: window.__settings.page() };
         return {
-          wallpaper: root.style.getPropertyValue("--wallpaper"),
-          font: root.style.getPropertyValue("--font"),
+          wallpaper: root.style.getPropertyValue("--carlos-wallpaper"),
+          font: root.style.getPropertyValue("--font-family-base"),
         };
       })()`);
       const record = chosen as Record<string, string> | null;
