@@ -8,6 +8,9 @@
     ".": "./index.js",
     "./dev": "./dev.js"
   },
+  "dependencies": {
+    "@carlos/ui": "link:../carlos-ui"
+  },
   "scripts": {
     "test": "node --test test/*.test.js"
   }

@@ -10,6 +10,9 @@
   "light": {
     "tags": "tags.json"
   },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "dependencies": {
     "@lightstart/light": "link:../../../light/packages/light"
   }

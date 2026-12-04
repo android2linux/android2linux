@@ -172,14 +172,15 @@ browser tab on the demo backend (`?backend=demo`, what os.trycarlos.dev serves) 
   developer switch keeps it, with Inspect.
 - **The look: a theme and a layout** (`controllers/look.js`, design/GUIDELINES.md "Colour" and
   "Layouts"). The theme is one system-wide choice: `design/system/tokens.mjs` derives every role
-  from a preset's seed and writes them as data (`src/lib/themes.js`); `src/lib/theme.js`
+  from a preset's seed and writes them as data (`packages/carlos-ui/theme/themes.js`, imported by
+  `src/lib/themes.js`); `@carlos/ui/theme/theme.js` (re-exported by `src/lib/theme.js`)
   `lightThemeOf` makes a Light theme object of it, which `carlos-root` applies with `applyTheme`
   (`src/theme.js` is the first paint), so every stylesheet and Light's components read it under
   Light's names (`--canvas-background`, `--text-color`, `--color-primary`, the palette and each app's
   tile as `--color-*`), and the bars, every app's page, the boot layer, the keypad, the tiles and
   the lock and home packages all take it; the type, the layout's sizes, the spacing and the motion
   are `src/styles/tokens.css` (`--font-*`, `--layout-*`, `--spacing-*`, `--motion-*`). Every
-  stylesheet scopes its rules through the views that draw them (`:where(<tag>) …`); `src/lib/theme.js` derives a seed tried
+  stylesheet scopes its rules through the views that draw them (`:where(<tag>) …`); `@carlos/ui/theme/theme.js` derives a seed tried
   from the address bar (`theme`, `themeColor`, `themeInk`, `accent`). The layout (`src/lib/layouts.js`)
   names a lock screen and a home: Mustache (its lock and home), Metro (Glance and the tiles),
   Android to come; a lock or a home picked apart from it is the `setting` row's `lockLook` /

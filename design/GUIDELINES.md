@@ -246,7 +246,7 @@ and below the glyph takes half the tile.
 
 - `design/system/tokens.mjs` is the one source of every value above. Its build writes
   `design/system/tokens.css` for the canvases, `shell/app/src/styles/tokens.css` (the shell's static
-  values: type, layout, spacing, motion) and `shell/app/src/lib/themes.js` (every theme as data). The
+  values: type, layout, spacing, motion) and `packages/carlos-ui/theme/themes.js` (every theme as data). The
   shell applies a theme as a Light theme object, so its pages and Light's components read the
   roles under Light's names: the ground is `--canvas-background`, text `--text-color`,
   `--text-secondary`, `--text-muted`, the accent `--color-primary`, the surfaces and the palette

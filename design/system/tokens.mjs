@@ -266,7 +266,7 @@ export const css = (theme = "night", { aliases = false } = {}) => {
 };
 
 /**
- * Every theme as data for the shell (shell/app/src/lib/themes.js): its name, scheme, seed colours,
+ * Every theme as data for the shell (packages/carlos-ui/theme/themes.js): its name, scheme, seed colours,
  * roles and app palette, so the page applies any of them at run time.
  */
 export const themesModule = () => {

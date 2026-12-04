@@ -21,7 +21,7 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 | Shared behaviour of views | `src/mixins/<name>.js` | A `defineMixin` fragment used by two views or more (one host means it is that view's own code) |
 | An app | `src/views/carlos-app-<id>.js` | The view `windows` draws inside the app's window (`lib/apps.js` names the apps); its parts are `carlos-<id>-<part>.js` |
 | Styles | `src/styles/<area>.css` | The rules of the views of one area, every selector scoped through a view's tag |
-| The theme | `src/theme.js`, `src/lib/themes.js` | The carlOS theme as a Light theme object, generated from `design/system/tokens.mjs` |
+| The theme | `src/theme.js`, `@carlos/ui/theme/themes.js` (re-exported by `src/lib/themes.js`) | The carlOS theme as a Light theme object, generated from `design/system/tokens.mjs` |
 
 ## Data
 
@@ -90,8 +90,8 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 ## CSS and the theme
 
 - **Colours and shapes come from the theme, under Light's names.** A theme is a Light theme object
-  (`lib/theme.js` `lightThemeOf`, from the presets `design/system/tokens.mjs` writes into
-  `lib/themes.js`); `src/theme.js` is the first paint (`defineApp({ theme })`) and `carlos-root`
+  (`@carlos/ui/theme/theme.js` `lightThemeOf`, re-exported by `lib/theme.js`, from the presets
+  `design/system/tokens.mjs` writes into `@carlos/ui/theme/themes.js`); `src/theme.js` is the first paint (`defineApp({ theme })`) and `carlos-root`
   applies the person's with `applyTheme` and `applyScheme`. Nothing writes colours to `:root` by hand.
 
   | Was | Light's name |
