@@ -29,7 +29,6 @@ describe("the page's slots", () => {
     const shell = apps.shell.value;
     assert.ok(shell.length > 0);
     start.showList();
-    start.missedCalls.value += 1;
     await opened().settle();
     const text = [...document.querySelectorAll("carlos-start .start-page-list button.app")].map((row) => row.textContent?.trim() ?? "");
     for (const app of shell) assert.ok(text.some((row) => row.includes(app.name)), app.name + " is in All apps");

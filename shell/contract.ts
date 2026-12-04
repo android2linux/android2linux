@@ -1000,6 +1000,28 @@ export interface Events {
   call: CallInfo | null;
   /** The recent calls, newest first, whenever the log changes. */
   callLog: CallLogEntry[];
+  /**
+   * The home's topics, for Metro's Start: an offer an app makes (null for none), the week's
+   * running, whether there is a Workshop. Only the demo sends them today; a tile without one is a
+   * door to its app.
+   */
+  suggested: HomeSuggestion | null;
+  runs: HomeRuns | null;
+  workshop: boolean;
+}
+
+/** An offer an app makes on the home: what, from which app, and why now. */
+export interface HomeSuggestion {
+  offer: string;
+  from?: string;
+  why?: string;
+}
+
+/** The week's running, as the home shows it. */
+export interface HomeRuns {
+  distance: number;
+  unit?: string;
+  period?: string;
 }
 
 /** What the page sends to the backend. */

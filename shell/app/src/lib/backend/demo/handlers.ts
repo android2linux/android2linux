@@ -1197,15 +1197,15 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   app.handle("takeRecoveryKey", () => Promise.resolve(""));
   app.handle("powerwash", () => Promise.resolve(false));
 
-  // The new home's own topics: the offer from Messages, Runs' week, the Workshop's existence and a
-  // missed call. They have no real app behind them, so they come from here and only here.
+  // The new home's own topics (contract.ts Events): the offer from Messages, Runs' week and the
+  // Workshop's existence. They have no real app behind them, so they come from here and only here;
+  // the missed calls are the call log's.
   // A test that needs a bare home passes `homeTopics: false`.
   if (env.homeTopics !== false) {
     const homeTopics: Record<string, unknown> = {
       suggested: { from: "Messages", offer: "Make an app for the Lisbon bills?", why: "You and Ana paid in three places this week." },
       runs: { distance: 12.4, unit: "km", period: "week", runs: 3 },
       workshop: true,
-      calls: { missed: 1 },
     };
     let published = 0;
     const timer = setInterval(() => {

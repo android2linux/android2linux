@@ -8,6 +8,7 @@ import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
+import preferences from "./preferences.js";
 import messages from "./messages.js";
 import { backend } from "../lib/backend/index.js";
 import { acceptState } from "../lib/backend/adapter.js";
@@ -58,6 +59,7 @@ class Phone extends Controller {
   }
 
   show() {
+    void preferences.save({ callsSeenAt: Date.now() });
     void this.loadContacts();
     void this.loadCalls();
   }
