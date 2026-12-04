@@ -214,6 +214,21 @@ const goHome = async (page) => {
 };
 
 /**
+ * Runs the paused clock `ms` in steps of 100 ms with a moment of real time after each: the page's
+ * models live in the demo's worker, whose answers come in real time on another thread, so they land
+ * between the page's timers as they would on a running clock instead of after the whole run.
+ * @param {import("playwright").Page} page
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
+const advance = async (page, ms) => {
+  for (let ran = 0; ran < ms; ran += 100) {
+    await page.clock.runFor(Math.min(100, ms - ran));
+    await page.waitForTimeout(20);
+  }
+};
+
+/**
  * Counts as the person's activity (a wheel on the document, which nothing scrolls by), so the
  * phone's idle timer (60 s on the demo) never dims the screen under a capture.
  * @param {import("playwright").Page} page
@@ -224,13 +239,15 @@ const stayAwake = (page) => page.evaluate(() => {
 });
 
 /**
- * Waits, a few seconds at most, until the lock screen's package has drawn into its frame, then runs
- * the paused clock three seconds for the frame's reveal (its timers), so the lock is never caught on
- * its bare ground.
+ * Runs the paused clock three seconds for the lock to choose and frame its package, waits, a few
+ * seconds at most, until the package has drawn into its frame, then runs the clock three more for
+ * the frame's reveal (its timers), so the lock is never caught on its bare ground.
  * @param {import("playwright").Page} page
  * @returns {Promise<void>}
  */
 const lockDrawn = async (page) => {
+  await stayAwake(page);
+  await advance(page, 3000);
   await page.waitForFunction(() => {
     const frame = document.querySelector("carlos-lock iframe.lock-frame");
     if (!(frame instanceof HTMLIFrameElement)) return document.querySelector("carlos-lock-fallback") !== null;
@@ -238,7 +255,7 @@ const lockDrawn = async (page) => {
     return doc !== null && doc.readyState === "complete" && doc.body !== null && doc.body.innerText.trim().length > 0;
   }, undefined, { timeout: 6000 }).catch(() => undefined);
   await stayAwake(page);
-  await page.clock.runFor(3000);
+  await advance(page, 3000);
   await page.waitForTimeout(400);
 };
 
