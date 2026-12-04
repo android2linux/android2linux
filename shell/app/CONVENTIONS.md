@@ -1,0 +1,111 @@
+# The shell's conventions
+
+carlOS's shell is a Light app, and it follows Light's conventions rather than its own:
+`~/Projects/light/AGENTS.md` ("What light has", "Patterns an app keeps") and the package READMEs
+are the reference, and `light/examples/tasks-web` is the shape to copy. Where Light has no answer
+for something carlOS needs, Light is extended (an issue and a pull request there, then
+`scripts/pin-light` here); carlOS does not grow a second way beside Light's.
+
+`light check` holds these rules: Light's own, and the project's in `check/rules/`
+(`carlos-os/…`, set in `package.json`'s `light.check.rules`).
+
+## Where things go
+
+| Piece | Folder | What it holds |
+|---|---|---|
+| Pure logic | `src/lib/<name>.js` | Data, maths, parsing, formatting: no DOM, no backend, no signals, tested under node (`test/<name>.test.js`) |
+| Data | `src/models/<name>.js` | A `defineModel` schema for every collection carlOS keeps: its own (the `setting` row, in IndexedDB) and the backend's (tasks, contacts, messages, calls, photos, music, apps, notifications) in the `device` store, whose adapter reaches the backend (`src/lib/backend/adapter.js`) |
+| State and behaviour | `src/controllers/<name>.js` | A `Controller` subclass (`@lightstart/light/controller/class`) holding signals and the methods that change them, default-exporting one instance |
+| Drawing | `src/views/<tag>.js` | A `View` subclass whose `render()` returns an `html` template; it registers its tag (`View.register("carlos-…", Class)`) |
+| Shared behaviour of views | `src/mixins/<name>.js` | A `defineMixin` fragment used by two views or more (one host means it is that view's own code) |
+| An app | `src/views/carlos-app-<id>.js` | The view `windows` draws inside the app's window (`lib/apps.js` names the apps); its parts are `carlos-<id>-<part>.js` |
+| Styles | `src/styles/<area>.css` | The rules of the views of one area, every selector scoped through a view's tag |
+| The theme | `src/theme.js`, `src/lib/themes.js` | The carlOS theme as a Light theme object, generated from `design/system/tokens.mjs` |
+
+## Data
+
+- **A collection is a model.** A controller follows it with
+  `rows = liveRows(this, model, () => query)` and writes through the model's api
+  (`model.add`, `model.edit`, `model.remove`). It keeps no copy of the rows and refetches nothing by
+  hand: the store announces every write, and the `device` adapter announces the backend's changes.
+- **A value the backend reports is a `resource()`** (`@lightstart/light/controller/resource`):
+  the battery, the network, the display, the updates. Its `value`, `pending` and `error` replace
+  hand-made `x` / `xError` / `xBusy` signals; `invalidateOn` (a backend event) or `refresh()` keeps
+  it current.
+- **The person's choices are the `setting` row**, owned by the `settings` controller: the others
+  read its signals and call its methods. Structured choices are `T.object()` fields, not JSON in a
+  string.
+- **The backend:** `import { backend } from "../lib/backend/index.js"`, then
+  `await backend().call.<method>(...)` for an action that is not a model write; the methods and
+  their shapes are `shell/contract.ts`'s `Api`. Only controllers and the adapter reach the backend;
+  a view never does.
+
+## State and events
+
+- **State is a signal; an occurrence is an event.** What a view or a controller reads now is a
+  signal (`signal`, `computed`). Something that happens once and must be delivered (a key pressed,
+  a screenshot taken) is `event<T>()` from `@lightstart/light/signals`, or the backend's own event:
+  `this.$own(backend().on("<name>", fn))`, typed by the contract's `Events`. Never fire a "changed"
+  callback beside a signal.
+- **Controllers never touch the DOM.** No `document`, `window`, listeners, classes or styles in a
+  controller: the view that draws the thing binds it. Document-level attributes (the theme's
+  classes, `data-front`, the wallpaper) are bound by `carlos-root`.
+- **Other areas:** open an app with `windows.open("<id>")`; Back inside an app with
+  `this.$own(windows.onBack("<id>", () => /* took it? */ true))`; an overlay that Back, Home or
+  Escape closes registers a layer with `navigation.layer({ priority: LAYER.<name>, back, home })`.
+- **Timers and subscriptions are owned:** `this.$own(() => clearInterval(id))`.
+
+## Views
+
+- **Light's components first.** Use an `lc-*` tag wherever it is the same control:
+  `lc-setting-row`, `lc-switch`, `lc-slider`, `lc-button`, `lc-segmented`, `lc-input`,
+  `lc-textarea`, `lc-list-row`, `lc-bottom-sheet`, `lc-modal`, `lc-alert-dialog`, `lc-icon`, … A
+  view writes the tag and imports nothing. The carlOS theme dresses them; nothing restyles a
+  component by writing CSS around it.
+- **Props.** A view used in more than one place declares its props with `View.props({ … })` or `T`
+  descriptors, and its parent passes them (`.prop=${value}`, `?flag=${bool}`). It does not look its
+  data up in a controller by an id it was handed.
+- **News to the parent** goes through `this.$emit("<tag>-<what>", detail)` on a reusable view; an
+  app's own screen calls its controller's methods.
+- **No DOM by hand.** Bind with the template (`@event`, `.prop`, `?attr`, `class=`, `style=`);
+  reach an element with `this.$(selector)`; listen with `this.$on`; behaviour two views share is a
+  mixin, Light's first (`withPointerDrag`, `withSwipeThreshold`, `withResize`, `withOverlay`,
+  `withEscapeKey`, `withClickOutside` from `@lightstart/components/mixins`). A listener added in
+  `connected()` is named and its removal `$own`ed.
+- **No browser globals in a render**: `env` (`@lightstart/light/env`) has the viewport, the
+  breakpoint and the scheme.
+- No `innerHTML`, no `createElement`: a tag chosen at run time is `element(tag)`; a list whose order
+  changes is `items.map(...)` with `key(id, ...)`.
+- **Icons:** `<lc-icon name="<name>"></lc-icon>`, the names are the files in `icons/`.
+
+## CSS and the theme
+
+- **Colours and shapes come from the theme, under Light's names:** `--canvas-background`,
+  `--text-color`, `--text-secondary`, `--text-muted`, `--border-color`, `--color-primary` and
+  `--color-on-primary`, the `--color-*` palette, `--radius-*`, `--shadow-*`, `--font-*`. A view's
+  own knob is `--carlos-<tag>-<property>`. carlOS keeps no token names of its own.
+- **Every top-level selector is scoped through its view's tag**, `:where(carlos-thing) …`, as Light's
+  components are. A part is named by its tag (`part="carlos-thing-body"`) and selected as
+  `& [part~=carlos-thing-body]`.
+- A theme is switched with `applyTheme(theme)`; nothing writes colours to `:root` by hand.
+
+## Comments and types
+
+- Light's lint allows JSDoc on a module header and on exported symbols, and type JSDoc (`@param`,
+  `@returns`, `@type`, `@typedef`, `@import`) anywhere. No `//` comments and no prose JSDoc on inner
+  functions: names carry the meaning, and what must be kept goes in the module header.
+- The app is JavaScript checked by `light typecheck` with `strict`: type every parameter and every
+  signal. No `any`.
+
+## Checking your work
+
+From `shell/app/`:
+
+```bash
+pnpm verify                     # light check, lint, typecheck and the tests
+node scripts/parity.mjs capture /tmp/parity-now
+node scripts/parity.mjs compare <baseline> /tmp/parity-now
+```
+
+The parity run compares every surface with a baseline at a phone's size (390 × 844) and a
+desktop's, in two themes; a change that is not meant to change the look leaves it identical.

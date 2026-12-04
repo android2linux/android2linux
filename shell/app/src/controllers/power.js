@@ -68,8 +68,8 @@ class Power extends Controller {
       document.addEventListener("keydown", key, true);
       this.$own(() => document.removeEventListener("keydown", key, true));
     }
-    const listen = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
-    this.$own(listen("screen", (value) => this._screen(value === true)));
+    const listen = backend().on;
+    this.$own(listen("screen", (on) => this._screen(on)));
     this.$own(listen("screenFading", () => this._fadeOut()));
     this.$own(listen("powerHold", () => {
       if (this._compact()) this.openSheet();

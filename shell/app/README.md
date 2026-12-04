@@ -49,7 +49,7 @@ The browser tests need Chromium: `pnpm exec playwright install chromium`. Run `p
 | `src/styles/` | The stylesheets, by area; `tokens.css` comes from `design/system` |
 | `icons/` | The icons, drawn by `lc-icon` |
 | `public/` | Wallpapers, fonts, the keyboard's word lists, the demo's data and media, each with its licence |
-| `PORTING.md` | The rules the code follows |
+| `CONVENTIONS.md` | The rules the code follows |
 | `.light/` | Generated wiring: never edit, never commit |
 
 ## Light

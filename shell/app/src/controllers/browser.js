@@ -105,10 +105,9 @@ class Browser extends Controller {
 
   /** @returns {() => void} */
   _listen() {
-    const on = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
+    const on = backend().on;
     const stops = [
-      on("siteNotification", (value) => {
-        const event = /** @type {SiteNotificationEvent} */ (value);
+      on("siteNotification", (event) => {
         this._noteSiteNotification(event);
         for (const fn of [...this._notificationListeners]) fn(event);
       }),

@@ -23,9 +23,8 @@ class Screenshot extends Controller {
   }
 
   connected() {
-    const listen = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
-    this.$own(listen("screenshot", (value) => this.taken(typeof value === "string" ? value : "")));
-    this.$own(listen("screenshotPrepare", () => this.prepare()));
+    this.$own(backend().on("screenshot", (path) => this.taken(path)));
+    this.$own(backend().on("screenshotPrepare", () => this.prepare()));
     this.$own(() => {
       if (this._timer !== null) clearTimeout(this._timer);
     });

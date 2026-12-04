@@ -118,7 +118,7 @@ content never reaches it: only the page's own context at the page's origin may c
 ## The page
 
 `shell/app/` is one Light app: models for what the page keeps itself (its settings), controllers
-for state and behaviour, views for drawing, `src/lib/` for pure logic (`PORTING.md` has the rules).
+for state and behaviour, views for drawing, `src/lib/` for pure logic (`shell/app/CONVENTIONS.md` has the rules).
 The same build runs on carlOS, in a browser tab on the demo backend (`?backend=demo`, what
 os.trycarlos.dev serves) and in the tests.
 

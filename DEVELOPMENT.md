@@ -25,7 +25,7 @@ website. To install carlOS, see [Install](README.md#install); to propose a chang
 
 ## The interface
 
-[`shell/app/`](shell/app/) is the page carlOS shows: the lock screen, Start, search, the apps, the keyboard and the first-use steps. It is a Light app; [`shell/app/README.md`](shell/app/README.md) maps its folders and [`shell/app/PORTING.md`](shell/app/PORTING.md) holds its rules (logic in `src/lib/` with node tests, state in controllers, drawing in views).
+[`shell/app/`](shell/app/) is the page carlOS shows: the lock screen, Start, search, the apps, the keyboard and the first-use steps. It is a Light app; [`shell/app/README.md`](shell/app/README.md) maps its folders and [`shell/app/CONVENTIONS.md`](shell/app/CONVENTIONS.md) holds its rules (logic in `src/lib/` with node tests, state in controllers, drawing in views).
 
 ```sh
 cd shell/app

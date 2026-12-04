@@ -21,8 +21,7 @@ class VolumeHud extends Controller {
   }
 
   connected() {
-    const listen = /** @type {(name: string, fn: (value: unknown) => void) => () => void} */ (/** @type {unknown} */ (backend().on));
-    this.$own(listen("volumeKey", (value) => this.show(value)));
+    this.$own(backend().on("volumeKey", (value) => this.show(value)));
     this.$own(() => {
       if (this._timer !== null) clearTimeout(this._timer);
     });
