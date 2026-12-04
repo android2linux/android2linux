@@ -5,7 +5,7 @@
  */
 import View from "@lightstart/light";
 import { element, html, nothing } from "@lightstart/light/html";
-import backdrop from "../controllers/backdrop.js";
+import { attachBackdrop } from "../attach/backdrop.js";
 import host from "../controllers/host-api.js";
 import lock from "../controllers/lock.js";
 import lockLook from "../controllers/lock-look.js";
@@ -68,7 +68,7 @@ class LockView extends View {
   connected() {
     this.id = "lock";
     this.classList.add("lockscreen");
-    this.$own(backdrop.watch(this));
+    this.$own(attachBackdrop(this));
     this.hidden = !lock.locked.value;
     this.$own(() => this._teardown());
     return null;

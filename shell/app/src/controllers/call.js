@@ -1,5 +1,5 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal } from "@lightstart/light/signals";
+import { signal } from "@lightstart/light/signals";
 import power from "./power.js";
 import { backend } from "../lib/backend/index.js";
 
@@ -23,15 +23,9 @@ class Call extends Controller {
 
   connected() {
     this.$own(backend().on("call", (info) => this.handle(info)));
-    const applied = effect(() => {
-      if (typeof document === "undefined") return;
-      document.body.classList.toggle("in-call", this.call.value !== null);
-    });
-    this.$own(() => applied.dispose());
     this.$own(() => {
       this.stopTicker();
       this.clearHide();
-      if (typeof document !== "undefined") document.body.classList.remove("in-call");
     });
     void this.loadInitial();
     return null;

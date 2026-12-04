@@ -1,4 +1,5 @@
 import { Controller } from "@lightstart/light/controller/class";
+import system from "./system.js";
 import { computed, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import { formatBytes, joinPath, parentOf, visibleEntries } from "../lib/files.js";
@@ -350,7 +351,7 @@ class Files extends Controller {
    * @returns {Promise<void>}
    */
   async removeTarget(target) {
-    const compact = typeof document !== "undefined" && document.documentElement.dataset.size === "compact";
+    const compact = system.size.value === "compact";
     const note = (target.kind === "folder" ? "" : formatBytes(target.size) + ". ") + "It goes straight away: there is no trash yet.";
     const answer = await this.promptFor({
       title: "Delete \u201c" + target.name + "\u201d?",
@@ -374,7 +375,7 @@ class Files extends Controller {
     const targets = this.selection.value;
     if (targets.length === 0) return;
     const count = targets.length;
-    const compact = typeof document !== "undefined" && document.documentElement.dataset.size === "compact";
+    const compact = system.size.value === "compact";
     const single = targets[0];
     const note = count === 1
       ? (single.kind === "folder" ? "" : formatBytes(single.size) + ". ") + "It goes straight away: there is no trash yet."

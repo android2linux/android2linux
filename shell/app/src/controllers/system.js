@@ -14,6 +14,8 @@ class System extends Controller {
   width = signal(env.width);
   /** @type {import("@lightstart/light/signals").Computed<"compact" | "medium" | "expanded">} */
   size = computed(() => sizeOf(this.width.value));
+  /** @type {import("@lightstart/light/signals").Signal<boolean>} */
+  reducedMotion = signal(false);
   zoom = computed(() => zoomFor(this.size.value, this.width.value, layoutWidthOf(appearance.textSize.value)));
 
   constructor() {

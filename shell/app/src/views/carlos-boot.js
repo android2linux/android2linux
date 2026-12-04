@@ -1,12 +1,14 @@
 /**
  * @file The boot layer: the boot splash's picture kept on screen while the shell and its lock
  * start, the mustache centred on the lock look's ground at the size Plymouth draws it (a third of
- * the width, a sixth of the height at most). controllers/boot.js removes it once the lock is drawn.
+ * the width, a sixth of the height at most). It waits until the lock is drawn (controllers/boot.js,
+ * eight seconds at most), the fonts are in and a frame has painted, then fades and hands over.
  */
 import View from "@lightstart/light";
 import { html, svg } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
-import boot from "../controllers/boot.js";
+import boot, { CAP_MS, FADE_MS } from "../controllers/boot.js";
+import { animate, wait } from "../attach/motion.js";
 import look from "../controllers/look.js";
 
 /** carlOS's mustache, as the boot splash and the Mustache lock draw it. @type {string} */
@@ -27,7 +29,23 @@ class BootView extends View {
   }
 
   firstUpdated() {
-    void boot.play(this);
+    void this._handOver();
+  }
+
+  /** @returns {Promise<void>} */
+  async _handOver() {
+    const cap = wait(CAP_MS);
+    await Promise.race([boot.lockDrawn(), cap.done]);
+    cap.cancel();
+    await document.fonts.ready.catch(() => undefined);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    if (boot.fades()) {
+      const fade = animate(this, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "ease", fill: "both" });
+      this.$own(() => fade.cancel());
+      await fade.finished.catch(() => undefined);
+    }
+    document.body.style.removeProperty("background");
+    boot.handedOver();
   }
 
   render() {

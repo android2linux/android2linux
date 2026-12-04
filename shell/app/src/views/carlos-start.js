@@ -1,5 +1,5 @@
 import View from "@lightstart/light";
-import backdrop from "../controllers/backdrop.js";
+import { attachBackdrop } from "../attach/backdrop.js";
 import { element, html, key, nothing } from "@lightstart/light/html";
 import homeLook from "../controllers/home-look.js";
 import hub from "../controllers/hub.js";
@@ -124,7 +124,7 @@ class StartView extends View {
 
   connected() {
     this.classList.add("menu", "metro");
-    this.$own(backdrop.watch(this));
+    this.$own(attachBackdrop(this));
   }
 
   updated() {

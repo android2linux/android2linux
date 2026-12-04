@@ -1,8 +1,15 @@
 /**
  * @file Dark glass's tiles as windows onto one picture, kept in place by the page itself: it measures
  * each pictured tile and places the background at the same spot on screen through the `--wp-size`
- * and `--wp-pos` properties themes.css reads. The arithmetic is in lib/backdrop.js.
+ * and `--wp-pos` properties themes.css reads. The arithmetic is in lib/backdrop.js. Start and the
+ * lock screen call `attachBackdrop(this)` when they connect: it follows the appearance's tile style
+ * and background and the screen's size.
  */
+import { appUrl } from "@lightstart/app";
+import { effect } from "@lightstart/light/signals";
+import appearance from "../controllers/appearance.js";
+import system from "../controllers/system.js";
+import { backgroundFile } from "../lib/appearance.js";
 import { backdropPlacement } from "../lib/backdrop.js";
 
 /** @typedef {{ width: number, height: number, zoom: number }} Viewport */
@@ -112,5 +119,28 @@ export const watchBackdrop = (root, source) => {
       document.removeEventListener("animationend", schedule, true);
       document.fonts.removeEventListener("loadingdone", schedule);
     },
+  };
+};
+
+/**
+ * Dark glass's slices under `element`, kept while the tiles are dark at a phone's size.
+ * @param {HTMLElement} element
+ * @returns {() => void} the teardown
+ */
+export const attachBackdrop = (element) => {
+  const watcher = watchBackdrop(element, {
+    active: () => appearance.tiles.value === "dark" && system.size.value === "compact",
+    imageUrl: () => appUrl("/assets/wallpapers/" + backgroundFile(appearance.background.value)),
+    viewport: () => system.viewport(),
+  });
+  const follow = effect(() => {
+    void appearance.tiles.value;
+    void appearance.background.value;
+    void system.size.value;
+    watcher.schedule();
+  });
+  return () => {
+    follow.dispose();
+    watcher.stop();
   };
 };

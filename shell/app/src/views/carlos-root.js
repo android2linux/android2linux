@@ -7,12 +7,13 @@
  * Inspect, which a phone's shell never shows; the developer menu lets it through), hands the
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
  * had it when the phone locks. The person's activity, the power key and the page's visibility go to
- * the power and weather controllers.
+ * the power and weather controllers; the person's reduced-motion choice to the system's.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
+import call from "../controllers/call.js";
 import lock from "../controllers/lock.js";
 import look from "../controllers/look.js";
 import power, { ACTIVITY } from "../controllers/power.js";
@@ -54,6 +55,7 @@ class Root extends View {
         if (locked && document.activeElement instanceof HTMLElement) document.activeElement.blur();
       }),
       effect(() => lock.lockAtStart()),
+      effect(() => body.classList.toggle("in-call", call.call.value !== null)),
     ];
     this.$own(() => {
       for (const binding of bound) binding.dispose();
@@ -68,6 +70,13 @@ class Root extends View {
     });
     document.addEventListener("keydown", this._powerKey, true);
     this.$own(() => document.removeEventListener("keydown", this._powerKey, true));
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const followMotion = () => {
+      system.reducedMotion.value = motion.matches;
+    };
+    followMotion();
+    motion.addEventListener("change", followMotion);
+    this.$own(() => motion.removeEventListener("change", followMotion));
     document.addEventListener("visibilitychange", this._visibility);
     this.$own(() => document.removeEventListener("visibilitychange", this._visibility));
   }

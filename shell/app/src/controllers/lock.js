@@ -4,7 +4,6 @@ import app from "../app.js";
 import navigation from "./navigation.js";
 import system from "./system.js";
 import { backend } from "../lib/backend/index.js";
-import { reducedMotion } from "../attach/motion.js";
 import { PIN_MAX, PIN_MIN, PIN_PAUSE, pinAppend, pinBackspace, waitText } from "../lib/lock.js";
 
 /** @import { Unlock } from "../../../contract.ts" */
@@ -268,7 +267,7 @@ class Lock extends Controller {
       this._shake = null;
       this.pinWrong.value = false;
       this.pinDigits.value = "";
-    }, reducedMotion() ? 0 : 150);
+    }, system.reducedMotion.peek() ? 0 : 150);
   }
 
   _showFace() {
