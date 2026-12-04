@@ -865,6 +865,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
     volume = { ...volume, level };
     return Promise.resolve({ ...volume });
   });
+  app.handle("haptic", () => Promise.resolve(false));
   app.handle("setMuted", (args: unknown[]) => {
     volume = { ...volume, muted: args[0] === true };
     return Promise.resolve({ ...volume });

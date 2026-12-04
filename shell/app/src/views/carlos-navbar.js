@@ -2,7 +2,7 @@
  * @file The phone's bar (design/GUIDELINES.md, "The navigation bar"), Windows Phone's order with
  * carlOS's mark: Back (held, the switcher; with the keyboard up, it closes the keyboard), the
  * mustache (Start; tapped twice, or once on the home itself, the switcher) and Search. A swipe up from the bar opens the
- * switcher too.
+ * switcher too. A finger landing on a button gives a short vibration on carlOS, as on Android.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
@@ -10,6 +10,7 @@ import keyboard from "../controllers/keyboard.js";
 import windows from "../controllers/windows.js";
 import { HOLD_MS, held, homeOpensSwitcher, secondTap, swipedUp } from "../lib/navbar.js";
 import start from "../controllers/start.js";
+import { backend, isNative } from "../lib/backend/index.js";
 
 const keepFocus = (/** @type {Event} */ event) => event.preventDefault();
 
@@ -29,6 +30,7 @@ class NavBar extends View {
       this._consumed = false;
       this.setPointerCapture(event.pointerId);
       const target = event.target instanceof Element ? event.target.closest("button") : null;
+      if (target !== null && isNative()) void Promise.resolve(backend().call.haptic()).catch(() => false);
       if (target?.dataset.nav === "back" && !keyboard.shown.value)
         this._hold = setTimeout(() => {
           this._hold = null;

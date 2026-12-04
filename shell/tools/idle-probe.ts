@@ -715,6 +715,7 @@ const main = async (): Promise<void> => {
     fakeVolume = { ...fakeVolume, level };
     return Promise.resolve(fakeVolume);
   });
+  app.handle("haptic", () => Promise.resolve(false));
   app.handle("setMuted", (args: unknown[]) => {
     fakeVolume = { ...fakeVolume, muted: args[0] === true };
     return Promise.resolve(fakeVolume);

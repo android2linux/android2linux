@@ -159,6 +159,8 @@ export interface Api {
   setVolume(level: number): Volume;
   /** Mute or unmute the default sink. */
   setMuted(muted: boolean): Volume;
+  /** A short vibration for a touch on the shell's own buttons (feedbackd, no sound); false when none went. */
+  haptic(): boolean;
   /** Wi-Fi's radio and link state; never the network's name. */
   wifi(): Wifi;
   /** Turn the Wi-Fi radio on or off. */

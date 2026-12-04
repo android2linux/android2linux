@@ -79,6 +79,26 @@ describe("devices", () => {
     });
   });
 
+  it("vibrates for a touch through feedbackd, held to its quiet level, at most every 60 ms", async () => {
+    const calls: string[][] = [];
+    const run: Run = async (command, args) => {
+      calls.push([command, ...args]);
+      return command === "gdbus" ? result("(uint32 1,)\n") : result("", 1);
+    };
+    const devices = new Devices({ run });
+    assert.equal(await devices.haptic(1000), true);
+    assert.equal(await devices.haptic(1030), false, "too soon after the last");
+    assert.equal(await devices.haptic(1100), true);
+    assert.equal(calls.length, 2);
+    const call = calls[0] ?? [];
+    assert.equal(call[0], "gdbus");
+    assert.ok(call.includes("org.sigxcpu.Feedback.TriggerFeedback"));
+    assert.ok(call.includes("button-pressed"));
+    assert.ok(call.includes("{'profile': <'quiet'>}"), "no click sound: the quiet level");
+    const missing = new Devices({ run: async () => result("", 1, "spawn gdbus ENOENT") });
+    assert.equal(await missing.haptic(5000), false);
+  });
+
   it("reads the volume and mute from wpctl", async () => {
     const run: Run = async (command, args) => {
       if (command === "wpctl" && args[0] === "get-volume") return result("Volume: 0.75 [MUTED]\n");
@@ -178,6 +198,7 @@ describe("devices", () => {
         "volume",
         "setVolume",
         "setMuted",
+        "haptic",
         "wifi",
         "setWifi",
       ]);

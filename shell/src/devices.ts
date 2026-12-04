@@ -40,10 +40,30 @@ const percent = (value: number): number => Math.max(0, Math.min(100, Math.round(
 export class Devices {
   run: Run;
   backlightRoot: string;
+  /** When the last touch vibration went, in milliseconds since the epoch. */
+  lastHaptic: number;
 
   constructor(options: DevicesOptions = {}) {
     this.run = options.run ?? defaultRun;
     this.backlightRoot = options.backlightRoot ?? "/sys/class/backlight";
+    this.lastHaptic = 0;
+  }
+
+  /**
+   * A short vibration for a touch on the shell's own buttons: feedbackd's button-pressed event,
+   * held to its quiet level (the vibration without the click sound its full level adds), at most
+   * every 60 ms so a run of taps is not a buzz. False when it did not go (no feedbackd, too soon).
+   * @param now
+   */
+  async haptic(now: number = Date.now()): Promise<boolean> {
+    if (now - this.lastHaptic < 60) return false;
+    this.lastHaptic = now;
+    const result = await this.run("gdbus", [
+      "call", "--session", "--dest", "org.sigxcpu.Feedback", "--object-path", "/org/sigxcpu/Feedback",
+      "--method", "org.sigxcpu.Feedback.TriggerFeedback", "--",
+      "dev.trycarlos.Shell", "button-pressed", "{'profile': <'quiet'>}", "-1",
+    ], { timeoutMs: 2000 });
+    return result.code === 0;
   }
 
   async brightness(): Promise<Brightness> {
@@ -204,6 +224,7 @@ export const devicesService = (devices: Devices): Service =>
       asyncMethod("volume", [], () => devices.volume()),
       asyncMethod("setVolume", ["number"], (args) => devices.setVolume(args.num(0))),
       asyncMethod("setMuted", ["boolean"], (args) => devices.setMuted(args.bool(0))),
+      asyncMethod("haptic", [], () => devices.haptic()),
       asyncMethod("wifi", [], () => devices.wifi()),
       asyncMethod("setWifi", ["boolean"], (args) => devices.setWifi(args.bool(0))),
     ],
