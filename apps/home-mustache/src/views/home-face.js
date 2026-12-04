@@ -7,6 +7,8 @@
  * pages. The dock's four glyphs at the foot. Every colour comes from the theme carlOS gives.
  */
 import View from "@lightstart/light";
+import { applyTheme } from "@lightstart/light/theme";
+import { lightThemeOf } from "@carlos/host";
 import { html, key, nothing, svg } from "@lightstart/light/html";
 import home from "../controllers/home.js";
 import { BLOCK, SELAWIK, WORDS, blocksOf, dateText, fontFace, greeting, lineApp, lineWord, songAt, timeLeft } from "../lib/look.js";
@@ -21,17 +23,20 @@ const PLAY = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentC
 
 class HomeFace extends View {
   _shownOnce = false;
+  /** @type {import("@carlos/host").Theme | null} */
+  _applied = null;
 
   updated() {
     const theme = home.theme.value;
     const insets = home.insets.value;
     const root = document.documentElement;
-    root.style.setProperty("--ground", theme.ground);
-    root.style.setProperty("--ink", theme.ink);
-    root.style.setProperty("--ink-dim", theme.inkDim);
-    root.style.setProperty("--font", theme.font);
-    root.style.setProperty("--top", String(insets.top) + "px");
-    root.style.setProperty("--bottom", String(insets.bottom) + "px");
+    if (theme !== this._applied) {
+      this._applied = theme;
+      applyTheme(lightThemeOf(theme));
+    }
+    root.style.setProperty("--font-family-base", theme.font);
+    root.style.setProperty("--carlos-top", String(insets.top) + "px");
+    root.style.setProperty("--carlos-bottom", String(insets.bottom) + "px");
     let style = document.getElementById("mh-font");
     if (style === null) {
       style = document.createElement("style");

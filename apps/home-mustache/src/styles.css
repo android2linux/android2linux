@@ -1,28 +1,26 @@
 /* The Mustache home (design/mobile, "The mustache home"): the lock's ground, ink and type on the
    other side of the lock. Every colour, the face and the room the bars take come from what carlOS
-   gives (custom properties on the root). Selawik is declared at run time (lib/look.js SELAWIK): its
+   gives: the colours as a Light theme (`--canvas-background`, `--text-color`, `--text-secondary`), the
+   face and the bars' room on the root. Selawik is declared at run time (lib/look.js SELAWIK): its
    files exist only where the page is served. */
 
 :root {
-  --ground: #2457c5;
-  --ink: #f3ead8;
-  --ink-dim: #e3dcd4;
-  --font: Selawik, "Segoe UI", "Noto Sans", sans-serif;
-  --top: 44px;
-  --bottom: 76px;
-  --side: 24px;
-  --peek: 26px;
+  --font-family-base: Selawik, "Segoe UI", "Noto Sans", sans-serif;
+  --carlos-top: 44px;
+  --carlos-bottom: 76px;
+  --carlos-side: 24px;
+  --carlos-peek: 26px;
 }
 html,
 body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--canvas-background);
 }
 body {
-  font-family: var(--font);
-  color: var(--ink);
+  font-family: var(--font-family-base);
+  color: var(--text-color);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   touch-action: manipulation;
@@ -48,9 +46,9 @@ button {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding-bottom: var(--bottom);
+  padding-bottom: var(--carlos-bottom);
   box-sizing: border-box;
-  background: var(--ground);
+  background: var(--canvas-background);
   opacity: 0;
 }
 .mh.ready {
@@ -61,17 +59,17 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: calc(var(--top) + 28px) var(--side) 0;
+  padding: calc(var(--carlos-top) + 28px) var(--carlos-side) 0;
 }
 .mh-date {
-  font: 600 11px/1 var(--font);
+  font: 600 11px/1 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 .mh-hi {
   margin: 10px 0 0 -1px;
-  font: 300 34px/1.1 var(--font);
+  font: 300 34px/1.1 var(--font-family-base);
   letter-spacing: -0.01em;
 }
 
@@ -84,10 +82,10 @@ button {
   align-items: baseline;
 }
 .mh-glance dt {
-  font: 600 11px/1.5 var(--font);
+  font: 600 11px/1.5 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 .mh-glance dd {
   margin: 0;
@@ -96,7 +94,7 @@ button {
 .mh-line {
   display: block;
   max-width: 100%;
-  font: 400 16px/1.4 var(--font);
+  font: 400 16px/1.4 var(--font-family-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -104,26 +102,26 @@ button {
 .mh-line small,
 .mh-name small {
   font-size: 13px;
-  color: var(--ink-dim);
+  color: var(--text-secondary);
 }
 .mh-progress {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
-  font: 400 13px/1 var(--font);
-  color: var(--ink-dim);
+  font: 400 13px/1 var(--font-family-base);
+  color: var(--text-secondary);
   font-feature-settings: "tnum";
 }
 .mh-progress .line {
   flex: 1;
   height: 2px;
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  background: color-mix(in srgb, var(--text-color) 30%, transparent);
 }
 .mh-progress .line i {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--text-color);
 }
 .mh-controls {
   display: flex;
@@ -146,13 +144,13 @@ button {
    it in. The strip runs to the screen's edges; each block snaps to the side margin. */
 .mh-pages {
   display: flex;
-  gap: var(--side);
-  margin: auto calc(-1 * var(--side)) 0;
-  padding: 18px calc(var(--side) + var(--peek)) 6px var(--side);
+  gap: var(--carlos-side);
+  margin: auto calc(-1 * var(--carlos-side)) 0;
+  padding: 18px calc(var(--carlos-side) + var(--carlos-peek)) 6px var(--carlos-side);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--side);
+  scroll-padding: 0 var(--carlos-side);
   scrollbar-width: none;
   touch-action: pan-x;
   overscroll-behavior-x: contain;
@@ -162,7 +160,7 @@ button {
 }
 .mh-block {
   flex: none;
-  width: calc(100vw - 2 * var(--side) - var(--peek));
+  width: calc(100vw - 2 * var(--carlos-side) - var(--carlos-peek));
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: 48px;
@@ -175,7 +173,7 @@ button {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  font: 400 16px/1.2 var(--font);
+  font: 400 16px/1.2 var(--font-family-base);
 }
 .mh-name {
   min-width: 0;
@@ -214,10 +212,10 @@ button {
   object-fit: cover;
 }
 .mh-sq b {
-  font: 700 12px/1 var(--font);
+  font: 700 12px/1 var(--font-family-base);
 }
 .mh-glyph b {
-  font: 600 17px/1 var(--font);
+  font: 600 17px/1 var(--font-family-base);
 }
 
 /* Words: every line and app a big light word, its state under it. */
@@ -229,14 +227,14 @@ button {
 }
 .mh-word span {
   display: block;
-  font: 300 34px/1.05 var(--font);
+  font: 300 34px/1.05 var(--font-family-base);
   letter-spacing: -0.02em;
 }
 .mh-word small {
   display: block;
   margin-top: 1px;
-  font: 400 13px/1.3 var(--font);
-  color: var(--ink-dim);
+  font: 400 13px/1.3 var(--font-family-base);
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -257,7 +255,7 @@ button {
   gap: 7px;
   height: 44px;
   padding: 0 10px;
-  font: 300 17px/1 var(--font);
+  font: 300 17px/1 var(--font-family-base);
 }
 .mh-dock i {
   width: 26px;
