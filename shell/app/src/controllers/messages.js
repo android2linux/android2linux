@@ -1,7 +1,17 @@
+/**
+ * @file Messages: the conversations and the contacts that name them, models of the device store
+ * followed with `liveRows`; a conversation's messages, a keyed resource read again after a send;
+ * the list read again every 15 seconds while the app is open. The rest is what the app shows.
+ */
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal } from "@lightstart/light/signals";
+import { keyedResource } from "@lightstart/light/controller/resource";
+import { liveRows } from "@lightstart/light/model/binder";
+import { computed, effect, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
 import { backend } from "../lib/backend/index.js";
+import { acceptState } from "../lib/backend/adapter.js";
+import contact from "../models/contact.js";
+import conversation from "../models/conversation.js";
 
 /** @import { Contact, Conversation, Message } from "../../../contract.ts" */
 
@@ -16,19 +26,19 @@ class Messages extends Controller {
   search = signal("");
   searchOpen = signal(false);
   available = signal(true);
-  /** @type {import("@lightstart/light/signals").Signal<Conversation[]>} */
-  conversations = signal(/** @type {Conversation[]} */ ([]));
-  /** @type {import("@lightstart/light/signals").Signal<Message[]>} */
-  messages = signal(/** @type {Message[]} */ ([]));
-  /** @type {import("@lightstart/light/signals").Signal<Contact[]>} */
-  contacts = signal(/** @type {Contact[]} */ ([]));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Conversation>} */
+  conversations = /** @type {import("@lightstart/light/model/binder").LiveRows<Conversation>} */ (/** @type {unknown} */ (liveRows(this, conversation, () => ({}))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */
+  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({}))));
+  thread = keyedResource((number) => backend().call.conversation(number), { name: "messages.thread", ready: false });
+  /** The open conversation's messages. @type {import("@lightstart/light/signals").Computed<Message[]>} */
+  messages = computed(() => (this.currentNumber.value.length === 0 ? [] : this.thread.get(this.currentNumber.value).value.value ?? []));
   draft = signal("");
   newTo = signal("");
   newDraft = signal("");
   convError = signal("");
   newError = signal("");
   listError = signal("");
-  contactsPrimed = false;
   /** @type {ReturnType<typeof setInterval> | null} */
   timer = null;
   wasFocused = false;
@@ -57,12 +67,8 @@ class Messages extends Controller {
   /** @returns {Promise<void>} */
   async loadContacts() {
     try {
-      const list = await backend().call.contacts();
-      this.contacts.value = Array.isArray(list) ? list : [];
-    } catch {
-      this.contacts.value = [];
-    }
-    this.contactsPrimed = true;
+      acceptState("contacts", await backend().call.contacts());
+    } catch {}
   }
 
   show() {
@@ -74,8 +80,6 @@ class Messages extends Controller {
     this.stopPolling();
     this.view.value = "list";
     this.currentNumber.value = "";
-    this.messages.value = [];
-    this.conversations.value = [];
     this.search.value = "";
     this.searchOpen.value = false;
     this.draft.value = "";
@@ -90,12 +94,10 @@ class Messages extends Controller {
 
   /** @returns {Promise<void>} */
   async refresh() {
-    if (!this.contactsPrimed) await this.loadContacts();
     try {
       const present = await backend().call.messagesAvailable();
       this.available.value = present === true;
-      const list = await backend().call.conversations();
-      this.conversations.value = Array.isArray(list) ? list : [];
+      acceptState("conversations", await backend().call.conversations());
       this.listError.value = "";
       if (this.view.value === "conversation" && this.currentNumber.value.length > 0) await this.loadConversation();
     } catch {
@@ -131,8 +133,7 @@ class Messages extends Controller {
     const number = this.currentNumber.value;
     if (number.length === 0) return;
     try {
-      const list = await backend().call.conversation(number);
-      this.messages.value = Array.isArray(list) ? list : [];
+      await this.thread.get(number).refresh();
     } catch {
       this.convError.value = "Could not read this conversation";
     }
