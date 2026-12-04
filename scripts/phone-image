@@ -38,7 +38,12 @@ if [ ! -d "$work/cache_git/pmaports" ]; then
 fi
 git -C "$work/cache_git/pmaports" checkout -q "$channel"
 
-extra=carlos-autologin,$phone_package
+# pmbootstrap's recommended packages, chosen here (install --no-recommends): sudo-rs (postmarketos-base's),
+# the fonts for other scripts and emoji (postmarketos-base-ui's) and carlOS's sample music; not
+# postmarketos-base-ui's `lang`, every program's translations (137 MB, 31 packages), which carlOS's
+# own interface never reads (Chromium's own, chromium-lang, comes as carlos's dependency).
+recommends=sudo-rs,font-droid,font-droid-nonlatin,font-twemoji,carlos-sample-music
+extra=$recommends,carlos-autologin,$phone_package
 ssh_keys=False
 if [ -n "$keys" ]; then extra="$extra,openssh-server"; ssh_keys=True; fi
 # boot_size 256: the miatoll family's kernel partition is `cache`, 384 MiB (small-boot patch).
@@ -106,7 +111,7 @@ cp "$here/keys/carlos-packages.rsa.pub" "$work/cache_git/pmaports/main/postmarke
 echo "building carlOS $version for $phone ($device)"
 pmb -y zap
 pmb chroot -- true
-pmb install --password 000000
+pmb install --no-recommends --password 000000
 pmb shutdown
 
 name=carlos-$version-$phone

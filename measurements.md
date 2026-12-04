@@ -200,3 +200,25 @@ The home's renderer costs no memory overall: the page no longer draws the tiles'
 pays for the frame. On r7 the twelve are two browser processes, three zygotes, the GPU process, the
 network and storage services, two other helpers and three renderers: the shell's page, the lock's
 frame and the home's.
+
+## Translations, haveged and sway's wallpapers out (2026-12-04)
+
+A review of the phone's 627 packages by what each one alone brings in (`/lib/apk/db/installed`,
+removing a package with everything only it pulls): Chromium and its dependencies 574 MiB, the
+firmware 307 MiB (all of Qualcomm's, for a handful of files), Mesa 209 MiB (168 of it LLVM),
+translations 137 MiB, the kernel 74 MiB, Python 62 MiB, carlOS 30 MiB, the sample music 27 MiB.
+The first cuts: `lang`, which postmarketos-base-ui recommends and brought every program's
+translations (the images now name their recommended packages themselves and keep only
+chromium-lang, where Chromium's English strings are); sway's wallpapers, which carlOS never shows;
+and haveged, an entropy daemon kernels since 5.6 do not need. Measured on the Redmi Note 9 Pro Max
+with the changes applied by hand to the running system (carlOS 0.1.9-r10), then rebooted.
+
+| | Before | After |
+|---|---|---|
+| Packages | 627 | 596 |
+| Installed (apk) | 1580 MiB | 1488 MiB |
+| Root filesystem used | 2016 MiB | 1912 MiB |
+| Services running | haveged among them | one fewer |
+
+About 100 MiB less on disk and in every image. carlOS starts and draws as before (Chromium finds
+its English strings in chromium-lang), and `entropy_avail` reads 256 without haveged.

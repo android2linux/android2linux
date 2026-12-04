@@ -22,9 +22,14 @@ case "${1:-}" in
   *) echo "usage: scripts/vm-image amd64|aarch64 [--phone]" >&2; exit 2 ;;
 esac
 # --phone: the VM's display is a phone's screen (carlos-phone-screen), so carlOS shows its phone layout.
-extra=none
+# pmbootstrap's recommended packages, chosen here (install --no-recommends): sudo-rs (postmarketos-base's),
+# the fonts for other scripts and emoji (postmarketos-base-ui's) and carlOS's sample music; not
+# postmarketos-base-ui's `lang`, every program's translations (137 MB, 31 packages), which carlOS's
+# own interface never reads (Chromium's own, chromium-lang, comes as carlos's dependency).
+recommends=sudo-rs,font-droid,font-droid-nonlatin,font-twemoji,carlos-sample-music
+extra=$recommends
 suffix=""
-if [ "${2:-}" = --phone ]; then extra=carlos-phone-screen; suffix=-phone; fi
+if [ "${2:-}" = --phone ]; then extra=$extra,carlos-phone-screen; suffix=-phone; fi
 channel=v26.06
 repo=https://packages.trycarlos.dev
 cfg=$HOME/.config/pmbootstrap_carlos-vm.cfg
@@ -94,7 +99,7 @@ if [ -n "$pin" ]; then echo "building the image (user: user, PIN: $pin)"; else e
 # A fresh rootfs each time, so the packages are the newest published (the caches stay).
 pmb -y zap
 pmb chroot -- true
-pmb install --password "${pin:-000000}"
+pmb install --no-recommends --password "${pin:-000000}"
 pmb export /tmp/carlos-vm-export
 # No PIN: pmbootstrap always sets a password, so the installed image's is cleared (user's shadow
 # entry left empty) and sudo asks for none, on its root partition.
