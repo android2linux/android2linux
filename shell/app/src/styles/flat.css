@@ -944,12 +944,9 @@ body.dragging controlledframe {
   font-weight: 400;
   cursor: pointer;
 }
-:where(carlos-app-browser, carlos-app-browser *).dl {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 16px;
+:where(carlos-app-browser, carlos-app-browser *) lc-list-row.dl {
+  --lc-list-row-gap: 12px;
+  --lc-list-row-padding: 10px 16px;
 }
 :where(carlos-app-browser, carlos-app-browser *).dl .k {
   display: grid;

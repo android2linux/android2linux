@@ -355,14 +355,21 @@ carlos-store-tile .store-tile {
   padding-top: 8px;
   overflow-y: auto;
 }
-:where(carlos-store-installed, carlos-store-installed *).store-rowitem {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+:where(carlos-store-installed, carlos-store-installed *) lc-list-row.store-rowitem {
+  --lc-list-row-padding: 0 var(--layout-margin);
+}
+:where(carlos-store-installed, carlos-store-installed *) lc-list-row.store-rowitem [part~=lc-list-row-row] {
   min-height: 64px;
-  padding: 0 var(--layout-margin);
-  color: var(--text-color);
   cursor: pointer;
+}
+:where(carlos-store-installed, carlos-store-installed *) lc-list-row.store-rowitem [part~=lc-list-row-label] {
+  line-height: 1.45;
+}
+:where(carlos-store-installed, carlos-store-installed *) lc-list-row.store-rowitem [part~=lc-list-row-hint] {
+  line-height: 1.35;
+}
+:where(html)[data-size="compact"] :where(carlos-store-installed, carlos-store-installed *) lc-list-row.store-rowitem {
+  --lc-list-row-label-size: 15px;
 }
 :where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind {
   display: grid;
@@ -378,26 +385,6 @@ carlos-store-tile .store-tile {
 }
 :where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind .store-glyph-text {
   font: 600 20px/1 var(--font-family-base);
-}
-:where(carlos-store-installed, carlos-store-installed *).store-rowtext {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-:where(carlos-store-installed, carlos-store-installed *).store-rowname {
-  overflow: hidden;
-  font: var(--font-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:where(carlos-store-installed, carlos-store-installed *).store-rowcap {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font: var(--font-caption);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 :where(carlos-store-installed, carlos-store-installed *).store-more {
   display: grid;
@@ -619,19 +606,22 @@ carlos-store-tile .store-tile {
 :where(carlos-store-install, carlos-store-install *).store-sheet-tile .store-tile {
   pointer-events: none;
 }
-:where(carlos-store-install, carlos-store-install *).store-optrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+:where(carlos-store-install, carlos-store-install *) lc-list-row.store-optrow {
+  --lc-list-row-gap: 16px;
+  --lc-list-row-padding: 0;
+}
+:where(carlos-store-install, carlos-store-install *) lc-list-row.store-optrow [part~=lc-list-row-row] {
   min-height: 56px;
 }
-:where(carlos-store-install, carlos-store-install *).store-optname {
-  font: var(--font-body);
+:where(carlos-store-install, carlos-store-install *) lc-list-row.store-optrow [part~=lc-list-row-label] {
+  line-height: 1.45;
 }
-:where(carlos-store-install, carlos-store-install *).store-optcap {
-  color: var(--text-secondary);
-  font: var(--font-caption);
+:where(carlos-store-install, carlos-store-install *) lc-list-row.store-optrow [part~=lc-list-row-hint] {
+  margin-top: 0;
+  line-height: 1.35;
+}
+:where(html)[data-size="compact"] :where(carlos-store-install, carlos-store-install *) lc-list-row.store-optrow {
+  --lc-list-row-label-size: 15px;
 }
 :where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-actions {
   display: flex;
@@ -767,8 +757,8 @@ carlos-store-app-page {
 :root:not([data-size="compact"]) .store-rows {
   padding-top: 0;
 }
-:root:not([data-size="compact"]) .store-rowitem {
-  padding: 0;
+:root:not([data-size="compact"]) lc-list-row.store-rowitem {
+  --lc-list-row-padding: 0;
 }
 :root:not([data-size="compact"]) .store-cmdbar {
   justify-content: flex-start;

@@ -56,23 +56,14 @@
   margin: 10px auto 6px;
   background: var(--text-muted);
 }
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) lc-list-row.more-row {
+  --lc-list-row-gap: 14px;
+  --lc-list-row-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 15px;
+  --lc-list-row-disabled-opacity: 0.4;
+}
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) lc-list-row.more-row [part~=lc-list-row-row] {
   height: 56px;
-  padding: 0 var(--layout-margin);
-  background: none;
-  color: var(--text-color);
-  font: var(--font-body);
-  text-align: left;
-}
-:where(carlos-app-browser) button.more-row:active {
-  background: var(--color-hover);
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-row:disabled {
-  opacity: 0.4;
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-icon {
   display: grid;
@@ -85,10 +76,6 @@
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-icon svg {
   width: 20px;
   height: 20px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-label {
-  flex: 1;
-  min-width: 0;
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).more-controls {
   display: flex;
@@ -171,8 +158,8 @@
   overflow-y: auto;
   padding: 0 var(--layout-margin) 12px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).downloads-list .dl {
-  padding: 10px 0;
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) .downloads-list lc-list-row.dl {
+  --lc-list-row-padding: 10px 0;
 }
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) .downloads-list lc-empty-state {
   --lc-empty-state-padding: 12px 0;

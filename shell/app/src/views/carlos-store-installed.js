@@ -12,24 +12,25 @@ class StoreInstalled extends View {
   /** @param {Installed} entry */
   _row(entry) {
     const icon = markOf(entry);
-    return html`<div class="store-rowitem" data-app-id=${entry.id} role="button" tabindex="0"
+    return html`<lc-list-row static class="store-rowitem" data-app-id=${entry.id} label=${entry.name} hint=${gotText(entry)} role="button" tabindex="0"
       @click=${() => apps.open(entry.id)}
+      @keydown=${(/** @type {KeyboardEvent} */ event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        apps.open(entry.id);
+      }}
       @contextmenu=${(/** @type {Event} */ event) => {
         event.preventDefault();
         store.openMenu(entry.id);
       }}>
-      <span class="store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}>
+      <span slot="leading" class="store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}>
         <carlos-app-mark .app=${entry}></carlos-app-mark>
       </span>
-      <span class="store-rowtext">
-        <span class="store-rowname">${entry.name}</span>
-        <span class="store-rowcap">${gotText(entry)}</span>
-      </span>
-      <button type="button" class="store-more" aria-label=${"More for " + entry.name} @click=${(/** @type {Event} */ event) => {
+      <button slot="trailing" type="button" class="store-more" aria-label=${"More for " + entry.name} @click=${(/** @type {Event} */ event) => {
         event.stopPropagation();
         store.openMenu(entry.id);
       }}><lc-icon name="os-more" size="20"></lc-icon></button>
-    </div>`;
+    </lc-list-row>`;
   }
 
   /** @param {Installed} entry */

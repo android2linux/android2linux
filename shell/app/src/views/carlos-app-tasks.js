@@ -27,7 +27,7 @@ class TasksApp extends View {
   /** @param {TodayItem} item */
   box(item) {
     return html`
-      <button type="button" class="tasks-box" aria-label=${item.done ? "Done" : "Mark done"} @click=${(/** @type {Event} */ event) => { event.stopPropagation(); tasks.toggle(item.id); }}>${item.done ? checkIcon() : nothing}</button>
+      <button slot="leading" type="button" class="tasks-box" aria-label=${item.done ? "Done" : "Mark done"} @click=${(/** @type {Event} */ event) => { event.stopPropagation(); tasks.toggle(item.id); }}>${item.done ? checkIcon() : nothing}</button>
     `;
   }
 
@@ -39,7 +39,7 @@ class TasksApp extends View {
     const time = timeOf(item.time);
     const project = showProject && typeof item.project === "string" ? tasks.projectById(item.project) : null;
     return html`
-      <span class="tasks-tm">
+      <span slot="trailing" class="tasks-tm">
         ${item.kind === "duty" && time !== null ? html`<lc-icon name="os-repeat"></lc-icon>` : nothing}
         ${time !== null ? html`<span>${time}</span>` : project !== null ? html`<span class="tasks-dot" style=${"background:" + project.color}></span><span>${project.name}</span>` : nothing}
       </span>
@@ -48,12 +48,12 @@ class TasksApp extends View {
 
   /** @param {TodayItem} item */
   todayRow(item) {
-    return html`<div class=${"tasks-trow" + (item.done ? " done" : "")}>${this.box(item)}<span class="tasks-tt">${item.title}</span>${this.meta(item, true)}</div>`;
+    return html`<lc-list-row static class=${item.done ? "done" : ""} label=${item.title}>${this.box(item)}${this.meta(item, true)}</lc-list-row>`;
   }
 
   /** @param {Task} task */
   taskRow(task) {
-    return html`<div class=${"tasks-trow" + (task.done ? " done" : "")}>${this.box({ ...task, kind: "task" })}<span class="tasks-tt">${task.title}</span>${this.meta({ ...task, kind: "task" }, false)}</div>`;
+    return html`<lc-list-row static class=${task.done ? "done" : ""} label=${task.title}>${this.box({ ...task, kind: "task" })}${this.meta({ ...task, kind: "task" }, false)}</lc-list-row>`;
   }
 
   /** @param {Duty} duty */
@@ -63,13 +63,9 @@ class TasksApp extends View {
     if (duty.time !== null && duty.time !== undefined && duty.time !== "") caption += " \u00b7 " + duty.time;
     caption += " \u00b7 " + String(duty.streak) + (duty.streak === 1 ? " day" : " days") + " in a row";
     return html`
-      <div class=${"tasks-trow" + (done ? " done" : "")}>
+      <lc-list-row static class=${done ? "done" : ""} label=${duty.title} hint=${caption}>
         ${this.box({ kind: "duty", id: duty.id, title: duty.title, time: duty.time, project: null, done })}
-        <div class="tasks-grow">
-          <div class="tasks-tt">${duty.title}</div>
-          <div class="tasks-caption">${caption}</div>
-        </div>
-      </div>
+      </lc-list-row>
     `;
   }
 
@@ -77,14 +73,10 @@ class TasksApp extends View {
   projectRow(project) {
     const next = tasks.nextOf(project.id);
     return html`
-      <div class="tasks-prow" tabindex="0" role="button" @click=${() => tasks.showProject(project.id)} @keydown=${(/** @type {KeyboardEvent} */ event) => { if (event.key === "Enter") { event.preventDefault(); tasks.showProject(project.id); } }}>
-        <span class="tasks-psq" style=${"background:" + project.color}>${project.open}</span>
-        <div class="tasks-grow">
-          <div class="tasks-body-title">${project.name}</div>
-          <div class="tasks-caption">${next.length > 0 ? "next: " + next : "nothing open"}</div>
-        </div>
-        <span class="tasks-projlock"><lc-icon name="os-lock"></lc-icon><span>${project.lock}</span></span>
-      </div>
+      <lc-list-row class="tasks-prow" label=${project.name} hint=${next.length > 0 ? "next: " + next : "nothing open"} @select=${() => tasks.showProject(project.id)}>
+        <span slot="leading" class="tasks-psq" style=${"background:" + project.color}>${project.open}</span>
+        <span slot="trailing" class="tasks-projlock"><lc-icon name="os-lock"></lc-icon><span>${project.lock}</span></span>
+      </lc-list-row>
     `;
   }
 
@@ -237,12 +229,13 @@ class TasksApp extends View {
       if (project === null) return nothing;
       return html`
         ${open.map((task) => this.taskRow(task))}
-        <div class="tasks-trow tasks-donerow"><span class="tasks-doneicon">${checkIcon()}</span><span class="tasks-tt">${done + " done"}</span></div>
-        <button type="button" class="tasks-trow tasks-lockrow" aria-label="On the lock screen" @click=${() => tasks.openLockSheet(id)}>
-          <lc-icon name="os-lock"></lc-icon>
-          <span class="tasks-tt">On the lock screen</span>
-          <span class="tasks-tm">${LOCK_WORDS[project.lock] ?? project.lock}<lc-icon name="os-chevron"></lc-icon></span>
-        </button>
+        <lc-list-row static class="tasks-donerow" label=${done + " done"}>
+          <span slot="leading" class="tasks-doneicon">${checkIcon()}</span>
+        </lc-list-row>
+        <lc-list-row class="tasks-lockrow" label="On the lock screen" @select=${() => tasks.openLockSheet(id)}>
+          <lc-icon slot="leading" name="os-lock"></lc-icon>
+          <span slot="trailing" class="tasks-tm">${LOCK_WORDS[project.lock] ?? project.lock}<lc-icon name="os-chevron"></lc-icon></span>
+        </lc-list-row>
       `;
     }
     return nothing;
@@ -309,13 +302,9 @@ class TasksApp extends View {
         ${candidates.length === 0 ? html`<lc-empty-state description="Nothing left to plan"></lc-empty-state>` : candidates.map((task) => {
           const project = task.project !== null ? tasks.projectById(task.project) : null;
           return html`
-            <button type="button" class="tasks-planrow" aria-label=${task.title} @click=${() => void tasks.planTask(task.id)}>
-              <span class="tasks-dot" style=${"background:" + (project === null ? "var(--text-muted)" : project.color)}></span>
-              <div class="tasks-grow">
-                <div class="tasks-body-title">${task.title}</div>
-                <div class="tasks-caption">${project === null ? "Inbox" : project.name}</div>
-              </div>
-            </button>
+            <lc-list-row class="tasks-planrow" label=${task.title} hint=${project === null ? "Inbox" : project.name} @select=${() => void tasks.planTask(task.id)}>
+              <span slot="leading" class="tasks-dot" style=${"background:" + (project === null ? "var(--text-muted)" : project.color)}></span>
+            </lc-list-row>
           `;
         })}
       `;
@@ -379,13 +368,9 @@ class TasksApp extends View {
       <div class="tasks-sheet-title">On the lock screen</div>
       <div class="tasks-sheet-caption">Anyone holding the phone can see the lock screen.</div>
       ${choices.map(([id, title, caption]) => html`
-        <button type="button" class="tasks-optrow" aria-label=${title} @click=${() => void tasks.setLock(id)}>
-          <div class="tasks-grow">
-            <div class="tasks-body-title">${title}</div>
-            <div class="tasks-caption">${caption}</div>
-          </div>
-          <span class=${"tasks-radio" + (project !== null && project.lock === id ? " on" : "")}></span>
-        </button>
+        <lc-list-row class="tasks-optrow" label=${title} hint=${caption} @select=${() => void tasks.setLock(id)}>
+          <span slot="trailing" class=${"tasks-radio" + (project !== null && project.lock === id ? " on" : "")}></span>
+        </lc-list-row>
       `)}
     `;
   }

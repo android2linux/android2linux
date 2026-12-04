@@ -326,14 +326,14 @@ class BrowserApp extends View {
     const name = item.file.split("/").pop() ?? item.file;
     const percent = item.total > 0 ? Math.max(0, Math.min(100, Math.round((item.received / item.total) * 100))) : 0;
     return html`
-      <div class="dl">
-        <span class="k" style=${"background:" + colour}><lc-icon name=${"os-" + (glyph)}></lc-icon></span>
-        <div>
+      <lc-list-row static class="dl">
+        <span slot="leading" class="k" style=${"background:" + colour}><lc-icon name=${"os-" + (glyph)}></lc-icon></span>
+        <div slot="label">
           <div class="n" title=${item.state === "failed" ? item.url + " (failed)" : item.url}>${name}</div>
           <div class="m">${downloadMeta(item)}</div>
           ${item.state === "progress" && item.total > 0 ? html`<div class="bar"><i style=${"width:" + percent + "%"}></i></div>` : nothing}
         </div>
-      </div>
+      </lc-list-row>
     `;
   }
 
@@ -379,33 +379,32 @@ class BrowserApp extends View {
       <div class="more-scrim" ?hidden=${!browser.moreOpen.value} @click=${() => { browser.moreOpen.value = false; }}></div>
       <div class="more-sheet" ?hidden=${!browser.moreOpen.value}>
         <div class="more-grip"></div>
-        <button type="button" class="more-row more-forward" ?disabled=${!browser.canGoForward()} @click=${() => {
+        <lc-list-row class="more-row more-forward" label="Forward" ?disabled=${!browser.canGoForward()} @select=${() => {
           browser.moreOpen.value = false;
           browser.goForward();
-        }}><span class="more-icon"><lc-icon name="os-right"></lc-icon></span><span class="more-label">Forward</span></button>
-        <button type="button" class="more-row more-reload" @click=${() => {
+        }}><span slot="leading" class="more-icon"><lc-icon name="os-right"></lc-icon></span></lc-list-row>
+        <lc-list-row class="more-row more-reload" label=${loading ? "Stop" : "Reload"} @select=${() => {
           browser.moreOpen.value = false;
           browser.reload();
-        }}><span class="more-icon"><lc-icon name=${"os-" + (loading ? "x" : "reload")}></lc-icon></span><span class="more-label">${loading ? "Stop" : "Reload"}</span></button>
-        <button type="button" class="more-row more-newtab" @click=${() => {
+        }}><span slot="leading" class="more-icon"><lc-icon name=${"os-" + (loading ? "x" : "reload")}></lc-icon></span></lc-list-row>
+        <lc-list-row class="more-row more-newtab" label="New tab" @select=${() => {
           browser.moreOpen.value = false;
           browser.newTab();
-        }}><span class="more-icon"><lc-icon name="os-plus"></lc-icon></span><span class="more-label">New tab</span></button>
-        <button type="button" class="more-row more-downloads" @click=${() => {
+        }}><span slot="leading" class="more-icon"><lc-icon name="os-plus"></lc-icon></span></lc-list-row>
+        <lc-list-row class="more-row more-downloads" label="Downloads" @select=${() => {
           browser.moreOpen.value = false;
           browser.setTabsView("downloads");
           browser.showTabs.value = true;
-        }}><span class="more-icon"><lc-icon name="os-download"></lc-icon></span><span class="more-label">Downloads</span></button>
-        <div class="more-row more-zoom">
-          <span class="more-icon"><lc-icon name="os-search"></lc-icon></span>
-          <span class="more-label">Zoom</span>
-          <span class="more-controls">
+        }}><span slot="leading" class="more-icon"><lc-icon name="os-download"></lc-icon></span></lc-list-row>
+        <lc-list-row static class="more-row more-zoom" label="Zoom">
+          <span slot="leading" class="more-icon"><lc-icon name="os-search"></lc-icon></span>
+          <span slot="trailing" class="more-controls">
             <button type="button" class="more-step" aria-label="Zoom out" @click=${() => browser.zoomBy(-0.1)}>−</button>
             <span class="more-value">${String(Math.round(zoom * 100)) + "%"}</span>
             <button type="button" class="more-step" aria-label="Zoom in" @click=${() => browser.zoomBy(0.1)}>+</button>
             <button type="button" class="more-reset" @click=${() => browser.resetZoom()}>Reset</button>
           </span>
-        </div>
+        </lc-list-row>
       </div>
     `;
   }

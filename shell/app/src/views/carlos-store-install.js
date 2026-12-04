@@ -13,13 +13,9 @@ import { useSwitches } from "../lib/store.js";
  * @param {string} key
  * @returns {Template}
  */
-const option = (label, caption, on, change, key) => html`<div class="store-optrow" data-option=${key}>
-  <div class="store-opttext">
-    <div class="store-optname">${label}</div>
-    <div class="store-optcap">${caption}</div>
-  </div>
-  <button type="button" class=${"store-toggle" + (on ? " on" : "")} role="switch" aria-checked=${on ? "true" : "false"} aria-label=${label} @click=${() => change(!on)}></button>
-</div>`;
+const option = (label, caption, on, change, key) => html`<lc-list-row static class="store-optrow" data-option=${key} label=${label} hint=${caption}>
+  <button slot="trailing" type="button" class=${"store-toggle" + (on ? " on" : "")} role="switch" aria-checked=${on ? "true" : "false"} aria-label=${label} @click=${() => change(!on)}></button>
+</lc-list-row>`;
 
 class StoreInstall extends View {
   render() {

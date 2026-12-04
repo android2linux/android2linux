@@ -175,15 +175,36 @@
   background: var(--color-crimson);
 }
 
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-trow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 44px;
-  padding: 0 14px;
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row {
+  --lc-list-row-padding: 0 14px;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-trow:hover {
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row [part~=lc-list-row-row] {
+  min-height: 44px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row [part~=lc-list-row-row]:hover {
   background: var(--color-hover);
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row [part~=lc-list-row-label] {
+  line-height: 1.45;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row [part~=lc-list-row-hint] {
+  margin-top: 0;
+  line-height: 1.35;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.tasks-prow {
+  --lc-list-row-padding: 0 16px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.tasks-prow [part~=lc-list-row-row] {
+  min-height: 72px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.done .tasks-box {
+  color: #fff;
+  background: var(--color-crimson);
+  box-shadow: none;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.done [part~=lc-list-row-label] {
+  color: var(--text-muted);
+  text-decoration: line-through;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-box {
   display: grid;
@@ -193,29 +214,9 @@
   flex: none;
   box-shadow: inset 0 0 0 1.5px var(--text-secondary);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-trow.done .tasks-box {
-  color: #fff;
-  background: var(--color-crimson);
-  box-shadow: none;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-trow.done .tasks-tt {
-  color: var(--text-muted);
-  text-decoration: line-through;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-tt {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font: var(--font-body);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-grow {
   flex: 1;
   min-width: 0;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-grow .tasks-tt {
-  display: block;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-caption {
   overflow: hidden;
@@ -248,8 +249,8 @@
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-donerow {
-  min-height: 44px;
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-donerow [part~=lc-list-row-label] {
+  color: var(--text-secondary);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-doneicon {
   display: grid;
@@ -258,38 +259,13 @@
   flex: none;
   color: var(--text-secondary);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-donerow .tasks-tt {
-  color: var(--text-secondary);
-  flex: none;
-}
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow {
-  width: 100%;
   margin-top: 8px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow [part~=lc-list-row-row] {
   box-shadow: inset 0 1px 0 var(--carlos-line);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow > svg {
-  width: 18px;
-  height: 18px;
-  color: var(--text-secondary);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow .tasks-tt {
-  color: var(--text-color);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow .tasks-tm svg {
-  width: 14px;
-  height: 14px;
-}
 
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-prow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 72px;
-  padding: 0 16px;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-prow:hover {
-  background: var(--color-hover);
-}
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-psq {
   display: grid;
   place-items: center;
@@ -298,12 +274,6 @@
   flex: none;
   color: #fff;
   font: 300 24px/1 var(--font-family-base);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-body-title {
-  overflow: hidden;
-  font: var(--font-body);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-projlock {
   display: flex;
@@ -455,11 +425,19 @@
   color: var(--color-danger);
   font: var(--font-caption);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-optrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row [part~=lc-list-row-label] {
+  line-height: 1.45;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row [part~=lc-list-row-hint] {
+  margin-top: 0;
+  line-height: 1.35;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow {
+  --lc-list-row-gap: 16px;
+  --lc-list-row-padding: 0;
+  --lc-list-row-hover-background: transparent;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow [part~=lc-list-row-row] {
   min-height: 56px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-radio {
@@ -472,12 +450,12 @@
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-radio.on {
   box-shadow: inset 0 0 0 6px var(--color-primary);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-planrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 0;
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow {
+  --lc-list-row-gap: 12px;
+  --lc-list-row-padding: 12px 0;
+  --lc-list-row-hover-background: transparent;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow [part~=lc-list-row-row] {
   box-shadow: inset 0 -1px 0 var(--carlos-line);
 }
 
@@ -585,12 +563,19 @@
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-content {
   padding-top: 6px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-trow {
-  min-height: 56px;
-  padding: 0 var(--layout-margin);
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-content lc-list-row,
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-sheet lc-list-row {
+  --lc-list-row-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 15px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-trow:hover {
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-content lc-list-row [part~=lc-list-row-row] {
+  min-height: 56px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-content lc-list-row [part~=lc-list-row-row]:hover {
   background: none;
+}
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-content lc-list-row.tasks-prow [part~=lc-list-row-row] {
+  min-height: 72px;
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-box {
   width: 22px;
@@ -602,12 +587,6 @@
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-doneicon {
   width: 22px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-prow {
-  padding: 0 var(--layout-margin);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-prow:hover {
-  background: none;
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-empty-state {
   --lc-empty-state-padding: 16px var(--layout-margin);
@@ -628,5 +607,10 @@
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow {
   margin-top: 8px;
-  box-shadow: inset 0 1px 0 var(--carlos-line);
+}
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow {
+  --lc-list-row-padding: 0;
+}
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow {
+  --lc-list-row-padding: 12px 0;
 }
