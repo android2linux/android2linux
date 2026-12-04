@@ -40,10 +40,10 @@ import { backend } from "./index.js";
  */
 
 /**
- * A state the backend answers whole: how it loads, the event that brings a new one, and the models
- * it feeds.
+ * A state the backend answers whole: how it loads, the event that brings a new one (and how its
+ * value folds into the state, when it carries a part of it), and the models it feeds.
  * @template S
- * @typedef {{ load: () => Promise<S>, event?: keyof Events, models: Record<string, ModelSource<S>> }} Source
+ * @typedef {{ load: () => Promise<S>, event?: keyof Events, fold?: (state: S, value: unknown) => S, models: Record<string, ModelSource<S>> }} Source
  */
 
 /**
@@ -128,6 +128,91 @@ const tasksSource = {
 };
 
 /**
+ * @param {Row} row
+ * @returns {import("../../../../contract.ts").Contact}
+ */
+const contactOf = (row) => ({
+  id: typeof row.id === "string" ? row.id : "",
+  name: String(row.name ?? ""),
+  numbers: Array.isArray(row.numbers) ? row.numbers.filter((entry) => typeof entry === "object" && entry !== null).map((entry) => ({ number: String(entry.number ?? ""), kind: String(entry.kind ?? "") })) : [],
+  favorite: row.favorite === true,
+});
+
+/** @type {Source<import("../../../../contract.ts").Contact[]>} */
+const contactsSource = {
+  load: () => backend().call.contacts(),
+  models: {
+    contact: {
+      rows: (list) => rows(list),
+      insert: (row) => backend().call.saveContact({ ...contactOf(row), id: "" }),
+      update: (_id, _patch, row) => backend().call.saveContact(contactOf(row)),
+      remove: (id) => backend().call.deleteContact(id),
+    },
+  },
+};
+
+/** @type {Source<import("../../../../contract.ts").CallsState>} */
+const callsSource = {
+  load: () => backend().call.calls(),
+  event: "callLog",
+  fold: (state, log) => ({ ...state, log: Array.isArray(log) ? log : state.log }),
+  models: { call: { rows: (state) => rows(state.log) } },
+};
+
+/** @type {Source<import("../../../../contract.ts").Conversation[]>} */
+const conversationsSource = {
+  load: () => backend().call.conversations(),
+  models: { conversation: { rows: (list) => list.map((entry) => /** @type {Row} */ ({ ...entry, id: entry.number })) } },
+};
+
+/** @type {Source<import("../../../../contract.ts").PhotoEntry[]>} */
+const photosSource = {
+  load: () => backend().call.photos(),
+  models: {
+    photo: {
+      rows: (list) => list.map((entry) => /** @type {Row} */ ({ ...entry, id: entry.name })),
+      remove: (id) => backend().call.deletePhoto(id),
+    },
+  },
+};
+
+/** @type {Source<import("../../../../contract.ts").MusicAlbum[]>} */
+const musicSource = {
+  load: () => backend().call.musicLibrary(),
+  models: {
+    album: { rows: (albums) => albums.map(({ tracks: _tracks, ...album }) => /** @type {Row} */ ({ ...album })) },
+    track: { rows: (albums) => albums.flatMap((album) => album.tracks.map((entry) => /** @type {Row} */ ({ ...entry, album: album.id }))) },
+  },
+};
+
+/**
+ * @param {Row} row
+ * @returns {import("../../../../contract.ts").InstallChoice}
+ */
+const choiceOf = (row) => ({
+  granted: Array.isArray(row.granted) ? row.granted.filter((entry) => typeof entry === "string") : [],
+  start: row.start === true,
+  notifications: row.notifications === true,
+});
+
+/** @type {Source<import("../../../../contract.ts").Installed[]>} */
+const installedSource = {
+  load: () => backend().call.installedApps(),
+  event: "installed",
+  models: {
+    installed: {
+      rows: (list) => rows(list),
+      insert: (row) => {
+        const { granted: _granted, start: _start, notifications: _notifications, addedAt: _added, updatedAt: _updated, ...app } = row;
+        return backend().call.installApp(/** @type {import("../../../../contract.ts").App} */ (/** @type {unknown} */ (app)), choiceOf(row));
+      },
+      update: (id, _patch, row) => backend().call.updateInstalled(id, choiceOf(row)),
+      remove: (id) => backend().call.uninstallApp(id),
+    },
+  },
+};
+
+/**
  * A source as the adapter holds it, whatever its state's type.
  * @template S
  * @param {Source<S>} source
@@ -139,7 +224,15 @@ const held = (source) => /** @type {Source<unknown>} */ (/** @type {unknown} */ 
  * Every source, by name. A model belongs to one source.
  * @type {Record<string, Source<unknown>>}
  */
-export const SOURCES = { tasks: held(tasksSource) };
+export const SOURCES = {
+  tasks: held(tasksSource),
+  contacts: held(contactsSource),
+  calls: held(callsSource),
+  conversations: held(conversationsSource),
+  photos: held(photosSource),
+  music: held(musicSource),
+  installed: held(installedSource),
+};
 
 /**
  * The source a model reads from, by the model's name.
@@ -252,7 +345,11 @@ export const DeviceAdapter = /** @type {StorageAdapter} */ ({
     for (const [name, source] of Object.entries(SOURCES)) {
       if (source.event === undefined) continue;
       const on = /** @type {(event: string, fn: (value: unknown) => void) => () => void} */ (backend().on);
-      kept.stops.push(on(source.event, (state) => acceptState(name, state)));
+      const fold = source.fold;
+      kept.stops.push(on(source.event, (value) => {
+        if (fold === undefined) acceptState(name, value);
+        else if (kept.states.has(name)) acceptState(name, fold(kept.states.get(name), value));
+      }));
     }
   },
 

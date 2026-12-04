@@ -8,6 +8,8 @@ import task from "../src/models/task.js";
 import project from "../src/models/project.js";
 import duty from "../src/models/duty.js";
 import today from "../src/models/today.js";
+import contact from "../src/models/contact.js";
+import call from "../src/models/call.js";
 
 /** @typedef {import("../../contract.ts").TasksState} TasksState */
 /** @typedef {import("../../contract.ts").Task} Task */
@@ -24,6 +26,8 @@ const fake = () => {
   /** @type {Map<string, Set<(value: unknown) => void>>} */
   const listeners = new Map();
   const calls = /** @type {string[]} */ ([]);
+  /** @type {Array<{ id: string, name: string }>} */
+  let people = [];
   let next = 3;
   /** @type {Record<string, (...args: never[]) => unknown>} */
   const api = {
@@ -36,6 +40,12 @@ const fake = () => {
       state = { ...state, tasks: state.tasks.map((row) => (row.id === id ? { ...row, ...patch } : row)) };
       return state;
     },
+    contacts: () => people,
+    saveContact: (/** @type {{ id: string, name: string }} */ value) => {
+      people = value.id === "" ? [...people, { ...value, id: "c" + next++ }] : people.map((row) => (row.id === value.id ? value : row));
+      return people;
+    },
+    calls: () => ({ current: null, log: [{ id: "k1", number: "1", name: "", direction: "in", missed: true, at: 1, seconds: 0 }], audio: { available: false, speaker: false, muted: false } }),
     deleteTask: (/** @type {string} */ id) => {
       state = { ...state, tasks: state.tasks.filter((row) => row.id !== id) };
       return state;
@@ -58,13 +68,17 @@ const fake = () => {
       state = value;
       for (const fn of listeners.get("tasks") ?? []) fn(value);
     },
+    /** @param {string} name @param {unknown} value */
+    emit(name, value) {
+      for (const fn of listeners.get(name) ?? []) fn(value);
+    },
   };
 };
 
 const backendFake = fake();
 
 registerStorageAdapter("carlos", DeviceAdapter);
-const models = { task: task.schema, project: project.schema, duty: duty.schema, today: today.schema };
+const models = { task: task.schema, project: project.schema, duty: duty.schema, today: today.schema, contact: contact.schema, call: call.schema };
 const db = createAdapter("carlos", { name: "test:device", models, isDefaultAdapter: true });
 await db.init();
 configureModel({ request: storeRequest(createStore({ models, databases: { carlos: db }, defaultAdapter: "carlos" })) });
@@ -111,4 +125,16 @@ test("the backend's event and an action's answer announce a sync to every model 
 
 test("a read-only model refuses a write", async () => {
   await assert.rejects(() => today.add({ kind: "task", item: "x" }));
+});
+
+test("a contact added through the model gets the backend's id", async () => {
+  const added = await contact.add({ name: "Ana", numbers: [{ number: "1", kind: "mobile" }] });
+  assert.match(String(added.id), /^c\d+$/);
+  assert.deepEqual((await contact.getAll()).map((row) => row.name), ["Ana"]);
+});
+
+test("an event carrying part of a state folds into it", async () => {
+  assert.deepEqual((await call.getAll()).map((row) => row.id), ["k1"]);
+  backendFake.emit("callLog", [{ id: "k2", number: "2", name: "", direction: "out", missed: false, at: 2, seconds: 5 }]);
+  assert.deepEqual((await call.getAll()).map((row) => row.id), ["k2"]);
 });
