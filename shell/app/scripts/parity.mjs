@@ -24,7 +24,7 @@ const SIZES = [
 const THEMES = ["cobalt", "day"];
 
 const START_TIME = new Date("2026-12-04T10:30:00");
-const CAPTURE_TIME = new Date("2026-12-04T10:31:00");
+const CAPTURE_TIME = new Date("2026-12-04T10:30:30");
 const SETTLE_MS = 600;
 const RUN_FOR_MS = 150;
 const SURFACE_TIMEOUT_MS = 15000;
@@ -193,10 +193,21 @@ const openPage = async (page, baseUrl, theme, layout) => {
   });
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate((weather) => window.__shell.setWeather(weather), WEATHER);
+  await stayAwake(page);
   await page.clock.pauseAt(CAPTURE_TIME);
   await page.clock.runFor(RUN_FOR_MS);
   await page.waitForTimeout(100);
 };
+
+/**
+ * Counts as the person's activity (a wheel on the document, which nothing scrolls by), so the
+ * phone's idle timer (60 s on the demo) never dims the screen under a capture.
+ * @param {import("playwright").Page} page
+ * @returns {Promise<void>}
+ */
+const stayAwake = (page) => page.evaluate(() => {
+  document.dispatchEvent(new WheelEvent("wheel", { bubbles: true }));
+});
 
 /**
  * Lets a surface finish: real time for async work, then a fixed amount of fake time for its timers,
@@ -206,6 +217,7 @@ const openPage = async (page, baseUrl, theme, layout) => {
  */
 const settle = async (page) => {
   await page.waitForTimeout(SETTLE_MS);
+  await stayAwake(page);
   await page.clock.runFor(RUN_FOR_MS);
   await page.waitForTimeout(50);
 };
@@ -289,6 +301,7 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
     await page.evaluate(() => window.__shell.unlock());
     await page.evaluate(() => window.__shell.home());
   }, wanted, captured, skipped);
+  await page.evaluate(() => window.__shell.unlock());
 
   if (size.name === "desktop") {
     await surface(page, outDir, size, theme, "start", async () => {
