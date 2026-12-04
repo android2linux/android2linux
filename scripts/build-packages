@@ -19,7 +19,8 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/carlos" "$stage/src"
 # The kernel takes an hour to build: the last build's (from OUT) is reused while its version stands.
-# OUT holds the repository by Alpine release (alpine/v3.24/carlos/ARCH), so it is found wherever it is.
+# OUT is the release's folder, ~/carlos-packages/alpine/v3.24 for scripts/publish-packages (it holds
+# carlos/ARCH); a kernel anywhere under OUT is found.
 for arch in aarch64 x86_64; do
   mkdir -p "$stage/cache/$arch"
   find "$out" -path "*/carlos/$arch/linux-*.apk" -exec cp {} "$stage/cache/$arch/" \; 2>/dev/null || true
