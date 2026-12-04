@@ -23,13 +23,26 @@ esac
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$here/dist"
 
+# Light is built at the commit carlOS pins (shell/LIGHT), here and on the Mac: a checkout that has
+# fallen behind stops the build instead of going into it (scripts/pin-light moves the pin).
+light=$(cat "$here/../shell/LIGHT")
+mine=$(git -C "${LIGHT_DIR:-$here/../../light}" rev-parse HEAD)
+if [ "$mine" != "$light" ]; then
+  echo "phone/build.sh: Light here is at $mine, carlOS pins $light (shell/LIGHT): check out the pin, or move it with scripts/pin-light and commit it" >&2
+  exit 1
+fi
+
 git -C "$here/.." push -q -f mac HEAD:refs/heads/phone-build
 
-{ printf 'arch=%s\nsuffix=%s\n' "$arch" "$suffix"; cat <<'JOB'
+{ printf 'arch=%s\nsuffix=%s\nlight=%s\n' "$arch" "$suffix" "$light"; cat <<'JOB'
 export PATH=$HOME/.local/bin:/run/current-system/sw/bin:/opt/homebrew/bin:$PATH
 set -eu
 rm -rf /tmp/phone-src
 git clone -q --no-hardlinks --branch phone-build ~/Projects/carlos /tmp/phone-src
+if [ "$(git -C ~/Projects/light rev-parse HEAD)" != "$light" ]; then
+  echo "the Mac's Light is at $(git -C ~/Projects/light rev-parse --short HEAD), carlOS pins ${light%"${light#???????}"}: sync it (CLAUDE.local.md, Syncing the Mac)" >&2
+  exit 1
+fi
 # The shell's dependencies and light come from the Mac's own checkouts, read-only.
 ln -s ~/Projects/carlos/shell/node_modules /tmp/phone-src/shell/node_modules
 ln -s ~/Projects/carlos/shell/app/node_modules /tmp/phone-src/shell/app/node_modules
@@ -38,7 +51,7 @@ cd /tmp/phone-src
 out=/tmp/phone-exp
 rm -rf "$out" "/tmp/phone-exp$suffix.tgz"
 mkdir -p "$out/bin" "$out/share/carlos-shell/light/native/desktop"
-git log --oneline -1 > "$out/commit"
+{ git log --oneline -1; echo "light $light"; } > "$out/commit"
 cd shell
 SCRIPTC_TARGET=$arch-linux-musl npx scriptc build backend.ts -o "$out/bin/carlos-shell" --npm-static @lightstart/light
 rm -f "$out"/bin/*.ll
@@ -69,4 +82,4 @@ while ssh -o BatchMode=yes "$mac" 'pgrep -f "sh /tmp/phone-build.sh" >/dev/null'
 ssh -o BatchMode=yes "$mac" 'tail -4 /tmp/phone-build.log'
 ssh -o BatchMode=yes "$mac" 'tail -1 /tmp/phone-build.log' | grep -q DONE || { echo "build failed: ssh $mac cat /tmp/phone-build.log" >&2; exit 1; }
 scp -q "$mac:/tmp/phone-exp$suffix.tgz" "$here/dist/carlos-phone$suffix.tgz"
-echo "phone/dist/carlos-phone$suffix.tgz ($arch, $(tar xzOf "$here/dist/carlos-phone$suffix.tgz" phone-exp/commit))"
+echo "phone/dist/carlos-phone$suffix.tgz ($arch, $(tar xzOf "$here/dist/carlos-phone$suffix.tgz" phone-exp/commit | head -1))"

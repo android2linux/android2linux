@@ -102,7 +102,7 @@ listeners in TypeScript.
 
 The phone build is tried on a phone that runs [postmarketOS](https://postmarketos.org) with Phosh kept beside carlOS, so a log out leads back to a working phone while carlOS is in progress. [`phone/PLAN.md`](phone/PLAN.md) is how it got there and [`phone/LAYOUT.md`](phone/LAYOUT.md) how the phone's layout follows the design.
 
-- `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no Linux VM is needed. The result is `phone/dist/carlos-phone.tgz`.
+- `phone/build.sh` builds the phone's binaries and the page on a Mac (`CARLOS_MAC=user@host`): the backend cross-compiles for aarch64 musl, so no Linux VM is needed. The result is `phone/dist/carlos-phone.tgz`. It builds against the Light commit carlOS pins in `shell/LIGHT`, and stops when Light's checkout here or on the Mac is on another one; `scripts/pin-light` moves the pin to the checkout's commit, committed with the change that needs it.
 - `phone/install.sh [--autologin] HOST` installs that build on a phone over ssh, as a session on the login screen; `--autologin` makes the phone start in carlOS. `HOST` is an ssh host alias for the phone.
 - `phone/smoke.sh HOST` checks a build on the phone, nested inside Phosh: the page is ready, a tab loads, the GPU is hardware, and what a website sees. Run it from Phosh, not from the carlOS session.
 - `scripts/phone-image-mac excalibur [--ssh KEYS.pub]` builds carlOS's image for the Redmi Note 9 Pro Max on a Mac (`scripts/pmb-vm`, an Alpine VM with pmbootstrap, native arm64) from postmarketOS's device packages and carlOS's published packages, into `images/carlos-VERSION-excalibur/`; its `flash.sh` flashes it with fastboot and erases the phone.

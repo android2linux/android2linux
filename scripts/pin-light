@@ -1,0 +1,11 @@
+#!/bin/sh
+# Moves carlOS's pin on Light (shell/LIGHT) to the commit Light's checkout beside this repository is
+# on. phone/build.sh builds only against the pinned commit, on this machine and on the Mac, so a
+# stale checkout fails the build instead of shipping in it; commit shell/LIGHT with the change that
+# needs the newer Light.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+light=${LIGHT_DIR:-$here/../light}
+git -C "$light" diff --quiet HEAD -- || { echo "pin-light: $light has uncommitted changes; commit them first" >&2; exit 1; }
+git -C "$light" rev-parse HEAD > "$here/shell/LIGHT"
+echo "shell/LIGHT: $(cat "$here/shell/LIGHT") ($(git -C "$light" log --oneline -1 | cut -c1-70))"
