@@ -263,11 +263,63 @@ class TasksApp extends View {
    */
   actions(cancel, confirm) {
     return html`
-      <div class="tasks-actions">
+      <div slot="actions" class="tasks-actions">
         ${cancel !== null ? html`<button type="button" class="tasks-btn" aria-label=${cancel.label} @click=${cancel.action}><span>${cancel.label}</span></button>` : nothing}
         <button type="button" class=${"tasks-btn" + (confirm.danger === true ? " danger" : " primary")} aria-label=${confirm.label} @click=${confirm.action}><span>${confirm.label}</span></button>
       </div>
     `;
+  }
+
+  sheetTitle() {
+    const sheet = tasks.sheet.value;
+    if (sheet === null) return "";
+    if (sheet.kind === "add") return "Add a task";
+    if (sheet.kind === "plan") return "Plan the day";
+    if (sheet.kind === "newProject") return "New project";
+    if (sheet.kind === "edit") return "Edit project";
+    if (sheet.kind === "delete") {
+      const project = tasks.projectById(sheet.projectId);
+      return "Delete \u201c" + (project === null ? "" : project.name) + "\u201d?";
+    }
+    if (sheet.kind === "duty") return "Add a duty";
+    return "On the lock screen";
+  }
+
+  sheetCaption() {
+    const sheet = tasks.sheet.value;
+    if (sheet === null) return "";
+    if (sheet.kind === "plan") return "Open tasks in your projects, not planned for today.";
+    if (sheet.kind === "delete") return "Its tasks stay, with no project.";
+    if (sheet.kind === "lock") return "Anyone holding the phone can see the lock screen.";
+    return "";
+  }
+
+  sheetActions() {
+    const sheet = tasks.sheet.value;
+    if (sheet === null) return nothing;
+    if (sheet.kind === "add")
+      return this.actions({ label: "Cancel", action: () => tasks.closeSheet() }, { label: "Add", action: () => void tasks.submitAdd() });
+    if (sheet.kind === "newProject")
+      return this.actions(
+        { label: "Cancel", action: () => tasks.closeSheet() },
+        { label: "Add project", action: () => void tasks.submitProject() },
+      );
+    if (sheet.kind === "edit")
+      return html`
+        ${this.actions(
+          { label: "Cancel", action: () => tasks.closeSheet() },
+          { label: "Save", action: () => void tasks.submitProject() },
+        )}
+        <div slot="actions" class="tasks-actions"><button type="button" class="tasks-btn danger" aria-label="Delete" @click=${() => tasks.openDeleteSheet(sheet.projectId)}><span>Delete</span></button></div>
+      `;
+    if (sheet.kind === "delete")
+      return this.actions(
+        { label: "Cancel", action: () => tasks.openEditSheet(sheet.projectId) },
+        { label: "Delete", action: () => void tasks.confirmDelete(), danger: true },
+      );
+    if (sheet.kind === "duty")
+      return this.actions({ label: "Cancel", action: () => tasks.closeSheet() }, { label: "Add duty", action: () => void tasks.submitDuty() });
+    return nothing;
   }
 
   sheetBody() {
@@ -277,8 +329,6 @@ class TasksApp extends View {
       const whens = /** @type {Array<["today" | "tomorrow" | "none", string]>} */ ([["today", "Today"], ["tomorrow", "Tomorrow"], ["none", "No date"]]);
       const projects = [{ id: /** @type {string | null} */ (null), name: "Inbox", color: /** @type {string | null} */ (null) }, ...tasks.projects.value.map((project) => ({ id: /** @type {string | null} */ (project.id), name: project.name, color: /** @type {string | null} */ (project.color) }))];
       return html`
-        <div class="tasks-grip"></div>
-        <div class="tasks-sheet-title">Add a task</div>
         <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}>
         <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}>
         <div class="tasks-eyebrow">When</div>
@@ -288,15 +338,11 @@ class TasksApp extends View {
         <div class="tasks-eyebrow">Project</div>
         <div class="tasks-chips">${this.chips(projects, sheet.project, (id) => tasks.setSheet({ project: typeof id === "string" ? id : null }))}</div>
         ${this.sheetError()}
-        ${this.actions({ label: "Cancel", action: () => tasks.closeSheet() }, { label: "Add", action: () => void tasks.submitAdd() })}
       `;
     }
     if (sheet.kind === "plan") {
       const candidates = tasks.planCandidates();
       return html`
-        <div class="tasks-grip"></div>
-        <div class="tasks-sheet-title">Plan the day</div>
-        <div class="tasks-sheet-caption">Open tasks in your projects, not planned for today.</div>
         ${candidates.length === 0 ? html`<lc-empty-state description="Nothing left to plan"></lc-empty-state>` : candidates.map((task) => {
           const project = task.project !== null ? tasks.projectById(task.project) : null;
           return html`
@@ -307,44 +353,17 @@ class TasksApp extends View {
         })}
       `;
     }
-    if (sheet.kind === "newProject" || sheet.kind === "edit") {
-      const editing = sheet.kind === "edit";
+    if (sheet.kind === "newProject" || sheet.kind === "edit")
       return html`
-        <div class="tasks-grip"></div>
-        <div class="tasks-sheet-title">${editing ? "Edit project" : "New project"}</div>
         <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Name" aria-label="Project name" .value=${sheet.name} @input=${(/** @type {Event} */ event) => tasks.setSheet({ name: inputValue(event) })}>
         <div class="tasks-chips">
           ${COLORS.map((value) => html`<button type="button" class=${"tasks-swatch" + (value.toLowerCase() === sheet.color.toLowerCase() ? " on" : "")} aria-label=${value} style=${"background:" + value} @click=${() => tasks.setSheet({ color: value })}></button>`)}
         </div>
         ${this.sheetError()}
-        ${editing
-          ? this.actions(
-            { label: "Cancel", action: () => tasks.closeSheet() },
-            { label: "Save", action: () => void tasks.submitProject() },
-          )
-          : this.actions(
-            { label: "Cancel", action: () => tasks.closeSheet() },
-            { label: "Add project", action: () => void tasks.submitProject() },
-          )}
-        ${editing ? html`<div class="tasks-actions"><button type="button" class="tasks-btn danger" aria-label="Delete" @click=${() => tasks.openDeleteSheet(sheet.projectId)}><span>Delete</span></button></div>` : nothing}
       `;
-    }
-    if (sheet.kind === "delete") {
-      const project = tasks.projectById(sheet.projectId);
-      return html`
-        <div class="tasks-grip"></div>
-        <div class="tasks-sheet-title">Delete \u201c${project === null ? "" : project.name}\u201d?</div>
-        <div class="tasks-sheet-caption">Its tasks stay, with no project.</div>
-        <div class="tasks-actions">
-          <button type="button" class="tasks-btn" aria-label="Cancel" @click=${() => tasks.openEditSheet(sheet.projectId)}><span>Cancel</span></button>
-          <button type="button" class="tasks-btn danger" aria-label="Delete" @click=${() => void tasks.confirmDelete()}><span>Delete</span></button>
-        </div>
-      `;
-    }
+    if (sheet.kind === "delete") return nothing;
     if (sheet.kind === "duty")
       return html`
-        <div class="tasks-grip"></div>
-        <div class="tasks-sheet-title">Add a duty</div>
         <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}>
         <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}>
         <div class="tasks-eyebrow">Days</div>
@@ -352,7 +371,6 @@ class TasksApp extends View {
           ${WEEKDAYS.map((label, day) => html`<button type="button" class=${"tasks-chip" + (sheet.days.includes(day) ? " on" : "")} aria-label=${label} @click=${() => tasks.toggleDay(day)}><span>${label}</span></button>`)}
         </div>
         ${this.sheetError()}
-        ${this.actions({ label: "Cancel", action: () => tasks.closeSheet() }, { label: "Add duty", action: () => void tasks.submitDuty() })}
       `;
 
     const project = tasks.projectById(sheet.projectId);
@@ -362,9 +380,6 @@ class TasksApp extends View {
       ["hidden", "Hidden", "Nothing of this project"],
     ]);
     return html`
-      <div class="tasks-grip"></div>
-      <div class="tasks-sheet-title">On the lock screen</div>
-      <div class="tasks-sheet-caption">Anyone holding the phone can see the lock screen.</div>
       ${choices.map(([id, title, caption]) => html`
         <lc-list-row class="tasks-optrow" label=${title} hint=${caption} @select=${() => void tasks.setLock(id)}>
           <span slot="trailing" class=${"tasks-radio" + (project !== null && project.lock === id ? " on" : "")}></span>
@@ -390,10 +405,10 @@ class TasksApp extends View {
           <aside class="tasks-side">${this.side()}</aside>
         </div>
         ${tasks.sheet.value === null ? nothing : html`
-          <div class="tasks-overlay">
-            <div class="tasks-scrim" @click=${() => tasks.closeSheet()}></div>
-            <div class="tasks-sheet">${this.sheetBody()}</div>
-          </div>
+          <carlos-sheet ?open=${true} ?grip=${true} title=${this.sheetTitle()} caption=${this.sheetCaption()} @close=${() => tasks.closeSheet()}>
+            ${this.sheetBody()}
+            ${this.sheetActions()}
+          </carlos-sheet>
         `}
       </div>
     `;

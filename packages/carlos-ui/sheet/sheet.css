@@ -1,0 +1,82 @@
+:where(.carlos-sheet, carlos-sheet) {
+  display: contents;
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-overlay] {
+  position: absolute;
+  inset: 0;
+  z-index: var(--carlos-sheet-z-index, 60);
+  display: flex;
+  align-items: var(--carlos-sheet-align, center);
+  justify-content: var(--carlos-sheet-justify, center);
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-scrim] {
+  position: absolute;
+  inset: 0;
+  background: var(--carlos-sheet-scrim-background, var(--canvas-backdrop));
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-panel] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--carlos-sheet-gap, 12px);
+  width: var(--carlos-sheet-width, 520px);
+  max-width: var(--carlos-sheet-max-width, 100%);
+  max-height: var(--carlos-sheet-max-height, 100%);
+  margin: var(--carlos-sheet-margin, 0);
+  padding: var(--carlos-sheet-padding, 20px);
+  overflow-y: auto;
+  background: var(--carlos-sheet-background, var(--color-chrome));
+  box-shadow: var(--carlos-sheet-shadow, var(--shadow-4));
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-grip] {
+  display: var(--carlos-sheet-grip-display, none);
+  width: var(--carlos-sheet-grip-width, 36px);
+  height: var(--carlos-sheet-grip-height, 4px);
+  margin: var(--carlos-sheet-grip-margin, 10px auto 4px);
+  background: var(--carlos-sheet-grip-background, var(--text-muted));
+  cursor: grab;
+  touch-action: none;
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-title] {
+  color: var(--carlos-sheet-title-color, var(--text-color));
+  font: var(--carlos-sheet-title-font, var(--font-title));
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-caption] {
+  margin-top: var(--carlos-sheet-caption-margin-top, -6px);
+  color: var(--carlos-sheet-caption-color, var(--text-secondary));
+  font: var(--carlos-sheet-caption-font, var(--font-caption));
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-body] {
+  display: contents;
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-actions] {
+  display: contents;
+}
+
+:where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-actions]:empty {
+  display: none;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-overlay] {
+  align-items: var(--carlos-sheet-align-compact, flex-end);
+}
+
+:where(html)[data-size="compact"] :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-panel] {
+  width: var(--carlos-sheet-width-compact, 100%);
+  max-width: var(--carlos-sheet-max-width-compact, var(--carlos-sheet-max-width, 100%));
+  max-height: var(--carlos-sheet-max-height-compact, var(--carlos-sheet-max-height, 100%));
+  margin: var(--carlos-sheet-margin-compact, var(--carlos-sheet-margin, 0));
+  padding: var(--carlos-sheet-padding-compact, 0 20px calc(var(--layout-navbar-clear) + 16px));
+}
+
+:where(html)[data-size="compact"] :where(.carlos-sheet, carlos-sheet) [part~=carlos-sheet-grip] {
+  display: var(--carlos-sheet-grip-display-compact, block);
+}

@@ -287,44 +287,8 @@
   --carlos-command-bar-white-space-compact: nowrap;
 }
 
-/* Sheets: from the bottom on a phone, a small dialog on the desktop. */
-:where(carlos-app-phone, carlos-app-phone *).phone-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas-backdrop);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 460px;
-  max-width: 100%;
-  max-height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-grip {
-  display: none;
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-sheet-title {
-  color: var(--text-color);
-  font: var(--font-title);
-}
-:where(carlos-app-phone, carlos-app-phone *).phone-sheet-caption {
-  margin-top: -6px;
-  color: var(--text-secondary);
-  font: var(--font-caption);
+:where(carlos-app-phone, carlos-app-phone *) carlos-sheet {
+  --carlos-sheet-width: 460px;
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-field {
   width: 100%;
@@ -412,8 +376,8 @@
   font: var(--font-caption);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-letters-sheet {
-  width: auto;
-  padding: 14px;
+  --carlos-sheet-width: auto;
+  --carlos-sheet-padding: 14px;
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-letters {
   display: grid;
@@ -435,24 +399,10 @@
 :where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-app {
   background: var(--canvas-background);
 }
-:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-overlay {
-  align-items: flex-end;
-}
-:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-sheet {
-  width: 100%;
-  padding: 0 20px calc(var(--layout-navbar-clear) + 16px);
-}
-:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-grip {
-  display: block;
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 4px;
-  background: var(--text-muted);
-}
 :where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-letters-sheet {
-  width: auto;
-  margin: auto;
-  padding: 14px;
+  --carlos-sheet-width-compact: auto;
+  --carlos-sheet-margin-compact: auto;
+  --carlos-sheet-padding-compact: 14px;
 }
 
 /* The call screen: over everything, the lock screen included; the status and navigation bars stay

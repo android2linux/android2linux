@@ -1,4 +1,28 @@
 {
+  "carlos-sheet": {
+    "module": "sheet/sheet.js",
+    "style": "sheet/sheet.css",
+    "extends": null,
+    "uses": [],
+    "loads": [],
+    "doc": {
+      "description": "An app's sheet: a centred dialog on the desktop and a bottom panel on a phone",
+      "parts": [
+        { "name": "carlos-sheet-overlay", "description": "The layer over the app" },
+        { "name": "carlos-sheet-scrim", "description": "The dimmed ground that closes the sheet" },
+        { "name": "carlos-sheet-panel", "description": "The sheet itself" },
+        { "name": "carlos-sheet-grip", "description": "The phone's drag bar" },
+        { "name": "carlos-sheet-title", "description": "The heading" },
+        { "name": "carlos-sheet-caption", "description": "The line under the heading" },
+        { "name": "carlos-sheet-body", "description": "The default slot's container" },
+        { "name": "carlos-sheet-actions", "description": "The action row's slot" }
+      ],
+      "slots": [
+        { "name": "", "description": "The sheet's fields and choices" },
+        { "name": "actions", "description": "The action row under the body" }
+      ]
+    }
+  },
   "carlos-command-bar": {
     "module": "command-bar/command-bar.js",
     "style": "command-bar/command-bar.css",

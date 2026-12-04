@@ -284,45 +284,6 @@
   font: 300 22px/1.2 var(--font-family-base);
 }
 
-/* Sheets: from the bottom on a phone, a small dialog in the desktop's window. */
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas-backdrop);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 520px;
-  max-width: 100%;
-  max-height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  background: var(--color-chrome);
-  box-shadow: var(--shadow-4);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-grip {
-  display: none;
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet-title {
-  color: var(--text-color);
-  font: var(--font-title);
-}
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet-caption {
-  margin-top: -6px;
-  color: var(--text-secondary);
-  font: var(--font-caption);
-}
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-field {
   width: 100%;
   height: 44px;
@@ -384,19 +345,19 @@
   color: var(--color-danger);
   font: var(--font-caption);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row [part~=lc-list-row-label] {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row [part~=lc-list-row-label] {
   line-height: 1.45;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row [part~=lc-list-row-hint] {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row [part~=lc-list-row-hint] {
   margin-top: 0;
   line-height: 1.35;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-optrow {
   --lc-list-row-gap: 16px;
   --lc-list-row-padding: 0;
   --lc-list-row-hover-background: transparent;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow [part~=lc-list-row-row] {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-optrow [part~=lc-list-row-row] {
   min-height: 56px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-radio {
@@ -409,12 +370,12 @@
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-radio.on {
   box-shadow: inset 0 0 0 6px var(--color-primary);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-planrow {
   --lc-list-row-gap: 12px;
   --lc-list-row-padding: 12px 0;
   --lc-list-row-hover-background: transparent;
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow [part~=lc-list-row-row] {
+:where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-planrow [part~=lc-list-row-row] {
   box-shadow: inset 0 -1px 0 var(--carlos-line);
 }
 
@@ -470,7 +431,7 @@
   padding-top: 6px;
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-content lc-list-row,
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) .tasks-sheet lc-list-row {
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row {
   --lc-list-row-padding: 0 var(--layout-margin);
   --lc-list-row-label-size: 15px;
 }
@@ -497,26 +458,12 @@
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-empty-state {
   --lc-empty-state-padding: 16px var(--layout-margin);
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-overlay {
-  align-items: flex-end;
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet {
-  width: 100%;
-  padding: 0 20px calc(var(--layout-navbar-clear) + 16px);
-}
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-grip {
-  display: block;
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 4px;
-  background: var(--text-muted);
-}
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow {
   margin-top: 8px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-optrow {
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-optrow {
   --lc-list-row-padding: 0;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-sheet lc-list-row.tasks-planrow {
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-planrow {
   --lc-list-row-padding: 12px 0;
 }

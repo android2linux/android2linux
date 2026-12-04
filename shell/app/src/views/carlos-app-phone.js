@@ -173,7 +173,7 @@ class PhoneApp extends View {
   sheet(overlay) {
     if (overlay.kind === "letters")
       return html`
-        <div class="phone-sheet phone-letters-sheet">
+        <carlos-sheet ?open=${true} class="phone-letters-sheet" @close=${() => phone.closeOverlay()}>
           <div class="phone-letters">
             ${overlay.letters.map((letter) => html`
               <button class="phone-letterbtn" type="button" aria-label=${"Jump to " + letter} @click=${() => {
@@ -182,41 +182,33 @@ class PhoneApp extends View {
               }}>${letter.toLowerCase()}</button>
             `)}
           </div>
-        </div>
+        </carlos-sheet>
       `;
 
     if (overlay.kind === "import")
       return html`
-        <div class="phone-sheet">
-          <div class="phone-grip"></div>
-          <div class="phone-sheet-title">Import contacts</div>
-          <div class="phone-sheet-caption">A .vcf file under your home, as Google Contacts and Android export one.</div>
+        <carlos-sheet ?open=${true} ?grip=${true} title="Import contacts" caption="A .vcf file under your home, as Google Contacts and Android export one." @close=${() => phone.closeOverlay()}>
           <input class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="Downloads/contacts.vcf" aria-label="Path to the .vcf file" .value=${phone.importPath.value} @input=${(/** @type {Event} */ event) => phone.setImportPath(/** @type {HTMLInputElement} */ (event.target).value)}>
           <div class="phone-sheet-status" ?hidden=${!phone.importStatusShown.value}>${phone.importStatus.value}</div>
-          <div class="phone-actions">
+          <div slot="actions" class="phone-actions">
             <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
             <button class="phone-btn primary" type="button" @click=${() => phone.runImport()}>Import</button>
           </div>
-        </div>
+        </carlos-sheet>
       `;
 
     if (overlay.kind === "delete")
       return html`
-        <div class="phone-sheet">
-          <div class="phone-grip"></div>
-          <div class="phone-sheet-title">${"Delete “" + overlay.person.name + "”?"}</div>
-          <div class="phone-sheet-caption">The calls in recents stay.</div>
-          <div class="phone-actions">
+        <carlos-sheet ?open=${true} ?grip=${true} title=${"Delete “" + overlay.person.name + "”?"} caption="The calls in recents stay." @close=${() => phone.closeOverlay()}>
+          <div slot="actions" class="phone-actions">
             <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
             <button class="phone-btn danger" type="button" @click=${() => phone.deleteContact()}>Delete</button>
           </div>
-        </div>
+        </carlos-sheet>
       `;
 
     return html`
-      <div class="phone-sheet">
-        <div class="phone-grip"></div>
-        <div class="phone-sheet-title">${overlay.person === null ? "New person" : "Edit person"}</div>
+      <carlos-sheet ?open=${true} ?grip=${true} title=${overlay.person === null ? "New person" : "Edit person"} @close=${() => phone.closeOverlay()}>
         <input class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="Name" aria-label="Name" .value=${phone.contactName.value} @input=${(/** @type {Event} */ event) => phone.setContactName(/** @type {HTMLInputElement} */ (event.target).value)}>
         <div class="phone-eyebrow">Numbers</div>
         <div class="phone-numberrows">
@@ -230,23 +222,18 @@ class PhoneApp extends View {
         </div>
         <button class="phone-addnumber" type="button" aria-label="Add number" @click=${() => phone.addContactRow()}><lc-icon name="os-plus"></lc-icon><span>Add number</span></button>
         <div class="phone-error" ?hidden=${phone.contactError.value.length === 0}>${phone.contactError.value}</div>
-        <div class="phone-actions">
+        <div slot="actions" class="phone-actions">
           <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
           <button class="phone-btn primary" type="button" @click=${() => phone.saveContact()}>Save</button>
         </div>
-      </div>
+      </carlos-sheet>
     `;
   }
 
   overlayView() {
     const overlay = phone.overlay.value;
     if (overlay === null) return nothing;
-    return html`
-      <div class="phone-overlay">
-        <div class="phone-scrim" @click=${() => phone.closeOverlay()}></div>
-        ${this.sheet(overlay)}
-      </div>
-    `;
+    return this.sheet(overlay);
   }
 
   commandItems() {
@@ -384,7 +371,7 @@ class PhoneApp extends View {
     const overlay = phone.overlay.value;
     const kind = overlay === null ? "" : overlay.kind;
     if (kind === "contact" && this._overlayKind !== "contact")
-      /** @type {HTMLInputElement | null} */ (this.$(".phone-sheet .phone-field"))?.focus();
+      /** @type {HTMLInputElement | null} */ (this.$("carlos-sheet .phone-field"))?.focus();
 
     if (kind === "contact" && phone.contactRows.value.length > this._rowCount && this._overlayKind === "contact") {
       const rows = this.$$(".phone-numberrows lc-list-row");
