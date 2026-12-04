@@ -24,6 +24,12 @@ const setting = defineModel("setting", {
   textSize: T.string({ defaultValue: "default" }),
   navButtons: T.string({ defaultValue: "spread" }),
   callsSeenAt: T.number({ defaultValue: 0 }),
+  /** Sites' ads and trackers blocked (the backend's blocklist). */
+  blocking: T.boolean({ defaultValue: true }),
+  /** Seconds of no touch before the screen turns off; 0 is never. */
+  screenOffSeconds: T.number({ defaultValue: 60 }),
+  /** When the phone locks itself: "screen-off" or only "power-key". */
+  lockOn: T.string({ defaultValue: "power-key" }),
 });
 
 /** The phone's own choices, one row kept on the device. */

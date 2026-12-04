@@ -3,17 +3,25 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import settingModel from "@carlos/models/setting.ts";
+import { stores } from "@carlos/models/stores.ts";
 import { Args } from "../host/service.ts";
 import { RunResult } from "../host/run.ts";
 import { readBlocking, readScreenSettings, Settings, settingsService, type Run, type RunAsync } from "../src/settings.ts";
 
 const result = (stdout: string, status = 0, stderr = ""): RunResult => new RunResult(status, stdout, stderr, false);
 
+/** A root for the system's files, and carlOS's models in memory, for one case. */
 const withRoot = async (run: (root: string) => void | Promise<void>): Promise<void> => {
   const root = mkdtempSync(join(tmpdir(), "carlos-settings-"));
+  const store = await openServedStore({ app: defineApp({ name: "settings-test", host: "web", stores }), models, memoryOnly: true });
   try {
     await run(root);
   } finally {
+    await store.close();
     rmSync(root, { recursive: true, force: true });
   }
 };
@@ -254,7 +262,8 @@ describe("settings", () => {
       const hostsFile = join(root, "hosts");
       writeFileSync(hostsFile, "# comment\n0.0.0.0 ads.example\n0.0.0.0 tracker.example ads.example\n");
       const settings = new Settings({ settingsFile, blocklist: hostsFile, now: () => 42 });
-      assert.equal(readBlocking(settingsFile), true);
+      await settings.open();
+      assert.equal(settings.blocking(), true, "on until the person turns it off");
       const privacy = settings.privacy();
       assert.equal(privacy.blocking, true);
       assert.equal(privacy.hosts, 2);
@@ -269,13 +278,10 @@ describe("settings", () => {
           ["Pop-ups", "allow"],
         ],
       );
-      const off = settings.setBlocking(false);
+      const off = await settings.setBlocking(false);
       assert.equal(off.blocking, false);
-      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { blocking: false });
-      assert.equal(existsSync(settingsFile + ".tmp-42"), false);
-      assert.equal(readBlocking(settingsFile), false);
-      writeFileSync(settingsFile, "not json");
-      assert.equal(readBlocking(settingsFile), true);
+      assert.equal((await settingModel.get("device"))?.["blocking"], false, "kept in the person's setting row");
+      assert.equal(settings.blocking(), false);
     });
   });
 
@@ -283,20 +289,37 @@ describe("settings", () => {
     await withRoot(async (root) => {
       const settingsFile = join(root, "config", "settings.json");
       const settings = new Settings({ settingsFile, now: () => 42 });
-      assert.deepEqual(readScreenSettings(settingsFile), { screenOffSeconds: 60, lockOn: "power-key" });
+      await settings.open();
       assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 60, lockOn: "power-key" });
 
-      assert.deepEqual(settings.setScreenOffSeconds(300), { screenOffSeconds: 300, lockOn: "power-key" });
-      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { screenOffSeconds: 300 });
-      assert.deepEqual(settings.setLockOn("screen-off"), { screenOffSeconds: 300, lockOn: "screen-off" });
-      assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")), { screenOffSeconds: 300, lockOn: "screen-off" });
+      assert.deepEqual(await settings.setScreenOffSeconds(300), { screenOffSeconds: 300, lockOn: "power-key" });
+      assert.deepEqual(await settings.setLockOn("screen-off"), { screenOffSeconds: 300, lockOn: "screen-off" });
+      const row = await settingModel.get("device");
+      assert.deepEqual([row?.["screenOffSeconds"], row?.["lockOn"]], [300, "screen-off"]);
 
-      assert.throws(() => settings.setScreenOffSeconds(45), /screen off must be/);
-      assert.throws(() => settings.setLockOn("never"), /lock must be/);
-      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 300, lockOn: "screen-off" }, "a refused change leaves the file as it was");
+      await assert.rejects(() => settings.setScreenOffSeconds(45), /screen off must be/);
+      await assert.rejects(() => settings.setLockOn("never"), /lock must be/);
+      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 300, lockOn: "screen-off" }, "a refused change leaves the row as it was");
 
-      writeFileSync(settingsFile, JSON.stringify({ screenOffSeconds: 45, lockOn: "never" }));
-      assert.deepEqual(readScreenSettings(settingsFile), { screenOffSeconds: 60, lockOn: "power-key" }, "values outside the list fall back to the defaults");
+      await settingModel.edit("device", { screenOffSeconds: 45, lockOn: "never" });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 60, lockOn: "power-key" }, "values outside the list fall back to the defaults");
+    });
+  });
+
+  it("brings the old settings.json into the setting row once, kept as settings.json.bak", async () => {
+    await withRoot(async (root) => {
+      const settingsFile = join(root, "config", "settings.json");
+      mkdirSync(join(root, "config"), { recursive: true });
+      writeFileSync(settingsFile, JSON.stringify({ blocking: false, screenOffSeconds: 120, lockOn: "screen-off" }));
+      assert.equal(readBlocking(settingsFile), false);
+      assert.deepEqual(readScreenSettings(settingsFile), { screenOffSeconds: 120, lockOn: "screen-off" });
+      const settings = new Settings({ settingsFile, now: () => 42 });
+      await settings.open();
+      assert.equal(settings.blocking(), false);
+      assert.deepEqual(settings.screenSettings(), { screenOffSeconds: 120, lockOn: "screen-off" });
+      assert.equal(existsSync(settingsFile), false);
+      assert.equal(existsSync(settingsFile + ".bak"), true);
     });
   });
 

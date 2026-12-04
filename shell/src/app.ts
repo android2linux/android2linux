@@ -437,6 +437,8 @@ export class ChromiumApp {
   notifyHosts: string[];
   /** The settings file that says whether blocking is on. */
   settingsPath: string;
+  /** Whether sites' ads and trackers are blocked; the backend hands in the person's setting. */
+  blocking: () => boolean;
 
   constructor(options: ChromiumAppOptions) {
     this.webDir = options.web ?? argValue("--web") ?? join(dirname(process.execPath), "web");
@@ -482,6 +484,7 @@ export class ChromiumApp {
     this.blockedHosts = readBlocklist(options.blocklist);
     this.notifyHosts = [];
     this.settingsPath = options.settings ?? argValue("--settings") ?? "/var/lib/carlos/settings.json";
+    this.blocking = () => readBlocking(this.settingsPath);
   }
 
   /** @param name @param invoke */
@@ -1417,7 +1420,7 @@ export const shellService = (app: ChromiumApp): Service =>
     name: "shell",
     methods: [
       method("blocklist", [], () => {
-        const value: unknown = readBlocking(app.settingsPath) ? app.blockedHosts : [];
+        const value: unknown = app.blocking() ? app.blockedHosts : [];
         return Promise.resolve(value);
       }),
       method("cameraUrl", [], () => {

@@ -3,7 +3,7 @@
  * may ask for, the system's update state and what About shows. Every outside reach is a field
  * (a command runner, a path or a clock), so tests run it against fakes.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statfsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statfsSync, writeFileSync } from "node:fs";
 import { hostname as osHostname, release as osKernel, uptime as osUptime } from "node:os";
 import { join } from "node:path";
 import type {
@@ -18,9 +18,11 @@ import type {
   Storage,
   Updates,
 } from "../contract.ts";
+import { onChange } from "@lightstart/light/model";
+import settingModel from "@carlos/models/setting.ts";
 import { recordOf } from "../host/check.ts";
-import { readJson, writeJson } from "../host/json-file.ts";
-import { defineService, method, type Service } from "../host/service.ts";
+import { readJson } from "../host/json-file.ts";
+import { asyncMethod, defineService, method, type Service } from "../host/service.ts";
 import { run, runSync, type RunResult, type Runner } from "../host/run.ts";
 
 export type Run = (command: string, args: string[]) => RunResult;
@@ -128,6 +130,9 @@ export const SCREEN_OFF_SECONDS: readonly number[] = [0, 30, 60, 120, 300, 600];
 /** The screen turns off after a minute unless the settings file says otherwise. */
 const DEFAULT_SCREEN_OFF_SECONDS = 60;
 
+/** The person's one `setting` row (the page's preferences keep the same). */
+const SETTINGS_ID = "device";
+
 /** Locking is the power key's unless the settings file says otherwise. */
 const DEFAULT_LOCK_ON: ScreenSettings["lockOn"] = "power-key";
 
@@ -161,7 +166,11 @@ export class Settings {
   netRoot: string;
   meminfo: string;
   osRelease: string;
+  /** The old file the blocking, the screen's timeout and when to lock were kept in. */
   settingsFile: string;
+  /** The person's `setting` row as last read. */
+  private row: Record<string, unknown>;
+  private stopWatching: (() => void) | null;
   requestsDir: string;
   updateState: string;
   transfersDir: string;
@@ -183,6 +192,8 @@ export class Settings {
     this.meminfo = options.meminfo ?? "/proc/meminfo";
     this.osRelease = options.osRelease ?? "/etc/os-release";
     this.settingsFile = options.settingsFile ?? "/var/lib/carlos/settings.json";
+    this.row = {};
+    this.stopWatching = null;
     this.requestsDir = options.requestsDir ?? "/var/lib/carlos/requests";
     this.updateState = options.updateState ?? "/run/carlos/update.json";
     this.transfersDir = options.transfersDir ?? "/etc/sysupdate.d";
@@ -311,10 +322,57 @@ export class Settings {
     return this.display();
   }
 
+  /**
+   * Bring the old `settings.json` (blocking, the screen's timeout, when to lock) into the person's
+   * `setting` row once, kept as `settings.json.bak`; read the row, and read it again when it changes.
+   */
+  async open(): Promise<void> {
+    if (existsSync(this.settingsFile)) {
+      const old = readSettings(this.settingsFile);
+      const changes: Record<string, unknown> = {};
+      if (typeof old["blocking"] === "boolean") changes["blocking"] = old["blocking"];
+      const screen = readScreenSettings(this.settingsFile);
+      changes["screenOffSeconds"] = screen.screenOffSeconds;
+      changes["lockOn"] = screen.lockOn;
+      await this.write(changes);
+      try {
+        renameSync(this.settingsFile, this.settingsFile + ".bak");
+      } catch {
+        // Left where it is: the row holds its values, which the next start writes again.
+      }
+    }
+    await this.reload();
+    if (this.stopWatching === null) this.stopWatching = onChange("setting", undefined, () => void this.reload());
+  }
+
+  private async reload(): Promise<void> {
+    this.row = (await settingModel.get(SETTINGS_ID)) ?? {};
+  }
+
+  /** Change the person's row (made the first time). */
+  private async write(changes: Record<string, unknown>): Promise<void> {
+    try {
+      if (await settingModel.exists({ id: SETTINGS_ID })) await settingModel.edit(SETTINGS_ID, changes);
+      else {
+        const row: Record<string, unknown> = { id: SETTINGS_ID };
+        for (const key of Object.keys(changes)) row[key] = changes[key];
+        await settingModel.add(row);
+      }
+    } catch (error) {
+      throw new Error("could not save the setting: " + messageOf(error));
+    }
+    await this.reload();
+  }
+
+  /** Whether sites' ads and trackers are blocked: on unless the person turned it off. */
+  blocking(): boolean {
+    return this.row["blocking"] !== false;
+  }
+
   privacy(): Privacy {
     const hosts = this.blocklistPath.length > 0 ? countHosts(readText(this.blocklistPath)) : 0;
     return {
-      blocking: readBlocking(this.settingsFile),
+      blocking: this.blocking(),
       hosts,
       permissions: [
         { name: "Location", setting: "block", note: "Sites cannot ask where you are." },
@@ -327,28 +385,34 @@ export class Settings {
     };
   }
 
-  setBlocking(on: boolean): Privacy {
-    this.writeSetting("blocking", on);
+  async setBlocking(on: boolean): Promise<Privacy> {
+    await this.write({ blocking: on });
     return this.privacy();
   }
 
+  /** Screen off after and Lock, from the person's row; a value it does not know leaves the default. */
   screenSettings(): ScreenSettings {
-    return readScreenSettings(this.settingsFile);
+    const seconds = this.row["screenOffSeconds"];
+    const lockOn = this.row["lockOn"];
+    return {
+      screenOffSeconds: typeof seconds === "number" && SCREEN_OFF_SECONDS.includes(seconds) ? seconds : DEFAULT_SCREEN_OFF_SECONDS,
+      lockOn: lockOn === "screen-off" || lockOn === "power-key" ? lockOn : DEFAULT_LOCK_ON,
+    };
   }
 
-  setScreenOffSeconds(seconds: number): ScreenSettings {
+  async setScreenOffSeconds(seconds: number): Promise<ScreenSettings> {
     if (!SCREEN_OFF_SECONDS.includes(seconds)) {
       throw new Error("screen off must be 0, 30, 60, 120, 300 or 600 seconds");
     }
-    this.writeSetting("screenOffSeconds", seconds);
+    await this.write({ screenOffSeconds: seconds });
     return this.screenSettings();
   }
 
-  setLockOn(lockOn: string): ScreenSettings {
+  async setLockOn(lockOn: string): Promise<ScreenSettings> {
     if (lockOn !== "screen-off" && lockOn !== "power-key") {
       throw new Error('lock must be "screen-off" or "power-key"');
     }
-    this.writeSetting("lockOn", lockOn);
+    await this.write({ lockOn });
     return this.screenSettings();
   }
 
@@ -401,15 +465,6 @@ export class Settings {
     };
   }
 
-  private writeSetting(key: string, value: unknown): void {
-    try {
-      const record = readSettings(this.settingsFile);
-      record[key] = value;
-      writeJson(this.settingsFile, record, 0o644);
-    } catch (error) {
-      throw new Error("could not save the setting: " + messageOf(error));
-    }
-  }
 
   private sway(args: string[]): string {
     const result = this.run("swaymsg", args);
@@ -731,10 +786,10 @@ export const settingsService = (settings: Settings): Service =>
       method("setScale", ["string", "number"], (args) => settings.setScale(args.str(0), args.num(1))),
       method("setMode", ["string", "number", "number"], (args) => settings.setMode(args.str(0), args.num(1), args.num(2))),
       method("privacy", [], () => settings.privacy()),
-      method("setBlocking", ["boolean"], (args) => settings.setBlocking(args.bool(0))),
+      asyncMethod("setBlocking", ["boolean"], (args) => settings.setBlocking(args.bool(0))),
       method("screenSettings", [], () => settings.screenSettings()),
-      method("setScreenOffSeconds", ["number"], (args) => settings.setScreenOffSeconds(args.num(0))),
-      method("setLockOn", ["string"], (args) => settings.setLockOn(args.str(0))),
+      asyncMethod("setScreenOffSeconds", ["number"], (args) => settings.setScreenOffSeconds(args.num(0))),
+      asyncMethod("setLockOn", ["string"], (args) => settings.setLockOn(args.str(0))),
       method("updates", [], () => settings.updates()),
       method("checkUpdates", [], () => settings.checkUpdates()),
       method("installUpdate", [], () => settings.installUpdate()),

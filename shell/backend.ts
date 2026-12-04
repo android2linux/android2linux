@@ -78,6 +78,7 @@ const app = new ChromiumApp({ web, launcher, chromium, userDataDir, downloads: d
 const files = new Files(home);
 const photos = new Photos(home);
 const settings = new Settings({ settingsFile: settingsArg, requestsDir: requestsArg, updateState: updateStateArg, blocklist: blocklistArg.length > 0 ? blocklistArg : undefined, home });
+app.blocking = () => settings.blocking();
 const devices = new Devices();
 const network = new Network({ stateFile: join(stateDir, "mobile-apn.json") });
 const auth = new Auth();
@@ -265,6 +266,7 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
     void opened("messages", messages.open());
     void opened("photos", photos.open());
     void opened("music", music.open());
+    void opened("settings", settings.open());
     void opened("installed apps", store.open()).then(() =>
       store.installDefaults().catch((error: Error) => process.stderr.write("carlos-shell: the default apps could not be installed: " + error.message + "\n")),
     );
