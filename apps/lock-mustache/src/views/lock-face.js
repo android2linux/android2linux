@@ -43,7 +43,7 @@ const laidOut = async (element) => {
 };
 
 class LockFace extends View {
-  /** @type {{ id: number, x: number, dx: number, at: number, speed: number } | null} */
+  /** @type {{ id: number, x: number, dx: number } | null} */
   _drag = null;
   _shownOnce = false;
   _wakes = -1;
@@ -151,7 +151,7 @@ class LockFace extends View {
     if (lock.phase.value !== "face" || this._drag !== null) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest(".mu-handle") === null) return;
-    this._drag = { id: event.pointerId, x: event.clientX, dx: 0, at: event.timeStamp, speed: 0 };
+    this._drag = { id: event.pointerId, x: event.clientX, dx: 0 };
     this.setPointerCapture(event.pointerId);
     this.querySelector(".mu-slide")?.classList.add("sliding");
     this._place(0, false);
@@ -162,10 +162,7 @@ class LockFace extends View {
     const drag = this._drag;
     if (drag === null || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x;
-    const dt = event.timeStamp - drag.at;
-    if (dt > 0) drag.speed = 0.6 * ((dx - drag.dx) / dt) + 0.4 * drag.speed;
     drag.dx = dx;
-    drag.at = event.timeStamp;
     this._place(dx, false);
   }
 
@@ -178,7 +175,7 @@ class LockFace extends View {
     if (parts === null) return;
     if (event.type === "pointerup" && pulled(drag.dx, parts.travel)) {
       this._place(parts.travel, false);
-      void this._unlock(Math.max(1, drag.speed));
+      void this._unlock();
       return;
     }
     this._home();
@@ -208,22 +205,16 @@ class LockFace extends View {
     if (parts !== null) parts.face.style.opacity = "";
   }
 
-  /** @param {number} speed the finger's speed at release, px per ms */
-  async _unlock(speed) {
+  async _unlock() {
     const parts = this._parts();
     if (parts !== null) parts.lockGlyph.classList.add("docked");
     const answer = await lock.unlock();
-    if (answer === "open") await this._leave(speed);
+    if (answer === "open") this._leave();
     else this._home();
   }
 
-  /** @param {number} speed */
-  async _leave(speed) {
-    const ground = this.querySelector(".mu");
-    if (ground instanceof HTMLElement && !reduced()) {
-      const duration = Math.max(160, Math.min(420, innerHeight / Math.max(0.8, speed)));
-      await ground.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { duration, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }).finished.catch(() => null);
-    }
+  /** Done: carlOS dissolves the lock over the home from here, so the face moves nothing away. @returns {void} */
+  _leave() {
     lock.opened();
   }
 
@@ -240,7 +231,7 @@ class LockFace extends View {
     if (parts === null) return;
     this.querySelector(".mu-slide")?.classList.add("sliding");
     this._place(parts.travel, !reduced());
-    void this._unlock(1);
+    void this._unlock();
   }
 
   /**
