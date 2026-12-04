@@ -10,7 +10,8 @@ import { join } from "node:path";
 import dutyModel from "@carlos/models/duty.ts";
 import projectModel from "@carlos/models/project.ts";
 import taskModel from "@carlos/models/task.ts";
-import type { Duty, Project, ReminderEvent, Task, TasksState, TodayItem } from "../contract.ts";
+import { dateOf, dueOf, minutesOf, minutesOfTime, onToday, parseTask, runBroken, timeOf, timeValue, todayItems, toggledDuty } from "@carlos/models/tasks-rules.ts";
+import type { Duty, Project, ReminderEvent, Task, TasksState } from "../contract.ts";
 import { recordOf } from "../host/check.ts";
 import { readJson } from "../host/json-file.ts";
 import { defineService, method, type Service } from "../host/service.ts";
@@ -18,16 +19,6 @@ import { defineService, method, type Service } from "../host/service.ts";
 /** The colours a project takes when the page gives none: eight that stay apart on Start. */
 const COLORS = ["#4f46e5", "#0f766e", "#c2410c", "#475569", "#be185d", "#0369a1", "#4d7c0f", "#7c3aed"];
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
-const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** What a phrase becomes: its title without the day and the time, and what they said. */
-export interface ParsedTask {
-  title: string;
-  due: string | null;
-  time: string | null;
-  today: boolean;
-}
 
 export interface TasksOptions {
   /** The directory the old `tasks.json` lives in. */
@@ -45,47 +36,6 @@ const clipped = (value: unknown, limit: number): string =>
 const numberOr = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
-const pad = (value: number): string => String(value).padStart(2, "0");
-
-const dateOf = (now: number): string => {
-  const date = new Date(now);
-  return String(date.getFullYear()) + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
-};
-
-const timeOf = (now: number): string => {
-  const date = new Date(now);
-  return pad(date.getHours()) + ":" + pad(date.getMinutes());
-};
-
-const minutesOf = (now: number): number => {
-  const date = new Date(now);
-  return date.getHours() * 60 + date.getMinutes();
-};
-
-const parseDate = (text: string): Date | null => {
-  const match = DATE.exec(text);
-  if (match === null) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-  return date;
-};
-
-const dueOf = (value: unknown): string | null =>
-  typeof value === "string" && parseDate(value) !== null ? value : null;
-
-const timeValue = (value: unknown): string | null =>
-  typeof value === "string" && TIME.test(value) ? value : null;
-
-const minutesOfTime = (text: string): number | null => {
-  if (!TIME.test(text)) return null;
-  const hours = Number(text.slice(0, 2));
-  const minutes = Number(text.slice(3, 5));
-  return hours * 60 + minutes;
-};
-
 const colorOf = (value: unknown, fallback: string): string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
 
@@ -102,23 +52,6 @@ const daysOf = (value: unknown, fallback: number[]): number[] => {
     if (typeof item === "number" && Number.isInteger(item) && item >= 0 && item <= 6) days.add(item);
   }
   return [...days].sort((left, right) => left - right);
-};
-
-const dayDate = (now: number, delta: number): string => {
-  const date = new Date(now);
-  date.setDate(date.getDate() + delta);
-  return dateOf(date.getTime());
-};
-
-/** The last due date strictly before `today`, or null when the duty has none. */
-const previousDueDate = (days: number[], today: string): string | null => {
-  const base = parseDate(today);
-  if (base === null) return null;
-  for (let back = 1; back <= 7; back += 1) {
-    const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() - back);
-    if (days.includes(date.getDay())) return dateOf(date.getTime());
-  }
-  return null;
 };
 
 const projectOf = (value: unknown, index: number): Project | null => {
@@ -172,112 +105,8 @@ const dutyOf = (value: unknown): Duty | null => {
   };
 };
 
-interface TimePattern {
-  re: RegExp;
-  hour: number;
-  minute: number;
-  ampm: number;
-}
-
-const TIME_PATTERNS: TimePattern[] = [
-  { re: /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i, hour: 1, minute: 2, ampm: 3 },
-  { re: /(?:^|[\s,])(?:at|às|as)\s+(\d{1,2})(?::(\d{2}))?\s*h?(?=$|[\s,.;])/i, hour: 1, minute: 2, ampm: 0 },
-  { re: /\b(\d{1,2})\s*h(?::?(\d{2}))?\b/i, hour: 1, minute: 2, ampm: 0 },
-  { re: /\b(\d{1,2}):(\d{2})\b/, hour: 1, minute: 2, ampm: 0 },
-];
-
-interface Span {
-  start: number;
-  end: number;
-}
-
-interface DayWord {
-  re: RegExp;
-  day: "today" | "tomorrow" | number;
-}
-
-const DAY_WORDS: DayWord[] = [
-  { re: /\b(?:today|hoje)\b/gi, day: "today" },
-  { re: /\b(?:tomorrow|amanh[aã])(?![a-zà-ú])/gi, day: "tomorrow" },
-  { re: /\b(?:sunday|domingo)\b/gi, day: 0 },
-  { re: /\b(?:monday|segunda(?:-feira)?)\b/gi, day: 1 },
-  { re: /\b(?:tuesday|ter[cç]a(?:-feira)?)\b/gi, day: 2 },
-  { re: /\b(?:wednesday|quarta(?:-feira)?)\b/gi, day: 3 },
-  { re: /\b(?:thursday|quinta(?:-feira)?)\b/gi, day: 4 },
-  { re: /\b(?:friday|sexta(?:-feira)?)\b/gi, day: 5 },
-  { re: /\b(?:saturday|s[aá]bado)\b/gi, day: 6 },
-];
-
-/** The next occurrence of a weekday, strictly after today ("monday" on a Monday is in a week). */
-const nextWeekday = (now: number, weekday: number): number => {
-  const current = new Date(now).getDay();
-  let delta = (weekday - current + 7) % 7;
-  if (delta === 0) delta = 7;
-  return delta;
-};
-
-/** The day, the time and the title a phrase asks for, English or Portuguese. Pure. */
-export function parseTask(text: string, now: number): ParsedTask {
-  const spans: Span[] = [];
-  let day: DayWord["day"] | null = null;
-  let dayAt = -1;
-  for (const word of DAY_WORDS) {
-    for (const match of text.matchAll(word.re)) {
-      const start = match.index ?? 0;
-      spans.push({ start, end: start + match[0].length });
-      if (start > dayAt) {
-        dayAt = start;
-        day = word.day;
-      }
-    }
-  }
-
-  let time: string | null = null;
-  let timeSpan: Span | null = null;
-  for (const pattern of TIME_PATTERNS) {
-    const match = pattern.re.exec(text);
-    if (match === null) continue;
-    let hours = Number(match[pattern.hour]);
-    const rawMinute = pattern.minute > 0 ? match[pattern.minute] : undefined;
-    const rawAmpm = pattern.ampm > 0 ? match[pattern.ampm] : undefined;
-    const minute = rawMinute === undefined || rawMinute === "" ? 0 : Number(rawMinute);
-    if (!Number.isInteger(hours) || minute < 0 || minute > 59) continue;
-    if (rawAmpm !== undefined && rawAmpm !== "") {
-      if (hours < 1 || hours > 12) continue;
-      hours = (hours % 12) + (rawAmpm.toLowerCase() === "pm" ? 12 : 0);
-    }
-    if (hours > 23) continue;
-    time = pad(hours) + ":" + pad(minute);
-    const leading = match[0].length - match[0].trimStart().length;
-    let start = match.index + leading;
-    const before = text.slice(0, start);
-    const prefix = /(?:^|[\s,])(?:at|às|as)\s+$/i.exec(before);
-    if (prefix !== null) start -= prefix[0].length;
-    timeSpan = { start, end: match.index + match[0].length };
-    break;
-  }
-  if (timeSpan !== null) spans.push(timeSpan);
-
-  let title = text;
-  for (const span of spans.sort((left, right) => right.start - left.start)) {
-    title = title.slice(0, span.start) + " " + title.slice(span.end);
-  }
-  title = title.replace(/\s+/g, " ").replace(/^[\s,.;:-]+/, "").replace(/[\s,.;:-]+$/, "");
-  title = title.slice(0, 200);
-  if (title.length > 0) title = title.slice(0, 1).toUpperCase() + title.slice(1);
-
-  let due: string | null = null;
-  let today = false;
-  if (day === "today") {
-    due = dateOf(now);
-    today = true;
-  } else if (day === "tomorrow") {
-    due = dayDate(now, 1);
-  } else if (typeof day === "number") {
-    due = dayDate(now, nextWeekday(now, day));
-  }
-  return { title, due, time, today };
-}
+export { parseTask };
+export type { ParsedTask } from "@carlos/models/tasks-rules.ts";
 
 export class Tasks {
   dir: string;
@@ -364,50 +193,21 @@ export class Tasks {
     return (await projectModel.exists({ id: value })) ? value : null;
   }
 
-  /** A missed due day drops the run to zero; a day soon after the last one keeps it. */
+  /** A missed due day drops the run to zero. */
   private async normalize(duties: Duty[], today: string): Promise<void> {
     for (const duty of duties) {
-      if (duty.doneOn === today) continue;
-      const previous = previousDueDate(duty.days, today);
-      if (duty.doneOn !== previous && duty.streak !== 0) {
-        duty.streak = 0;
-        await dutyModel.edit(duty.id, { streak: 0 });
-      }
+      if (!runBroken(duty, today)) continue;
+      duty.streak = 0;
+      await dutyModel.edit(duty.id, { streak: 0 });
     }
-  }
-
-  private taskToday(task: Task, today: string): boolean {
-    return task.today || task.due === today || (task.due !== null && task.due < today && !task.done);
   }
 
   async state(): Promise<TasksState> {
     const now = this.clock();
-    const today = dateOf(now);
     const { projects, tasks, duties } = await this.rows();
-    await this.normalize(duties, today);
-    const items: TodayItem[] = [];
-    const weekday = new Date(now).getDay();
-    for (const duty of duties) {
-      if (!duty.days.includes(weekday)) continue;
-      items.push({ kind: "duty", id: duty.id, title: duty.title, time: duty.time, done: duty.doneOn === today, project: null });
-    }
-    for (const task of tasks) {
-      if (!this.taskToday(task, today)) continue;
-      items.push({ kind: "task", id: task.id, title: task.title, time: task.time, done: task.done, project: task.project });
-    }
-    const created = new Map<string, number>();
-    for (const task of tasks) created.set("task:" + task.id, task.created);
-    for (const duty of duties) created.set("duty:" + duty.id, duty.created);
-    items.sort((left, right) => {
-      const leftTime = left.time;
-      const rightTime = right.time;
-      if (leftTime === null && rightTime !== null) return -1;
-      if (leftTime !== null && rightTime === null) return 1;
-      if (leftTime !== null && rightTime !== null && leftTime !== rightTime) return leftTime < rightTime ? -1 : 1;
-      return (created.get(left.kind + ":" + left.id) ?? 0) - (created.get(right.kind + ":" + right.id) ?? 0);
-    });
-    const done = items.filter((item) => item.done).length;
-    return { projects, tasks, duties, today: items, done, total: items.length };
+    await this.normalize(duties, dateOf(now));
+    const today = todayItems(tasks, duties, now);
+    return { projects, tasks, duties, today, done: today.filter((item) => item.done).length, total: today.length };
   }
 
   private async emitState(): Promise<TasksState> {
@@ -527,14 +327,7 @@ export class Tasks {
   async toggleDuty(id: unknown): Promise<TasksState> {
     const duty = typeof id === "string" ? dutyOf(await dutyModel.get(id)) : null;
     if (duty === null) return this.state();
-    const today = dateOf(this.clock());
-    if (duty.doneOn === today) {
-      await dutyModel.edit(duty.id, { doneOn: previousDueDate(duty.days, today), streak: Math.max(0, duty.streak - 1) });
-    } else {
-      const previous = previousDueDate(duty.days, today);
-      const chained = previous !== null && duty.doneOn === previous;
-      await dutyModel.edit(duty.id, { doneOn: today, streak: chained ? duty.streak + 1 : 1 });
-    }
+    await dutyModel.edit(duty.id, toggledDuty(duty, dateOf(this.clock())));
     return this.emitState();
   }
 
@@ -561,7 +354,7 @@ export class Tasks {
     const today = dateOf(now);
     if (kind === "task") {
       const task = taskOf(await taskModel.get(id));
-      if (task === null || task.done || !this.taskToday(task, today)) return null;
+      if (task === null || task.done || !onToday(task, today)) return null;
       return { kind: "task", id: task.id, title: task.title, time: task.time ?? timeOf(now) };
     }
     if (kind === "duty") {
@@ -604,6 +397,7 @@ export class Tasks {
     }
 
     const { tasks, duties } = await this.rows();
+    await this.normalize(duties, today);
     const candidates: ReminderEvent[] = [];
     const weekday = new Date(now).getDay();
     for (const duty of duties) {
@@ -611,7 +405,7 @@ export class Tasks {
       candidates.push({ kind: "duty", id: duty.id, title: duty.title, time: duty.time });
     }
     for (const task of tasks) {
-      if (task.done || !this.taskToday(task, today) || task.time === null) continue;
+      if (task.done || !onToday(task, today) || task.time === null) continue;
       candidates.push({ kind: "task", id: task.id, title: task.title, time: task.time });
     }
     for (const reminder of candidates) {
