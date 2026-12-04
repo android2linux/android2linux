@@ -79,23 +79,19 @@ describe("devices", () => {
     });
   });
 
-  it("vibrates for a touch through feedbackd, held to its quiet level, at most every 60 ms", async () => {
+  it("vibrates for a touch through feedbackd's carlos-tap, staying until it plays, at most every 60 ms", async () => {
     const calls: string[][] = [];
     const run: Run = async (command, args) => {
       calls.push([command, ...args]);
-      return command === "gdbus" ? result("(uint32 1,)\n") : result("", 1);
+      return command === "fbcli" ? result("Triggering feedback for event 'carlos-tap'\n") : result("", 1);
     };
     const devices = new Devices({ run });
     assert.equal(await devices.haptic(1000), true);
     assert.equal(await devices.haptic(1030), false, "too soon after the last");
     assert.equal(await devices.haptic(1100), true);
     assert.equal(calls.length, 2);
-    const call = calls[0] ?? [];
-    assert.equal(call[0], "gdbus");
-    assert.ok(call.includes("org.sigxcpu.Feedback.TriggerFeedback"));
-    assert.ok(call.includes("button-pressed"));
-    assert.ok(call.includes("{'profile': <'quiet'>}"), "no click sound: the quiet level");
-    const missing = new Devices({ run: async () => result("", 1, "spawn gdbus ENOENT") });
+    assert.deepEqual(calls[0], ["fbcli", "-E", "carlos-tap", "-w", "1"]);
+    const missing = new Devices({ run: async () => result("", 1, "spawn fbcli ENOENT") });
     assert.equal(await missing.haptic(5000), false);
   });
 

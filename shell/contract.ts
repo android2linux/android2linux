@@ -159,7 +159,7 @@ export interface Api {
   setVolume(level: number): Volume;
   /** Mute or unmute the default sink. */
   setMuted(muted: boolean): Volume;
-  /** A short vibration for a touch on the shell's own buttons (feedbackd, no sound); false when none went. */
+  /** A short vibration for a touch on the shell's own buttons (feedbackd's carlos-tap, which the phone's theme defines); false when none went. */
   haptic(): boolean;
   /** Wi-Fi's radio and link state; never the network's name. */
   wifi(): Wifi;

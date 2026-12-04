@@ -50,19 +50,18 @@ export class Devices {
   }
 
   /**
-   * A short vibration for a touch on the shell's own buttons: feedbackd's button-pressed event,
-   * held to its quiet level (the vibration without the click sound its full level adds), at most
-   * every 60 ms so a run of taps is not a buzz. False when it did not go (no feedbackd, too soon).
+   * A short vibration for a touch on the shell's own buttons: feedbackd's carlos-tap event, which a
+   * phone's feedback theme defines for its own motor (packaging/apk/carlos-xiaomi-excalibur); a
+   * phone without one gives none, not a faint pulse or a click. fbcli stays on the bus until the tap
+   * has played: feedbackd ends an event the moment the one who asked for it leaves, so a request
+   * that leaves at once (gdbus call) never moved the motor. At most every 60 ms, so a run of taps
+   * is not a buzz. False when it did not go (no feedbackd, too soon).
    * @param now
    */
   async haptic(now: number = Date.now()): Promise<boolean> {
     if (now - this.lastHaptic < 60) return false;
     this.lastHaptic = now;
-    const result = await this.run("gdbus", [
-      "call", "--session", "--dest", "org.sigxcpu.Feedback", "--object-path", "/org/sigxcpu/Feedback",
-      "--method", "org.sigxcpu.Feedback.TriggerFeedback", "--",
-      "dev.trycarlos.Shell", "button-pressed", "{'profile': <'quiet'>}", "-1",
-    ], { timeoutMs: 2000 });
+    const result = await this.run("fbcli", ["-E", "carlos-tap", "-w", "1"], { timeoutMs: 2000 });
     return result.code === 0;
   }
 
