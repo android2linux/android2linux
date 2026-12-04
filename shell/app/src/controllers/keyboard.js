@@ -1,21 +1,25 @@
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal } from "@lightstart/light/signals";
+import { event, signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import { backend } from "../lib/backend/index.js";
 import {
-  EDITABLE,
   isDoubleSpace,
   isWordChar,
   shiftAfterChar,
   shiftAfterSpace,
   shiftAfterTap,
-  wordBefore,
 } from "../lib/keyboard.js";
-import { createSuggest } from "../attach/suggest.js";
+import { createSuggest } from "../lib/suggest.js";
 
 /** @import { Layer, Shift } from "../lib/keyboard.js" */
 /** @import { Offers } from "../lib/suggest.js" */
+
+/**
+ * The focused field as carlos-root reads it: the word before its caret (null in a page's field,
+ * where only the keyboard's count is known) and whether it is empty.
+ * @typedef {{ word: string | null, empty: boolean }} Field
+ */
 
 class Keyboard extends Controller {
   shown = signal(false);
@@ -32,6 +36,10 @@ class Keyboard extends Controller {
   /** @type {(() => void) | null} */
   beforeKey = null;
   _suggest = createSuggest();
+  /** @type {Field} */
+  _field = { word: null, empty: false };
+  /** @type {import("@lightstart/light/signals").Emitter<void>} */
+  blurField = event();
   /** @type {(() => void) | null} */
   _layer = null;
 
@@ -40,39 +48,36 @@ class Keyboard extends Controller {
   }
 
   connected() {
-    if (typeof document === "undefined") return null;
-    const applied = effect(() => {
-      document.body.classList.toggle("keyboard-open", this.shown.value);
-    });
-    this.$own(() => applied.dispose());
-    /** @param {FocusEvent} event */
-    const focusIn = (event) => {
-      if (system.size.value === "compact" && event.target instanceof Element && event.target.matches(EDITABLE)) {
-        this.open();
-        this._showOffers(true);
-      }
-    };
-    /** @param {Event} event */
-    const input = (event) => {
-      if (this.shown.value && (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) this._showOffers(true);
-    };
-    /** @param {FocusEvent} event */
-    const focusOut = (event) => {
-      if (!(event.target instanceof Element) || !event.target.matches(EDITABLE)) return;
-      const next = event.relatedTarget;
-      if (next instanceof Element && (next.matches(EDITABLE) || next.tagName === "CONTROLLEDFRAME")) return;
-      this.close();
-    };
-    document.addEventListener("focusin", focusIn);
-    document.addEventListener("input", input);
-    document.addEventListener("focusout", focusOut);
-    this.$own(() => {
-      document.removeEventListener("focusin", focusIn);
-      document.removeEventListener("input", input);
-      document.removeEventListener("focusout", focusOut);
-      this._layer?.();
-    });
+    this.$own(() => this._layer?.());
     return null;
+  }
+
+  /**
+   * Where the learned words are kept (carlos-root hands in the page's storage).
+   * @param {import("../lib/suggest.js").SuggestOptions["storage"]} storage
+   */
+  useStorage(storage) {
+    this._suggest = createSuggest({ storage });
+  }
+
+  /** A field took the focus. @param {Field} field */
+  fieldFocused(field) {
+    this._field = field;
+    if (system.size.value !== "compact") return;
+    this.open();
+    this._showOffers(true);
+  }
+
+  /** The focused field changed (typed into, or its caret moved). @param {Field} field */
+  fieldChanged(field) {
+    this._field = field;
+    if (this.shown.value) this._showOffers(true);
+  }
+
+  /** The focus left the fields (not for another field or a page's frame). @returns {void} */
+  fieldLeft() {
+    this._field = { word: null, empty: false };
+    this.close();
   }
 
   _beforeKey() {
@@ -95,24 +100,14 @@ class Keyboard extends Controller {
     });
   }
 
-  /**
-   * In a field of the shell's own, the word before the caret is read from the field; in a page's
-   * field only the keyboard's count is known.
-   * @returns {string | null}
-   */
+  /** @returns {string | null} */
   _fieldWord() {
-    const field = document.activeElement;
-    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return null;
-    if (typeof field.selectionStart !== "number") return null;
-    return wordBefore(field.value, field.selectionStart);
+    return this._field.word;
   }
 
   /** @returns {boolean} */
   _fieldEmpty() {
-    const focused = document.activeElement;
-    if (!(focused instanceof Element) || !focused.matches(EDITABLE)) return false;
-    if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement) return focused.value === "";
-    return (focused.textContent || "") === "";
+    return this._field.empty;
   }
 
   /**
@@ -139,7 +134,7 @@ class Keyboard extends Controller {
       back: () => {
         if (!this.shown.value) return false;
         this.close();
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        this.blurField.emit();
         return true;
       },
       home: () => this.close(),

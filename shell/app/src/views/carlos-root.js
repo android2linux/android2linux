@@ -7,19 +7,34 @@
  * Inspect, which a phone's shell never shows; the developer menu lets it through), hands the
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
  * had it when the phone locks. The person's activity, the power key and the page's visibility go to
- * the power and weather controllers; the person's reduced-motion choice to the system's.
+ * the power and weather controllers; the person's reduced-motion choice to the system's; the
+ * fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
  */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
 import call from "../controllers/call.js";
+import keyboard from "../controllers/keyboard.js";
 import lock from "../controllers/lock.js";
 import look from "../controllers/look.js";
 import power, { ACTIVITY } from "../controllers/power.js";
 import system from "../controllers/system.js";
 import weather from "../controllers/weather.js";
 import windows from "../controllers/windows.js";
+import { EDITABLE, wordBefore } from "../lib/keyboard.js";
+
+/**
+ * What the keyboard knows of a field: in one of the shell's own, the word before the caret; in a
+ * page's, nothing (null), only the keyboard's own count.
+ * @param {Element} field
+ * @returns {import("../controllers/keyboard.js").Field}
+ */
+const fieldOf = (field) => {
+  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)
+    return { word: typeof field.selectionStart === "number" ? wordBefore(field.value, field.selectionStart) : null, empty: field.value === "" };
+  return { word: null, empty: (field.textContent || "") === "" };
+};
 
 class Root extends View {
   connected() {
@@ -56,6 +71,7 @@ class Root extends View {
       }),
       effect(() => lock.lockAtStart()),
       effect(() => body.classList.toggle("in-call", call.call.value !== null)),
+      effect(() => body.classList.toggle("keyboard-open", keyboard.shown.value)),
     ];
     this.$own(() => {
       for (const binding of bound) binding.dispose();
@@ -77,6 +93,20 @@ class Root extends View {
     followMotion();
     motion.addEventListener("change", followMotion);
     this.$own(() => motion.removeEventListener("change", followMotion));
+    keyboard.useStorage(localStorage);
+    this.$own(keyboard.blurField.on(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    }));
+    document.addEventListener("focusin", this._focusIn);
+    document.addEventListener("input", this._fieldChanged);
+    document.addEventListener("selectionchange", this._fieldChanged);
+    document.addEventListener("focusout", this._focusOut);
+    this.$own(() => {
+      document.removeEventListener("focusin", this._focusIn);
+      document.removeEventListener("input", this._fieldChanged);
+      document.removeEventListener("selectionchange", this._fieldChanged);
+      document.removeEventListener("focusout", this._focusOut);
+    });
     document.addEventListener("visibilitychange", this._visibility);
     this.$own(() => document.removeEventListener("visibilitychange", this._visibility));
   }
@@ -88,6 +118,24 @@ class Root extends View {
     if (event.key !== "Power") return;
     event.preventDefault();
     power.powerKey();
+  };
+
+  /** @param {FocusEvent} event */
+  _focusIn = (event) => {
+    if (event.target instanceof Element && event.target.matches(EDITABLE)) keyboard.fieldFocused(fieldOf(event.target));
+  };
+
+  _fieldChanged = () => {
+    const focused = document.activeElement;
+    if (focused instanceof Element && focused.matches(EDITABLE)) keyboard.fieldChanged(fieldOf(focused));
+  };
+
+  /** @param {FocusEvent} event */
+  _focusOut = (event) => {
+    if (!(event.target instanceof Element) || !event.target.matches(EDITABLE)) return;
+    const next = event.relatedTarget;
+    if (next instanceof Element && (next.matches(EDITABLE) || next.tagName === "CONTROLLEDFRAME")) return;
+    keyboard.fieldLeft();
   };
 
   _visibility = () => weather.visible(document.visibilityState !== "hidden");
