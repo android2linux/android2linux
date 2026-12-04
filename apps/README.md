@@ -150,7 +150,9 @@ follows this method with you.
 
 A lock screen is a package of kind `lockscreen`, made like a Light app (`apps/lock-mustache/` and
 `apps/lock-glance/` are the two carlOS ships). It draws the face and its gesture; carlOS owns
-locking. It asks through `window.carlos`, and only for the lock's methods: `lock.info` (its theme
+locking. It asks through carlOS's host API (`window.carlos`, reached with
+[`@carlos/host`](../packages/carlos-host/README.md): wait for the client, follow a value into a
+signal, apply the theme as a Light theme object), and only for the lock's methods: `lock.info` (its theme
 and font, what the person lets the lock show), `lock.lines` or `lock.glance` (what waits, already
 filtered), `lock.music` (the song, playing or paused, with its position and when it was read)
 and its controls `lock.music.toggle`, `.next` and `.previous`, `lock.shown` once its first frame is drawn, `lock.unlock` (carlOS answers `"open"`, or
@@ -162,8 +164,11 @@ once its leaving animation is done; events `lock.pin`, `lock.wake`, `lock.theme`
   `mark` (an SVG in its bundle) and `preview` (a 195 × 422 picture for Settings).
 - One screen, no router, and relative asset paths, so the bundle works at the root of its origin
   on carlOS and under `/locks/<id>/` in the shell's page in a tab; `build.sh` also copies it there.
-- `src/dev-carlos.js` is a stand-in carlOS for working on it alone: open the built bundle from any
-  static server.
+- `src/dev-carlos.js` is a stand-in carlOS for working on it alone (`@carlos/host/dev`'s
+  `installDevCarlos` with the look's answers): open the built bundle from any static server.
+- Its stylesheet reads the theme under Light's names (`--canvas-background`, `--text-color`,
+  `--text-secondary`, `--color-primary`) and scopes every rule through its view's tag, as the
+  shell's does (`shell/app/CONVENTIONS.md`).
 - Try it in the shell in a tab: `npx light serve` in `shell/app`, then
   `?backend=demo&setup=skip&boot=fast&lock=<id>&lockColor=1f5c45&lockFont=sora`.
 
