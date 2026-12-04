@@ -1,8 +1,8 @@
 /**
  * @file The automation hooks other programs drive carlOS through over the DevTools protocol:
  * `window.__browser` for the phone's benchmark and the screenshot tools, `window.__shell` for the
- * shell's apps and state, and `window.__settings` for Settings' pages. carlos-root publishes them
- * when it connects and removes them when it goes.
+ * shell's apps and state, and `window.__settings` for Settings' pages. The automation extension
+ * (extensions/automation.js) publishes them as the app starts and removes them when it stops.
  */
 import apps from "../controllers/apps.js";
 import browser from "../controllers/browser.js";

@@ -216,6 +216,8 @@ describe("a Light app end to end", () => {
 
       // Drive the page as a person does: open Start and click the app's row in All apps. The
       // automation hook's open only launches the shell's own apps, not installed ones.
+      const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);
+      assert.equal(hooks, true, "the automation hooks are up");
       await app.evaluate("window.__shell.toggleStart()");
       const opened = await waitFor(async () => {
         try {

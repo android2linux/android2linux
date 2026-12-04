@@ -386,6 +386,8 @@ describe("ChromiumApp", () => {
       assert.equal(infoHost, true, "systemInfo round-trips over the isolated-app bridge");
       assert.ok(calls > 0);
 
+      const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);
+      assert.equal(hooks, true, "the automation hooks are up");
       await app.evaluate("window.__shell.open('browser')");
       const addressReady = await waitFor(async () => (await app.evaluate("document.getElementById('address') ? true : false")) === true, 10000);
       assert.equal(addressReady, true, "the browser's address field is up");

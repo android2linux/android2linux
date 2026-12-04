@@ -110,6 +110,8 @@ describe("a lock screen package end to end", () => {
       assert.equal(store.appOrigin("lock-mustache"), origin, "the system package is served on its origin");
       assert.deepEqual(store.lockLooks().map((look) => look.id), ["lock-mustache"], "the lock screens are the system one");
 
+      const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);
+      assert.equal(hooks, true, "the automation hooks are up");
       await app.evaluate("window.__shell.lock()");
       const framed = await waitFor(async () => (await lockTarget(app, origin)) !== null, 20000);
       assert.equal(framed, true, "the lock's controlled frame is on " + origin);
