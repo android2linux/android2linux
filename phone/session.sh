@@ -221,9 +221,13 @@ case "${1:-}" in
     if [ "$state" = "held" ] || [ "$state" = "combo" ]; then
       rm -f "$down"
     else
-      # A short press: the hold did not happen, so do today's toggle.
+      # A short press: the hold did not happen, so do today's toggle. Off, the shell first fades the
+      # screen to black (a quarter of a second); the panel goes off after it whatever the page does.
       rm -f "$down"
       if swaymsg -r -t get_outputs | grep -q '"power": true'; then
+        printf 'screen-off\n' > "$XDG_RUNTIME_DIR/carlos-key"
+        pkill -USR2 -f '^[^ ]*/carlos-shell( |$)'
+        sleep 0.26
         swaymsg output '*' power off >/dev/null
       else
         screen_on
