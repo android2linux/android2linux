@@ -60,14 +60,14 @@ class MessagesApp extends View {
 
   threads() {
     if (messages.listError.value.length > 0)
-      return html`<div class="messages-empty">${messages.listError.value}</div>`;
+      return html`<lc-empty-state description=${messages.listError.value}></lc-empty-state>`;
 
     if (!messages.available.value)
-      return html`<div class="messages-empty">No modem: this device can't send or receive SMS.</div>`;
+      return html`<lc-empty-state description="No modem: this device can't send or receive SMS."></lc-empty-state>`;
 
     const shown = filterConversations(messages.conversations.value, messages.search.value, messages.contacts.value);
     if (shown.length === 0)
-      return html`<div class="messages-empty">${messages.search.value.trim().length > 0 ? "No messages match" : "No messages"}</div>`;
+      return html`<lc-empty-state description=${messages.search.value.trim().length > 0 ? "No messages match" : "No messages"}></lc-empty-state>`;
 
     return shown.map((entry) => key(entry.number, this.thread(entry)));
   }
@@ -81,7 +81,7 @@ class MessagesApp extends View {
         </div>
         <div class="messages-bubbles">
           ${messages.messages.value.length === 0
-            ? html`<div class="messages-empty">No messages</div>`
+            ? html`<lc-empty-state description="No messages"></lc-empty-state>`
             : messages.messages.value.map((message, index) => this.bubble(message, messages.messages.value[index + 1]))}
         </div>
         <div class="messages-error" ?hidden=${messages.convError.value.length === 0}>${messages.convError.value}</div>

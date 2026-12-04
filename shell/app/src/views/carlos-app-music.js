@@ -222,7 +222,7 @@ class MusicApp extends View {
   _renderCollection() {
     const albums = music.albums.value;
     return html`<div class="music-collection">
-      ${albums.length === 0 ? html`<div class="music-empty">${music.loading.value ? "Looking in Music…" : "No music yet. Put albums in the Music folder."}</div>` : nothing}
+      ${albums.length === 0 ? html`<lc-empty-state description=${music.loading.value ? "Looking in Music…" : "No music yet. Put albums in the Music folder."}></lc-empty-state>` : nothing}
       <div class="music-grid" data-cascade>
         ${albums.map((album) => {
           const cover = this._cover(album.id);

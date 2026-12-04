@@ -12,7 +12,7 @@ class StoreCategories extends View {
     if (selected === null)
       return html`<div class="store-page">
         ${groups.length === 0
-          ? html`<div class="store-empty">${catalogue === null ? "Looking in the catalogue…" : "No categories yet."}</div>`
+          ? html`<lc-empty-state description=${catalogue === null ? "Looking in the catalogue…" : "No categories yet."}></lc-empty-state>`
           : html`<div class="store-categories">${groups.map((group) => html`
             <button type="button" class="store-category" data-category=${group.label} @click=${() => store.setCategory(group.label)}>
               <span class="store-category-name">${group.label}</span>
@@ -26,7 +26,7 @@ class StoreCategories extends View {
       </button>
       <div class="store-eyebrow">${selected}</div>
       ${group === null
-        ? html`<div class="store-empty">No apps in ${selected}.</div>`
+        ? html`<lc-empty-state description=${"No apps in " + selected + "."}></lc-empty-state>`
         : html`<div class="store-row">${group.apps.map((app) => html`<carlos-store-tile .app=${app}></carlos-store-tile>`)}</div>`}
     </div>`;
   }

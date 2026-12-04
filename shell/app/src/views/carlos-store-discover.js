@@ -31,13 +31,13 @@ class StoreDiscover extends View {
       return html`<div class="store-page">
         <div class="store-eyebrow">Results</div>
         ${found.length === 0
-          ? html`<div class="store-empty">No apps match "${query}".</div>`
+          ? html`<lc-empty-state description=${'No apps match "' + query + '".'}></lc-empty-state>`
           : html`<div class="store-row">${found.map(tile)}</div>`}
       </div>`;
     }
     if (catalogue === null)
-      return html`<div class="store-page"><div class="store-empty">${store.loading.value ? "Looking in the catalogue…" : store.error.value}</div></div>`;
-    if (apps.length === 0) return html`<div class="store-page"><div class="store-empty">The catalogue is empty.</div></div>`;
+      return html`<div class="store-page"><lc-empty-state description=${store.loading.value ? "Looking in the catalogue…" : store.error.value}></lc-empty-state></div>`;
+    if (apps.length === 0) return html`<div class="store-page"><lc-empty-state description="The catalogue is empty."></lc-empty-state></div>`;
     const pick = weekPick(apps);
     return html`<div class="store-page">
       ${catalogue.offline ? html`<div class="store-offline">

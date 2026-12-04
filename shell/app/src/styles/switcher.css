@@ -77,10 +77,3 @@
   color: var(--text-secondary);
   font-size: 20px;
 }
-:where(html)[data-size="compact"] #switcher .switcher-empty {
-  margin: 0;
-  padding-top: 24px;
-  color: var(--text-secondary);
-  font: var(--font-body);
-  text-align: center;
-}

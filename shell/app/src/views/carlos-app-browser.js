@@ -345,7 +345,7 @@ class BrowserApp extends View {
           <span>Downloads</span>
           <span class="fly-open" role="button" @click=${() => browser.openDownloadsFolder()}>Open folder</span>
         </div>
-        ${items.length === 0 ? html`<div class="dl-empty">No downloads yet.</div>` : items.map((item) => key(item.id, this.downloadRow(item)))}
+        ${items.length === 0 ? html`<lc-empty-state description="No downloads yet."></lc-empty-state>` : items.map((item) => key(item.id, this.downloadRow(item)))}
         <div class="fly-foot">Downloads land in Home › Downloads.</div>
       </div>
     `;
@@ -361,7 +361,7 @@ class BrowserApp extends View {
         </div>
         <div class="tab-cards" ?hidden=${view !== "tabs"}>${browser.tabs.value.map((tab) => key(tab.id, this.tabCard(tab)))}</div>
         <div class="downloads-list" ?hidden=${view !== "downloads"}>
-          ${browser.downloads.value.length === 0 ? html`<div class="dl-empty">No downloads</div>` : browser.downloads.value.map((item) => key(item.id, this.downloadRow(item)))}
+          ${browser.downloads.value.length === 0 ? html`<lc-empty-state description="No downloads"></lc-empty-state>` : browser.downloads.value.map((item) => key(item.id, this.downloadRow(item)))}
         </div>
         <button type="button" class="tabs-new" ?hidden=${view !== "tabs"} @click=${() => {
           browser.showTabs.value = false;

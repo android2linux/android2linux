@@ -161,12 +161,6 @@
   color: #fff;
   font: 600 11px/1 var(--font-family-base);
 }
-:where(carlos-app-messages, carlos-app-messages *).messages-empty {
-  padding: 16px;
-  color: var(--text-secondary);
-  font: var(--font-label);
-}
-
 :where(carlos-app-messages, carlos-app-messages *).messages-cmdbar {
   display: none;
 }
@@ -390,8 +384,8 @@
 :where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-thread {
   padding: 0 var(--layout-margin);
 }
-:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-empty {
-  padding: 16px var(--layout-margin);
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *) lc-empty-state {
+  --lc-empty-state-padding: 16px var(--layout-margin);
 }
 
 /* The command bar: New message and Search as circles with labels at the bottom. */

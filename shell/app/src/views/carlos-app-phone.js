@@ -85,7 +85,7 @@ class PhoneApp extends View {
 
   recents() {
     const rows = collapseLog(phone.log.value);
-    if (rows.length === 0) return html`<div class="phone-empty">No calls</div>`;
+    if (rows.length === 0) return html`<lc-empty-state description="No calls"></lc-empty-state>`;
     return rows.map((entry) => key(entry.id, this.callRow(entry)));
   }
 
@@ -93,7 +93,7 @@ class PhoneApp extends View {
     const people = [...phone.contacts.value].sort((left, right) => left.name.localeCompare(right.name));
     if (people.length === 0)
       return html`
-        <div class="phone-empty">No people yet. People come from a .vcf file (Google Contacts and Android export one) or are added here.</div>
+        <lc-empty-state description="No people yet. People come from a .vcf file (Google Contacts and Android export one) or are added here."></lc-empty-state>
         <button class="phone-import-row" type="button" aria-label="Import contacts" @click=${() => phone.openImport()}>
           <lc-icon name="os-download"></lc-icon><span class="phone-grow">Import contacts</span><lc-icon name="os-chevron"></lc-icon>
         </button>

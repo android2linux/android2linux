@@ -983,10 +983,9 @@ body.dragging controlledframe {
   height: 100%;
   background: var(--color-primary);
 }
-:where(carlos-app-browser, carlos-app-browser *).dl-empty {
-  padding: 12px 16px;
-  color: var(--text-secondary);
-  font: var(--font-label);
+:where(carlos-app-browser, carlos-app-browser *) .fly lc-empty-state,
+:where(carlos-app-browser, carlos-app-browser *) .downloads-list lc-empty-state {
+  --lc-empty-state-padding: 12px 16px;
 }
 :where(carlos-app-browser, carlos-app-browser *).fly-foot {
   padding: 10px 16px 14px;

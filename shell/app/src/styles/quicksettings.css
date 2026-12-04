@@ -205,10 +205,10 @@
 :where(carlos-quick, carlos-quick *).qs-clear:active {
   transform: scale(var(--motion-press-scale));
 }
-:where(carlos-quick, carlos-quick *).qs-empty {
-  margin: 0;
-  color: var(--text-secondary);
-  font: var(--font-caption);
+:where(carlos-quick, carlos-quick *) lc-empty-state {
+  --lc-empty-state-padding: 0;
+  --lc-empty-state-desc-size: 12px;
+  --lc-empty-state-desc-line-height: 1.35;
 }
 :where(carlos-quick, carlos-quick *).qs-notes {
   display: flex;

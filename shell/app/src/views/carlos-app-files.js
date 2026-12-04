@@ -298,7 +298,7 @@ class FilesApp extends View {
             </div>
             <div class="rows" data-cascade>
               ${shown.map((entry) => key(entry.name, this.row(entry)))}
-              ${compact && shown.length === 0 && files.filter.value.trim().length > 0 ? html`<div class="files-empty">No files match</div>` : nothing}
+              ${compact && shown.length === 0 && files.filter.value.trim().length > 0 ? html`<lc-empty-state description="No files match"></lc-empty-state>` : nothing}
             </div>
           </main>
         </div>

@@ -318,7 +318,7 @@ class PhotosApp extends View {
   _renderGrid() {
     const list = photos.photos.value;
     if (list.length === 0)
-      return html`<div class="photos-empty">No photos yet. The Camera app saves here.</div>`;
+      return html`<lc-empty-state description="No photos yet. The Camera app saves here."></lc-empty-state>`;
 
     const thumbs = photos.thumbs.value;
     return html`${groupByDay(list).map((group) => html`

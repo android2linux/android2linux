@@ -47,7 +47,7 @@ class StoreInstalled extends View {
     const menu = store.menu.value;
     return html`<div class="store-page store-installed">
       ${installed.length === 0
-        ? html`<div class="store-empty">Nothing installed yet. Add a site, or pick one in the catalogue.</div>`
+        ? html`<lc-empty-state description="Nothing installed yet. Add a site, or pick one in the catalogue."></lc-empty-state>`
         : html`<div class="store-rows">${installed.map((entry) => this._row(entry))}</div>`}
       <div class="store-cmdbar">
         <button type="button" class="store-cmd" @click=${() => store.openAddSite()}>

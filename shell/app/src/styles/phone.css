@@ -156,10 +156,13 @@
   font: var(--font-caption);
 }
 
-:where(carlos-app-phone, carlos-app-phone *).phone-empty {
-  padding: 18px var(--layout-margin);
-  color: var(--text-secondary);
-  font: var(--font-body);
+:where(carlos-app-phone, carlos-app-phone *) lc-empty-state {
+  --lc-empty-state-padding: 18px var(--layout-margin);
+  --lc-empty-state-desc-size: 14px;
+  --lc-empty-state-desc-line-height: 1.45;
+}
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *) lc-empty-state {
+  --lc-empty-state-desc-size: 15px;
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-import-row {
   display: flex;

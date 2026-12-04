@@ -318,12 +318,6 @@
   height: 13px;
 }
 
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-empty {
-  padding: 16px;
-  color: var(--text-secondary);
-  font: var(--font-label);
-}
-
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-eyebrow {
   color: var(--text-secondary);
   font: var(--font-eyebrow);
@@ -615,8 +609,8 @@
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-prow:hover {
   background: none;
 }
-:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-empty {
-  padding: 16px var(--layout-margin);
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-empty-state {
+  --lc-empty-state-padding: 16px var(--layout-margin);
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *).tasks-overlay {
   align-items: flex-end;

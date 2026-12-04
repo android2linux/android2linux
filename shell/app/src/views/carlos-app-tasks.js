@@ -211,20 +211,20 @@ class TasksApp extends View {
       const open = tasks.today.value.filter((item) => !item.done);
       const done = tasks.today.value.filter((item) => item.done);
       return html`
-        ${tasks.today.value.length === 0 ? html`<div class="tasks-empty">Nothing for today</div>` : nothing}
+        ${tasks.today.value.length === 0 ? html`<lc-empty-state description="Nothing for today"></lc-empty-state>` : nothing}
         ${open.map((item) => this.todayRow(item))}
         ${done.length > 0 ? html`<div class="tasks-done">Done</div>${done.map((item) => this.todayRow(item))}` : nothing}
       `;
     }
     if (view === "projects")
       return html`
-        ${tasks.projects.value.length === 0 ? html`<div class="tasks-empty">No projects</div>` : nothing}
+        ${tasks.projects.value.length === 0 ? html`<lc-empty-state description="No projects"></lc-empty-state>` : nothing}
         ${tasks.projects.value.map((project) => this.projectRow(project))}
       `;
 
     if (view === "duties")
       return html`
-        ${tasks.duties.value.length === 0 ? html`<div class="tasks-empty">No duties</div>` : nothing}
+        ${tasks.duties.value.length === 0 ? html`<lc-empty-state description="No duties"></lc-empty-state>` : nothing}
         ${tasks.duties.value.map((duty) => this.dutyRow(duty))}
       `;
 
@@ -306,7 +306,7 @@ class TasksApp extends View {
         <div class="tasks-grip"></div>
         <div class="tasks-sheet-title">Plan the day</div>
         <div class="tasks-sheet-caption">Open tasks in your projects, not planned for today.</div>
-        ${candidates.length === 0 ? html`<div class="tasks-empty">Nothing left to plan</div>` : candidates.map((task) => {
+        ${candidates.length === 0 ? html`<lc-empty-state description="Nothing left to plan"></lc-empty-state>` : candidates.map((task) => {
           const project = task.project !== null ? tasks.projectById(task.project) : null;
           return html`
             <button type="button" class="tasks-planrow" aria-label=${task.title} @click=${() => void tasks.planTask(task.id)}>

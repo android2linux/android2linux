@@ -158,6 +158,17 @@ export const lightThemeOf = (theme) => {
         "fill-color": role("text"),
         "track-background": role("hover"),
       },
+      "empty-state": {
+        gap: "0",
+        padding: "16px",
+        color: role("text2"),
+        align: "stretch",
+        "text-align": "start",
+        "desc-size": "13px",
+        "desc-opacity": "1",
+        "desc-max-width": "none",
+        "desc-line-height": "1.3",
+      },
       "setting-row": {
         gap: "24px",
         "min-height": "52px",

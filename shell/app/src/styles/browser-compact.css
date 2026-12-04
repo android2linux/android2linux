@@ -174,10 +174,10 @@
 :where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).downloads-list .dl {
   padding: 10px 0;
 }
-:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).downloads-list .dl-empty {
-  padding: 12px 0;
-  color: var(--text-secondary);
-  font: var(--font-body);
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *) .downloads-list lc-empty-state {
+  --lc-empty-state-padding: 12px 0;
+  --lc-empty-state-desc-size: 15px;
+  --lc-empty-state-desc-line-height: 1.45;
 }
 
 /* A tab card's snapshot fills the card body, taken from the frame itself. */

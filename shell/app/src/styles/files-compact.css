@@ -7,7 +7,6 @@
 :where(carlos-app-files, carlos-app-files *).files-crumb,
 :where(carlos-app-files, carlos-app-files *).files-cmdbar,
 :where(carlos-app-files, carlos-app-files *).files-search,
-:where(carlos-app-files, carlos-app-files *).files-empty,
 :where(carlos-app-files, carlos-app-files *).files-sort,
 :where(carlos-app-files, carlos-app-files *).files-sort-scrim,
 :where(carlos-app-files, carlos-app-files *).prompt-scrim,
@@ -188,11 +187,8 @@
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row:active {
   background: var(--color-hover);
 }
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-empty {
-  display: block;
-  padding: 12px var(--layout-margin);
-  color: var(--text-secondary);
-  font: var(--font-label);
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *) .rows > lc-empty-state {
+  --lc-empty-state-padding: 12px var(--layout-margin);
 }
 
 /* The command bar: circles with labels at the bottom, what acts on the selection or the folder. */

@@ -189,11 +189,14 @@
   width: 28px;
   height: 28px;
 }
-:where(carlos-app-music, carlos-app-music *).music-empty {
-  padding: 30px 0;
-  color: var(--text-secondary);
-  font: var(--font-body);
-  text-align: center;
+:where(carlos-app-music, carlos-app-music *) lc-empty-state {
+  --lc-empty-state-padding: 30px 0;
+  --lc-empty-state-desc-size: 14px;
+  --lc-empty-state-desc-line-height: 1.45;
+  --lc-empty-state-text-align: center;
+}
+:where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *) lc-empty-state {
+  --lc-empty-state-desc-size: 15px;
 }
 
 /* The collection: covers in a grid, name and artist under each. */

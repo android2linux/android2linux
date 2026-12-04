@@ -217,7 +217,7 @@ class QuickView extends View {
         </div>
         <div class="qs-notifications">
           <div class="qs-notes-head"><div class="qs-eyebrow">Notifications</div>${items.length === 0 ? nothing : html`<button type="button" class="qs-clear" @click=${() => notifications.clear()}>Clear all</button>`}</div>
-          <div class="qs-notes">${items.length === 0 ? html`<p class="qs-empty">No notifications</p>` : items.map((item) => this.note(item))}</div>
+          <div class="qs-notes">${items.length === 0 ? html`<lc-empty-state description="No notifications"></lc-empty-state>` : items.map((item) => this.note(item))}</div>
         </div>
       </div>
     `;

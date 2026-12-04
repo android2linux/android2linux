@@ -55,10 +55,13 @@
 :where(carlos-app-photos, carlos-app-photos *).photos-cell.loading {
   background-color: var(--color-pane);
 }
-:where(carlos-app-photos, carlos-app-photos *).photos-empty {
-  padding: 18px var(--layout-margin);
-  color: var(--text-secondary);
-  font: var(--font-body);
+:where(carlos-app-photos, carlos-app-photos *) lc-empty-state {
+  --lc-empty-state-padding: 18px var(--layout-margin);
+  --lc-empty-state-desc-size: 14px;
+  --lc-empty-state-desc-line-height: 1.45;
+}
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *) lc-empty-state {
+  --lc-empty-state-desc-size: 15px;
 }
 
 /* On a phone the viewer runs under the status bar, which stays transparent over the picture. */
