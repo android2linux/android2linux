@@ -9,7 +9,9 @@ import { applyTheme } from "@lightstart/light/theme";
 import { lightThemeOf } from "@carlos/host";
 import { html, nothing, svg } from "@lightstart/light/html";
 import lock from "../controllers/lock.js";
-import { PEEK, SELAWIK, SWIPE, TAP, clockText, dateText, donePercent, releaseDecision, shellImage, fontFace } from "../lib/glance.js";
+import { SELAWIK, fontFace } from "@carlos/ui/look/face.js";
+import { dateText } from "@carlos/ui/look/words.js";
+import { PEEK, SWIPE, TAP, clockText, donePercent, releaseDecision, shellImage } from "../lib/glance.js";
 
 /** @import { Mark } from "../controllers/lock.js" */
 
@@ -168,7 +170,7 @@ class LockFace extends View {
             <div class="lock-tile lock-glass lock-clock">
               <span class="lock-mark">${LOCK}</span>
               <div class="lock-clock-time">${clockText(now)}</div>
-              <div class="lock-clock-date">${dateText(now)}</div>
+              <div class="lock-clock-date">${dateText(now, ", ")}</div>
               ${weather === null ? nothing : html`
                 <div class="lock-clock-weather">
                   <span class="lock-weather-icon">${glyph("/.carlos/icons/os-" + weather.icon + ".svg")}</span>

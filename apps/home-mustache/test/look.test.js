@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { BLOCK, blocksOf, contrast, dateText, greeting, lineApp, lineWord, songAt, timeLeft } from "../src/lib/look.js";
+import { BLOCK, blocksOf, contrast, greeting, lineApp, lineWord } from "../src/lib/look.js";
 
 const record = JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8"));
 
 describe("the face's words", () => {
-  it("writes the date as the lock does and greets by the hour, to the first name", () => {
+  it("greets by the hour, to the first name", () => {
     const afternoon = new Date(2026, 11, 2, 14, 32);
-    assert.equal(dateText(afternoon), "Wednesday · 2 December");
     assert.equal(greeting(afternoon, "Alan Meira"), "Good afternoon, Alan");
     assert.equal(greeting(new Date(2026, 11, 2, 8, 0), ""), "Good morning");
     assert.equal(greeting(new Date(2026, 11, 2, 21, 0), "Ana"), "Good evening, Ana");
@@ -41,15 +40,6 @@ describe("the lines as doors", () => {
 
   it("become words with their line as the caption", () => {
     assert.deepEqual(lineWord({ kind: "next", label: "Next", text: "Book the flat", detail: "14:00" }), { word: "Today", caption: "Book the flat · 14:00", app: "tasks" });
-  });
-});
-
-describe("the music", () => {
-  it("follows a playing song by the clock and counts the time left down", () => {
-    const playing = { playing: true, position: 60, duration: 221, at: 0 };
-    assert.equal(songAt(playing, 5000), 65);
-    assert.equal(songAt({ ...playing, playing: false }, 5000), 60);
-    assert.equal(timeLeft(60, 221), "-2:41");
   });
 });
 

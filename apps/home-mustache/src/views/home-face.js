@@ -9,17 +9,15 @@
 import View from "@lightstart/light";
 import { applyTheme } from "@lightstart/light/theme";
 import { lightThemeOf } from "@carlos/host";
-import { html, key, nothing, svg } from "@lightstart/light/html";
+import { html, key, nothing } from "@lightstart/light/html";
 import home from "../controllers/home.js";
-import { BLOCK, SELAWIK, WORDS, blocksOf, dateText, fontFace, greeting, lineApp, lineWord, songAt, timeLeft } from "../lib/look.js";
+import { SELAWIK, fontFace } from "@carlos/ui/look/face.js";
+import { NEXT, PAUSE, PLAY, PREVIOUS, songAt, timeLeft } from "@carlos/ui/look/music.js";
+import { dateText } from "@carlos/ui/look/words.js";
+import { BLOCK, WORDS, blocksOf, greeting, lineApp, lineWord } from "../lib/look.js";
 
 /** @import { HomeApp } from "../controllers/home.js" */
 /** @import { Line, Music } from "@carlos/host" */
-
-const PREVIOUS = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M18 6L9 12l9 6z" fill="currentColor"></path><path d="M6 6v12"></path>`}</svg>`;
-const NEXT = html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg`<path d="M6 6l9 6-9 6z" fill="currentColor"></path><path d="M18 6v12"></path>`}</svg>`;
-const PAUSE = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>`}</svg>`;
-const PLAY = html`<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svg`<path d="M7 5l12 7-12 7z"></path>`}</svg>`;
 
 class HomeFace extends View {
   _shownOnce = false;

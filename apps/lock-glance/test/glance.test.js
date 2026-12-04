@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import lock, { EMPTY } from "../src/controllers/lock.js";
-import { clockText, dateText, donePercent, releaseDecision, shellImage } from "../src/lib/glance.js";
+import { clockText, donePercent, releaseDecision, shellImage } from "../src/lib/glance.js";
 
 describe("the tiles' words", () => {
-  it("writes the time and the date as the old lock did", () => {
+  it("writes the time as the old lock did", () => {
     const date = new Date(2026, 11, 2, 20, 2);
     assert.equal(clockText(date), "20:02");
-    assert.equal(dateText(date), "Wednesday, 2 December");
   });
 
   it("fills Today's bar by what is done", () => {

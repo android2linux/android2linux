@@ -3,21 +3,11 @@
  * mustache is along the foot while it slides, and colour contrast for the presets.
  */
 
-const WEEKDAYS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
-const MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
-
 /** The last stretch before the lock, in pixels, where the lock pulls the mustache in. */
 export const PULL = 24;
 
 /** The mustache's width on the foot, in pixels. */
 export const MARK_WIDTH = 76;
-
-/**
- * The eyebrow over the clock: "Wednesday · 2 December".
- * @param {Date} date
- * @returns {string}
- */
-export const dateText = (date) => WEEKDAYS[date.getDay()] + " · " + String(date.getDate()) + " " + MONTHS[date.getMonth()];
 
 /**
  * The hours and the minutes, stacked: ["14", "32"].
@@ -81,55 +71,6 @@ const luminanceOf = (hex) => {
 export const contrast = (a, b) => {
   const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
-};
-
-/**
- * The @font-face rule for a theme's font file, or "" when the theme uses the look's own face.
- * The file is on the package's origin (/.carlos/fonts/) on carlOS, and in the page's assets in a tab.
- * @param {string} font a CSS family stack, its first family the face's name
- * @param {string} fontUrl
- * @returns {string}
- */
-export const fontFace = (font, fontUrl) => {
-  if (fontUrl.length === 0) return "";
-  const family = font.split(",")[0].trim().replace(/^["']|["']$/g, "");
-  if (family.length === 0) return "";
-  const file = fontUrl.slice(fontUrl.lastIndexOf("/") + 1);
-  return "@font-face { font-family: \"" + family + "\"; src: url(\"" + fontUrl + "\"), url(\"/assets/fonts/" + file + "\"); font-weight: 100 900; }";
-};
-
-/**
- * Selawik, the look's own face, from the shell's files: on the package's origin on carlOS
- * (/.carlos/fonts/) and in the page's assets in a tab (/assets/fonts/).
- */
-export const SELAWIK = [
-  [300, "selawkl.ttf"],
-  [350, "selawksl.ttf"],
-  [400, "selawk.ttf"],
-  [600, "selawksb.ttf"],
-].map(([weight, file]) => "@font-face { font-family: Selawik; font-weight: " + String(weight) + "; src: url(\"/.carlos/fonts/" + String(file) + "\"), url(\"/assets/fonts/" + String(file) + "\"); }").join("\n");
-
-/**
- * Where a song is now: carlOS sends its position with the moment it read it, and a playing song goes
- * on by the clock.
- * @param {{ playing: boolean, position: number, duration: number, at: number }} music
- * @param {number} now ms since the epoch
- * @returns {number} seconds
- */
-export const songAt = (music, now) => {
-  const at = music.playing ? music.position + (now - music.at) / 1000 : music.position;
-  return music.duration > 0 ? Math.min(music.duration, Math.max(0, at)) : Math.max(0, at);
-};
-
-/**
- * The time left, as the face writes it: "-2:41".
- * @param {number} position seconds
- * @param {number} duration seconds
- * @returns {string}
- */
-export const timeLeft = (position, duration) => {
-  const left = Math.max(0, Math.round(duration - position));
-  return "-" + String(Math.floor(left / 60)) + ":" + String(left % 60).padStart(2, "0");
 };
 
 /**

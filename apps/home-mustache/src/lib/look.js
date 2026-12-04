@@ -3,21 +3,11 @@
  * cut into blocks, where a line leads, the music's position, and colour contrast for the presets.
  */
 
-const WEEKDAYS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
-const MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
-
 /** How many apps a block holds: two columns of five. */
 export const BLOCK = 10;
 
 /** How many words a page of the Words layout holds. */
 export const WORDS = 8;
-
-/**
- * The eyebrow: "Wednesday · 2 December".
- * @param {Date} date
- * @returns {string}
- */
-export const dateText = (date) => WEEKDAYS[date.getDay()] + " · " + String(date.getDate()) + " " + MONTHS[date.getMonth()];
 
 /**
  * The greeting in the clock's place: the hour's, to the person's first name when there is one.
@@ -75,29 +65,6 @@ export const lineWord = (line) => ({
 });
 
 /**
- * Where a song is now: carlOS sends its position with the moment it read it, and a playing song goes
- * on by the clock.
- * @param {{ playing: boolean, position: number, duration: number, at: number }} music
- * @param {number} now ms since the epoch
- * @returns {number} seconds
- */
-export const songAt = (music, now) => {
-  const at = music.playing ? music.position + (now - music.at) / 1000 : music.position;
-  return music.duration > 0 ? Math.min(Math.max(0, at), music.duration) : Math.max(0, at);
-};
-
-/**
- * The time left, counting down: "-2:41".
- * @param {number} position seconds
- * @param {number} duration seconds
- * @returns {string}
- */
-export const timeLeft = (position, duration) => {
-  const left = Math.max(0, Math.round(duration - position));
-  return "-" + String(Math.floor(left / 60)) + ":" + String(left % 60).padStart(2, "0");
-};
-
-/**
  * @param {string} hex
  * @returns {number}
  */
@@ -121,29 +88,3 @@ export const contrast = (a, b) => {
   const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-
-/**
- * The @font-face rule for a theme's font file, or "" when the theme uses the look's own face.
- * The file is on the package's origin (/.carlos/fonts/) on carlOS, and in the page's assets in a tab.
- * @param {string} font a CSS family stack, its first family the face's name
- * @param {string} fontUrl
- * @returns {string}
- */
-export const fontFace = (font, fontUrl) => {
-  if (fontUrl.length === 0) return "";
-  const family = font.split(",")[0].trim().replace(/^["']|["']$/g, "");
-  if (family.length === 0) return "";
-  const file = fontUrl.slice(fontUrl.lastIndexOf("/") + 1);
-  return "@font-face { font-family: \"" + family + "\"; src: url(\"" + fontUrl + "\"), url(\"/assets/fonts/" + file + "\"); font-weight: 100 900; }";
-};
-
-/**
- * Selawik, the look's own face, from the shell's files: on the package's origin on carlOS
- * (/.carlos/fonts/) and in the page's assets in a tab (/assets/fonts/).
- */
-export const SELAWIK = [
-  [300, "selawkl.ttf"],
-  [350, "selawksl.ttf"],
-  [400, "selawk.ttf"],
-  [600, "selawksb.ttf"],
-].map(([weight, file]) => "@font-face { font-family: Selawik; font-weight: " + String(weight) + "; src: url(\"/.carlos/fonts/" + String(file) + "\"), url(\"/assets/fonts/" + String(file) + "\"); }").join("\n");

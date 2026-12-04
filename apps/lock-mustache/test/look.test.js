@@ -2,14 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import lock, { COBALT } from "../src/controllers/lock.js";
-import { PULL, clockParts, contrast, dateText, fontFace, linesBeside, progressOf, pulled, songAt, tiltOf, timeLeft } from "../src/lib/look.js";
+import { PULL, clockParts, contrast, linesBeside, progressOf, pulled, tiltOf } from "../src/lib/look.js";
 
 const record = JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8"));
 
 describe("the face's words", () => {
-  it("writes the date as an eyebrow and the clock stacked", () => {
+  it("writes the clock stacked", () => {
     const date = new Date(2026, 11, 2, 9, 5);
-    assert.equal(dateText(date), "Wednesday · 2 December");
     assert.deepEqual(clockParts(date), ["09", "05"]);
   });
 });
@@ -44,15 +43,6 @@ describe("the theme", () => {
   });
 });
 
-describe("the theme's font", () => {
-  it("adds a face for a font file and none for the look's own", () => {
-    assert.equal(fontFace("Selawik, sans-serif", ""), "");
-    const rule = fontFace("\"Sora\", \"Segoe UI\", sans-serif", "/.carlos/fonts/sora.ttf");
-    assert.match(rule, /font-family: "Sora"/);
-    assert.match(rule, /url\("\/\.carlos\/fonts\/sora\.ttf"\), url\("\/assets\/fonts\/sora\.ttf"\)/);
-  });
-});
-
 describe("the lock controller", () => {
   it("enters before it shows the face, and the face comes after the entry", () => {
     assert.equal(lock.phase.value, "entering");
@@ -62,19 +52,6 @@ describe("the lock controller", () => {
 });
 
 describe("the music block", () => {
-  const playing = { playing: true, position: 60, duration: 221, at: 0 };
-
-  it("follows a playing song by the clock and holds a paused one, inside the song", () => {
-    assert.equal(songAt(playing, 5000), 65);
-    assert.equal(songAt({ ...playing, playing: false }, 5000), 60);
-    assert.equal(songAt(playing, 999000), 221);
-  });
-
-  it("writes the time left counting down", () => {
-    assert.equal(timeLeft(60, 221), "-2:41");
-    assert.equal(timeLeft(221, 221), "-0:00");
-  });
-
   it("makes the plain Playing line and the weather give way while it shows", () => {
     const lines = [{ kind: "messages" }, { kind: "next" }, { kind: "weather" }, { kind: "playing" }];
     assert.deepEqual(linesBeside(lines, true).map((line) => line.kind), ["messages", "next"]);

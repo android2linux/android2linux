@@ -1,8 +1,8 @@
 /* The Mustache home (design/mobile, "The mustache home"): the lock's ground, ink and type on the
    other side of the lock. Every colour, the face and the room the bars take come from what carlOS
    gives: the colours as a Light theme (`--canvas-background`, `--text-color`, `--text-secondary`), the
-   face and the bars' room on the root. Selawik is declared at run time (lib/look.js SELAWIK): its
-   files exist only where the page is served. */
+   face and the bars' room on the root. Selawik is declared at run time (@carlos/ui/look/face.js
+   SELAWIK): its files exist only where the page is served. */
 
 :root {
   --font-family-base: Selawik, "Segoe UI", "Noto Sans", sans-serif;

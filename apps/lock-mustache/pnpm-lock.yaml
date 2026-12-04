@@ -11,6 +11,9 @@ importers:
       '@carlos/host':
         specifier: link:../../packages/carlos-host
         version: link:../../packages/carlos-host
+      '@carlos/ui':
+        specifier: link:../../packages/carlos-ui
+        version: link:../../packages/carlos-ui
       '@lightstart/app':
         specifier: link:../../../light/packages/app
         version: link:../../../light/packages/app

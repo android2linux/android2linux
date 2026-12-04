@@ -2,8 +2,8 @@
    into the lock, the clock as a poster, what waits by the hand, the mustache to slide. Every colour
    and the face come from the theme carlOS gives, applied as a Light theme (`--canvas-background`,
    `--text-color`, `--text-secondary`). Selawik, the
-   look's own face, is declared at run time (lib/look.js SELAWIK): its files exist only where the
-   page is served, which the build cannot resolve. */
+   look's own face, is declared at run time (@carlos/ui/look/face.js SELAWIK): its files exist only
+   where the page is served, which the build cannot resolve. */
 
 :root {
   --font-family-base: Selawik, "Segoe UI", "Noto Sans", sans-serif;
