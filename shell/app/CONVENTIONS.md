@@ -32,7 +32,7 @@ for something carlOS needs, Light is extended (an issue and a pull request there
   the battery, the network, the display, the updates. Its `value`, `pending` and `error` replace
   hand-made `x` / `xError` / `xBusy` signals; `invalidateOn` (a backend event) or `refresh()` keeps
   it current.
-- **The person's choices are the `setting` row**, owned by the `settings` controller: the others
+- **The person's choices are the `setting` row**, owned by the `preferences` controller: the others
   read its signals and call its methods. Structured choices are `T.object()` fields, not JSON in a
   string.
 - **The backend:** `import { backend } from "../lib/backend/index.js"`, then
