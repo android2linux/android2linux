@@ -180,13 +180,18 @@ const device = new DeviceState({
 });
 void device.start();
 
-/** carlOS's actions and the device's, one serve table. */
+/** carlOS's actions, the device's and the contract's methods (the services' on the app), one serve table. */
 const servedActions = (): Record<string, (payload: unknown) => unknown> => {
   const table = carlosActions({ tasks, photos, music, messages, calls, contacts, store });
   const deviceActions = device.actions();
   for (const name of Object.keys(deviceActions)) {
     const action = deviceActions[name];
     if (action !== undefined) table[name] = (payload: unknown): unknown => action(payload);
+  }
+  const methods = app.callTable();
+  for (const name of Object.keys(methods)) {
+    const method = methods[name];
+    if (method !== undefined) table[name] = (payload: unknown): unknown => method(payload);
   }
   return table;
 };

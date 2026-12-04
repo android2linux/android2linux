@@ -2,8 +2,9 @@
  * @file carlOS's models and the device for a tool that starts the native app: kept in memory and
  * served on the ChromiumApp's port as the backend serves them, by the demo's keeper (the page's
  * `lib/backend/demo/keeper.js`), seeded with the rows the tool gives (the demo's, from
- * `createDemoHandlers(...).rows()`, or its own). The page opens its stores there before it says it
- * is ready, so a tool serves them before `app.start()`.
+ * `createDemoHandlers(...).rows()`, or its own), with the methods the tool handled on the app
+ * (`app.handle`) answered on the same channel. The page opens its stores there before it says it is
+ * ready, so a tool serves them after its handlers and before `app.start()`.
  */
 import { defineApp } from "@lightstart/app";
 import { defineWorker, openServedStore, serveModels } from "@lightstart/app/serve";
@@ -21,7 +22,9 @@ export const NO_ROWS: DemoRows = { projects: [], tasks: [], duties: [], contacts
 export const serveDemoModels = async (app: ChromiumApp, rows: DemoRows = NO_ROWS): Promise<() => Promise<void>> => {
   const modelApp = defineApp({ name: "carlos-os", host: "web", stores });
   const store = await openServedStore({ app: modelApp, models, memoryOnly: true });
-  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker(demoKeeper(() => Promise.resolve(rows))) });
+  const keeper = demoKeeper(() => Promise.resolve({ handlers: new Map(), rows }));
+  const serve: Record<string, (payload: unknown) => unknown> = { ...keeper.serve, ...app.callTable() };
+  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker({ ...keeper, serve }) });
   return async () => {
     served.dispose();
     await store.close();

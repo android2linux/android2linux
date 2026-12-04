@@ -5,7 +5,7 @@
   "type": "module",
   "description": "The os shell backend: light's desktop bridge over Chromium's DevTools protocol.",
   "scripts": {
-    "test": "node --test test/*.test.ts",
+    "test": "sh scripts/test.sh",
     "build": "scriptc build backend.ts -o dist/carlos-shell --optimization dev",
     "typecheck": "tsc --noEmit"
   },

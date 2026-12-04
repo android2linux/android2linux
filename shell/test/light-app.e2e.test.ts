@@ -192,9 +192,9 @@ describe("a Light app end to end", () => {
       fetchBytes,
       emitInstalled: (apps) => app.emit("installed", apps),
     });
+    new ServiceHost([storeService(store)]).register(app);
     const served = await serveModelsOn(app);
     await store.open();
-    new ServiceHost([storeService(store)]).register(app);
     setLightApps({ dir: state, installed: (id) => store.isLightApp(id) });
     const ready = readyPromise(app);
     app.start();

@@ -39,6 +39,19 @@ const withTimeout = <T>(promise: Promise<T>, ms: number, label: string): Promise
     );
   });
 
+/** A contract method asked on the page's channel, as the page asks it: its value, or null when it failed. */
+const ask = (app: ChromiumApp, name: string, args: unknown[] = []): Promise<unknown> =>
+  app.evaluate(`new Promise((resolve) => {
+    const id = "ask:" + Math.random();
+    const stop = window.__desktopPortListen((frame) => {
+      if (frame && frame.kind === "response" && frame.id === id) {
+        stop();
+        resolve(frame.ok ? frame.value : null);
+      }
+    });
+    window.__desktopPortSend({ kind: "request", id, name: ${JSON.stringify(name)}, payload: ${JSON.stringify(args)} });
+  })`);
+
 const waitFor = async (check: () => Promise<boolean>, ms: number): Promise<boolean> => {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -198,29 +211,31 @@ describe("ChromiumApp", () => {
       const text = await withTimeout(shown, 30000, "page shown");
       assert.match(text, /carlOS/);
       assert.ok(text.includes(hostname()), "the shown text names the hostname");
-      const info = (await withTimeout(app.evaluate("window.__desktop('systemInfo', []).then((reply) => reply.value)"), 5000, "systemInfo")) as Record<string, unknown>;
-      assert.equal(info["hostname"], hostname());
-      assert.equal(info["kernel"], release());
-      await app.evaluate("window.__ticks = []; window.__desktopListen('tick', (value) => window.__ticks.push(value))");
-      app.emit("tick", 424242);
-      const sawTick = await waitFor(async () => (await app.evaluate("window.__ticks.includes(424242)")) === true, 5000);
-      assert.equal(sawTick, true);
-
       // The page's rpc channel over the bridge: a request the page posts is served by the backend's
-      // port (beside the models), and the answer comes back to the page's listener.
-      const answer = (await withTimeout(app.evaluate(`new Promise((resolve) => {
+      // port (the contract's methods beside the models and the test's own), and the answer comes
+      // back to the page's listener; an event the backend sends arrives as a frame on it.
+      await app.evaluate(`window.__ask = (name, payload) => new Promise((resolve) => {
+        const id = "probe:" + Math.random();
         const stop = window.__desktopPortListen((frame) => {
-          if (frame && frame.kind === "response" && frame.id === "probe:1") {
+          if (frame && frame.kind === "response" && frame.id === id) {
             stop();
             resolve(frame);
           }
         });
-        window.__desktopPortSend({ kind: "request", id: "probe:1", name: "twice", payload: 21 });
-      })`), 5000, "port answer")) as Record<string, unknown>;
+        window.__desktopPortSend({ kind: "request", id, name, payload });
+      })`);
+      const info = (await withTimeout(app.evaluate("window.__ask('systemInfo', []).then((frame) => frame.value)"), 5000, "systemInfo")) as Record<string, unknown>;
+      assert.equal(info["hostname"], hostname());
+      assert.equal(info["kernel"], release());
+      const answer = (await withTimeout(app.evaluate("window.__ask('twice', 21)"), 5000, "port answer")) as Record<string, unknown>;
       assert.equal(answer["ok"], true);
       assert.equal(answer["value"], 42, "the backend served the page's request over the port");
+      await app.evaluate("window.__ticks = []; window.__desktopPortListen((frame) => { if (frame && frame.kind === 'event' && frame.event === 'tick') window.__ticks.push(frame.value); })");
+      app.emit("tick", 424242);
+      const sawTick = await waitFor(async () => (await app.evaluate("window.__ticks.includes(424242)")) === true, 5000);
+      assert.equal(sawTick, true, "an event the backend sent came as a frame on the channel");
 
-      // An iframe has the binding too, but its calls are refused: only the main frame's own
+      // An iframe has the binding too, but its frames are refused: only the main frame's own
       // context at the shell's origin reaches the backend.
       const before = calls;
       await app.evaluate(`(async () => {
@@ -232,13 +247,13 @@ describe("ChromiumApp", () => {
         });
         const child = frame.contentWindow;
         window.__iframeHadBinding = child !== null && typeof child.__desktopSend === "function";
-        if (window.__iframeHadBinding) child.__desktopSend(JSON.stringify([9999, "systemInfo", []]));
+        if (window.__iframeHadBinding) child.__desktopSend(JSON.stringify([9999, "$port", [{ kind: "request", id: "iframe:1", name: "systemInfo", payload: [] }]]));
       })()`);
       const ran = await waitFor(async () => (await app.evaluate("window.__iframeHadBinding")) === true, 5000);
       assert.equal(ran, true, "the iframe ran and saw the binding");
       await delay(500);
       assert.equal(calls, before, "the iframe's call never reached the handler");
-      const mainStill = await withTimeout(app.evaluate("window.__desktop('systemInfo', []).then((r) => r.ok)"), 5000, "main frame call");
+      const mainStill = await withTimeout(app.evaluate("window.__ask('systemInfo', []).then((frame) => frame.ok)"), 5000, "main frame call");
       assert.equal(mainStill, true, "the main frame still calls");
     } finally {
       app.quit();
@@ -267,8 +282,8 @@ describe("ChromiumApp", () => {
     app.start();
     try {
       await withTimeout(ready, 60000, "page ready");
-      const gpu = await withTimeout(app.evaluate("window.__desktop('gpuInfo', []).then((reply) => reply.ok ? reply.value : null)"), 20000, "gpuInfo");
-      assert.ok(typeof gpu === "object" && gpu !== null && !Array.isArray(gpu), "gpuInfo round-trips over the bridge and returned an object");
+      const gpu = await withTimeout(ask(app, "gpuInfo"), 20000, "gpuInfo");
+      assert.ok(typeof gpu === "object" && gpu !== null && !Array.isArray(gpu), "gpuInfo round-trips over the page's channel and returned an object");
       const record = gpu as Record<string, unknown>;
       const renderer = record["renderer"];
       assert.equal(typeof renderer, "string", "renderer is a string");
@@ -402,8 +417,8 @@ describe("ChromiumApp", () => {
     try {
       await withTimeout(ready, 90000, "IWA page ready");
       assert.match(app.origin, /^isolated-app:\/\/[a-z2-7]+$/, "the bridge trusts the isolated-app origin");
-      const infoHost = await waitFor(async () => (await app.evaluate("window.__desktop('systemInfo', []).then((reply) => reply.ok ? reply.value.hostname : null)")) === hostname(), 20000);
-      assert.equal(infoHost, true, "systemInfo round-trips over the isolated-app bridge");
+      const infoHost = await waitFor(async () => ((await ask(app, "systemInfo")) as Record<string, unknown> | null)?.["hostname"] === hostname(), 20000);
+      assert.equal(infoHost, true, "systemInfo round-trips over the isolated-app's channel");
       assert.ok(calls > 0);
 
       const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);
@@ -660,7 +675,7 @@ describe("ChromiumApp", () => {
       await withTimeout(ready, 90000, "IWA page ready");
       const up = await waitFor(async () => (await app.evaluate("typeof window.__browser")) === "object", 30000);
       assert.equal(up, true, "the browser app is up");
-      await app.evaluate("window.__downloads = []; window.__desktopListen('download', (item) => window.__downloads.push(item))");
+      await app.evaluate("window.__downloads = []; window.__desktopPortListen((frame) => { if (frame && frame.kind === 'event' && frame.event === 'download') window.__downloads.push(frame.value); })");
       await app.evaluate("window.__shell.open('browser')");
       await waitFor(async () => (await app.evaluate("window.__browser.count()")) === 1, 10000);
       await app.evaluate("window.__browser.openTab(" + JSON.stringify(fileUrl) + ")");
@@ -744,7 +759,8 @@ describe("ChromiumApp", () => {
       assert.equal(up, true, "the browser app is up");
       await app.evaluate("window.__shell.open('browser')");
       await waitFor(async () => (await app.evaluate("window.__browser.count()")) === 1, 10000);
-      const loaded = await app.evaluate("window.__desktop('blocklist', []).then((reply) => reply.ok ? reply.value.length : -1)");
+      const blocked = await ask(app, "blocklist");
+      const loaded = Array.isArray(blocked) ? blocked.length : -1;
       assert.equal(loaded, 1, "the backend returns the one blocked host");
 
       await app.evaluate("window.__browser.openTab(" + JSON.stringify(pageUrl) + ")");
@@ -869,7 +885,7 @@ describe("ChromiumApp", () => {
       await app.evaluate("window.__shell.open('browser')");
       await waitFor(async () => (await app.evaluate("window.__browser.count()")) === 1, 10000);
       // The event reaches the page, not the backend's own listeners.
-      await app.evaluate("window.__sites = []; window.__desktopListen('siteNotification', (value) => window.__sites.push(value))");
+      await app.evaluate("window.__sites = []; window.__desktopPortListen((frame) => { if (frame && frame.kind === 'event' && frame.event === 'siteNotification') window.__sites.push(frame.value); })");
       // Only 127.0.0.1 may notify; localhost is a different host and keeps its real Notification.
       app.setNotifyHosts(["127.0.0.1"]);
       const cdp = app.cdp;

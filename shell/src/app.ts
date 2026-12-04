@@ -464,6 +464,7 @@ export class ChromiumApp {
     this.onLog = null;
     this.readyWaiters = [];
     this.port = new BridgePort((data) => this.toPort(data));
+    this.port.addEventListener("message", (event) => this.fromPage(event.data));
     this.running = false;
     this.ready = false;
     this.notified = false;
@@ -505,16 +506,42 @@ export class ChromiumApp {
   }
 
   /** @param name @param value */
+  /** An event to the page, relayed on its channel (the page's `backend().on(name)` hears it). */
   emit(name: string, value: unknown): void {
-    if (!this.ready || !this.running || this.sessionId === null || this.cdp === null) return;
-    const json = JSON.stringify(value) ?? "null";
-    this.evaluateQuiet("window.__desktopEmit(" + JSON.stringify(name) + ", " + json + ")");
+    if (!this.ready || !this.running) return;
+    this.port.postMessage({ kind: "event", event: name, value });
   }
 
-  /** @param name @param json */
-  emitJson(name: string, json: string): void {
-    if (!this.ready || !this.running || this.sessionId === null || this.cdp === null) return;
-    this.evaluateQuiet("window.__desktopEmit(" + JSON.stringify(name) + ", " + json + ")");
+  /** An event the page relayed (its `backend().emit(name, value)`), to the listeners of its name. */
+  private fromPage(frame: unknown): void {
+    if (typeof frame !== "object" || frame === null) return;
+    const carried = frame as Record<string, unknown>;
+    if (carried["kind"] !== "event" || typeof carried["event"] !== "string") return;
+    const name = carried["event"];
+    const value = carried["value"];
+    for (const listener of this.listeners.slice()) if (listener.active && listener.name === name) listener.receive(value);
+  }
+
+  /**
+   * The contract's methods as requests on the page's channel, beside the models: each handled
+   * method, its arguments the request's payload, and the page's log.
+   */
+  callTable(): Record<string, (payload: unknown) => Promise<unknown>> {
+    const table: Record<string, (payload: unknown) => Promise<unknown>> = {};
+    for (const route of this.routes.values()) {
+      const invoke = route.invoke;
+      table[route.name] = (payload: unknown): Promise<unknown> => invoke(Array.isArray(payload) ? payload : []);
+    }
+    table["$log"] = (payload: unknown): Promise<unknown> => {
+      const args = Array.isArray(payload) ? payload : [];
+      const level = typeof args[0] === "string" ? args[0] : "info";
+      const text = typeof args[1] === "string" ? args[1] : "";
+      const onLog = this.onLog;
+      if (onLog !== null) onLog(level, text);
+      else process.stderr.write("[page " + level + "] " + text + "\n");
+      return Promise.resolve(null);
+    };
+    return table;
   }
 
   /** Serve the page, start Chromium, install the bridge and navigate. */
@@ -1357,36 +1384,11 @@ export class ChromiumApp {
       this.reply(session, id, true, null);
       return;
     }
-    if (method === "$emit") {
-      const name = str(args, 0);
-      const value = args.length > 1 ? args[1] : null;
-      const current = this.listeners.slice();
-      for (const listener of current) if (listener.active && listener.name === name) listener.receive(value);
-      this.reply(session, id, true, null);
-      return;
-    }
     if (method === "$port") {
       this.port.deliver(args.length > 0 ? args[0] : null);
       return;
     }
-    if (method === "$log") {
-      const level = str(args, 0);
-      const text = str(args, 1);
-      const onLog = this.onLog;
-      if (onLog !== null) onLog(level, text);
-      else process.stderr.write("[page " + level + "] " + text + "\n");
-      this.reply(session, id, true, null);
-      return;
-    }
-    const route = this.routes.get(method);
-    if (route === undefined) {
-      this.reply(session, id, false, "no method " + method);
-      return;
-    }
-    route.invoke(args).then(
-      (value) => this.reply(session, id, true, value),
-      (error: Error) => this.reply(session, id, false, error.message),
-    );
+    this.reply(session, id, false, "no method " + method + " on the bridge: the page asks on its channel");
   }
 
   /** @param sessionId @param id @param ok @param value */

@@ -1,13 +1,15 @@
 /**
  * @file What keeps carlOS's models and owns the device where no backend does: the demo's worker in
- * a tab (src/worker.js) and the native tools (shell/tools/demo/). Given the demo's rows, it seeds
- * the stores with them when they are first opened empty, answers
+ * a tab (src/worker.js) and the native tools (shell/tools/demo/). Given a way to load the demo, it
+ * seeds the stores with the demo's rows when they are first opened empty, answers the contract's
+ * calls with the demo's handlers and relays the events they send (lib/backend/events.js), answers
  * carlOS's actions (`@carlos/models/actions.ts`) over its own rows with the rules the backend uses
  * (`@carlos/models/tasks-rules.ts`), and owns the device's readings, the demo's made-up ones
  * (device.ts), mirrored to the page with the device's actions on them, as the backend does on the
  * phone.
  */
-import { signal } from "@lightstart/light/signals";
+import { event, signal } from "@lightstart/light/signals";
+import { BACKEND_EVENTS, PAGE_NOW } from "../events.js";
 import { DEVICE_ACTION_NAMES, READING_NAMES, readingSignal } from "@carlos/models/device.ts";
 import { numberField, recordField, textField } from "@carlos/models/actions.ts";
 import { dateOf, parseTask, toggledDuty } from "@carlos/models/tasks-rules.ts";
@@ -29,16 +31,17 @@ import track from "../../../models/track.js";
 /** @import { WorkerDefinition } from "@lightstart/app/serve" */
 /** @import { Reading } from "@carlos/models/device.ts" */
 /** @import { DemoRows } from "./handlers.ts" */
-/** @typedef {() => Promise<DemoRows>} Rows */
+/** @import { Emitter } from "@lightstart/light/signals" */
+/** @typedef {(args: unknown[]) => Promise<unknown>} Handler */
+/** @typedef {(emit: (name: string, value: unknown) => void, now: () => number) => Promise<{ handlers: Map<string, Handler>, rows: DemoRows }>} Load */
 
 /**
  * Seed the stores from the demo's data, once: nothing when they already hold the demo's apps.
  * @param {Store} store
- * @param {Rows} rows
+ * @param {DemoRows} demo
  */
-const seed = async (store, rows) => {
+const seed = async (store, demo) => {
   if ((await store.count("installed")) > 0 || (await store.count("task")) > 0) return;
-  const demo = await rows();
   for (const row of demo.projects) await project.add(row);
   for (const row of demo.tasks) await task.add(row);
   for (const row of demo.duties) await duty.add(row);
@@ -94,17 +97,29 @@ const summarize = async (number) => {
 
 /**
  * The keeper's part of a worker, as `defineWorker` takes it.
- * @param {Rows} rows the demo's rows, read when the stores are first seeded
+ * @param {Load} load the demo, loaded when the stores are first opened, its events sent through the emit it is given and its times reckoned by the page's clock
  * @returns {WorkerDefinition}
  */
-export const demoKeeper = (rows) => {
+export const demoKeeper = (load) => {
   const device = demoDeviceParts();
+  /** @type {Record<string, Emitter<unknown>>} */
+  const relay = {};
+  for (const name of BACKEND_EVENTS) relay[name] = event();
   return {
-    opened: async ({ store }) => {
-      await seed(store, rows);
+    opened: async ({ store, serve, request }) => {
+      const pageNow = await request(PAGE_NOW).catch(() => null);
+      const offset = typeof pageNow === "number" ? pageNow - Date.now() : 0;
+      const demo = await load((name, value) => relay[name]?.emit(value), () => Date.now() + offset);
+      await seed(store, demo.rows);
+      /** @type {Record<string, (payload: unknown) => unknown>} */
+      const calls = {};
+      for (const [name, handler] of demo.handlers) calls[name] = (payload) => handler(Array.isArray(payload) ? payload : []);
+      serve(calls);
     },
     mirror: device.mirror,
+    relay,
     serve: {
+      "$log": () => null,
       ...device.actions,
       "tasks.toggle": async (payload) => {
         const row = await task.get(textField(payload, "id"));

@@ -1,9 +1,8 @@
 /**
  * @file The demo's data and handlers, loaded from `public/demo/` (and the look packages the page's
- * build carries): the page's demo bridge answers the shell's calls with them, and the demo's worker
- * seeds its rows from them. Nothing leaves the browser.
+ * build carries): the demo's worker answers the shell's calls with them and seeds its rows from them.
+ * Nothing leaves the browser.
  */
-import { appUrl } from "@lightstart/app";
 import {
   createDemoHandlers,
   type DemoAlbumSeed,
@@ -17,14 +16,17 @@ import {
 export type Handler = (args: unknown[]) => Promise<unknown>;
 
 export interface DemoLoadOptions {
-  /** Start as a person with no name and no picture, so the first-use steps run from empty. */
-  freshPerson?: boolean;
-  /** Where an event a handler sends goes (the page's listeners; nowhere in the worker). */
+  /** Where an event a handler sends goes. */
   emit?: (name: string, value: unknown) => void;
+  /** The clock the demo reckons its times by (the page's), else this one's. */
+  now?: () => number;
 }
 
+const appRoot = new URL("../", self.location.href);
+const url = (path: string): string => new URL(path.replace(/^\/+/, ""), appRoot).href;
+
 const json = async (path: string): Promise<unknown> => {
-  const response = await fetch(appUrl(path));
+  const response = await fetch(url(path));
   if (!response.ok) throw new Error("could not load " + path + ": " + String(response.status));
   return response.json();
 };
@@ -43,7 +45,7 @@ const photoSet = async (): Promise<DemoPhotoSet | null> => {
     const manifest = await json("/demo/photos.json");
     if (!Array.isArray(manifest) || manifest.length === 0) return null;
     const entries = manifest.map((entry) => ({ ...(entry as DemoPhotoSet["entries"][number]) }));
-    const urls = new Map(entries.map((entry) => [entry.name, appUrl("/demo/photos/" + entry.name)]));
+    const urls = new Map(entries.map((entry) => [entry.name, url("/demo/photos/" + entry.name)]));
     return { entries, thumbs: urls, views: urls };
   } catch {
     return null;
@@ -89,11 +91,11 @@ const loadDemo = async (options: DemoLoadOptions = {}): Promise<{ handlers: Map<
     },
     {
       data,
-      mediaUrl: (file) => appUrl("/demo/" + file),
-      profilePicture: appUrl("/media/profile.jpg"),
+      mediaUrl: (file) => url("/demo/" + file),
+      profilePicture: url("/media/profile.jpg"),
       photos: await photoSet(),
       system: { hostname: "carlos-demo", uptime: 0, kernel: "web demo" },
-      freshPerson: options.freshPerson === true,
+      now: options.now,
     },
   );
   // The demo has no PIN, camera, blocklist or keyboard injection; the shell only needs answers.
@@ -106,8 +108,8 @@ const loadDemo = async (options: DemoLoadOptions = {}): Promise<{ handlers: Map<
   return { handlers, demo };
 };
 
-/** Every demo handler by its method's name, over the demo's data. */
-export const loadDemoHandlers = async (options: DemoLoadOptions = {}): Promise<Map<string, Handler>> => (await loadDemo(options)).handlers;
-
-/** The demo's rows, as the stores are seeded with them. */
-export const loadDemoRows = async (): Promise<DemoRows> => (await loadDemo()).demo.rows();
+/** The demo's handlers by their method's name and its rows, its events sent through `emit`, its times by `now`. */
+export const loadDemoParts = async (emit: (name: string, value: unknown) => void, now?: () => number): Promise<{ handlers: Map<string, Handler>; rows: DemoRows }> => {
+  const loaded = await loadDemo({ emit, now });
+  return { handlers: loaded.handlers, rows: loaded.demo.rows() };
+};

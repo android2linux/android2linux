@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { worker } from "@lightstart/app/web/worker";
 import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import lock from "../src/controllers/lock.js";
@@ -99,10 +100,8 @@ describe("the lock's host on the demo backend", () => {
   });
 
   it("shows the keypad, marks a wrong PIN and unlocks with the right one", async () => {
-    const original = /** @type {{ __desktop?: (method: string, args: unknown[]) => Promise<unknown> }} */ (globalThis).__desktop;
-    assert.equal(typeof original, "function");
-    /** @type {{ __desktop?: (method: string, args: unknown[]) => Promise<unknown> }} */ (globalThis).__desktop = async (method, args) =>
-      method === "pinRequired" ? { ok: true, value: true } : await /** @type {(method: string, args: unknown[]) => Promise<unknown>} */ (original)(method, args);
+    const original = worker.request;
+    worker.request = (name, payload) => (name === "pinRequired" ? Promise.resolve(true) : original.call(worker, name, payload));
     try {
       lockLook.lockLooks.mutate(() => [plain]);
       await opened().settle();
@@ -120,7 +119,7 @@ describe("the lock's host on the demo backend", () => {
       for (const digit of "2468") press(digit);
       await until(() => !lock.locked.value, 3000);
     } finally {
-      /** @type {{ __desktop?: (method: string, args: unknown[]) => Promise<unknown> }} */ (globalThis).__desktop = original;
+      worker.request = original;
     }
   });
 });

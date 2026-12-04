@@ -1,7 +1,8 @@
 /**
  * carlOS's models for a test that starts the page: kept in memory and served on the ChromiumApp's
  * port as backend.ts serves them, since the page opens its stores there before it says it is ready,
- * with the device's state (fixed readings unless the test gives its own) mirrored beside them.
+ * with the device's state (fixed readings unless the test gives its own) mirrored beside them and the
+ * methods the test handled on the app (`app.handle`) answered on the same channel; serve after them.
  */
 import { defineApp } from "@lightstart/app";
 import { defineWorker, openServedStore, serveModels, type WorkerDefinition } from "@lightstart/app/serve";
@@ -43,7 +44,12 @@ export const serveModelsOn = async (app: ChromiumApp, serve: NonNullable<WorkerD
   const store = await openServedStore({ app: modelApp, models, memoryOnly: true });
   const device = new DeviceState(parts);
   await device.refresh(READING_NAMES);
-  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker({ serve, mirror: device.mirrors() }) });
+  const table: Record<string, (payload: unknown) => unknown> = { ...app.callTable() };
+  for (const name of Object.keys(serve)) {
+    const handler = serve[name];
+    if (handler !== undefined) table[name] = handler;
+  }
+  const served = serveModels({ app: modelApp, models, port: app.port as unknown as Port, store, worker: defineWorker({ serve: table, mirror: device.mirrors() }) });
   return {
     store,
     device,

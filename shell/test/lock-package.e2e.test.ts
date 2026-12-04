@@ -86,10 +86,10 @@ describe("a lock screen package end to end", () => {
     const logs: string[] = [];
     app.onLog = (level, text) => logs.push(level + " " + text);
     app.handle("systemInfo", () => Promise.resolve({ hostname: "lock-package", uptime: 0, kernel: "test" }));
-    await serveModelsOn(app);
     const store = new Store({ dir: join(root, "state"), cache: join(root, "catalogue.json"), systemDir: system });
-    await store.open();
     new ServiceHost([storeService(store)]).register(app);
+    await serveModelsOn(app);
+    await store.open();
     setLightApps({ dir: join(root, "state"), systemDir: system, installed: (id) => store.isLightApp(id) });
     let ready: () => void = () => undefined;
     const connected = new Promise<void>((resolve) => {

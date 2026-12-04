@@ -43,8 +43,10 @@ for something carlOS needs, Light is extended (an issue and a pull request there
   read its signals and call its methods. Structured choices are `T.object()` fields, not JSON in a
   string.
 - **The backend:** `import { backend } from "../lib/backend/index.js"`, then
-  `await backend().call.<method>(...)` for an action that is not a model write; the methods and
-  their shapes are `shell/contract.ts`'s `Api`. Only controllers and the adapter reach the backend;
+  `await backend().call.<method>(...)` for an action that is not a model write, a carlOS action or
+  a device action; the methods and their shapes are `shell/contract.ts`'s `Api`. It asks on the
+  models' channel (the backend on carlOS, the demo's worker elsewhere), and `backend().on(name)`
+  hears the events relayed on it (`src/lib/backend/events.js`). Only controllers reach the backend;
   a view never does.
 
 ## State and events

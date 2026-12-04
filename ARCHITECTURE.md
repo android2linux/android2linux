@@ -28,7 +28,7 @@ these pieces fit together updates this file in the same commit (`AGENTS.md`).
 │  │ (Files…)  │ │ (Store…)  │ │ <controlledframe persist:app-<id>> │ │ frames, persist:web   │ │
 │  └───────────┘ └───────────┘ │ its adapter injected               │ │ blocking, downloads   │ │
 │                              └────────────────────────────────────┘ └───────────────────────┘ │
-└──────────────────────────────── Light's desktop bridge over Chromium's DevTools pipe ────────┘
+└───────── one rpc channel (models, device, calls, events) over Chromium's DevTools pipe ───────┘
                                                 │
 ┌─ the backend (shell/: TypeScript, one static binary from scriptc) ───────────────────────────┐
 │  host: ServiceHost (methods with checked arguments, declared events), run, readJson/writeJson,│
@@ -71,14 +71,18 @@ tag `nixos-final`.
 ## The backend
 
 `shell/` is TypeScript compiled by scriptc into one static binary. It starts Chromium, drives it
-over the DevTools protocol, serves the page, and answers the page over Light's desktop bridge. Web
-content never reaches it: only the page's own context at the page's origin may call it.
+over the DevTools protocol, serves the page, and answers the page on one rpc channel
+(`@lightstart/rpc`, carried by Light's desktop bridge as `$port` frames): carlOS's models, the
+device's readings and actions, the contract's methods and its events all travel on it. Web content
+never reaches it: only the page's own context at the page's origin may post on it.
 
 - **Services on one host.** Each module in `shell/src/` exports a service (`defineService`): the
   methods the page may call, each with the kinds of its arguments, and the events it may push.
   `shell/services.ts` lists them, and `ServiceHost` (`shell/host/host.ts`) registers them on the
-  bridge, checks every call's arguments before the module runs, refuses a method name declared
-  twice, and drops an event a service did not declare.
+  app, checks every call's arguments before the module runs, refuses a method name declared twice,
+  and drops an event a service did not declare. The app serves them on the page's channel
+  (`app.callTable()`, in the same serve table as the models' and the actions'), and its events go
+  out as relayed frames on it.
 - **What services share**, in `shell/host/`: `run` and `runSync` for a command (a timeout that
   kills, a secret on stdin, never a rejection), the validation helpers, `readJson` and `writeJson`
   for state files, and `platform.ts`: what the system is (init, logind, network, audio, modem, root

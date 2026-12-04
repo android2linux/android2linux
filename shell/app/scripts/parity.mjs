@@ -268,7 +268,7 @@ const lockDrawn = async (page) => {
 const settle = async (page) => {
   await page.waitForTimeout(SETTLE_MS);
   await stayAwake(page);
-  await page.clock.runFor(RUN_FOR_MS);
+  await advance(page, RUN_FOR_MS);
   await page.waitForTimeout(50);
 };
 
