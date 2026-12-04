@@ -4,7 +4,7 @@
  * the app was granted. The battery, as the backend shapes it ({ present, level, charging }), is pushed to apps that subscribed through `carlos.on`.
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { effect } from "@lightstart/light/signals";
+import { effect, signal } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
 import {
   EVENT_EVENT,
@@ -62,22 +62,9 @@ import weather from "./weather.js";
  * }} HostSession
  */
 
-/**
- * The heights a home keeps clear at the top and the bottom: the status bar's and the navigation
- * bar's, which float over it.
- * @returns {{ top: number, bottom: number }}
- */
-const insets = () => {
-  if (typeof document === "undefined") return { top: 44, bottom: 76 };
-  const style = getComputedStyle(document.documentElement);
-  const read = (/** @type {string} */ name, /** @type {number} */ fallback) => {
-    const value = parseFloat(style.getPropertyValue(name));
-    return Number.isFinite(value) && value > 0 ? value : fallback;
-  };
-  return { top: read("--status", 44), bottom: read("--navbar-clear", 62) };
-};
-
 class HostApi extends Controller {
+  /** The heights a home keeps clear at the top and the bottom: the status bar's and the navigation bar's, which float over it (carlos-root reads them from the page). @type {import("@lightstart/light/signals").Signal<{ top: number, bottom: number }>} */
+  insets = signal({ top: 44, bottom: 62 });
   /** @type {Map<string, HostSession>} */
   _sessions = new Map();
 
@@ -301,7 +288,7 @@ class HostApi extends Controller {
   }
 
   _homeInfoValue() {
-    return { theme: look.packageTheme.value, options: homeLook.options.value, insets: insets(), person: { name: person.name.value }, now: Date.now() };
+    return { theme: look.packageTheme.value, options: homeLook.options.value, insets: this.insets.peek(), person: { name: person.name.value }, now: Date.now() };
   }
 
   _linesValue() {

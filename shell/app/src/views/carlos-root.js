@@ -7,7 +7,7 @@
  * Inspect, which a phone's shell never shows; the developer menu lets it through), hands the
  * website's messages to the look, locks a phone once at the start, and takes the focus off whatever
  * had it when the phone locks. The person's activity, the power key and the page's visibility go to
- * the power and weather controllers; the person's reduced-motion choice to the system's; the
+ * the power and weather controllers; the bars' heights to the host API, for homes; the person's reduced-motion choice to the system's; the
  * keys to the browser's shortcuts; the fields' focus, typing and caret to the keyboard, which it lets go of the focus when asked.
  */
 import View from "@lightstart/light";
@@ -16,6 +16,7 @@ import { effect } from "@lightstart/light/signals";
 import appearance from "../controllers/appearance.js";
 import browser from "../controllers/browser.js";
 import call from "../controllers/call.js";
+import hostApi from "../controllers/host-api.js";
 import keyboard from "../controllers/keyboard.js";
 import lock from "../controllers/lock.js";
 import look from "../controllers/look.js";
@@ -46,6 +47,12 @@ class Root extends View {
         page.dataset.size = system.size.value;
         const zoom = system.zoom.value;
         page.style.zoom = zoom === 1 ? "" : String(zoom);
+        const style = getComputedStyle(page);
+        const read = (/** @type {string} */ name, /** @type {number} */ fallback) => {
+          const value = parseFloat(style.getPropertyValue(name));
+          return Number.isFinite(value) && value > 0 ? value : fallback;
+        };
+        hostApi.insets.value = { top: read("--status", 44), bottom: read("--navbar-clear", 62) };
       }),
       effect(() => {
         for (const [name, value] of Object.entries(look.vars.value)) page.style.setProperty(name, value);
