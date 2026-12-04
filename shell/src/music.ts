@@ -5,6 +5,8 @@
  * folder.jpg beside the files wins. The page never learns a path: it gets an opaque id per track
  * and a keyed loopback URL, and only files whose real location is under Music are served.
  */
+import albumModel from "@carlos/models/album.ts";
+import trackModel from "@carlos/models/track.ts";
 import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
@@ -180,6 +182,7 @@ export class Music {
   cacheSystemMtime: number;
   cacheSet: boolean;
   scanning: Promise<void> | null;
+  private watch: ReturnType<typeof setInterval> | null = null;
 
   constructor(home: string, options: MusicOptions = {}) {
     this.home = home;
@@ -399,6 +402,42 @@ export class Music {
     this.cacheMtime = mtime;
     this.cacheSystemMtime = systemMtime;
     this.cacheSet = true;
+    await this.syncRows(albums);
+  }
+
+  /** The `album` and `track` rows brought in step with a scan: new ones added, changed ones edited, gone ones removed. */
+  private async syncRows(albums: MusicAlbum[]): Promise<void> {
+    const albumRows = new Map<string, Record<string, unknown>>();
+    for (const row of await albumModel.getAll({})) albumRows.set(String(row["id"]), row);
+    const trackRows = new Map<string, Record<string, unknown>>();
+    for (const row of await trackModel.getAll({})) trackRows.set(String(row["id"]), row);
+    for (const album of albums) {
+      const row = albumRows.get(album.id);
+      albumRows.delete(album.id);
+      if (row === undefined) await albumModel.add({ id: album.id, name: album.name, artist: album.artist, year: album.year });
+      else if (row["name"] !== album.name || row["artist"] !== album.artist || row["year"] !== album.year) await albumModel.edit(album.id, { name: album.name, artist: album.artist, year: album.year });
+      for (const track of album.tracks) {
+        const kept = trackRows.get(track.id);
+        trackRows.delete(track.id);
+        const fields = { album: album.id, title: track.title, artist: track.artist, track: track.track, duration: track.duration };
+        if (kept === undefined) await trackModel.add({ id: track.id, album: fields.album, title: fields.title, artist: fields.artist, track: fields.track, duration: fields.duration });
+        else if (kept["album"] !== fields.album || kept["title"] !== fields.title || kept["artist"] !== fields.artist || kept["track"] !== fields.track || kept["duration"] !== fields.duration) await trackModel.edit(track.id, fields);
+      }
+    }
+    for (const id of trackRows.keys()) await trackModel.remove(id);
+    for (const id of albumRows.keys()) await albumModel.remove(id);
+  }
+
+  /** Scan now, then look at the folders every five minutes (a scan happens only when they changed). */
+  async open(): Promise<void> {
+    await this.refresh();
+    if (this.watch === null) this.watch = setInterval(() => void this.refresh().catch(() => undefined), 300000);
+  }
+
+  stop(): void {
+    if (this.watch === null) return;
+    clearInterval(this.watch);
+    this.watch = null;
   }
 
   private walk(folder: string, kind: string): Array<{ path: string; relative: string; kind: string }> {

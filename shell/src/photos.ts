@@ -18,9 +18,10 @@ import type { Stats } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import type { PhotoEntry, PhotoThumb } from "../contract.ts";
 import { recordOf } from "../host/check.ts";
-import { readJson, writeJson } from "../host/json-file.ts";
+import photoModel from "@carlos/models/photo.ts";
+import { readJson } from "../host/json-file.ts";
 import { run as defaultRun, type Runner } from "../host/run.ts";
-import { asyncMethod, defineService, method, type Service } from "../host/service.ts";
+import { asyncMethod, defineService, type Service } from "../host/service.ts";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 
@@ -170,10 +171,77 @@ const dataUrl = (bytes: Uint8Array): string =>
 export class Photos {
   home: string;
   run: Runner;
+  /** A camera's label for a photo just written, until the next scan puts it in the photo's row. */
+  private labels: Map<string, string>;
+  private timer: ReturnType<typeof setInterval> | null;
+  private scanning: Promise<PhotoEntry[]> | null;
 
   constructor(home: string, options: PhotosOptions = {}) {
     this.home = home;
     this.run = options.run ?? defaultRun;
+    this.labels = new Map();
+    this.timer = null;
+    this.scanning = null;
+  }
+
+  /** Bring the old camera labels (`photos.json`) into the rows, then keep the rows in step with Pictures: now, and every minute. */
+  async open(): Promise<void> {
+    const file = this.indexFile();
+    if (existsSync(file)) {
+      const record = recordOf(readJson(file));
+      if (record !== null) for (const key of Object.keys(record)) {
+        const value = record[key];
+        if (typeof value === "string") this.labels.set(key, value);
+      }
+      try {
+        renameSync(file, file + ".bak");
+      } catch {
+        // Left where it is: the labels are read again at the next start.
+      }
+    }
+    await this.index();
+    if (this.timer === null) this.timer = setInterval(() => void this.index().catch(() => undefined), 60000);
+  }
+
+  stop(): void {
+    if (this.timer === null) return;
+    clearInterval(this.timer);
+    this.timer = null;
+  }
+
+  /**
+   * Pictures as the `photo` rows (each by its file name): a picture new to the folder is added, one
+   * that changed is edited, one gone is removed. A scan already running is answered rather than doubled.
+   */
+  async index(): Promise<PhotoEntry[]> {
+    if (this.scanning !== null) return this.scanning;
+    const scanning = this.scan();
+    this.scanning = scanning;
+    try {
+      return await scanning;
+    } finally {
+      this.scanning = null;
+    }
+  }
+
+  private async scan(): Promise<PhotoEntry[]> {
+    const rows = new Map<string, Record<string, unknown>>();
+    for (const row of await photoModel.getAll({})) rows.set(String(row["id"]), row);
+    const entries: PhotoEntry[] = [];
+    for (const entry of this.read()) {
+      const row = rows.get(entry.name);
+      rows.delete(entry.name);
+      const label = this.labels.get(entry.name);
+      const kept = typeof row?.["camera"] === "string" ? row["camera"] : "";
+      entry.camera = label ?? kept;
+      entries.push(entry);
+      const fields = { name: entry.name, takenAt: entry.takenAt, width: entry.width, height: entry.height, camera: entry.camera, bytes: entry.bytes };
+      if (row === undefined) await photoModel.add({ id: entry.name, name: fields.name, takenAt: fields.takenAt, width: fields.width, height: fields.height, camera: fields.camera, bytes: fields.bytes });
+      else if (row["takenAt"] !== fields.takenAt || row["width"] !== fields.width || row["height"] !== fields.height || row["camera"] !== fields.camera || row["bytes"] !== fields.bytes) await photoModel.edit(entry.name, fields);
+      if (label !== undefined) this.labels.delete(entry.name);
+    }
+    for (const id of rows.keys()) await photoModel.remove(id);
+    return entries;
   }
 
   /**
@@ -192,16 +260,18 @@ export class Photos {
     let name = base + ".jpg";
     for (let n = 1; existsSync(join(folder, name)); n++) name = base + "_" + String(n) + ".jpg";
     writeFileSync(join(folder, name), data);
-    if (camera.length > 0) {
-      const index = this.index();
-      index[name] = camera;
-      this.writeIndex(index);
-    }
+    if (camera.length > 0) this.labels.set(name, camera);
+    this.index().catch(() => undefined);
     return "Pictures/" + name;
   }
 
-  /** Every photo in Pictures, newest first. */
-  photos(): PhotoEntry[] {
+  /** Every photo in Pictures, newest first, the rows brought in step. */
+  photos(): Promise<PhotoEntry[]> {
+    return this.index();
+  }
+
+  /** Pictures as they are on disk, newest first (no camera labels). */
+  private read(): PhotoEntry[] {
     const folder = join(this.home, "Pictures");
     let names: string[];
     try {
@@ -209,7 +279,6 @@ export class Photos {
     } catch {
       return [];
     }
-    const index = this.index();
     const entries: PhotoEntry[] = [];
     for (const name of names) {
       if (!isPhoto(name)) continue;
@@ -232,7 +301,7 @@ export class Photos {
         takenAt: takenAt(name, info.mtimeMs),
         width: size !== null ? size.width : 0,
         height: size !== null ? size.height : 0,
-        camera: index[name] ?? "",
+        camera: "",
         bytes: info.size,
       });
     }
@@ -263,7 +332,7 @@ export class Photos {
   }
 
   /** Move a photo to the Trash; answers the photos left. */
-  deletePhoto(name: string): PhotoEntry[] {
+  deletePhoto(name: string): Promise<PhotoEntry[]> {
     const path = this.check(name);
     const files = join(this.home, ".local/share/Trash/files");
     const infoDir = join(this.home, ".local/share/Trash/info");
@@ -279,12 +348,8 @@ export class Photos {
       "\n";
     writeFileSync(join(infoDir, target + ".trashinfo"), entry);
     this.dropCache(name);
-    const index = this.index();
-    if (typeof index[name] === "string") {
-      delete index[name];
-      this.writeIndex(index);
-    }
-    return this.photos();
+    this.labels.delete(name);
+    return this.index();
   }
 
   private thumb(name: string): Promise<PhotoThumb> {
@@ -374,30 +439,17 @@ export class Photos {
     return join(this.home, ".local/share/carlos/photos.json");
   }
 
-  private index(): Record<string, string> {
-    const index: Record<string, string> = {};
-    const record = recordOf(readJson(this.indexFile()));
-    if (record === null) return index;
-    for (const key of Object.keys(record)) {
-      const value = record[key];
-      if (typeof value === "string") index[key] = value;
-    }
-    return index;
-  }
 
-  private writeIndex(index: Record<string, string>): void {
-    writeJson(this.indexFile(), index);
-  }
 }
 
 export const photosService = (photos: Photos): Service =>
   defineService({
     name: "photos",
     methods: [
-      method("photos", [], () => photos.photos()),
+      asyncMethod("photos", [], () => photos.photos()),
       asyncMethod("photoThumbs", ["strings"], (args) => photos.photoThumbs(args.strings(0))),
       asyncMethod("photoView", ["string"], (args) => photos.photoView(args.str(0))),
-      method("deletePhoto", ["string"], (args) => photos.deletePhoto(args.str(0))),
+      asyncMethod("deletePhoto", ["string"], (args) => photos.deletePhoto(args.str(0))),
     ],
     events: [],
   });

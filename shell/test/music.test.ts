@@ -1,4 +1,10 @@
 import assert from "node:assert/strict";
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
+import albumModel from "@carlos/models/album.ts";
+import trackModel from "@carlos/models/track.ts";
 import { createHash } from "node:crypto";
 import { request } from "node:http";
 import {
@@ -54,11 +60,14 @@ const discoverer = (tags: Tags, duration = "0:00:03.500000000"): string => {
   return lines.join("\n");
 };
 
+/** A home, and carlOS's models in memory, for one case. */
 const withHome = async (run: (home: string) => void | Promise<void>): Promise<void> => {
   const home = mkdtempSync(join(tmpdir(), "os-music-"));
+  const store = await openServedStore({ app: defineApp({ name: "music-test", host: "web", stores }), models, memoryOnly: true });
   try {
     await run(home);
   } finally {
+    await store.close();
     rmSync(home, { recursive: true, force: true });
   }
 };
@@ -227,6 +236,29 @@ describe("music", () => {
       utimesSync(root, new Date(), new Date(Date.now() + 5000));
       await music.library();
       assert.equal(count(run), first * 2);
+    });
+  });
+
+  it("keeps the album and track rows in step with the folder", async () => {
+    await withHome(async (home) => {
+      const one = file(home, "Fields/01-first.flac");
+      const two = file(home, "Fields/02-second.flac");
+      const table = new Map([
+        [one, discoverer({ title: "First", albumArtist: "A Band", album: "Fields", year: "2021", track: "1" })],
+        [two, discoverer({ title: "Second", albumArtist: "A Band", album: "Fields", year: "2021", track: "2" })],
+      ]);
+      const music = new Music(home, { run: runFor(table) });
+      const albums = await music.library();
+      const albumRows = await albumModel.getAll({});
+      assert.deepEqual(albumRows.map((row) => [row["id"], row["name"], row["year"]]), [[albums[0]?.id, "Fields", 2021]]);
+      assert.deepEqual((await trackModel.getAll({})).map((row) => row["title"]).sort(), ["First", "Second"]);
+
+      rmSync(two);
+      utimesSync(join(home, "Music", "Fields"), new Date(), new Date(Date.now() + 5000));
+      utimesSync(join(home, "Music"), new Date(), new Date(Date.now() + 5000));
+      await music.library();
+      assert.deepEqual((await trackModel.getAll({})).map((row) => row["title"]), ["First"], "a track gone from the folder leaves its row");
+      assert.equal(String((await trackModel.getAll({}))[0]?.["album"]), albums[0]?.id);
     });
   });
 

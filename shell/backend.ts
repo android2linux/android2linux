@@ -230,7 +230,10 @@ process.on("SIGUSR2", () => {
   } catch {
     key = "volume";
   }
-  if (key.startsWith("screenshot ")) emitShell("screenshot", key.slice("screenshot ".length));
+  if (key.startsWith("screenshot ")) {
+    emitShell("screenshot", key.slice("screenshot ".length));
+    photos.index().catch(() => undefined);
+  }
   else if (key === "screenshot-prepare") emitShell("screenshotPrepare", true);
   else if (key === "screen-off") emitShell("screenFading", true);
   else void devices.volume().then((volume) => emitShell("volumeKey", volume));
@@ -260,6 +263,8 @@ openServedStore({ app: modelApp, models, adapters: [new JsonlAdapterType(join(st
     void opened("contacts", contacts.open());
     void opened("calls", calls.open());
     void opened("messages", messages.open());
+    void opened("photos", photos.open());
+    void opened("music", music.open());
     void opened("installed apps", store.open()).then(() =>
       store.installDefaults().catch((error: Error) => process.stderr.write("carlos-shell: the default apps could not be installed: " + error.message + "\n")),
     );

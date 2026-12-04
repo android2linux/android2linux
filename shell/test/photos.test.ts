@@ -4,6 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { defineApp } from "@lightstart/app";
+import { openServedStore } from "@lightstart/app/serve";
+import { models } from "@carlos/models/index.ts";
+import { stores } from "@carlos/models/stores.ts";
+import photoModel from "@carlos/models/photo.ts";
 import { Photos, photosService } from "../src/photos.ts";
 import { RunResult } from "../host/run.ts";
 import { Args } from "../host/service.ts";
@@ -39,18 +44,24 @@ const makePng = (width: number, height: number): Buffer => {
 
 const hasGst = spawnSync("gst-launch-1.0", ["--version"]).status === 0;
 
+/** A home, its Photos, and carlOS's models in memory, for one case. */
 const withHome = async (run: (home: string, photos: Photos) => void | Promise<void>): Promise<void> => {
   const home = mkdtempSync(join(tmpdir(), "os-photos-"));
+  const store = await openServedStore({ app: defineApp({ name: "photos-test", host: "web", stores }), models, memoryOnly: true });
+  const photos = new Photos(home);
   try {
-    await run(home, new Photos(home));
+    await run(home, photos);
+    await photos.index();
   } finally {
+    photos.stop();
+    await store.close();
     rmSync(home, { recursive: true, force: true });
   }
 };
 
 describe("photos", () => {
-  it("writes a JPEG to Pictures and answers its path", () => {
-    withHome((home, photos) => {
+  it("writes a JPEG to Pictures and answers its path", async () => {
+    await withHome(async (home, photos) => {
       const path = photos.save(jpeg);
       assert.match(path, /^Pictures\/IMG_\d{8}_\d{6}\.jpg$/);
       assert.equal(existsSync(join(home, path)), true);
@@ -58,16 +69,16 @@ describe("photos", () => {
     });
   });
 
-  it("refuses what is not a JPEG", () => {
-    withHome((home, photos) => {
+  it("refuses what is not a JPEG", async () => {
+    await withHome(async (home, photos) => {
       assert.throws(() => photos.save(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])), /JPEG/);
       assert.throws(() => photos.save(Buffer.from([])), /JPEG/);
       assert.equal(existsSync(join(home, "Pictures")), false);
     });
   });
 
-  it("refuses a photo over 30 MB", () => {
-    withHome((_home, photos) => {
+  it("refuses a photo over 30 MB", async () => {
+    await withHome(async (_home, photos) => {
       const big = Buffer.alloc(30 * 1024 * 1024 + 1);
       big[0] = 0xff;
       big[1] = 0xd8;
@@ -75,8 +86,8 @@ describe("photos", () => {
     });
   });
 
-  it("never overwrites an existing photo", () => {
-    withHome((home, photos) => {
+  it("never overwrites an existing photo", async () => {
+    await withHome(async (home, photos) => {
       const first = photos.save(jpeg);
       const second = photos.save(jpeg);
       const third = photos.save(jpeg);
@@ -89,8 +100,8 @@ describe("photos", () => {
     });
   });
 
-  it("lists the JPEGs and PNGs in Pictures, newest first, with their size and time", () => {
-    withHome((home, photos) => {
+  it("lists the JPEGs and PNGs in Pictures, newest first, with their size and time", async () => {
+    await withHome(async (home, photos) => {
       const folder = join(home, "Pictures");
       mkdirSync(folder);
       const older = join(folder, "older.jpg");
@@ -104,7 +115,7 @@ describe("photos", () => {
       utimesSync(png, new Date(2020, 0, 1), new Date(2020, 0, 1));
       writeFileSync(join(folder, "notes.txt"), "no");
       mkdirSync(join(folder, "nested.jpg"));
-      const list = photos.photos();
+      const list = (await photos.photos());
       assert.deepEqual(list.map((photo) => photo.name), ["IMG_20240102_030405.jpg", "shot.PNG", "older.jpg"]);
       assert.equal(list[0].width, 320);
       assert.equal(list[0].height, 240);
@@ -120,21 +131,34 @@ describe("photos", () => {
     });
   });
 
-  it("keeps the camera that took each photo", () => {
-    withHome((home, photos) => {
+  it("keeps the camera that took each photo", async () => {
+    await withHome(async (_home, photos) => {
       photos.save(makeJpeg(64, 48), "Ultrawide · 8 MP");
-      const list = photos.photos();
+      const list = (await photos.photos());
       assert.equal(list.length, 1);
       assert.equal(list[0].camera, "Ultrawide · 8 MP");
-      const index = JSON.parse(readFileSync(join(home, ".local/share/carlos/photos.json"), "utf8")) as Record<string, string>;
-      assert.equal(index[list[0].name], "Ultrawide · 8 MP");
+      assert.equal(String((await photoModel.get(list[0].name))?.["camera"]), "Ultrawide · 8 MP", "the label is kept in the photo's row");
       photos.save(makeJpeg(64, 48));
-      assert.equal(photos.photos().find((photo) => photo.name !== list[0].name)?.camera, "");
+      assert.equal((await photos.photos()).find((photo) => photo.name !== list[0].name)?.camera, "");
     });
   });
 
-  it("refuses names that are not plain files in Pictures", () => {
-    withHome((home, photos) => {
+  it("brings the old camera labels (photos.json) into the rows once, kept as photos.json.bak", async () => {
+    await withHome(async (home, photos) => {
+      mkdirSync(join(home, "Pictures"));
+      writeFileSync(join(home, "Pictures", "old.jpg"), makeJpeg(4, 4));
+      const indexFile = join(home, ".local/share/carlos/photos.json");
+      mkdirSync(dirname(indexFile), { recursive: true });
+      writeFileSync(indexFile, JSON.stringify({ "old.jpg": "Main · 13 MP" }));
+      await photos.open();
+      assert.equal((await photos.photos())[0]?.camera, "Main · 13 MP");
+      assert.equal(existsSync(indexFile), false);
+      assert.equal(existsSync(indexFile + ".bak"), true);
+    });
+  });
+
+  it("refuses names that are not plain files in Pictures", async () => {
+    await withHome(async (home, photos) => {
       const folder = join(home, "Pictures");
       mkdirSync(folder);
       writeFileSync(join(folder, "good.jpg"), makeJpeg(4, 4));
@@ -142,25 +166,22 @@ describe("photos", () => {
       for (const name of ["../x.jpg", "a/b.jpg", ".hidden.jpg", "missing.jpg", "x.jpg ! filesink", "x\"y.jpg", "x\\y.jpg", "x\ny.jpg"]) {
         assert.throws(() => photos.deletePhoto(name), /photo/);
       }
-      assert.doesNotThrow(() => photos.deletePhoto("good.jpg"));
+      await assert.doesNotReject(() => photos.deletePhoto("good.jpg"));
     });
   });
 
-  it("moves a photo to the Trash and writes its trashinfo", () => {
-    withHome((home, photos) => {
+  it("moves a photo to the Trash and writes its trashinfo", async () => {
+    await withHome(async (home, photos) => {
       const folder = join(home, "Pictures");
       mkdirSync(folder);
       const path = join(folder, "photo.jpg");
       writeFileSync(path, makeJpeg(64, 48));
-      const indexFile = join(home, ".local/share/carlos/photos.json");
-      mkdirSync(dirname(indexFile), { recursive: true });
-      writeFileSync(indexFile, JSON.stringify({ "photo.jpg": "Ultrawide · 8 MP" }));
       mkdirSync(join(home, ".cache/carlos/thumbs/256"), { recursive: true });
       writeFileSync(join(home, ".cache/carlos/thumbs/256/photo.jpg-1.jpg"), makeJpeg(8, 8));
       mkdirSync(join(home, ".cache/carlos/thumbs/1600"), { recursive: true });
       writeFileSync(join(home, ".cache/carlos/thumbs/1600/photo.jpg-1.jpg"), makeJpeg(8, 8));
 
-      const left = photos.deletePhoto("photo.jpg");
+      const left = await photos.deletePhoto("photo.jpg");
 
       assert.deepEqual(left, []);
       assert.equal(existsSync(path), false);
@@ -170,13 +191,12 @@ describe("photos", () => {
       assert.match(info, /DeletionDate=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\n$/);
       assert.equal(existsSync(join(home, ".cache/carlos/thumbs/256/photo.jpg-1.jpg")), false);
       assert.equal(existsSync(join(home, ".cache/carlos/thumbs/1600/photo.jpg-1.jpg")), false);
-      const index = JSON.parse(readFileSync(indexFile, "utf8")) as Record<string, string>;
-      assert.equal(Object.hasOwn(index, "photo.jpg"), false);
+      assert.equal(await photoModel.exists({ id: "photo.jpg" }), false, "its row goes with it");
 
       // A name already in the Trash gets a number before its extension.
       writeFileSync(join(folder, "two.jpg"), makeJpeg(4, 4));
       writeFileSync(join(home, ".local/share/Trash/files/two.jpg"), makeJpeg(4, 4));
-      photos.deletePhoto("two.jpg");
+      await photos.deletePhoto("two.jpg");
       assert.equal(existsSync(join(home, ".local/share/Trash/files/two (2).jpg")), true);
       assert.equal(existsSync(join(home, ".local/share/Trash/info/two (2).jpg.trashinfo")), true);
     });
