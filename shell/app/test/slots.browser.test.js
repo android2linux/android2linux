@@ -31,7 +31,7 @@ describe("the page's slots", () => {
     assert.ok(shell.length > 0);
     start.showList();
     await opened().settle();
-    const text = [...document.querySelectorAll("carlos-start .start-page-list button.app")].map((row) => row.textContent?.trim() ?? "");
+    const text = [...document.querySelectorAll("carlos-start .start-page-list lc-list-row.app")].map((row) => row.textContent?.trim() ?? "");
     for (const app of shell) assert.ok(text.some((row) => row.includes(app.name)), app.name + " is in All apps");
   });
 

@@ -190,14 +190,13 @@ class DesktopStartView extends View {
     const record = entry.installed ?? app;
     const mark = record === null ? null : markOf(record);
     return html`
-      <button type="button" class="app" @click=${open}>
+      <lc-list-row class="app" label=${entry.name} @select=${open}>
         ${mark === null
-          ? html`<span class="app-icon"><lc-icon name="os-apps"></lc-icon></span>`
+          ? html`<span slot="leading" class="app-icon"><lc-icon name="os-apps"></lc-icon></span>`
           : entry.installed !== undefined
-            ? html`<span class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${entry.installed}></carlos-app-mark></span>`
-            : html`<span class=${"app-icon " + (entry.app ?? "")}><carlos-app-mark .app=${record}></carlos-app-mark></span>`}
-        <span>${entry.name}</span>
-      </button>
+            ? html`<span slot="leading" class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${entry.installed}></carlos-app-mark></span>`
+            : html`<span slot="leading" class=${"app-icon " + (entry.app ?? "")}><carlos-app-mark .app=${record}></carlos-app-mark></span>`}
+      </lc-list-row>
     `;
   }
 

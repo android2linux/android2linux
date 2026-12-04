@@ -219,7 +219,7 @@ describe("a Light app end to end", () => {
       const opened = await waitFor(async () => {
         try {
           return (await app.evaluate(`(() => {
-            const button = [...document.querySelectorAll('.list .app')].find((element) => [...element.querySelectorAll('span')].some((span) => (span.textContent || '').trim() === 'Hello'));
+            const button = [...document.querySelectorAll('.list .app [part~=lc-list-row-row]')].find((element) => [...element.querySelectorAll('span')].some((span) => (span.textContent || '').trim() === 'Hello'));
             if (!button) return false;
             button.click();
             return true;

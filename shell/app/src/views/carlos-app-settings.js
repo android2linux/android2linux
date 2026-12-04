@@ -63,13 +63,9 @@ class SettingsApp extends View {
             <h1 class="settings-list-title">settings</h1>
             <div class="settings-list-rows" data-cascade="">
               ${pages.map((entry) => key(entry.id, html`
-                <button type="button" class="settings-list-row" aria-label=${entry.name} @click=${() => settings.setPage(entry.id)}>
-                  <span class="settings-list-icon" style=${"background:var(--" + entry.tint + ")"}>${pageIcon(entry.icon)}</span>
-                  <span class="settings-list-text">
-                    <span class="settings-list-name">${entry.name.toLowerCase()}</span>
-                    <span class="settings-list-caption">${summaryFor(entry.id, state)}</span>
-                  </span>
-                </button>
+                <lc-list-row class="settings-list-row" label=${entry.name} hint=${summaryFor(entry.id, state)} @select=${() => settings.setPage(entry.id)}>
+                  <span slot="leading" class="settings-list-icon" style=${"background:var(--" + entry.tint + ")"}>${pageIcon(entry.icon)}</span>
+                </lc-list-row>
               `))}
             </div>
           </div>

@@ -18,17 +18,13 @@ class SettingsNetwork extends View {
           event.preventDefault();
           settings.chooseWifi(entry);
         }}>
-        <div class="settings-row">
-          <div class="settings-row-text">
-            <div class="settings-row-label">${entry.ssid}</div>
-            <div class="settings-row-caption">${entry.active ? "Connected" : entry.secure ? "Secured" : "Open"}</div>
-          </div>
-          <div class="settings-row-end settings-wifi-end">
+        <lc-list-row static class="settings-row" label=${entry.ssid} hint=${entry.active ? "Connected" : entry.secure ? "Secured" : "Open"}>
+          <div slot="trailing" class="settings-row-end settings-wifi-end">
             ${entry.active ? checkIcon() : nothing}
             ${signalIcon(entry.signal)}
             ${entry.secure ? html`<lc-icon name="os-lock"></lc-icon>` : nothing}
           </div>
-        </div>
+        </lc-list-row>
       </div>
     `;
   }

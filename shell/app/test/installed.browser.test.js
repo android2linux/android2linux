@@ -49,7 +49,7 @@ describe("an installed app is an app", () => {
 
     start.showList();
     await opened().settle();
-    const row = [...document.querySelectorAll("carlos-start .start-page-list button.app")].find((button) => button.textContent?.includes("WhatsApp"));
+    const row = [...document.querySelectorAll("carlos-start .start-page-list lc-list-row.app [part~=lc-list-row-row]")].find((button) => button.textContent?.includes("WhatsApp"));
     assert.ok(row instanceof HTMLElement);
     row.click();
     await opened().find('.fwin[data-app="app:whatsapp"] carlos-app-site');
