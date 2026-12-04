@@ -8,12 +8,12 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
-import { serve, type Port } from "@lightstart/rpc";
 import { ChromiumApp, FRAME_READY, shellService } from "../src/app.ts";
 import type { Cdp } from "../src/cdp.ts";
 import { ServiceHost } from "../host/host.ts";
 import { Args } from "../host/service.ts";
 import { pageDir } from "../tools/page.ts";
+import { serveModelsOn } from "./served-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const web = pageDir();
@@ -182,6 +182,7 @@ describe("ChromiumApp", () => {
         if (typeof value === "string") resolve(value);
       });
     });
+    const served = await serveModelsOn(app, { twice: (value) => Number(value) * 2 });
     app.start();
     try {
       await withTimeout(ready, 30000, "page ready");
@@ -206,8 +207,7 @@ describe("ChromiumApp", () => {
       assert.equal(sawTick, true);
 
       // The page's rpc channel over the bridge: a request the page posts is served by the backend's
-      // port, and the answer comes back to the page's listener.
-      serve(app.port as unknown as Port, { twice: (value) => Number(value) * 2 });
+      // port (beside the models), and the answer comes back to the page's listener.
       const answer = (await withTimeout(app.evaluate(`new Promise((resolve) => {
         const stop = window.__desktopPortListen((frame) => {
           if (frame && frame.kind === "response" && frame.id === "probe:1") {
@@ -244,6 +244,7 @@ describe("ChromiumApp", () => {
       app.quit();
       await delay(1000);
       if (app.child !== null && app.child.exitCode === null) app.child.kill("SIGKILL");
+      await served.dispose();
       rmSync(userDataDir, { recursive: true, force: true });
     }
   });

@@ -1,13 +1,13 @@
 /**
- * @file Photos: the pictures, the device store's photo model followed with `liveRows` (removing one
- * deletes its file), read again when the app asks; their thumbnails and full views, fetched in
+ * @file Photos: the pictures, the `device` store's photo model followed with `liveRows`, newest
+ * first (the `photos.scan` and `photos.delete` actions keep it in step with Pictures); their thumbnails and full views, fetched in
  * batches and kept by name; and what the app shows: the viewer, its sheet and its bars.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
 import { computed, signal } from "@lightstart/light/signals";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
-import { acceptState } from "../lib/backend/adapter.js";
 import photo from "../models/photo.js";
 import { clamp } from "../lib/photos.js";
 import windows from "./windows.js";
@@ -18,7 +18,7 @@ import windows from "./windows.js";
 
 class Photos extends Controller {
   /** @type {import("@lightstart/light/model/binder").LiveRows<PhotoEntry>} */
-  photos = /** @type {import("@lightstart/light/model/binder").LiveRows<PhotoEntry>} */ (/** @type {unknown} */ (liveRows(this, photo, () => ({}))));
+  photos = /** @type {import("@lightstart/light/model/binder").LiveRows<PhotoEntry>} */ (/** @type {unknown} */ (liveRows(this, photo, () => ({ order: [{ field: "takenAt", direction: "desc" }, { field: "name", direction: "asc" }] }))));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
   thumbs = signal(/** @type {Map<string, string>} */ (new Map()));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
@@ -59,7 +59,7 @@ class Photos extends Controller {
   async refresh() {
     this.loading.value = true;
     try {
-      acceptState("photos", await backend().call.photos());
+      await act("photos.scan", null);
       await this.photos.refresh();
     } catch (error) {
       await this._log("warn", "photos: " + String(error));
@@ -137,7 +137,7 @@ class Photos extends Controller {
     if (current === null) return;
     this.closeSheet();
     try {
-      await photo.remove(current.name);
+      await act("photos.delete", { name: current.name });
       await this.photos.refresh();
     } catch (error) {
       await this._log("warn", "photos: " + String(error));

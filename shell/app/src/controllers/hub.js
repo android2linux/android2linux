@@ -5,10 +5,12 @@
  * - `sites`: each pinned site's unread count and newest notice, as the browser reports them.
  * - `check`: reads the conversations; a conversation whose unread count grew since the last read is a notice.
  */
+import conversation from "../models/conversation.js";
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
 import notifications from "./notifications.js";
 import windows from "./windows.js";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
 import { summarize } from "../lib/hub.js";
 
@@ -41,7 +43,8 @@ class Hub extends Controller {
     let list;
     try {
       if ((await backend().call.messagesAvailable()) !== true) return;
-      list = await backend().call.conversations();
+      await act("messages.sync", null);
+      list = /** @type {SmsConversation[]} */ (/** @type {unknown} */ (await conversation.getAll({ order: [{ field: "at", direction: "desc" }] })));
     } catch {
       return;
     }

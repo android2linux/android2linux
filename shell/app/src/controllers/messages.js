@@ -1,5 +1,5 @@
 /**
- * @file Messages: the conversations and the contacts that name them, models of the device store
+ * @file Messages: the conversations and the contacts that name them, models of the `device` store
  * followed with `liveRows`; a conversation's messages, a keyed resource read again after a send;
  * the list read again every 15 seconds while the app is open. The rest is what the app shows.
  */
@@ -8,8 +8,8 @@ import { keyedResource } from "@lightstart/light/controller/resource";
 import { liveRows } from "@lightstart/light/model/binder";
 import { computed, effect, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
-import { acceptState } from "../lib/backend/adapter.js";
 import contact from "../models/contact.js";
 import conversation from "../models/conversation.js";
 
@@ -27,10 +27,10 @@ class Messages extends Controller {
   searchOpen = signal(false);
   available = signal(true);
   /** @type {import("@lightstart/light/model/binder").LiveRows<Conversation>} */
-  conversations = /** @type {import("@lightstart/light/model/binder").LiveRows<Conversation>} */ (/** @type {unknown} */ (liveRows(this, conversation, () => ({}))));
+  conversations = /** @type {import("@lightstart/light/model/binder").LiveRows<Conversation>} */ (/** @type {unknown} */ (liveRows(this, conversation, () => ({ order: [{ field: "at", direction: "desc" }] }))));
   /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */
-  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({}))));
-  thread = keyedResource((number) => backend().call.conversation(number), { name: "messages.thread", ready: false });
+  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({ order: "created" }))));
+  thread = keyedResource((number) => act("messages.read", { number }), { name: "messages.thread", ready: false });
   /** The open conversation's messages. @type {import("@lightstart/light/signals").Computed<Message[]>} */
   messages = computed(() => (this.currentNumber.value.length === 0 ? [] : this.thread.get(this.currentNumber.value).value.value ?? []));
   draft = signal("");
@@ -64,12 +64,8 @@ class Messages extends Controller {
     return null;
   }
 
-  /** @returns {Promise<void>} */
-  async loadContacts() {
-    try {
-      acceptState("contacts", await backend().call.contacts());
-    } catch {}
-  }
+  /** The contacts are the backend's rows, followed live: there is nothing to load. @returns {Promise<void>} */
+  async loadContacts() {}
 
   show() {
     this.startPolling();
@@ -97,7 +93,7 @@ class Messages extends Controller {
     try {
       const present = await backend().call.messagesAvailable();
       this.available.value = present === true;
-      acceptState("conversations", await backend().call.conversations());
+      await act("messages.sync", null);
       this.listError.value = "";
       if (this.view.value === "conversation" && this.currentNumber.value.length > 0) await this.loadConversation();
     } catch {
@@ -168,7 +164,7 @@ class Messages extends Controller {
     if (number.length === 0) return;
     const text = this.draft.value;
     try {
-      const result = await backend().call.sendMessage(number, text);
+      const result = await act("messages.send", { number, text });
       if (result !== null && result.ok === true) {
         this.draft.value = "";
         this.convError.value = "";
@@ -186,7 +182,7 @@ class Messages extends Controller {
     const number = this.newTo.value.trim();
     const text = this.newDraft.value;
     try {
-      const result = await backend().call.sendMessage(number, text);
+      const result = await act("messages.send", { number, text });
       if (result !== null && result.ok === true) {
         this.newTo.value = "";
         this.newDraft.value = "";

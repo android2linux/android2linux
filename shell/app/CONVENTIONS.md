@@ -14,7 +14,7 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 | Piece | Folder | What it holds |
 |---|---|---|
 | Pure logic | `src/lib/<name>.js` | Data, maths, parsing, formatting: no DOM, no backend, no signals, tested under node (`test/<name>.test.js`) |
-| Data | `src/models/<name>.js` | A `defineModel` schema for every collection carlOS keeps: its own (the `setting` row, in IndexedDB) and the backend's (tasks, contacts, messages, calls, photos, music, apps, notifications) in the `device` store, whose adapter reaches the backend (`src/lib/backend/adapter.js`) |
+| Data | `src/models/<name>.js` | The page's name for a model of `@carlos/models` (`packages/carlos-models`), which declares every collection carlOS keeps once: the person's `setting` row in `main`, and tasks, contacts, messages, calls, photos, music and apps in `device`. The page is a worker app: the backend keeps the stores on carlOS (`src/connect.js`), the demo's worker (`src/worker.js`) in a tab; an action that is more than a row's write is `act(name, payload)` (`src/lib/actions.js`) |
 | State and behaviour | `src/controllers/<name>.js` | A `Controller` subclass (`@lightstart/light/controller/class`) holding signals and the methods that change them, default-exporting one instance |
 | Drawing | `src/views/<tag>.js` | A `View` subclass whose `render()` returns an `html` template; it registers its tag (`View.register("carlos-…", Class)`) |
 | A view's DOM helper | `src/attach/<name>.js` | `attach*(host, …) => teardown`, which a view calls in `connected()` and `$own`s (gestures, transforms, frames), as Light's components keep `utils/long-press.js`; its maths stays in `src/lib/` |

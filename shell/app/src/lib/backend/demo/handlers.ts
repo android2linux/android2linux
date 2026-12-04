@@ -1093,7 +1093,7 @@ export const createDemoHandlers = (app: DemoApp, env: DemoEnv): FakeBackend => {
   for (const entry of catalogueFile.defaults) {
     const app = catalogueFile.apps.find((candidate) => candidate.id === entry.id);
     if (app === undefined) continue;
-    const at = now();
+    const at = now() + installed.length;
     installed.push({
       ...cloneApp(app),
       granted: [...app.uses],

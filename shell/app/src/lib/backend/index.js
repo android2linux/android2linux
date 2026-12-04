@@ -21,6 +21,9 @@ let connected = null;
  */
 export const isNative = () => typeof (/** @type {{ __desktop?: unknown }} */ (globalThis)).__desktop === "function" && (/** @type {{ __carlosDemo?: unknown }} */ (globalThis)).__carlosDemo !== true;
 
+/** Whether the backend keeps the models: on carlOS, with the bridge's rpc port (src/connect.js). */
+export const backendKeepsModels = () => isNative() && typeof (/** @type {{ __desktopPortSend?: unknown }} */ (globalThis)).__desktopPortSend === "function";
+
 /**
  * The backend, connected on first use.
  * @param {{ demo?: boolean, freshPerson?: boolean }} [options]

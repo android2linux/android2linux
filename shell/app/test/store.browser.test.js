@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import apps from "../src/controllers/apps.js";
 import search from "../src/controllers/search.js";
 import store from "../src/controllers/store.js";
 import system from "../src/controllers/system.js";
 import windows from "../src/controllers/windows.js";
-import { backend } from "../src/lib/backend/index.js";
+import { act } from "../src/lib/actions.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
 let page = null;
@@ -28,7 +29,7 @@ const waitFor = async (test) => {
 
 describe("the Store on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
   });
 
   after(async () => {
@@ -36,7 +37,7 @@ describe("the Store on the demo backend", () => {
   });
 
   it("installs WhatsApp from its page with Pin to Start on, then lists it as installed", async () => {
-    await backend().call.uninstallApp("whatsapp");
+    await act("apps.uninstall", { id: "whatsapp" });
     windows.open("store");
     const root = await opened().find("carlos-app-store .store-app");
     await waitFor(() => store.catalogue.value !== null);
@@ -70,7 +71,7 @@ describe("the Store on the demo backend", () => {
   });
 
   it("finds Excalidraw in the store from search", async () => {
-    await backend().call.uninstallApp("excalidraw");
+    await act("apps.uninstall", { id: "excalidraw" });
     system.width.value = 390;
     search.open();
     search.query.value = "excal";

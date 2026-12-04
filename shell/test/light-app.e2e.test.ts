@@ -3,10 +3,6 @@
  * read what the app asked carlos for from its controlled frame's title over CDP (never by
  * evaluating code inside the frame). The battery is granted, the network is not.
  */
-import { defineApp } from "@lightstart/app";
-import { openServedStore } from "@lightstart/app/serve";
-import { models } from "@carlos/models/index.ts";
-import { stores } from "@carlos/models/stores.ts";
 import "./desktop-isolation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -23,6 +19,7 @@ import type { FetchBytes, FetchText } from "../src/store.ts";
 import { ServiceHost } from "../host/host.ts";
 import { powerService } from "../src/power.ts";
 import { pageDir } from "../tools/page.ts";
+import { serveModelsOn } from "./served-models.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const web = pageDir();
@@ -196,7 +193,7 @@ describe("a Light app end to end", () => {
       fetchBytes,
       emitInstalled: (apps) => app.emit("installed", apps),
     });
-    await openServedStore({ app: defineApp({ name: "light-app-test", host: "web", stores }), models, memoryOnly: true });
+    const served = await serveModelsOn(app);
     await store.open();
     new ServiceHost([storeService(store), powerService("/sys/class/power_supply")]).register(app);
     setLightApps({ dir: state, installed: (id) => store.isLightApp(id) });
@@ -300,6 +297,7 @@ describe("a Light app end to end", () => {
       app.quit();
       await delay(1000);
       if (app.child !== null && app.child.exitCode === null) app.child.kill("SIGKILL");
+      await served.dispose();
       rmSync(root, { recursive: true, force: true });
     }
   });

@@ -7,8 +7,8 @@ import start from "./start.js";
 import store from "./store.js";
 import system from "./system.js";
 import windows from "./windows.js";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
-import { acceptState } from "../lib/backend/adapter.js";
 import project from "../models/project.js";
 import { readTask } from "../lib/search.js";
 
@@ -97,7 +97,7 @@ class Search extends Controller {
     const chosen = this.projects.value.find((entry) => entry.id === this.selected.value) ?? null;
     this.close();
     try {
-      acceptState("tasks", await backend().call.addTaskFromText(phrase, chosen === null ? undefined : chosen.id));
+      await act("tasks.fromText", { text: phrase, project: chosen === null ? null : chosen.id });
     } catch (error) {
       void backend().log("warn", "task: " + String(error));
       return;

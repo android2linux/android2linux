@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import lockLook from "../src/controllers/lock-look.js";
 import look from "../src/controllers/look.js";
@@ -72,7 +73,7 @@ const fallbackLooks = [
 
 describe("Settings' Lock screen page", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
     windows.open("settings");
     await opened().find("carlos-app-settings");
     settings.setPage("lock");

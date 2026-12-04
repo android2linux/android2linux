@@ -1,8 +1,8 @@
 /**
- * @file Phone: the contacts and the call log, models of the device store (lib/backend/adapter.js)
- * followed with `liveRows` (a contact saved or deleted through the model; the log follows the
- * backend's `callLog` event), and what the app shows: its pivot, the person open, the keypad and
- * the sheets.
+ * @file Phone: the contacts and the call log, models of the `device` store followed with
+ * `liveRows` (a contact saved or deleted through the model; the log is the backend's rows, which
+ * the `calls.refresh` action brings in step with the modem), and what the app shows: its pivot,
+ * the person open, the keypad and the sheets.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
@@ -10,8 +10,8 @@ import { computed, signal } from "@lightstart/light/signals";
 import windows from "./windows.js";
 import preferences from "./preferences.js";
 import messages from "./messages.js";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
-import { acceptState } from "../lib/backend/adapter.js";
 import { contactById } from "../lib/phone.js";
 import call from "../models/call.js";
 import contact from "../models/contact.js";
@@ -27,9 +27,9 @@ class Phone extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<string>} */
   view = signal("recents");
   /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */
-  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({}))));
+  contacts = /** @type {import("@lightstart/light/model/binder").LiveRows<Contact>} */ (/** @type {unknown} */ (liveRows(this, contact, () => ({ order: "created" }))));
   /** @type {import("@lightstart/light/model/binder").LiveRows<CallLogEntry>} */
-  log = /** @type {import("@lightstart/light/model/binder").LiveRows<CallLogEntry>} */ (/** @type {unknown} */ (liveRows(this, call, () => ({}))));
+  log = /** @type {import("@lightstart/light/model/binder").LiveRows<CallLogEntry>} */ (/** @type {unknown} */ (liveRows(this, call, () => ({ order: [{ field: "at", direction: "desc" }] }))));
   /** @type {import("@lightstart/light/signals").Signal<string | null>} */
   currentPersonId = signal(/** @type {string | null} */ (null));
   /** @type {import("@lightstart/light/signals").Computed<Contact | null>} */
@@ -72,17 +72,13 @@ class Phone extends Controller {
     this.keypadText.value = "";
   }
 
-  /** @returns {Promise<void>} */
-  async loadContacts() {
-    try {
-      acceptState("contacts", await backend().call.contacts());
-    } catch {}
-  }
+  /** The contacts are the backend's rows, followed live: there is nothing to load. @returns {Promise<void>} */
+  async loadContacts() {}
 
   /** @returns {Promise<void>} */
   async loadCalls() {
     try {
-      acceptState("calls", await backend().call.calls());
+      await act("calls.refresh", null);
     } catch {}
   }
 
@@ -154,10 +150,9 @@ class Phone extends Controller {
 
   runImport() {
     const path = this.importPath.value.trim() || "Downloads/contacts.vcf";
-    void Promise.resolve(backend().call.importContacts(path)).then(
+    void act("contacts.import", { path }).then(
       (result) => {
         const added = result !== null && typeof result === "object" && typeof result.added === "number" ? result.added : 0;
-        if (result !== null && typeof result === "object") acceptState("contacts", result.contacts);
         this.importStatus.value = added === 1 ? "Added 1 contact." : "Added " + String(added) + " contacts.";
         this.importStatusShown.value = true;
       },

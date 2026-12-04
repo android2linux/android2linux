@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
-import { deviceStores } from "./fixtures/device-stores.js";
 import apps from "../src/controllers/apps.js";
 import start from "../src/controllers/start.js";
 import windows from "../src/controllers/windows.js";
+import { act } from "../src/lib/actions.js";
 import { backend } from "../src/lib/backend/index.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
@@ -31,7 +32,7 @@ const until = async (done, timeout = 3000) => {
 
 describe("an installed app is an app", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: deviceStores() });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
   });
 
   after(async () => {
@@ -42,7 +43,7 @@ describe("an installed app is an app", () => {
     const catalogue = await backend().call.storeCatalogue(false);
     const whatsapp = catalogue.apps.find((entry) => entry.id === "whatsapp");
     assert.ok(whatsapp !== undefined);
-    await backend().call.installApp(whatsapp, { granted: ["notifications"], start: true, notifications: false });
+    await act("apps.install", { app: /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (whatsapp)), choice: { granted: ["notifications"], start: true, notifications: false } });
     await opened().find('carlos-start carlos-tile-door[aria-label="WhatsApp"]');
     assert.equal(apps.byId("whatsapp")?.name, "WhatsApp");
 
@@ -54,7 +55,7 @@ describe("an installed app is an app", () => {
     await opened().find('.fwin[data-app="app:whatsapp"] carlos-app-site');
     assert.equal(windows.front.value, "app:whatsapp");
 
-    await backend().call.uninstallApp("whatsapp");
+    await act("apps.uninstall", { id: "whatsapp" });
     await until(() => document.querySelector('.fwin[data-app="app:whatsapp"]') === null);
     assert.equal(document.querySelector('.fwin[data-app="app:whatsapp"]'), null);
   });

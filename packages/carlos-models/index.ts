@@ -12,7 +12,6 @@ import photo from "./photo.ts";
 import project from "./project.ts";
 import setting from "./setting.ts";
 import task from "./task.ts";
-import today from "./today.ts";
 import track from "./track.ts";
 
-export const models = { album, call, contact, conversation, duty, installed, message, photo, project, setting, task, today, track };
+export const models = { album, call, contact, conversation, duty, installed, message, photo, project, setting, task, track };

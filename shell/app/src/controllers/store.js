@@ -8,8 +8,8 @@ import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
 import navigation, { LAYER } from "./navigation.js";
 import apps from "./apps.js";
+import { act } from "../lib/actions.js";
 import { backend } from "../lib/backend/index.js";
-import installed from "../models/installed.js";
 
 /** @import { App, Catalogue, InstallChoice, Installed } from "../../../contract.ts" */
 
@@ -229,7 +229,7 @@ class Store extends Controller {
   /** @param {App} app @param {InstallChoice} choice */
   async install(app, choice) {
     try {
-      await installed.add({ ...app, ...choice });
+      await act("apps.install", { app: /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (app)), choice: /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (choice)) });
       this.sheet.value = null;
     } catch (error) {
       const message = messageOf(error);
@@ -243,7 +243,7 @@ class Store extends Controller {
   /** @param {string} id @param {InstallChoice} choice */
   async update(id, choice) {
     try {
-      await installed.edit(id, { ...choice });
+      await act("apps.update", { id, choice: /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (choice)) });
     } catch (error) {
       const message = messageOf(error);
       this.error.value = message;
@@ -254,7 +254,7 @@ class Store extends Controller {
   /** @param {string} id */
   async uninstall(id) {
     try {
-      await installed.remove(id);
+      await act("apps.uninstall", { id });
       this.menu.value = null;
     } catch (error) {
       const message = messageOf(error);

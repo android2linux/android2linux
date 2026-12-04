@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import homeLook from "../src/controllers/home-look.js";
 import lock from "../src/controllers/lock.js";
@@ -38,7 +39,7 @@ const homeDocument = () => {
 
 describe("a home package on Start, on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" }, stores: demoStores() });
     system.width.value = 390;
     await until(() => homeLook.homes.value.some((home) => home.id === "home-mustache"));
     lock.unlock();

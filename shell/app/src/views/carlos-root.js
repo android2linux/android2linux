@@ -30,6 +30,7 @@ import { EDITABLE, wordBefore } from "../lib/keyboard.js";
 import { attachAudio } from "../attach/audio.js";
 import { hasControlledFrame } from "../attach/frame.js";
 import music from "../controllers/music.js";
+import preferences from "../controllers/preferences.js";
 
 /**
  * What the keyboard knows of a field: in one of the shell's own, the word before the caret; in a
@@ -110,6 +111,7 @@ class Root extends View {
     system.controlledFrames.value = hasControlledFrame();
     this.$own(attachAudio(music));
     keyboard.useStorage(localStorage);
+    preferences.carryFrom(localStorage, indexedDB);
     this.$own(keyboard.blurField.on(() => {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     }));

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import lock from "../src/controllers/lock.js";
 import windows from "../src/controllers/windows.js";
@@ -58,7 +59,7 @@ const serialize = (value) =>
 
 describe("the automation hooks", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" } });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast" }, stores: demoStores() });
   });
 
   after(async () => {

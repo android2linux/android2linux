@@ -29,7 +29,7 @@ import { Terminals } from "../src/terminal.ts";
 const here = fileURLToPath(new URL("..", import.meta.url));
 const contractText = readFileSync(join(here, "contract.ts"), "utf8");
 const handlersText = readFileSync(join(here, "app", "src", "lib", "backend", "demo", "handlers.ts"), "utf8");
-const bridgeText = readFileSync(join(here, "app", "src", "lib", "backend", "demo", "bridge.ts"), "utf8");
+const demoDataText = readFileSync(join(here, "app", "src", "lib", "backend", "demo", "data.ts"), "utf8");
 
 const blockOf = (text: string, name: string): string => {
   const start = text.indexOf("export interface " + name + " {");
@@ -136,7 +136,7 @@ describe("backend parity", () => {
       const events = unique(namesIn(blockOf(contractText, "Events"), /^\s{2}([A-Za-z0-9_]+):/gm));
       const demo = unique([
         ...namesIn(handlersText, /app\.handle\("([^"]+)"/g),
-        ...namesIn(bridgeText, /handlers\.set\("([^"]+)"/g),
+        ...namesIn(demoDataText, /handlers\.set\("([^"]+)"/g),
       ]);
 
       compare("the services' methods", host.methodNames(), api);

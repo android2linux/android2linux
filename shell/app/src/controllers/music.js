@@ -1,13 +1,13 @@
 /**
- * @file Music's player: the library (the device store's album and track models, followed with
- * `liveRows`), the queue and one hidden <audio>. A track that cannot load leaves play() waiting
+ * @file Music's player: the library (the `device` store's album and track models, followed with
+ * `liveRows`, the person's albums before the system's), the queue and one hidden <audio>. A track that cannot load leaves play() waiting
  * forever, so the audio's error stops the player.
  */
+import { act } from "../lib/actions.js";
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
 import { computed, event, signal } from "@lightstart/light/signals";
 import { backend, isNative } from "../lib/backend/index.js";
-import { acceptState } from "../lib/backend/adapter.js";
 import albumModel from "../models/album.js";
 import trackModel from "../models/track.js";
 import { randomIndex, stepIndex } from "../lib/music.js";
@@ -17,14 +17,17 @@ import { randomIndex, stepIndex } from "../lib/music.js";
 /** @typedef {{ album: MusicAlbum, track: MusicTrack }} QueueEntry */
 
 class Music extends Controller {
-  /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks">>} */
-  albumRows = /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks">>} */ (/** @type {unknown} */ (liveRows(this, albumModel, () => ({}))));
+  /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks"> & { system: boolean }>} */
+  albumRows = /** @type {import("@lightstart/light/model/binder").LiveRows<Omit<MusicAlbum, "tracks"> & { system: boolean }>} */ (/** @type {unknown} */ (liveRows(this, albumModel, () => ({ order: [{ field: "system", direction: "asc" }, { field: "name", direction: "asc" }, { field: "artist", direction: "asc" }] }))));
   /** @type {import("@lightstart/light/model/binder").LiveRows<MusicTrack & { album: string }>} */
   trackRows = /** @type {import("@lightstart/light/model/binder").LiveRows<MusicTrack & { album: string }>} */ (/** @type {unknown} */ (liveRows(this, trackModel, () => ({}))));
   /** Every album with its tracks in track order, as the backend lists them. @type {import("@lightstart/light/signals").Computed<MusicAlbum[]>} */
-  albums = computed(() => this.albumRows.value.map((album) => ({
+  albums = computed(() => this.albumRows.value.map(({ system: _system, ...album }) => ({
     ...album,
-    tracks: this.trackRows.value.filter((entry) => entry.album === album.id).map(({ album: _album, ...entry }) => entry),
+    tracks: this.trackRows.value
+      .filter((entry) => entry.album === album.id)
+      .map(({ album: _album, ...entry }) => entry)
+      .sort((left, right) => (left.track > 0 ? left.track : 9999) - (right.track > 0 ? right.track : 9999) || left.title.localeCompare(right.title)),
   })));
   /** @type {import("@lightstart/light/signals").Signal<Map<string, string>>} */
   covers = signal(/** @type {Map<string, string>} */ (new Map()));
@@ -118,7 +121,7 @@ class Music extends Controller {
   async refresh() {
     this.loading.value = true;
     try {
-      acceptState("music", await backend().call.musicLibrary());
+      await act("music.scan", null);
       await Promise.all([this.albumRows.refresh(), this.trackRows.refresh()]);
     } catch (error) {
       await this._log("warn", "music: " + String(error));

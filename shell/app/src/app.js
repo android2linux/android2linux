@@ -1,5 +1,5 @@
 import { defineApp } from "@lightstart/app";
-import "./lib/backend/adapter.js";
+import { stores } from "@carlos/models/stores.ts";
 import theme from "./theme.js";
 
 export default defineApp({
@@ -9,11 +9,8 @@ export default defineApp({
   root: "carlos-root",
   scheme: "dark",
   theme,
-  stores: {
-    main: {},
-    session: { adapter: "memory" },
-    device: { adapter: "carlos" },
-  },
+  worker: true,
+  stores,
   args: {
     backend: { choices: ["native", "demo"], description: "Which backend answers: the phone's own, or the demo in the tab" },
     boot: { choices: ["normal", "fast", "replay"], default: "normal", description: "The boot sequence: in full, at once, or replayed without using up the first run" },

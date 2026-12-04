@@ -123,13 +123,19 @@ data, controllers for state and behaviour that never touch the page, views for d
 for the DOM helpers views own, `src/lib/` for pure logic. The same build runs on carlOS, in a
 browser tab on the demo backend (`?backend=demo`, what os.trycarlos.dev serves) and in the tests.
 
-- **Data.** What the page keeps itself is the `setting` row (IndexedDB), owned by the `preferences`
-  controller. What the backend keeps (tasks, projects, duties and Today, contacts, the call log,
-  conversations, photos, the music library, the installed apps) is a model of the `device` store,
-  whose adapter type, `carlos` (`src/lib/backend/adapter.js`), answers Light's store from the
-  backend: each source is a state the backend answers whole and the models it feeds; a write calls
-  the backend and keeps the state it answers; the backend's change events (`tasks`, `callLog`,
-  `installed`) announce a `sync` to every `liveRows` over them. What the system reports (the battery,
+- **Data.** Every collection carlOS keeps is a model of `@carlos/models` (`packages/carlos-models`):
+  the person's `setting` row (owned by the `preferences` controller) in `main`, and in `device` the
+  tasks, projects and duties, contacts, the call log, conversations and messages, photos, the music
+  library and the installed apps. The page is a Light worker app (`worker: true`): on carlOS the
+  backend opens the stores (JSON Lines files in its state folder) and serves them on the page's rpc
+  channel over the CDP bridge (`src/connect.js` picks it); in a tab and in the tests the demo's
+  worker (`src/worker.js`) keeps them, seeded from the demo's data. A plain add, edit or remove is
+  the model's own call, its rules in the model's hooks, and every `liveRows` follows the store's
+  changes; what is more than a row's write (toggling a task, reading a phrase into one, sending a
+  message, installing an app, …) is one of carlOS's actions (`@carlos/models/actions.ts`, asked with
+  `act(name, payload)`), which the backend and the demo's worker both answer. The choices the page
+  kept in its own IndexedDB before are carried into the backend's row once
+  (`src/lib/carry-over.js`). What the system reports (the battery,
   the network, the volume, the displays, updates, …) is a `resource()` on the `device` or `settings`
   controller, read again on an event, a timer or a write's answer.
 - **The page and the controllers.** `carlos-root` is the one view that binds the document: the size

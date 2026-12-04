@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
-import { deviceStores } from "./fixtures/device-stores.js";
 import windows from "../src/controllers/windows.js";
 import navigation from "../src/controllers/navigation.js";
 import search from "../src/controllers/search.js";
@@ -19,7 +19,7 @@ const opened = () => {
 
 describe("the shell on the demo backend", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: deviceStores() });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
   });
 
   after(async () => {

@@ -1,8 +1,9 @@
 /**
  * @file The apps this machine has: the shell's own and the installed ones (the device store's
- * `installed` model, followed with `liveRows`; installing, changing and uninstalling go through it,
- * and the backend's `installed` event keeps it current). A window of an app that is gone closes. Windows for installed apps are named `app:<id>`; this controller opens
- * them, finds their record, and builds the list All apps and Start show.
+ * `installed` model, followed with `liveRows`; installing, changing and uninstalling are carlOS's
+ * actions). A window of an app that is gone closes. Windows for installed apps are named
+ * `app:<id>`; this controller opens them, finds their record, and builds the list All apps and
+ * Start show.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
@@ -18,7 +19,7 @@ import installed from "../models/installed.js";
 
 class Apps extends Controller {
   /** @type {import("@lightstart/light/model/binder").LiveRows<Installed>} */
-  installed = /** @type {import("@lightstart/light/model/binder").LiveRows<Installed>} */ (/** @type {unknown} */ (liveRows(this, installed, () => ({}))));
+  installed = /** @type {import("@lightstart/light/model/binder").LiveRows<Installed>} */ (/** @type {unknown} */ (liveRows(this, installed, () => ({ order: [{ field: "addedAt", direction: "asc" }] }))));
   /** The shell's own apps, in the slot's order. @type {import("@lightstart/light/signals").Computed<readonly ShellApp[]>} */
   shell = computed(() => appsSlot.items.value);
   /** @type {import("@lightstart/light/signals").Computed<import("../lib/installed.js").AppListEntry[]>} */

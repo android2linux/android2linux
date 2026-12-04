@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
-import { deviceStores } from "./fixtures/device-stores.js";
 import apps from "../src/controllers/apps.js";
-import { backend } from "../src/lib/backend/index.js";
+import { act } from "../src/lib/actions.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
 let page = null;
@@ -49,7 +49,7 @@ const lightApp = {
 
 describe("a Light app's window", () => {
   before(async () => {
-    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, adapters: deviceStores() });
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
   });
 
   after(async () => {
@@ -57,14 +57,14 @@ describe("a Light app's window", () => {
   });
 
   it("shows the runs-on-carlOS card in a browser tab, and closes when uninstalled", async () => {
-    await backend().call.installApp(lightApp, { granted: ["system:battery", "notifications"], start: false, notifications: false });
+    await act("apps.install", { app: /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (lightApp)), choice: { granted: ["system:battery", "notifications"], start: false, notifications: false } });
     await until(() => apps.byId("light-demo") !== null);
     assert.equal(apps.open("light-demo"), true);
     await opened().find('.fwin[data-app="app:light-demo"] carlos-app-site');
     const card = await opened().find('.fwin[data-app="app:light-demo"] carlos-app-site .outside-card');
     assert.match(card.textContent ?? "", /runs on carlOS/);
 
-    await backend().call.uninstallApp("light-demo");
+    await act("apps.uninstall", { id: "light-demo" });
     await until(() => document.querySelector('.fwin[data-app="app:light-demo"]') === null);
     assert.equal(document.querySelector('.fwin[data-app="app:light-demo"]'), null);
   });

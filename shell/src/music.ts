@@ -414,8 +414,9 @@ export class Music {
     for (const album of albums) {
       const row = albumRows.get(album.id);
       albumRows.delete(album.id);
-      if (row === undefined) await albumModel.add({ id: album.id, name: album.name, artist: album.artist, year: album.year });
-      else if (row["name"] !== album.name || row["artist"] !== album.artist || row["year"] !== album.year) await albumModel.edit(album.id, { name: album.name, artist: album.artist, year: album.year });
+      const system = this.records.get(album.id)?.kind === "system";
+      if (row === undefined) await albumModel.add({ id: album.id, name: album.name, artist: album.artist, year: album.year, system });
+      else if (row["name"] !== album.name || row["artist"] !== album.artist || row["year"] !== album.year || row["system"] !== system) await albumModel.edit(album.id, { name: album.name, artist: album.artist, year: album.year, system });
       for (const track of album.tracks) {
         const kept = trackRows.get(track.id);
         trackRows.delete(track.id);

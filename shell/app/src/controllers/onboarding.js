@@ -6,6 +6,8 @@ import boot from "./boot.js";
 import lock from "./lock.js";
 import navigation, { LAYER } from "./navigation.js";
 import person from "./person.js";
+import { act } from "../lib/actions.js";
+import photo from "../models/photo.js";
 import { backend } from "../lib/backend/index.js";
 import { shouldStart, STEP_COUNT } from "../lib/onboarding.js";
 
@@ -146,10 +148,9 @@ class Onboarding extends Controller {
     this.photoLoading.value = true;
     this.photos.value = [];
     try {
-      const list = await backend().call.photos();
-      const names = Array.isArray(list)
-        ? list.filter((entry) => entry !== null && typeof entry === "object" && typeof entry.name === "string").map((entry) => entry.name).slice(0, PHOTO_LIMIT)
-        : [];
+      await act("photos.scan", null);
+      const rows = await photo.getAll({ order: [{ field: "takenAt", direction: "desc" }], limit: PHOTO_LIMIT });
+      const names = rows.map((row) => row.name).filter((name) => name.length > 0);
       if (names.length === 0) return;
       const thumbs = await backend().call.photoThumbs(names);
       if (this.photoShown.value) this.photos.value = Array.isArray(thumbs) ? thumbs.filter((thumb) => typeof thumb.data === "string") : [];
