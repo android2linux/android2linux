@@ -119,29 +119,16 @@
   color: var(--color-primary);
 }
 
+/* The lock's and the home's choices: Light's lc-segmented, as the theme dresses Settings' choices,
+   with narrower options that keep to their words (38 px tall at a phone's size). */
 :where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg {
   display: flex;
-  background: var(--color-field);
+  --lc-segmented-option-padding: 0 10px;
 }
-:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button {
-  height: 32px;
-  padding: 0 10px;
-  color: var(--text-secondary);
-  font: var(--font-label);
-  white-space: nowrap;
-}
-:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button:hover {
-  background: var(--color-hover);
-  color: var(--text-color);
-}
-:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button.on {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: 600;
-}
-:where(html)[data-size="compact"] :where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button {
-  height: 38px;
-  padding: 0 12px;
+:where(html)[data-size="compact"] :where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg {
+  --lc-segmented-option-flex: 1 1 auto;
+  --lc-segmented-option-min-height: 38px;
+  --lc-segmented-option-padding: 0 12px;
 }
 
 /* Settings' Home page uses the same cards; Tiles has no package to preview, so it draws a few tiles

@@ -38,7 +38,7 @@ class SettingsDisplay extends View {
       </select>
     `;
     const scaleNow = SCALES.find((scale) => Math.abs(output.scale - scale) < 0.001);
-    const seg = choices(SCALES.map((scale) => ({ value: String(scale), label: Math.round(scale * 100) + "%" })), scaleNow === undefined ? "" : String(scaleNow), (value) => {
+    const seg = choices("Scale", SCALES.map((scale) => ({ value: String(scale), label: Math.round(scale * 100) + "%" })), scaleNow === undefined ? "" : String(scaleNow), (value) => {
       void settings.changeScale(output.name, Number(value));
     }, scaleBusy);
     return group(output.description.length > 0 ? output.description : output.name, [
@@ -55,8 +55,8 @@ class SettingsDisplay extends View {
     return html`
       ${group(null, [this.lookItem()])}
       ${compact ? group(null, [
-        item("Text size", "Everything on the phone, larger or smaller", choices(TEXT_SIZES.map((entry) => ({ value: entry.id, label: entry.name })), appearance.textSize.value, (value) => void appearance.setTextSize(value))),
-        item("Navigation buttons", "Across the bottom, or together in the middle", choices(NAV_BUTTONS.map((entry) => ({ value: entry.id, label: entry.name })), appearance.navButtons.value, (value) => void appearance.setNavButtons(value === "centred" ? "centred" : "spread"))),
+        item("Text size", "Everything on the phone, larger or smaller", choices("Text size", TEXT_SIZES.map((entry) => ({ value: entry.id, label: entry.name })), appearance.textSize.value, (value) => void appearance.setTextSize(value))),
+        item("Navigation buttons", "Across the bottom, or together in the middle", choices("Navigation buttons", NAV_BUTTONS.map((entry) => ({ value: entry.id, label: entry.name })), appearance.navButtons.value, (value) => void appearance.setNavButtons(value === "centred" ? "centred" : "spread"))),
       ]) : nothing}
       ${settings.displayError.value.length > 0 ? html`<p class="settings-error">${settings.displayError.value}</p>` : nothing}
       ${display === null ? html`

@@ -116,10 +116,8 @@ class SettingsLook extends View {
    * @param {(id: string) => void} pick
    */
   choice(label, chosen, choices, pick) {
-    return html`<div class="lock-seg">
-      ${choices.map((choice) => html`<button type="button" class=${choice.id === chosen ? "on" : ""} aria-label=${label + ": " + choice.name} aria-pressed=${choice.id === chosen ? "true" : "false"}
-        @click=${() => pick(choice.id)}>${choice.name}</button>`)}
-    </div>`;
+    return html`<lc-segmented class="lock-seg" label=${label} .options=${choices.map((choice) => ({ value: choice.id, label: choice.name }))} value=${chosen}
+      @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => pick(String(event.detail.value))}></lc-segmented>`;
   }
 
   /** @param {HomeOption} option @param {string} chosen */

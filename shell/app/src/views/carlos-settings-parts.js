@@ -79,15 +79,16 @@ export const toggle = (on, label, busy, onClick) => html`
 `;
 
 /**
- * A choice among a few (Light's lc-segmented, dressed by the theme).
+ * A choice among a few (Light's lc-segmented, dressed by the theme), named for what it sets.
+ * @param {string} label
  * @param {ReadonlyArray<{ value: string, label: string }>} options
  * @param {string} current
  * @param {(value: string) => void} pick
  * @param {boolean} [disabled]
  * @returns {Template}
  */
-export const choices = (options, current, pick, disabled = false) => html`
-  <lc-segmented class="settings-seg" block .options=${options} value=${current} ?disabled=${disabled}
+export const choices = (label, options, current, pick, disabled = false) => html`
+  <lc-segmented class="settings-seg" block label=${label} .options=${options} value=${current} ?disabled=${disabled}
     @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => pick(String(event.detail.value))}></lc-segmented>
 `;
 

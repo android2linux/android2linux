@@ -43,12 +43,8 @@ class SettingsLock extends View {
    */
   choice(label, choice, options, pick) {
     return html`
-      <div class="lock-seg">
-        ${options.map(([value, name]) => html`
-          <button type="button" class=${value === choice ? "on" : ""} aria-label=${label + ": " + name} aria-pressed=${value === choice ? "true" : "false"}
-            @click=${() => pick(value)}>${name}</button>
-        `)}
-      </div>
+      <lc-segmented class="lock-seg" label=${label} .options=${options.map(([value, name]) => ({ value, label: name }))} value=${choice}
+        @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => pick(String(event.detail.value))}></lc-segmented>
     `;
   }
 
