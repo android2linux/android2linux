@@ -210,6 +210,25 @@ const stayAwake = (page) => page.evaluate(() => {
 });
 
 /**
+ * Waits, a few seconds at most, until the lock screen's package has drawn into its frame, then runs
+ * the paused clock three seconds for the frame's reveal (its timers), so the lock is never caught on
+ * its bare ground.
+ * @param {import("playwright").Page} page
+ * @returns {Promise<void>}
+ */
+const lockDrawn = async (page) => {
+  await page.waitForFunction(() => {
+    const frame = document.querySelector("carlos-lock iframe.lock-frame");
+    if (!(frame instanceof HTMLIFrameElement)) return document.querySelector("carlos-lock-fallback") !== null;
+    const doc = frame.contentDocument;
+    return doc !== null && doc.readyState === "complete" && doc.body !== null && doc.body.innerText.trim().length > 0;
+  }, undefined, { timeout: 6000 }).catch(() => undefined);
+  await stayAwake(page);
+  await page.clock.runFor(3000);
+  await page.waitForTimeout(400);
+};
+
+/**
  * Lets a surface finish: real time for async work, then a fixed amount of fake time for its timers,
  * so both runs advance the same clock the same way.
  * @param {import("playwright").Page} page
@@ -295,6 +314,7 @@ const captureVariant = async (browser, url, outDir, size, theme, apps, wanted, c
 
   await surface(page, outDir, size, theme, "lock", async () => {
     await page.evaluate(() => window.__shell.lock());
+    await lockDrawn(page);
   }, wanted, captured, skipped);
 
   await surface(page, outDir, size, theme, "home", async () => {

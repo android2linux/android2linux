@@ -2,28 +2,28 @@
    Restart and Power off as four square tiles. Compact only; the desktop keeps its own ways to leave.
    Centred rather than at the bottom like other Compact dialogs: the person asked for one place to
    reach with the power key's hold, the same wherever the phone is. */
-.power-host[hidden] {
+:where(carlos-powersheet, carlos-powersheet *).power-host[hidden] {
   display: none;
 }
-.power-host {
+:where(carlos-powersheet, carlos-powersheet *).power-host {
   position: absolute;
   inset: 0;
   z-index: 70;
   display: grid;
   place-items: center;
 }
-.power-scrim {
+:where(carlos-powersheet, carlos-powersheet *).power-scrim {
   position: absolute;
   inset: 0;
   background: var(--canvas-backdrop);
   opacity: 0;
   transition: opacity var(--motion-leave) var(--motion-ease);
 }
-.power-host.open .power-scrim {
+:where(carlos-powersheet, carlos-powersheet *).power-host.open .power-scrim {
   opacity: 1;
   transition-duration: var(--motion-enter);
 }
-.power-card {
+:where(carlos-powersheet, carlos-powersheet *).power-card {
   --carlos-power-tile: 128px;
   position: relative;
   display: grid;
@@ -39,14 +39,14 @@
     opacity var(--motion-leave) var(--motion-ease),
     transform var(--motion-leave) var(--motion-ease);
 }
-.power-host.open .power-card {
+:where(carlos-powersheet, carlos-powersheet *).power-host.open .power-card {
   opacity: 1;
   transform: scale(1);
   transition-duration: var(--motion-enter);
 }
 /* A tile: one solid colour each, white glyph and name, both centred: Lock in the accent, Sign out in
    steel, Restart in emerald, Power off in the danger red. */
-.power-tile {
+:where(carlos-powersheet, carlos-powersheet *).power-tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -61,46 +61,46 @@
   touch-action: manipulation;
   transition: transform 100ms var(--motion-ease);
 }
-.power-tile.lock {
+:where(carlos-powersheet, carlos-powersheet *).power-tile.lock {
   background: var(--color-primary);
 }
-.power-tile.restart {
+:where(carlos-powersheet, carlos-powersheet *).power-tile.restart {
   background: var(--color-emerald);
 }
-.power-tile.danger {
+:where(carlos-powersheet, carlos-powersheet *).power-tile.danger {
   background: var(--color-danger);
 }
-.power-tile:active:not(:disabled) {
+:where(carlos-powersheet, carlos-powersheet *).power-tile:active:not(:disabled) {
   transform: scale(0.97);
 }
-.power-tile:disabled {
+:where(carlos-powersheet, carlos-powersheet *).power-tile:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.power-tile:focus-visible {
+:where(carlos-powersheet, carlos-powersheet *).power-tile:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-.power-icon {
+:where(carlos-powersheet, carlos-powersheet *).power-icon {
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
 }
-.power-icon svg {
+:where(carlos-powersheet, carlos-powersheet *).power-icon svg {
   width: 48px;
   height: 48px;
   /* The 24-unit glyphs drawn at twice their size: a thinner line keeps them light. */
   stroke-width: 1.25;
 }
-.power-label {
+:where(carlos-powersheet, carlos-powersheet *).power-label {
   font: var(--font-body);
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
-  .power-scrim,
-  .power-card,
-  .power-tile {
+  :where(carlos-powersheet, carlos-powersheet *).power-scrim,
+  :where(carlos-powersheet, carlos-powersheet *).power-card,
+  :where(carlos-powersheet, carlos-powersheet *).power-tile {
     transition: none;
   }
 }

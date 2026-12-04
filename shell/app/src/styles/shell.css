@@ -1,6 +1,6 @@
 /* What the light shell's own structure needs beside the old stylesheets: an app's view fills its
    window's content as the old app roots did, a flex child of .win-content. */
-.win-content > * {
+:where(carlos-windows, carlos-windows *).win-content > * {
   display: flex;
   flex-direction: column;
   flex: 1;

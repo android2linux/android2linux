@@ -1,7 +1,7 @@
 /* The boot layer: the boot splash's picture, the mustache centred on the lock look's ground (the
    splash's cobalt until the look is known), at Plymouth's size, so the splash, this layer and a
    look that starts on the same picture follow each other without a seam. */
-#boot {
+:where(carlos-boot)#boot {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
@@ -13,7 +13,7 @@
   pointer-events: none;
 }
 
-.boot-mark {
+:where(carlos-boot, carlos-boot *).boot-mark {
   display: block;
   width: min(33.333vw, 16.667vh * 2.392);
   height: auto;

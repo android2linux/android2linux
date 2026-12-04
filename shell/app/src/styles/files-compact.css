@@ -3,36 +3,36 @@
    rows grow rich, and the commands move to circles at the bottom. */
 
 /* Compact-only pieces; the desktop never draws them. */
-.files-head,
-.files-crumb,
-.files-cmdbar,
-.files-search,
-.files-empty,
-.files-sort,
-.files-sort-scrim,
-.prompt-scrim,
-.prompt-grip,
-.prompt-note,
-.row-sub {
+:where(carlos-app-files, carlos-app-files *).files-head,
+:where(carlos-app-files, carlos-app-files *).files-crumb,
+:where(carlos-app-files, carlos-app-files *).files-cmdbar,
+:where(carlos-app-files, carlos-app-files *).files-search,
+:where(carlos-app-files, carlos-app-files *).files-empty,
+:where(carlos-app-files, carlos-app-files *).files-sort,
+:where(carlos-app-files, carlos-app-files *).files-sort-scrim,
+:where(carlos-app-files, carlos-app-files *).prompt-scrim,
+:where(carlos-app-files, carlos-app-files *).prompt-grip,
+:where(carlos-app-files, carlos-app-files *).prompt-note,
+:where(carlos-app-files, carlos-app-files *).row-sub {
   display: none;
 }
 
-[data-size="compact"] .files-app {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app {
   background: var(--canvas-background);
 }
 
 /* The desktop's chrome: nav pane, address row, column headings and status leave the phone; the
    storage block goes with the nav pane (left out rather than moved to the end of the list). */
-[data-size="compact"] .files-app .cmds,
-[data-size="compact"] .files-app .addr,
-[data-size="compact"] .files-app .nav,
-[data-size="compact"] .files-app .cols,
-[data-size="compact"] .files-app .status {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .cmds,
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .addr,
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .nav,
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .cols,
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .status {
   display: none;
 }
 
 /* A backend error still has to be visible, so the status line returns only for an error. */
-[data-size="compact"] .files-app .status:has(.status-right.error) {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-app .status:has(.status-right.error) {
   display: flex;
   height: auto;
   padding: 4px var(--layout-margin) 8px;
@@ -40,18 +40,18 @@
 }
 
 /* The head: the eyebrow and the places as pivots, scrolling sideways. */
-[data-size="compact"] .files-head {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-head {
   display: block;
   flex: none;
   padding: 4px var(--layout-margin) 0;
 }
-[data-size="compact"] .files-eyebrow {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-eyebrow {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-[data-size="compact"] .files-pivots {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots {
   display: flex;
   gap: 24px;
   padding: 2px 0 6px;
@@ -61,10 +61,10 @@
   font: var(--font-headline);
   letter-spacing: var(--font-headline-tracking);
 }
-[data-size="compact"] .files-pivots::-webkit-scrollbar {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots::-webkit-scrollbar {
   display: none;
 }
-[data-size="compact"] .files-pivots button {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots button {
   padding: 0;
   background: none;
   color: var(--text-muted);
@@ -72,10 +72,10 @@
   letter-spacing: inherit;
   text-transform: lowercase;
 }
-[data-size="compact"] .files-pivots button.on {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-pivots button.on {
   color: var(--text-color);
 }
-[data-size="compact"] .files-crumb {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-crumb {
   display: block;
   flex: none;
   padding: 0 var(--layout-margin) 8px;
@@ -87,7 +87,7 @@
 }
 
 /* Search: the pivots give way to a field in their place; its close returns the pivots. */
-[data-size="compact"] .files-search {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -97,18 +97,18 @@
   background: var(--color-field);
   color: var(--text-muted);
 }
-[data-size="compact"] .files-search > svg {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search > svg {
   flex: none;
   width: 18px;
   height: 18px;
 }
-[data-size="compact"] .files-search input {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search input {
   flex: 1;
   min-width: 0;
   color: var(--text-color);
   font: var(--font-body);
 }
-[data-size="compact"] .files-search .files-search-close {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search .files-search-close {
   display: grid;
   place-items: center;
   flex: none;
@@ -116,28 +116,28 @@
   height: 44px;
   color: var(--text-secondary);
 }
-[data-size="compact"] .files-search .files-search-close svg {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search .files-search-close svg {
   width: 20px;
   height: 20px;
 }
 
 /* The list: the rows are rich (an icon tile, a name and a second line), no columns. */
-[data-size="compact"] .files-body {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-body {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
-[data-size="compact"] .file-list {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).file-list {
   flex: 1;
   min-height: 0;
   background: transparent;
 }
-[data-size="compact"] .rows {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-terminal, carlos-app-terminal *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-security, carlos-settings-security *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-tile-today, carlos-tile-today *).rows {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
-[data-size="compact"] .row {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row {
   display: flex;
   align-items: center;
   height: 64px;
@@ -146,10 +146,10 @@
   user-select: none;
   -webkit-user-select: none;
 }
-[data-size="compact"] .row:hover {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row:hover {
   background: transparent;
 }
-[data-size="compact"] .row .n {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -159,20 +159,20 @@
   width: 100%;
   gap: 0 14px;
 }
-[data-size="compact"] .row .n .k {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k {
   grid-row: 1 / span 2;
   width: 48px;
   height: 48px;
 }
-[data-size="compact"] .row .n .k svg {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k svg {
   width: 22px;
   height: 22px;
 }
-[data-size="compact"] .row .row-name {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .row-name {
   grid-column: 2;
   grid-row: 1;
 }
-[data-size="compact"] .row .row-sub {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .row-sub {
   display: block;
   grid-column: 2;
   grid-row: 2;
@@ -182,13 +182,13 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-[data-size="compact"] .row .m {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .m {
   display: none;
 }
-[data-size="compact"] .row:active {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row:active {
   background: var(--color-hover);
 }
-[data-size="compact"] .files-empty {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-empty {
   display: block;
   padding: 12px var(--layout-margin);
   color: var(--text-secondary);
@@ -196,7 +196,7 @@
 }
 
 /* The command bar: circles with labels at the bottom, what acts on the selection or the folder. */
-[data-size="compact"] .files-cmdbar {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar {
   display: flex;
   align-items: flex-start;
   justify-content: space-around;
@@ -206,7 +206,7 @@
   /* Edge to edge: above the navigation bar, the app's ground running on under it. */
   margin-bottom: var(--layout-navbar-clear);
 }
-[data-size="compact"] .files-cmd {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,7 +218,7 @@
   font: var(--font-caption);
   text-transform: lowercase;
 }
-[data-size="compact"] .files-cmd .ring {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd .ring {
   display: grid;
   place-items: center;
   width: 44px;
@@ -226,19 +226,19 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px var(--text-color);
 }
-[data-size="compact"] .files-cmd svg {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd svg {
   width: 19px;
   height: 19px;
   color: currentColor;
   stroke-width: 1.8;
 }
-[data-size="compact"] .files-cmd:active .ring {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd:active .ring {
   transform: scale(0.97);
 }
-[data-size="compact"] .files-cmdbar.has-count {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar.has-count {
   flex-wrap: wrap;
 }
-[data-size="compact"] .files-cmdbar .files-cmd-count {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmdbar .files-cmd-count {
   flex-basis: 100%;
   padding: 0 0 8px;
   color: var(--text-secondary);
@@ -247,14 +247,14 @@
 }
 
 /* Sort: a sheet from the bottom over a scrim; the navigation bar floats above it. */
-[data-size="compact"] .files-sort-scrim:not([hidden]) {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort-scrim:not([hidden]) {
   position: absolute;
   inset: 0;
   z-index: 11;
   display: block;
   background: var(--canvas-backdrop);
 }
-[data-size="compact"] .files-sort {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort {
   position: absolute;
   left: 0;
   right: 0;
@@ -265,13 +265,13 @@
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-[data-size="compact"] .files-sort .sort-title {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-title {
   font: var(--font-title);
 }
-[data-size="compact"] .files-sort .sort-options {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-options {
   margin: 8px 0 16px;
 }
-[data-size="compact"] .files-sort .sort-option {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-option {
   position: relative;
   display: flex;
   align-items: center;
@@ -284,10 +284,10 @@
   font: var(--font-body);
   text-align: left;
 }
-[data-size="compact"] .files-sort .sort-option.on {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-option.on {
   background: var(--color-primary-soft);
 }
-[data-size="compact"] .files-sort .sort-option.on::before {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-option.on::before {
   content: "";
   position: absolute;
   left: 0;
@@ -296,40 +296,40 @@
   width: 4px;
   background: var(--color-primary);
 }
-[data-size="compact"] .files-sort .sort-check {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-check {
   visibility: hidden;
   color: var(--text-accent);
   font-weight: 600;
 }
-[data-size="compact"] .files-sort .sort-option.on .sort-check {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-option.on .sort-check {
   visibility: visible;
 }
-[data-size="compact"] .files-sort .sort-directions {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-directions {
   display: flex;
   gap: 8px;
 }
-[data-size="compact"] .files-sort .sort-direction {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-direction {
   flex: 1;
   height: 44px;
   background: var(--color-raised);
   color: var(--text-color);
   font: var(--font-label);
 }
-[data-size="compact"] .files-sort .sort-direction.on {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-sort .sort-direction.on {
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
 }
 
 /* Questions sit full width at the bottom (the FilesDelete board), over a scrim. */
-[data-size="compact"] .prompt-scrim:not([hidden]) {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-scrim:not([hidden]) {
   position: absolute;
   inset: 0;
   z-index: 11;
   display: block;
   background: var(--canvas-backdrop);
 }
-[data-size="compact"] .prompt {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt {
   left: 0;
   right: 0;
   top: auto;
@@ -341,36 +341,36 @@
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-[data-size="compact"] .prompt-grip {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-grip {
   display: block;
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
   background: var(--text-muted);
 }
-[data-size="compact"] .prompt-title {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-title {
   font: var(--font-title);
 }
-[data-size="compact"] .prompt-note {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-note {
   display: block;
   margin: 8px 0 22px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-[data-size="compact"] .prompt input {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt input {
   height: 48px;
   margin: 12px 0;
   padding: 0 14px;
   font: var(--font-body);
 }
-[data-size="compact"] .prompt-actions {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-actions {
   gap: 8px;
 }
-[data-size="compact"] .prompt-actions .fbtn {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-actions .fbtn {
   flex: 1;
   justify-content: center;
   height: 44px;
 }
-[data-size="compact"] .prompt-actions .fbtn:not(.primary) {
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-actions .fbtn:not(.primary) {
   background: var(--color-raised);
 }

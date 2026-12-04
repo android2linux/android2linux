@@ -1,6 +1,6 @@
 /* The lock's PIN page over the package or the fallback: the package's mark, the time, one filled
    square per digit typed, the digits as numbers alone, backspace, Cancel, and the error's words. */
-.lock-pin {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -12,23 +12,23 @@
   font-family: var(--carlos-lock-font);
   touch-action: none;
 }
-.lock-pin-mark {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-mark {
   display: block;
   align-self: center;
   max-width: 64px;
   max-height: 64px;
   margin-top: 52px;
 }
-.lock-pin-time {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-time {
   margin-top: 52px;
   text-align: center;
   font: 300 34px/1 var(--carlos-lock-font);
   letter-spacing: -0.02em;
 }
-.lock-pin-mark + .lock-pin-time {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-mark + .lock-pin-time {
   margin-top: 16px;
 }
-.lock-pin-eyebrow {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-eyebrow {
   margin-top: 16px;
   text-align: center;
   font: 600 11px/1 var(--carlos-lock-font);
@@ -36,24 +36,24 @@
   text-transform: uppercase;
   color: var(--carlos-lock-ink-dim);
 }
-.lock-pin-dots {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-dots {
   display: flex;
   justify-content: center;
   gap: 18px;
   height: 12px;
   margin: 34px 0 0;
 }
-.lock-pin-dot {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-dot {
   width: 12px;
   height: 12px;
   background: var(--carlos-lock-ink);
 }
-.lock-pin-pad {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-pad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: auto 24px 0;
 }
-.lock-pin-key {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key {
   display: grid;
   place-items: center;
   height: 78px;
@@ -65,31 +65,31 @@
   cursor: pointer;
   touch-action: none;
 }
-.lock-pin-key.blank {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key.blank {
   pointer-events: none;
 }
-.lock-pin-key svg {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key svg {
   width: 28px;
   height: 28px;
 }
-.lock-pin-key:active {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key:active {
   transform: scale(var(--motion-press-scale));
 }
-.lock-pin-key:disabled {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key:disabled {
   cursor: default;
   opacity: 0.4;
 }
-.lock-pin-pad.waiting {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-pad.waiting {
   opacity: 0.4;
 }
-.lock-pin-error {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-error {
   min-height: 18px;
   margin-top: 14px;
   text-align: center;
   font: 400 12px/1.35 var(--carlos-lock-font);
   color: var(--carlos-lock-accent);
 }
-.lock-pin-cancel {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-cancel {
   align-self: center;
   min-height: 44px;
   margin-top: 20px;
@@ -100,8 +100,8 @@
   font: 400 15px/1 var(--carlos-lock-font);
   cursor: pointer;
 }
-.lock-pin-dots.wrong,
-.lock-pin-mark.wrong {
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-dots.wrong,
+:where(carlos-lock-pin, carlos-lock-pin *).lock-pin-mark.wrong {
   animation: lock-pin-shake 150ms ease-in-out;
 }
 @keyframes lock-pin-shake {
@@ -117,8 +117,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lock-pin-dots.wrong,
-  .lock-pin-mark.wrong {
+  :where(carlos-lock-pin, carlos-lock-pin *).lock-pin-dots.wrong,
+  :where(carlos-lock-pin, carlos-lock-pin *).lock-pin-mark.wrong {
     animation: none;
   }
 }

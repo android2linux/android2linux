@@ -1,7 +1,7 @@
 /* The first-use steps: a full-screen layer over the lock screen, on the person's own picture under
    a dark veil. The words carry each step; controls are at least 44 px and the one primary button
    holds the foot. */
-#onboarding {
+:where(carlos-onboarding)#onboarding {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -10,14 +10,14 @@
   background: #0c0e15 var(--carlos-wallpaper, none) center / cover no-repeat;
   touch-action: none;
 }
-#onboarding::before {
+:where(carlos-onboarding)#onboarding::before {
   content: "";
   position: absolute;
   inset: 0;
   background: rgba(6, 8, 14, 0.62);
   pointer-events: none;
 }
-.onboarding-panel {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-panel {
   position: relative;
   z-index: 1;
   display: flex;
@@ -27,24 +27,24 @@
   padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--layout-margin) calc(env(safe-area-inset-bottom, 0px) + 16px);
   box-sizing: border-box;
 }
-.onboarding-dots {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-dots {
   display: flex;
   justify-content: center;
   gap: 6px;
   min-height: 8px;
   padding-top: 4px;
 }
-.onboarding-dot {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.28);
   transition: background var(--motion-state) var(--motion-ease);
 }
-.onboarding-dot.on {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-dot.on {
   background: var(--color-primary);
 }
-.onboarding-body {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-body {
   flex: 1;
   min-height: 0;
   display: flex;
@@ -52,36 +52,36 @@
   overflow-y: auto;
   scrollbar-width: none;
 }
-.onboarding-body::-webkit-scrollbar {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-body::-webkit-scrollbar {
   display: none;
 }
-.onboarding-step {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-step {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
   min-height: 100%;
 }
-.onboarding-title {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-title {
   margin: 0;
   font: 300 56px/1 var(--font-family-base);
   letter-spacing: -0.02em;
 }
-.onboarding-heading {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-heading {
   margin: 0;
   font: 300 34px/1.1 var(--font-family-base);
   letter-spacing: -0.01em;
 }
-.onboarding-lead {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-lead {
   margin: 0;
   font: 400 17px/1.45 var(--font-family-base);
   color: rgba(255, 255, 255, 0.8);
 }
-.onboarding-line {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-line {
   margin-top: auto;
   padding-top: 24px;
 }
-.onboarding-quiet {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-quiet {
   min-height: 44px;
   padding: 0 2px;
   border: 0;
@@ -90,18 +90,18 @@
   font: 400 14px/1.3 var(--font-family-base);
   text-align: left;
 }
-.onboarding-note {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-note {
   margin: 0;
   font: 400 13px/1.4 var(--font-family-base);
   color: rgba(255, 255, 255, 0.64);
 }
-.onboarding-foot {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-foot {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-top: 16px;
 }
-.onboarding-primary {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-primary {
   flex: 1;
   min-height: 48px;
   padding: 0 20px;
@@ -111,12 +111,12 @@
   color: var(--color-on-primary);
   font: 600 15px/1 var(--font-family-base);
 }
-.onboarding-primary:active {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-primary:active {
   transform: scale(var(--motion-press-scale));
 }
 
 /* The name field. */
-.onboarding-field {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-field {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -127,17 +127,17 @@
   font: 400 20px/1.2 var(--font-family-base);
   box-sizing: border-box;
 }
-.onboarding-field::placeholder {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-field::placeholder {
   color: rgba(255, 255, 255, 0.5);
 }
-.onboarding-field:focus-visible {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-field:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 /* The person's face: a square of the chosen background, or the photo, with the initial over it. */
 /* The person's tile as Start shows it: the picture dimmed, the greeting, the name large, the day. */
-.onboarding-person {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-person {
   position: relative;
   width: 200px;
   height: 200px;
@@ -153,8 +153,8 @@
     var(--carlos-person-picture, #243553) center / cover no-repeat;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
 }
-.onboarding-person-greet { font: 400 14px/1.2 var(--font-family-base); opacity: 0.92; }
-.onboarding-person-name {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-person-greet { font: 400 14px/1.2 var(--font-family-base); opacity: 0.92; }
+:where(carlos-onboarding, carlos-onboarding *).onboarding-person-name {
   margin: 2px 0 6px -2px;
   font: 300 60px/0.95 var(--font-family-base);
   letter-spacing: -0.035em;
@@ -162,14 +162,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.onboarding-person-day { font: 400 13px/1.2 var(--font-family-base); opacity: 0.9; }
+:where(carlos-onboarding, carlos-onboarding *).onboarding-person-day { font: 400 13px/1.2 var(--font-family-base); opacity: 0.9; }
 /* Two plain choices under the tile: the background, or a photo from Photos. */
-.onboarding-pictures {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-pictures {
   display: flex;
   gap: 8px;
   width: 100%;
 }
-.onboarding-picture {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-picture {
   flex: 1;
   min-height: 48px;
   padding: 0 12px;
@@ -178,64 +178,34 @@
   color: #fff;
   font: 400 15px/1.2 var(--font-family-base);
 }
-.onboarding-picture.on {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-picture.on {
   background: var(--color-primary);
 }
 /* The Ready step shows the phone that was made, larger. */
-.onboarding-ready-preview { margin-top: 28px; }
+:where(carlos-onboarding, carlos-onboarding *).onboarding-ready-preview { margin-top: 28px; }
 
 /* The live preview and its choosers. */
-.onboarding-preview {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-preview {
   display: flex;
   justify-content: center;
 }
-.onboarding-section {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.onboarding-eyebrow {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-eyebrow {
   font: 600 11px/1.3 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.66);
 }
-.onboarding-backgrounds {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-.onboarding-backgrounds::-webkit-scrollbar {
-  display: none;
-}
-.onboarding-background {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: #1b1e26;
-  overflow: hidden;
-}
-.onboarding-background img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.onboarding-background.on {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-.onboarding-themes {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-themes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.onboarding-theme {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-theme {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
@@ -244,16 +214,16 @@
   color: #fff;
   font: 400 14px/1 var(--font-family-base);
 }
-.onboarding-theme.on,
-.onboarding-font.on {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-theme.on,
+:where(carlos-onboarding, carlos-onboarding *).onboarding-font.on {
   background: var(--color-primary);
 }
-.onboarding-fonts {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-fonts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.onboarding-font {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-font {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -265,38 +235,12 @@
   color: #fff;
   font: 400 13px/1 var(--font-family-base);
 }
-.onboarding-font-aa {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-font-aa {
   font-size: 20px;
 }
 
-/* Two homes, side by side, each its own picture of the choices. */
-.onboarding-homes {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-.onboarding-home {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: 400 13px/1.3 var(--font-family-base);
-}
-.onboarding-home .preview {
-  margin: 0;
-}
-.onboarding-home.on .preview {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-}
-
 /* The photos sheet: the system's square thumbnails from the photos backend. */
-.onboarding-sheet {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -305,7 +249,7 @@
   justify-content: flex-end;
   background: rgba(0, 0, 0, 0.5);
 }
-.onboarding-sheet-panel {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -315,17 +259,17 @@
   background: var(--color-surface);
   color: var(--text-color);
 }
-.onboarding-sheet-head {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.onboarding-sheet-title {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-title {
   margin: 0;
   font: var(--font-title);
 }
-.onboarding-sheet-cancel {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-cancel {
   min-height: 44px;
   padding: 0 8px;
   border: 0;
@@ -333,23 +277,23 @@
   color: var(--text-accent);
   font: 400 14px/1 var(--font-family-base);
 }
-.onboarding-sheet-grid {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   overflow-y: auto;
 }
-.onboarding-sheet-grid .onboarding-note {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-grid .onboarding-note {
   grid-column: 1 / -1;
   color: var(--text-secondary);
 }
-.onboarding-sheet-photo {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-photo {
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: #000;
 }
-.onboarding-sheet-photo img {
+:where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-photo img {
   display: block;
   width: 100%;
   height: 100%;

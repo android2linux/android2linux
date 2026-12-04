@@ -1,7 +1,7 @@
 /* photos: the Photos app (see apps/photos.js). Every photo by day as square thumbnails two pixels
    apart; the viewer is the photo alone on black, its day and camera above, Info and Delete below. */
 
-.photos-app {
+:where(carlos-app-photos, carlos-app-photos *).photos-app {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -11,38 +11,38 @@
   color: var(--text-color);
 }
 
-.photos-head {
+:where(carlos-app-photos, carlos-app-photos *).photos-head {
   flex: none;
   padding: 4px var(--layout-margin) 0;
 }
-.photos-eyebrow {
+:where(carlos-app-photos, carlos-app-photos *).photos-eyebrow {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-.photos-title {
+:where(carlos-app-photos, carlos-app-photos *).photos-title {
   margin-top: 2px;
   font: 300 30px/1.1 var(--font-family-base);
   text-transform: lowercase;
 }
 
-.photos-scroll {
+:where(carlos-app-photos, carlos-app-photos *).photos-scroll {
   flex: 1;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.photos-day {
+:where(carlos-app-photos, carlos-app-photos *).photos-day {
   margin: 18px 0 8px;
   padding: 0 var(--layout-margin);
 }
-.photos-grid {
+:where(carlos-app-photos, carlos-app-photos *).photos-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2px;
 }
-.photos-cell {
+:where(carlos-app-photos, carlos-app-photos *).photos-cell {
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
@@ -52,25 +52,25 @@
   background-size: cover;
   cursor: pointer;
 }
-.photos-cell.loading {
+:where(carlos-app-photos, carlos-app-photos *).photos-cell.loading {
   background-color: var(--color-pane);
 }
-.photos-empty {
+:where(carlos-app-photos, carlos-app-photos *).photos-empty {
   padding: 18px var(--layout-margin);
   color: var(--text-secondary);
   font: var(--font-body);
 }
 
 /* On a phone the viewer runs under the status bar, which stays transparent over the picture. */
-[data-size="compact"] .fwin.photos-viewing {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.photos-viewing {
   top: calc(-1 * var(--carlos-status)) !important;
   height: calc(100% + var(--carlos-status)) !important;
 }
-[data-size="compact"] .fwin.photos-viewing .win-content {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.photos-viewing .win-content {
   background: #000;
 }
 
-.photos-viewer {
+:where(carlos-app-photos, carlos-app-photos *).photos-viewer {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -78,26 +78,26 @@
   color: #fff;
   touch-action: none;
 }
-.photos-viewer[hidden] {
+:where(carlos-app-photos, carlos-app-photos *).photos-viewer[hidden] {
   display: none;
 }
 /* The app's own box stops above the navigation bar's room; the viewer goes on under it. */
-[data-size="compact"] .photos-viewer {
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).photos-viewer {
   bottom: calc(-1 * var(--layout-navbar-clear));
 }
-.pv-stage {
+:where(carlos-app-photos, carlos-app-photos *).pv-stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.pv-slide {
+:where(carlos-app-photos, carlos-app-photos *).pv-slide {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   will-change: transform;
 }
-.pv-img {
+:where(carlos-app-photos, carlos-app-photos *).pv-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -106,7 +106,7 @@
   -webkit-user-drag: none;
 }
 
-.pv-top {
+:where(carlos-app-photos, carlos-app-photos *).pv-top {
   position: absolute;
   left: 0;
   right: 0;
@@ -116,19 +116,19 @@
   pointer-events: none;
   transition: opacity 200ms var(--motion-ease);
 }
-[data-size="compact"] .pv-top {
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).pv-top {
   padding-top: calc(var(--carlos-status) + 10px);
 }
-.pv-when {
+:where(carlos-app-photos, carlos-app-photos *).pv-when {
   font: 300 20px/1.2 var(--font-family-base);
 }
-.pv-caption {
+:where(carlos-app-photos, carlos-app-photos *).pv-caption {
   margin-top: 2px;
   font: var(--font-caption);
   color: rgba(255, 255, 255, 0.75);
 }
 
-.pv-band {
+:where(carlos-app-photos, carlos-app-photos *).pv-band {
   position: absolute;
   left: 0;
   right: 0;
@@ -139,10 +139,10 @@
   background: rgba(0, 0, 0, 0.55);
   transition: opacity 200ms var(--motion-ease);
 }
-[data-size="compact"] .pv-band {
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).pv-band {
   padding-bottom: calc(10px + var(--layout-navbar-clear));
 }
-.pv-cmd {
+:where(carlos-app-photos, carlos-app-photos *).pv-cmd {
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -153,30 +153,30 @@
   font: var(--font-caption);
   cursor: pointer;
 }
-.pv-ring {
+:where(carlos-app-photos, carlos-app-photos *).pv-ring {
   display: grid;
   place-items: center;
 }
-.pv-ring svg {
+:where(carlos-app-photos, carlos-app-photos *).pv-ring svg {
   width: 22px;
   height: 22px;
 }
-.photos-viewer.bars-hidden .pv-top,
-.photos-viewer.bars-hidden .pv-band {
+:where(carlos-app-photos, carlos-app-photos *).photos-viewer.bars-hidden .pv-top,
+:where(carlos-app-photos, carlos-app-photos *).photos-viewer.bars-hidden .pv-band {
   opacity: 0;
   pointer-events: none;
 }
 
-.pv-scrim {
+:where(carlos-app-photos, carlos-app-photos *).pv-scrim {
   position: absolute;
   inset: 0;
   background: var(--canvas-backdrop);
 }
-.pv-scrim[hidden],
-.pv-sheet[hidden] {
+:where(carlos-app-photos, carlos-app-photos *).pv-scrim[hidden],
+:where(carlos-app-photos, carlos-app-photos *).pv-sheet[hidden] {
   display: none;
 }
-.pv-sheet {
+:where(carlos-app-photos, carlos-app-photos *).pv-sheet {
   position: absolute;
   left: 0;
   right: 0;
@@ -185,50 +185,50 @@
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-[data-size="compact"] .pv-sheet {
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).pv-sheet {
   padding-bottom: var(--layout-navbar-clear);
 }
-.pv-grip {
+:where(carlos-app-photos, carlos-app-photos *).pv-grip {
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
   background: var(--text-muted);
 }
-.pv-sheet-title {
+:where(carlos-app-photos, carlos-app-photos *).pv-sheet-title {
   font: var(--font-title);
   overflow-wrap: anywhere;
 }
-.pv-sheet-caption {
+:where(carlos-app-photos, carlos-app-photos *).pv-sheet-caption {
   margin: 8px 0 22px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.pv-info {
+:where(carlos-app-photos, carlos-app-photos *).pv-info {
   display: flex;
   flex-direction: column;
   margin: 8px 0 20px;
 }
-.pv-info-row {
+:where(carlos-app-photos, carlos-app-photos *).pv-info-row {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 9px 0;
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
-.pv-info-label {
+:where(carlos-app-photos, carlos-app-photos *).pv-info-label {
   color: var(--text-secondary);
   font: var(--font-label);
 }
-.pv-info-value {
+:where(carlos-app-photos, carlos-app-photos *).pv-info-value {
   text-align: right;
   font: var(--font-label);
   overflow-wrap: anywhere;
 }
-.pv-actions {
+:where(carlos-app-photos, carlos-app-photos *).pv-actions {
   display: flex;
   gap: 8px;
 }
-.pv-btn {
+:where(carlos-app-photos, carlos-app-photos *).pv-btn {
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -241,13 +241,13 @@
   font: var(--font-label);
   cursor: pointer;
 }
-.pv-btn.primary {
+:where(carlos-app-photos, carlos-app-photos *).pv-btn.primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
 }
 
 /* Edge to edge on a phone: the grid ends with the navigation bar's room. */
-[data-size="compact"] .photos-scroll {
+:where(html)[data-size="compact"] :where(carlos-app-photos, carlos-app-photos *).photos-scroll {
   padding-bottom: var(--layout-navbar-clear);
 }

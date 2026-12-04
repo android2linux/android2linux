@@ -1,9 +1,9 @@
 /* The lock screen's host: it covers the display while the shell is locked, in the look's ground
    and ink, and holds the package's frame or the shell's fallback. The PIN is lock-pin.css. */
-#lock[hidden] {
+:where(carlos-lock)#lock[hidden] {
   display: none;
 }
-.lockscreen {
+:where(carlos-lock, carlos-lock *).lockscreen {
   position: absolute;
   inset: 0;
   z-index: 60;
@@ -16,7 +16,7 @@
   overflow: hidden;
   touch-action: none;
 }
-.lock-frame {
+:where(carlos-lock, carlos-lock *).lock-frame {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -26,7 +26,7 @@
 }
 
 /* The fallback: the time and the date over the ground, and the button that opens the lock. */
-.lock-fallback {
+:where(carlos-lock-fallback, carlos-lock-fallback *).lock-fallback {
   position: absolute;
   inset: 0;
   display: flex;
@@ -40,15 +40,15 @@
   font-family: var(--carlos-lock-font);
   text-align: center;
 }
-.lock-fallback-time {
+:where(carlos-lock-fallback, carlos-lock-fallback *).lock-fallback-time {
   font: 200 88px/1 var(--carlos-lock-font);
   letter-spacing: -0.03em;
 }
-.lock-fallback-date {
+:where(carlos-lock-fallback, carlos-lock-fallback *).lock-fallback-date {
   font: 400 15px/1.4 var(--carlos-lock-font);
   color: var(--carlos-lock-ink-dim);
 }
-.lock-fallback-unlock {
+:where(carlos-lock-fallback, carlos-lock-fallback *).lock-fallback-unlock {
   min-height: 44px;
   margin-top: 28px;
   padding: 12px 28px;
@@ -60,24 +60,24 @@
 }
 
 /* Locked, the status bar stays over the lock screen; the navigation bar and the keyboard don't. */
-[data-size="compact"] body.locked .statusbar {
+:where(html)[data-size="compact"] body.locked .statusbar {
   z-index: 61;
   background: transparent;
 }
-[data-size="compact"] body.locked .navbar,
-[data-size="compact"] body.locked .keyboard {
+:where(html)[data-size="compact"] body.locked .navbar,
+:where(html)[data-size="compact"] body.locked .keyboard {
   display: none;
 }
 
 /* The lock's own clock says the time: the status bar leaves it out while locked. */
-[data-size="compact"] body.locked .statusbar .time {
+:where(html)[data-size="compact"] body.locked .statusbar .time {
   visibility: hidden;
 }
 
 /* Opening: the lock dissolves over the home, lifting a little as it fades, and the home settles in
    from just under its size beneath it, the bars fading in with it (controllers/lock.js leave(), 380
    ms). Nothing slides away to show what is not drawn yet. */
-.lockscreen.leaving {
+:where(carlos-lock, carlos-lock *).lockscreen.leaving {
   pointer-events: none;
   animation: lock-dissolve 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
@@ -97,11 +97,11 @@ body.unlocking #windows {
     transform: scale(0.96);
   }
 }
-[data-size="compact"] body.locked.unlocking .navbar {
+:where(html)[data-size="compact"] body.locked.unlocking .navbar {
   display: flex;
   animation: bars-in 380ms ease-out both;
 }
-[data-size="compact"] body.locked.unlocking .statusbar .time {
+:where(html)[data-size="compact"] body.locked.unlocking .statusbar .time {
   visibility: visible;
   animation: bars-in 380ms ease-out both;
 }
@@ -111,7 +111,7 @@ body.unlocking #windows {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lockscreen.leaving,
+  :where(carlos-lock, carlos-lock *).lockscreen.leaving,
   body.unlocking #start-menu,
   body.unlocking #windows {
     animation-duration: 1ms;

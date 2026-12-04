@@ -2,11 +2,11 @@
    (shell/switcher.js sets their transforms). #switcher is the ground under them and scrolls; the
    touch layer above them carries each card's head (icon, name, close) and takes the taps and
    swipes, so nothing reaches the apps inside the cards. */
-[data-size="compact"] #switcher[hidden],
-.switcher-hits[hidden] {
+:where(html)[data-size="compact"] #switcher[hidden],
+:where(body) > .switcher-hits[hidden] {
   display: none;
 }
-[data-size="compact"] #switcher {
+:where(html)[data-size="compact"] #switcher {
   position: absolute;
   left: 0;
   right: 0;
@@ -16,19 +16,19 @@
   overflow-y: auto;
   background: var(--canvas-background);
 }
-[data-size="compact"] body.switching #windows {
+:where(html)[data-size="compact"] body.switching #windows {
   z-index: 45;
 }
-[data-size="compact"] body.switching .fwin.switcher-shown {
+:where(html)[data-size="compact"] body.switching .fwin.switcher-shown {
   display: grid !important;
   visibility: visible !important;
   box-shadow: var(--shadow-3);
   will-change: transform;
 }
-[data-size="compact"] body.switching .fwin.switcher-shown .win-content {
+:where(html)[data-size="compact"] body.switching .fwin.switcher-shown .win-content {
   pointer-events: none;
 }
-.switcher-hits {
+:where(body) > .switcher-hits {
   position: absolute;
   left: 0;
   right: 0;
@@ -38,14 +38,14 @@
   overflow: hidden;
   pointer-events: none;
 }
-.switcher-hits .switcher-card {
+:where(body) > .switcher-hits .switcher-card {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: auto;
   touch-action: none;
 }
-.switcher-hits .switcher-card-head {
+:where(body) > .switcher-hits .switcher-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -53,12 +53,12 @@
   padding-left: 2px;
   font: var(--font-label);
 }
-.switcher-hits .switcher-card-head .app-icon {
+:where(body) > .switcher-hits .switcher-card-head .app-icon {
   flex: none;
   width: 24px;
   height: 24px;
 }
-.switcher-hits .switcher-card-name {
+:where(body) > .switcher-hits .switcher-card-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -66,7 +66,7 @@
   text-overflow: ellipsis;
   color: var(--text-color);
 }
-.switcher-hits .switcher-card-close {
+:where(body) > .switcher-hits .switcher-card-close {
   display: grid;
   place-items: center;
   width: 40px;
@@ -77,7 +77,7 @@
   color: var(--text-secondary);
   font-size: 20px;
 }
-[data-size="compact"] #switcher .switcher-empty {
+:where(html)[data-size="compact"] #switcher .switcher-empty {
   margin: 0;
   padding-top: 24px;
   color: var(--text-secondary);

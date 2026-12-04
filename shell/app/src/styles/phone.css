@@ -2,7 +2,7 @@
    the keypad as pivots; a person's own page; the call over everything, the caller large and light,
    square buttons, lime to answer and crimson to end. */
 
-.phone-app {
+:where(carlos-app-phone, carlos-app-phone *).phone-app {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -12,57 +12,57 @@
   color: var(--text-color);
 }
 
-.phone-head {
+:where(carlos-app-phone, carlos-app-phone *).phone-head {
   flex: none;
   padding: 4px var(--layout-margin) 0;
 }
-.phone-eyebrow {
+:where(carlos-app-phone, carlos-app-phone *).phone-eyebrow {
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.phone-pivots {
+:where(carlos-app-phone, carlos-app-phone *).phone-pivots {
   display: flex;
   gap: clamp(14px, 4.6vw, 26px);
   margin-top: 2px;
   overflow: hidden;
   white-space: nowrap;
 }
-.phone-pivot {
+:where(carlos-app-phone, carlos-app-phone *).phone-pivot {
   flex: none;
   color: var(--text-muted);
   font: 300 clamp(31px, 8.7vw, 34px)/1.1 var(--font-family-base);
   letter-spacing: -0.01em;
   text-transform: lowercase;
 }
-.phone-pivot.on {
+:where(carlos-app-phone, carlos-app-phone *).phone-pivot.on {
   color: var(--text-color);
 }
 
-.phone-body {
+:where(carlos-app-phone, carlos-app-phone *).phone-body {
   flex: 1;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.phone-app[data-view="keypad"] .phone-body {
+:where(carlos-app-phone, carlos-app-phone *).phone-app[data-view="keypad"] .phone-body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.phone-spacer {
+:where(carlos-app-phone, carlos-app-phone *).phone-spacer {
   flex: 1;
 }
 
-.phone-callrow {
+:where(carlos-app-phone, carlos-app-phone *).phone-callrow {
   display: flex;
   align-items: center;
   gap: 14px;
   height: 64px;
   padding: 0 var(--layout-margin);
 }
-.phone-avatar {
+:where(carlos-app-phone, carlos-app-phone *).phone-avatar {
   display: grid;
   place-items: center;
   width: 48px;
@@ -71,53 +71,53 @@
   color: #fff;
   font: 600 20px/1 var(--font-family-base);
 }
-.phone-avatar.unknown {
+:where(carlos-app-phone, carlos-app-phone *).phone-avatar.unknown {
   background: var(--color-surface);
   color: var(--text-secondary);
 }
-.phone-avatar.unknown svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-avatar.unknown svg {
   width: 22px;
   height: 22px;
 }
-.phone-grow {
+:where(carlos-app-phone, carlos-app-phone *).phone-grow {
   flex: 1;
   min-width: 0;
 }
-.phone-who {
+:where(carlos-app-phone, carlos-app-phone *).phone-who {
   display: flex;
   align-items: baseline;
   min-width: 0;
   font: 300 20px/1.2 var(--font-family-base);
 }
-.phone-who-name {
+:where(carlos-app-phone, carlos-app-phone *).phone-who-name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.phone-count {
+:where(carlos-app-phone, carlos-app-phone *).phone-count {
   flex: none;
   white-space: nowrap;
 }
-.phone-who.missed {
+:where(carlos-app-phone, carlos-app-phone *).phone-who.missed {
   color: var(--color-crimson);
 }
-.phone-how {
+:where(carlos-app-phone, carlos-app-phone *).phone-how {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.phone-how svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-how svg {
   width: 14px;
   height: 14px;
 }
-.phone-time {
+:where(carlos-app-phone, carlos-app-phone *).phone-time {
   flex: none;
   color: var(--text-muted);
   font: var(--font-caption);
 }
-.phone-dial {
+:where(carlos-app-phone, carlos-app-phone *).phone-dial {
   display: grid;
   place-items: center;
   width: 44px;
@@ -125,12 +125,12 @@
   flex: none;
   color: var(--color-lime);
 }
-.phone-dial svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-dial svg {
   width: 20px;
   height: 20px;
 }
 
-.phone-letter {
+:where(carlos-app-phone, carlos-app-phone *).phone-letter {
   display: grid;
   place-items: center;
   width: 40px;
@@ -141,27 +141,27 @@
   font: 300 22px/1 var(--font-family-base);
   text-transform: lowercase;
 }
-.phone-person {
+:where(carlos-app-phone, carlos-app-phone *).phone-person {
   display: flex;
   align-items: center;
   gap: 14px;
   height: 64px;
   padding: 0 var(--layout-margin);
 }
-.phone-person-name {
+:where(carlos-app-phone, carlos-app-phone *).phone-person-name {
   font: 300 20px/1.2 var(--font-family-base);
 }
-.phone-person-kind {
+:where(carlos-app-phone, carlos-app-phone *).phone-person-kind {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
 
-.phone-empty {
+:where(carlos-app-phone, carlos-app-phone *).phone-empty {
   padding: 18px var(--layout-margin);
   color: var(--text-secondary);
   font: var(--font-body);
 }
-.phone-import-row {
+:where(carlos-app-phone, carlos-app-phone *).phone-import-row {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -170,21 +170,21 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.phone-import-row svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-import-row svg {
   width: 20px;
   height: 20px;
 }
-.phone-import-row svg:last-child {
+:where(carlos-app-phone, carlos-app-phone *).phone-import-row svg:last-child {
   margin-left: auto;
   color: var(--text-muted);
 }
 
 /* A person: the name large, the picture as a square, then what can be done. */
-.phone-contact-name {
+:where(carlos-app-phone, carlos-app-phone *).phone-contact-name {
   padding: 6px var(--layout-margin) 0;
   font: 300 36px/1.1 var(--font-family-base);
 }
-.phone-photo {
+:where(carlos-app-phone, carlos-app-phone *).phone-photo {
   display: grid;
   place-items: center;
   width: 120px;
@@ -193,14 +193,14 @@
   color: #fff;
   font: 200 56px/1 var(--font-family-base);
 }
-.phone-lrow {
+:where(carlos-app-phone, carlos-app-phone *).phone-lrow {
   display: flex;
   align-items: center;
   gap: 14px;
   height: 64px;
   padding: 0 var(--layout-margin);
 }
-.phone-kind {
+:where(carlos-app-phone, carlos-app-phone *).phone-kind {
   display: grid;
   place-items: center;
   width: 48px;
@@ -208,45 +208,45 @@
   flex: none;
   color: #fff;
 }
-.phone-kind svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-kind svg {
   width: 22px;
   height: 22px;
 }
-.phone-lrow-title {
+:where(carlos-app-phone, carlos-app-phone *).phone-lrow-title {
   color: var(--text-color);
   font: var(--font-body);
   font-size: 16px;
 }
-.phone-lrow-caption {
+:where(carlos-app-phone, carlos-app-phone *).phone-lrow-caption {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.phone-recent-eyebrow {
+:where(carlos-app-phone, carlos-app-phone *).phone-recent-eyebrow {
   margin: 18px var(--layout-margin) 4px;
 }
 
 /* The keypad: the number large and light, the people it matches, square keys, lime Call. */
-.phone-dialnum {
+:where(carlos-app-phone, carlos-app-phone *).phone-dialnum {
   padding: 18px var(--layout-margin) 4px;
   min-height: 64px;
   font: 200 40px/1.1 var(--font-family-base);
   letter-spacing: 1px;
   text-align: center;
 }
-.phone-dialmatch {
+:where(carlos-app-phone, carlos-app-phone *).phone-dialmatch {
   min-height: 24px;
   padding: 0 var(--layout-margin);
   color: var(--text-secondary);
   font: var(--font-body);
   text-align: center;
 }
-.phone-dialpad {
+:where(carlos-app-phone, carlos-app-phone *).phone-dialpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 12px var(--layout-margin) 0;
 }
-.phone-key {
+:where(carlos-app-phone, carlos-app-phone *).phone-key {
   display: grid;
   place-items: center;
   align-content: center;
@@ -254,19 +254,19 @@
   background: var(--color-raised);
   font: 300 28px/1 var(--font-family-base);
 }
-.phone-key small {
+:where(carlos-app-phone, carlos-app-phone *).phone-key small {
   display: block;
   margin-top: 2px;
   color: var(--text-muted);
   font: 600 10px/1 var(--font-family-base);
   letter-spacing: 1.5px;
 }
-.phone-dialgo {
+:where(carlos-app-phone, carlos-app-phone *).phone-dialgo {
   display: flex;
   gap: 4px;
   padding: 4px var(--layout-margin) 12px;
 }
-.phone-callbtn {
+:where(carlos-app-phone, carlos-app-phone *).phone-callbtn {
   display: grid;
   place-items: center;
   flex: 1;
@@ -274,7 +274,7 @@
   background: var(--color-lime);
   color: #fff;
 }
-.phone-back {
+:where(carlos-app-phone, carlos-app-phone *).phone-back {
   display: grid;
   place-items: center;
   width: 33%;
@@ -284,7 +284,7 @@
 }
 
 /* The commands, as the other apps draw them: a bar on the desktop, circles on a phone. */
-.phone-cmdbar {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmdbar {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -294,10 +294,10 @@
   padding: 0 8px;
   background: var(--color-chrome);
 }
-.phone-cmdbar[hidden] {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmdbar[hidden] {
   display: none !important;
 }
-.phone-cmd {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -306,27 +306,27 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.phone-cmd:hover {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd:hover {
   background: var(--color-hover);
 }
-.phone-cmd .ring {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd .ring {
   display: grid;
   place-items: center;
   flex: none;
 }
-.phone-cmd .ring svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd .ring svg {
   width: 18px;
   height: 18px;
 }
-.phone-cmd-short {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd-short {
   display: none;
 }
-.phone-cmd-long {
+:where(carlos-app-phone, carlos-app-phone *).phone-cmd-long {
   display: inline;
 }
 
 /* Sheets: from the bottom on a phone, a small dialog on the desktop. */
-.phone-overlay {
+:where(carlos-app-phone, carlos-app-phone *).phone-overlay {
   position: absolute;
   inset: 0;
   z-index: 60;
@@ -334,12 +334,12 @@
   align-items: center;
   justify-content: center;
 }
-.phone-scrim {
+:where(carlos-app-phone, carlos-app-phone *).phone-scrim {
   position: absolute;
   inset: 0;
   background: var(--canvas-backdrop);
 }
-.phone-sheet {
+:where(carlos-app-phone, carlos-app-phone *).phone-sheet {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -352,19 +352,19 @@
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-.phone-grip {
+:where(carlos-app-phone, carlos-app-phone *).phone-grip {
   display: none;
 }
-.phone-sheet-title {
+:where(carlos-app-phone, carlos-app-phone *).phone-sheet-title {
   color: var(--text-color);
   font: var(--font-title);
 }
-.phone-sheet-caption {
+:where(carlos-app-phone, carlos-app-phone *).phone-sheet-caption {
   margin-top: -6px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.phone-field {
+:where(carlos-app-phone, carlos-app-phone *).phone-field {
   width: 100%;
   height: 44px;
   padding: 0 14px;
@@ -372,29 +372,29 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.phone-sheet-status {
+:where(carlos-app-phone, carlos-app-phone *).phone-sheet-status {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.phone-numberrows {
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrows {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.phone-numberrow {
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrow {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.phone-numberrow .phone-field {
+:where(carlos-app-phone, carlos-app-phone *).phone-numberrow .phone-field {
   flex: 1;
   min-width: 0;
 }
-.phone-kindfield {
+:where(carlos-app-phone, carlos-app-phone *).phone-kindfield {
   flex: none !important;
   width: 92px;
 }
-.phone-numremove {
+:where(carlos-app-phone, carlos-app-phone *).phone-numremove {
   display: grid;
   place-items: center;
   width: 36px;
@@ -402,7 +402,7 @@
   flex: none;
   color: var(--text-secondary);
 }
-.phone-addnumber {
+:where(carlos-app-phone, carlos-app-phone *).phone-addnumber {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -410,17 +410,17 @@
   color: var(--text-secondary);
   font: var(--font-label);
 }
-.phone-addnumber svg {
+:where(carlos-app-phone, carlos-app-phone *).phone-addnumber svg {
   width: 18px;
   height: 18px;
 }
-.phone-actions {
+:where(carlos-app-phone, carlos-app-phone *).phone-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
 }
-.phone-btn {
+:where(carlos-app-phone, carlos-app-phone *).phone-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -430,28 +430,28 @@
   color: var(--text-color);
   font: var(--font-label);
 }
-.phone-btn.primary {
+:where(carlos-app-phone, carlos-app-phone *).phone-btn.primary {
   background: var(--color-lime);
   color: #fff;
 }
-.phone-btn.danger {
+:where(carlos-app-phone, carlos-app-phone *).phone-btn.danger {
   background: var(--color-crimson);
   color: #fff;
 }
-.phone-error {
+:where(carlos-app-phone, carlos-app-phone *).phone-error {
   color: var(--color-danger);
   font: var(--font-caption);
 }
-.phone-letters-sheet {
+:where(carlos-app-phone, carlos-app-phone *).phone-letters-sheet {
   width: auto;
   padding: 14px;
 }
-.phone-letters {
+:where(carlos-app-phone, carlos-app-phone *).phone-letters {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
-.phone-letterbtn {
+:where(carlos-app-phone, carlos-app-phone *).phone-letterbtn {
   display: grid;
   place-items: center;
   width: 56px;
@@ -463,10 +463,10 @@
 }
 
 /* Compact (a phone): the commands as circles at the bottom, the sheets from the bottom. */
-[data-size="compact"] .phone-app {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-app {
   background: var(--canvas-background);
 }
-[data-size="compact"] .phone-cmdbar {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmdbar {
   order: 2;
   justify-content: space-around;
   align-items: flex-start;
@@ -476,7 +476,7 @@
   /* Edge to edge: above the navigation bar, the app's ground running on under it. */
   margin-bottom: var(--layout-navbar-clear);
 }
-[data-size="compact"] .phone-cmd {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmd {
   flex-direction: column;
   gap: 5px;
   min-width: 84px;
@@ -490,37 +490,37 @@
   text-transform: lowercase;
   white-space: nowrap;
 }
-[data-size="compact"] .phone-cmd .ring {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmd .ring {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px var(--text-color);
 }
-[data-size="compact"] .phone-cmd .ring svg {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmd .ring svg {
   width: 19px;
   height: 19px;
 }
-[data-size="compact"] .phone-cmd-short {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmd-short {
   display: inline;
 }
-[data-size="compact"] .phone-cmd-long {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-cmd-long {
   display: none;
 }
-[data-size="compact"] .phone-overlay {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-overlay {
   align-items: flex-end;
 }
-[data-size="compact"] .phone-sheet {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-sheet {
   width: 100%;
   padding: 0 20px calc(var(--layout-navbar-clear) + 16px);
 }
-[data-size="compact"] .phone-grip {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-grip {
   display: block;
   width: 36px;
   height: 4px;
   margin: 10px auto 4px;
   background: var(--text-muted);
 }
-[data-size="compact"] .phone-letters-sheet {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-letters-sheet {
   width: auto;
   margin: auto;
   padding: 14px;
@@ -528,7 +528,7 @@
 
 /* The call screen: over everything, the lock screen included; the status and navigation bars stay
    on top and take its ground. */
-.callscreen {
+:where(carlos-call, carlos-call *).callscreen {
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -544,22 +544,22 @@ body.in-call .navbar {
   background: transparent;
   color: var(--text-color);
 }
-.callscreen .state {
+:where(carlos-call, carlos-call *).callscreen .state {
   color: var(--text-secondary);
   font: var(--font-label);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
-.callscreen .caller {
+:where(carlos-call, carlos-call *).callscreen .caller {
   margin-top: 8px;
   font: 200 44px/1.05 var(--font-family-base);
 }
-.callscreen .line {
+:where(carlos-call, carlos-call *).callscreen .line {
   margin-top: 6px;
   color: var(--text-secondary);
   font: var(--font-body);
 }
-.callscreen .photo {
+:where(carlos-call, carlos-call *).callscreen .photo {
   display: grid;
   place-items: center;
   width: 168px;
@@ -568,27 +568,27 @@ body.in-call .navbar {
   color: #fff;
   font: 200 72px/1 var(--font-family-base);
 }
-.callscreen .photo svg {
+:where(carlos-call, carlos-call *).callscreen .photo svg {
   width: 72px;
   height: 72px;
 }
-.callscreen .space {
+:where(carlos-call, carlos-call *).callscreen .space {
   flex: 1;
 }
-.callscreen.keypad-open .photo {
+:where(carlos-call, carlos-call *).callscreen.keypad-open .photo {
   display: none;
 }
-.callscreen .actions {
+:where(carlos-call, carlos-call *).callscreen .actions {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.callbtns {
+:where(carlos-call, carlos-call *).callbtns {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
-.callbtns button {
+:where(carlos-call, carlos-call *).callbtns button {
   display: grid;
   place-items: center;
   align-content: center;
@@ -598,22 +598,22 @@ body.in-call .navbar {
   color: var(--text-color);
   font: var(--font-caption);
 }
-.callbtns button svg {
+:where(carlos-call, carlos-call *).callbtns button svg {
   width: 22px;
   height: 22px;
 }
-.callbtns button.on {
+:where(carlos-call, carlos-call *).callbtns button.on {
   background: var(--color-primary);
   color: #fff;
 }
-.callbtns button.off {
+:where(carlos-call, carlos-call *).callbtns button.off {
   color: var(--text-muted);
 }
-.callend {
+:where(carlos-call, carlos-call *).callend {
   display: flex;
   gap: 4px;
 }
-.callend button {
+:where(carlos-call, carlos-call *).callend button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -623,23 +623,23 @@ body.in-call .navbar {
   color: #fff;
   font: var(--font-label);
 }
-.callend button svg {
+:where(carlos-call, carlos-call *).callend button svg {
   width: 22px;
   height: 22px;
 }
-.callend .answer {
+:where(carlos-call, carlos-call *).callend .answer {
   background: var(--color-lime);
 }
-.callend .decline,
-.callend .end {
+:where(carlos-call, carlos-call *).callend .decline,
+:where(carlos-call, carlos-call *).callend .end {
   background: var(--color-crimson);
 }
-.call-dialpad {
+:where(carlos-call, carlos-call *).call-dialpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
-.call-dialpad button {
+:where(carlos-call, carlos-call *).call-dialpad button {
   display: grid;
   place-items: center;
   align-content: center;
@@ -647,7 +647,7 @@ body.in-call .navbar {
   background: var(--color-raised);
   font: 300 24px/1 var(--font-family-base);
 }
-.call-dialpad small {
+:where(carlos-call, carlos-call *).call-dialpad small {
   display: block;
   margin-top: 2px;
   color: var(--text-muted);
@@ -657,6 +657,6 @@ body.in-call .navbar {
 
 /* Edge to edge: a list ends with the navigation bar's room; the keypad, which does not scroll, keeps
    it below its call button. */
-[data-size="compact"] .phone-body {
+:where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-body {
   padding-bottom: var(--layout-navbar-clear);
 }

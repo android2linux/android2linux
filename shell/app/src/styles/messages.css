@@ -2,7 +2,7 @@
    left and the thread on the right; on a phone one full screen at a time (the list, a thread or
    New message), with the list's commands as circles at the bottom. */
 
-.messages-app {
+:where(carlos-app-messages, carlos-app-messages *).messages-app {
   position: relative;
   display: flex;
   flex: 1;
@@ -11,7 +11,7 @@
 }
 
 /* The list. */
-.messages-sidebar {
+:where(carlos-app-messages, carlos-app-messages *).messages-sidebar {
   display: flex;
   flex-direction: column;
   flex: none;
@@ -19,29 +19,29 @@
   min-height: 0;
   background: var(--color-pane);
 }
-.messages-head {
+:where(carlos-app-messages, carlos-app-messages *).messages-head {
   flex: none;
   padding: 14px 16px 8px;
 }
-.messages-eyebrow {
+:where(carlos-app-messages, carlos-app-messages *).messages-eyebrow {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-.messages-headrow {
+:where(carlos-app-messages, carlos-app-messages *).messages-headrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-top: 2px;
 }
-.messages-pivot {
+:where(carlos-app-messages, carlos-app-messages *).messages-pivot {
   color: var(--text-color);
   font: var(--font-title);
   text-transform: lowercase;
 }
-.messages-newbtn {
+:where(carlos-app-messages, carlos-app-messages *).messages-newbtn {
   display: grid;
   place-items: center;
   flex: none;
@@ -49,15 +49,15 @@
   height: 32px;
   color: var(--text-color);
 }
-.messages-newbtn:hover {
+:where(carlos-app-messages, carlos-app-messages *).messages-newbtn:hover {
   background: var(--color-hover);
 }
-.messages-newbtn svg {
+:where(carlos-app-messages, carlos-app-messages *).messages-newbtn svg {
   width: 18px;
   height: 18px;
 }
 
-.messages-search {
+:where(carlos-app-messages, carlos-app-messages *).messages-search {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -68,21 +68,21 @@
   background: var(--color-field);
   color: var(--text-muted);
 }
-.messages-search[hidden] {
+:where(carlos-app-messages, carlos-app-messages *).messages-search[hidden] {
   display: none;
 }
-.messages-search > svg {
+:where(carlos-app-messages, carlos-app-messages *).messages-search > svg {
   flex: none;
   width: 16px;
   height: 16px;
 }
-.messages-search-input {
+:where(carlos-app-messages, carlos-app-messages *).messages-search-input {
   flex: 1;
   min-width: 0;
   color: var(--text-color);
   font: var(--font-label);
 }
-.messages-search-close {
+:where(carlos-app-messages, carlos-app-messages *).messages-search-close {
   display: grid;
   place-items: center;
   flex: none;
@@ -90,17 +90,17 @@
   height: 28px;
   color: var(--text-secondary);
 }
-.messages-search-close svg {
+:where(carlos-app-messages, carlos-app-messages *).messages-search-close svg {
   width: 16px;
   height: 16px;
 }
 
-.messages-threads {
+:where(carlos-app-messages, carlos-app-messages *).messages-threads {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
-.messages-thread {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -111,10 +111,10 @@
   text-align: left;
   cursor: default;
 }
-.messages-thread:hover {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread:hover {
   background: var(--color-hover);
 }
-.messages-avatar {
+:where(carlos-app-messages, carlos-app-messages *).messages-avatar {
   display: grid;
   place-items: center;
   flex: none;
@@ -123,35 +123,35 @@
   color: #fff;
   font: 600 20px/1 var(--font-family-base);
 }
-.messages-thread-body {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread-body {
   flex: 1;
   min-width: 0;
 }
-.messages-thread-number {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread-number {
   overflow: hidden;
   font: var(--font-body);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.messages-thread-last {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread-last {
   overflow: hidden;
   color: var(--text-secondary);
   font: var(--font-caption);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.messages-thread-meta {
+:where(carlos-app-messages, carlos-app-messages *).messages-thread-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
   flex: none;
 }
-.messages-time {
+:where(carlos-app-messages, carlos-app-messages *).messages-time {
   color: var(--text-muted);
   font: var(--font-caption);
 }
-.messages-unread {
+:where(carlos-app-messages, carlos-app-messages *).messages-unread {
   display: grid;
   place-items: center;
   min-width: 20px;
@@ -161,18 +161,18 @@
   color: #fff;
   font: 600 11px/1 var(--font-family-base);
 }
-.messages-empty {
+:where(carlos-app-messages, carlos-app-messages *).messages-empty {
   padding: 16px;
   color: var(--text-secondary);
   font: var(--font-label);
 }
 
-.messages-cmdbar {
+:where(carlos-app-messages, carlos-app-messages *).messages-cmdbar {
   display: none;
 }
 
 /* The thread, the New message form, or the desktop's empty state. */
-.messages-content {
+:where(carlos-app-messages, carlos-app-messages *).messages-content {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -180,35 +180,35 @@
   min-height: 0;
   background: var(--color-surface);
 }
-.messages-placeholder {
+:where(carlos-app-messages, carlos-app-messages *).messages-placeholder {
   display: none;
   flex: 1;
   place-items: center;
   color: var(--text-secondary);
   font: var(--font-label);
 }
-.messages-app[data-view="list"] .messages-placeholder {
+:where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="list"] .messages-placeholder {
   display: grid;
 }
-.messages-conversation,
-.messages-new {
+:where(carlos-app-messages, carlos-app-messages *).messages-conversation,
+:where(carlos-app-messages, carlos-app-messages *).messages-new {
   display: none;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-.messages-app[data-view="conversation"] .messages-conversation {
+:where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="conversation"] .messages-conversation {
   display: flex;
 }
-.messages-app[data-view="new"] .messages-new {
+:where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="new"] .messages-new {
   display: flex;
 }
-.messages-conv-head {
+:where(carlos-app-messages, carlos-app-messages *).messages-conv-head {
   flex: none;
   padding: 10px 16px 6px;
 }
-.messages-number,
-.messages-new-title {
+:where(carlos-app-messages, carlos-app-messages *).messages-number,
+:where(carlos-app-messages, carlos-app-messages *).messages-new-title {
   overflow: hidden;
   color: var(--text-color);
   font: 300 30px/1.1 var(--font-family-base);
@@ -216,11 +216,11 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.messages-number {
+:where(carlos-app-messages, carlos-app-messages *).messages-number {
   text-transform: none;
 }
 
-.messages-bubbles {
+:where(carlos-app-messages, carlos-app-messages *).messages-bubbles {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -229,39 +229,39 @@
   padding: 12px 16px;
   overflow-y: auto;
 }
-.messages-bubble {
+:where(carlos-app-messages, carlos-app-messages *).messages-bubble {
   max-width: 76%;
   padding: 9px 12px;
   font: var(--font-body);
   overflow-wrap: break-word;
   white-space: pre-wrap;
 }
-.messages-bubble.them {
+:where(carlos-app-messages, carlos-app-messages *).messages-bubble.them {
   align-self: flex-start;
   background: var(--color-raised);
 }
-.messages-bubble.me {
+:where(carlos-app-messages, carlos-app-messages *).messages-bubble.me {
   align-self: flex-end;
   background: var(--color-teal);
   color: #fff;
 }
-.messages-msgtime {
+:where(carlos-app-messages, carlos-app-messages *).messages-msgtime {
   padding: 0 2px 2px;
   color: var(--text-muted);
   font: var(--font-caption);
 }
-.messages-msgtime.start {
+:where(carlos-app-messages, carlos-app-messages *).messages-msgtime.start {
   align-self: flex-start;
 }
-.messages-msgtime.end {
+:where(carlos-app-messages, carlos-app-messages *).messages-msgtime.end {
   align-self: flex-end;
 }
 
-.messages-to {
+:where(carlos-app-messages, carlos-app-messages *).messages-to {
   flex: none;
   padding: 6px 16px 4px;
 }
-.messages-to-input {
+:where(carlos-app-messages, carlos-app-messages *).messages-to-input {
   width: 100%;
   height: 44px;
   padding: 0 14px;
@@ -269,27 +269,27 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.messages-suggestions {
+:where(carlos-app-messages, carlos-app-messages *).messages-suggestions {
   flex: none;
 }
-.messages-suggestions-label {
+:where(carlos-app-messages, carlos-app-messages *).messages-suggestions-label {
   margin: 12px 16px 4px;
 }
-.messages-new-space {
+:where(carlos-app-messages, carlos-app-messages *).messages-new-space {
   flex: 1;
   min-height: 0;
 }
-.messages-error {
+:where(carlos-app-messages, carlos-app-messages *).messages-error {
   flex: none;
   padding: 0 16px 8px;
   color: var(--color-danger);
   font: var(--font-caption);
 }
-.messages-error[hidden] {
+:where(carlos-app-messages, carlos-app-messages *).messages-error[hidden] {
   display: none;
 }
 
-.messages-compose {
+:where(carlos-app-messages, carlos-app-messages *).messages-compose {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -297,8 +297,8 @@
   padding: 10px 12px;
   background: var(--color-bar);
 }
-.messages-input,
-.messages-new-input {
+:where(carlos-app-messages, carlos-app-messages *).messages-input,
+:where(carlos-app-messages, carlos-app-messages *).messages-new-input {
   flex: 1;
   min-width: 0;
   height: 44px;
@@ -307,7 +307,7 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.messages-send {
+:where(carlos-app-messages, carlos-app-messages *).messages-send {
   display: grid;
   place-items: center;
   flex: none;
@@ -316,86 +316,86 @@
   background: var(--color-teal);
   color: #fff;
 }
-.messages-send svg {
+:where(carlos-app-messages, carlos-app-messages *).messages-send svg {
   width: 20px;
   height: 20px;
 }
-.messages-send:active {
+:where(carlos-app-messages, carlos-app-messages *).messages-send:active {
   transform: scale(0.97);
 }
 
 /* Compact (a phone): one screen at a time. */
-[data-size="compact"] .messages-app {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-app {
   flex-direction: column;
   background: var(--canvas-background);
 }
-[data-size="compact"] .messages-sidebar {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-sidebar {
   width: auto;
   flex: 1;
   background: var(--canvas-background);
 }
-[data-size="compact"] .messages-app[data-view="list"] .messages-content {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="list"] .messages-content {
   display: none;
 }
-[data-size="compact"] .messages-app[data-view="conversation"] .messages-sidebar,
-[data-size="compact"] .messages-app[data-view="new"] .messages-sidebar {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="conversation"] .messages-sidebar,
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-app[data-view="new"] .messages-sidebar {
   display: none;
 }
-[data-size="compact"] .messages-content {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-content {
   flex: 1;
   background: var(--canvas-background);
 }
-[data-size="compact"] .messages-head {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-head {
   padding: 4px var(--layout-margin) 0;
 }
-[data-size="compact"] .messages-newbtn {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-newbtn {
   display: none;
 }
-[data-size="compact"] .messages-pivot {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-pivot {
   font: var(--font-headline);
   letter-spacing: var(--font-headline-tracking);
 }
-[data-size="compact"] .messages-search {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search {
   height: 48px;
   margin: 2px 0 8px;
   padding: 0 4px 0 14px;
 }
-[data-size="compact"] .messages-search > svg {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search > svg {
   width: 18px;
   height: 18px;
 }
-[data-size="compact"] .messages-search-input {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search-input {
   font: var(--font-body);
 }
-[data-size="compact"] .messages-search-close {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search-close {
   width: 44px;
   height: 44px;
 }
-[data-size="compact"] .messages-search-close svg {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search-close svg {
   width: 20px;
   height: 20px;
 }
-[data-size="compact"] .messages-conv-head {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-conv-head {
   padding: 4px var(--layout-margin) 0;
 }
-[data-size="compact"] .messages-bubbles {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-bubbles {
   padding: 12px var(--layout-margin);
 }
-[data-size="compact"] .messages-to {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-to {
   padding: 6px var(--layout-margin) 4px;
 }
-[data-size="compact"] .messages-suggestions-label {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-suggestions-label {
   margin: 12px var(--layout-margin) 4px;
 }
-[data-size="compact"] .messages-thread {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-thread {
   padding: 0 var(--layout-margin);
 }
-[data-size="compact"] .messages-empty {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-empty {
   padding: 16px var(--layout-margin);
 }
 
 /* The command bar: New message and Search as circles with labels at the bottom. */
-[data-size="compact"] .messages-cmdbar {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmdbar {
   display: flex;
   align-items: flex-start;
   justify-content: space-around;
@@ -405,7 +405,7 @@
   /* Edge to edge: above the navigation bar, the app's ground running on under it. */
   margin-bottom: var(--layout-navbar-clear);
 }
-[data-size="compact"] .messages-cmd {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -417,7 +417,7 @@
   font: var(--font-caption);
   text-transform: lowercase;
 }
-[data-size="compact"] .messages-cmd .ring {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd .ring {
   display: grid;
   place-items: center;
   width: 44px;
@@ -425,12 +425,12 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px var(--text-color);
 }
-[data-size="compact"] .messages-cmd svg {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd svg {
   width: 19px;
   height: 19px;
   color: currentColor;
   stroke-width: 1.8;
 }
-[data-size="compact"] .messages-cmd:active .ring {
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-cmd:active .ring {
   transform: scale(0.97);
 }

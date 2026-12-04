@@ -2,7 +2,7 @@
    what each app got, an app's page and the install sheet (a dialog on the desktop). The app's colour
    fills an app page's top so the phone's status bar takes it (lib/blend.js). */
 
-.store-app {
+:where(carlos-app-store, carlos-app-store *).store-app {
   position: relative;
   display: flex;
   overflow: clip;
@@ -13,32 +13,32 @@
   color: var(--text-color);
 }
 
-.store-nav {
+:where(carlos-app-store, carlos-app-store *).store-nav {
   display: none;
   flex: none;
   width: 250px;
   padding: 12px 0;
   background: var(--color-pane);
 }
-.store-nav-eyebrow {
+:where(carlos-app-store, carlos-app-store *).store-nav-eyebrow {
   padding: 8px 20px 14px;
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.store-nav-label {
+:where(carlos-app-store, carlos-app-store *).store-nav-label {
   margin: 16px 20px 6px;
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.store-nav-items {
+:where(carlos-app-store, carlos-app-store *).store-nav-items {
   display: flex;
   flex-direction: column;
 }
-.store-nav-item {
+:where(carlos-app-store, carlos-app-store *).store-nav-item {
   position: relative;
   display: flex;
   align-items: center;
@@ -52,13 +52,13 @@
   text-align: left;
   cursor: pointer;
 }
-.store-nav-item.on {
+:where(carlos-app-store, carlos-app-store *).store-nav-item.on {
   background: var(--color-hover);
   color: var(--text-color);
   box-shadow: inset 4px 0 0 var(--color-primary);
 }
 
-.store-main {
+:where(carlos-app-store, carlos-app-store *).store-main {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -67,24 +67,24 @@
   overflow: clip;
 }
 
-.store-head {
+:where(carlos-app-store, carlos-app-store *).store-head {
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 10px;
   padding: 4px var(--layout-margin) 0;
 }
-.store-head-left {
+:where(carlos-app-store, carlos-app-store *).store-head-left {
   display: flex;
   flex-direction: column;
 }
-.store-eyebrow {
+:where(carlos-app-store, carlos-app-store *, carlos-store-categories, carlos-store-categories *, carlos-store-discover, carlos-store-discover *).store-eyebrow {
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.store-pivots {
+:where(carlos-app-store, carlos-app-store *).store-pivots {
   display: flex;
   gap: 26px;
   margin-top: 2px;
@@ -92,7 +92,7 @@
   letter-spacing: var(--font-headline-tracking);
   white-space: nowrap;
 }
-.store-pivots button {
+:where(carlos-app-store, carlos-app-store *).store-pivots button {
   padding: 0;
   border: 0;
   background: none;
@@ -101,13 +101,13 @@
   letter-spacing: inherit;
   cursor: pointer;
 }
-.store-pivots button.on {
+:where(carlos-app-store, carlos-app-store *).store-pivots button.on {
   color: var(--text-color);
 }
-.store-headline {
+:where(carlos-app-store, carlos-app-store *).store-headline {
   display: none;
 }
-.store-field {
+:where(carlos-app-store, carlos-app-store *).store-field {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -117,7 +117,7 @@
   color: var(--text-muted);
   font: var(--font-body);
 }
-.store-field input {
+:where(carlos-app-store, carlos-app-store *).store-field input {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -126,23 +126,23 @@
   color: var(--text-color);
   font: inherit;
 }
-.store-field input::placeholder {
+:where(carlos-app-store, carlos-app-store *).store-field input::placeholder {
   color: var(--text-muted);
 }
 
-.store-page {
+:where(carlos-store-categories, carlos-store-categories *, carlos-store-discover, carlos-store-discover *, carlos-store-installed, carlos-store-installed *).store-page {
   flex: 1;
   min-height: 0;
   padding: 14px var(--layout-margin) 28px;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.store-empty {
+:where(carlos-store-categories, carlos-store-categories *, carlos-store-discover, carlos-store-discover *, carlos-store-installed, carlos-store-installed *).store-empty {
   padding: 30px 0;
   color: var(--text-secondary);
   font: var(--font-body);
 }
-.store-offline {
+:where(carlos-store-discover, carlos-store-discover *).store-offline {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,7 +155,7 @@
 }
 
 /* The week's pick: the app's colour, its name in the display weight, its line. */
-.store-hero {
+:where(carlos-store-discover, carlos-store-discover *).store-hero {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -171,44 +171,44 @@
   text-align: left;
   cursor: pointer;
 }
-.store-hero.ink {
+:where(carlos-store-discover, carlos-store-discover *).store-hero.ink {
   color: #15171c;
 }
-.store-hero .store-eyebrow {
+:where(carlos-store-discover, carlos-store-discover *).store-hero .store-eyebrow {
   color: inherit;
   opacity: 0.8;
 }
-.store-hero-art {
+:where(carlos-store-discover, carlos-store-discover *).store-hero-art {
   position: absolute;
   right: 20px;
   top: 20px;
   opacity: 0.92;
 }
-.store-hero-art .store-glyph-img {
+:where(carlos-store-discover, carlos-store-discover *).store-hero-art .store-glyph-img {
   width: 64px;
   height: 64px;
 }
-.store-hero-art .store-glyph-text {
+:where(carlos-store-discover, carlos-store-discover *).store-hero-art .store-glyph-text {
   font: 300 64px/1 var(--font-family-base);
 }
-.store-hero-name {
+:where(carlos-store-discover, carlos-store-discover *).store-hero-name {
   font: 300 28px/1.1 var(--font-family-base);
 }
-.store-hero-caption {
+:where(carlos-store-discover, carlos-store-discover *).store-hero-caption {
   font: var(--font-caption);
 }
 
-.store-shelves {
+:where(carlos-store-discover, carlos-store-discover *).store-shelves {
   display: flex;
   flex-direction: column;
 }
-.store-shelf {
+:where(carlos-store-discover, carlos-store-discover *).store-shelf {
   margin-top: 16px;
 }
-.store-shelf .store-eyebrow {
+:where(carlos-store-discover, carlos-store-discover *).store-shelf .store-eyebrow {
   margin-bottom: 8px;
 }
-.store-row {
+:where(carlos-store-categories, carlos-store-categories *, carlos-store-discover, carlos-store-discover *).store-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 85px;
@@ -225,7 +225,7 @@ carlos-store-tile .store-tile {
   width: 100%;
   height: 100%;
 }
-.store-tile {
+:where(carlos-store-tile, carlos-store-tile *).store-tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -238,14 +238,14 @@ carlos-store-tile .store-tile {
   text-align: left;
   cursor: pointer;
 }
-.store-tile.ink {
+:where(carlos-store-tile, carlos-store-tile *).store-tile.ink {
   color: #15171c;
 }
-.store-tile.static {
+:where(carlos-store-tile, carlos-store-tile *).store-tile.static {
   cursor: default;
 }
 
-.store-toggle {
+:where(carlos-store-install, carlos-store-install *).store-toggle {
   position: relative;
   flex: none;
   width: 44px;
@@ -255,7 +255,7 @@ carlos-store-tile .store-tile {
   background: var(--color-hover);
   cursor: pointer;
 }
-.store-toggle::after {
+:where(carlos-store-install, carlos-store-install *).store-toggle::after {
   content: "";
   position: absolute;
   top: 4px;
@@ -264,28 +264,28 @@ carlos-store-tile .store-tile {
   height: 14px;
   background: var(--text-secondary);
 }
-.store-toggle.on {
+:where(carlos-store-install, carlos-store-install *).store-toggle.on {
   background: var(--color-primary);
 }
-.store-toggle.on::after {
+:where(carlos-store-install, carlos-store-install *).store-toggle.on::after {
   right: 4px;
   left: auto;
   background: #fff;
 }
-.store-tile-glyph {
+:where(carlos-store-tile, carlos-store-tile *).store-tile-glyph {
   position: absolute;
   inset: 0 0 12px;
   display: grid;
   place-items: center;
 }
-.store-tile-glyph .store-glyph-img {
+:where(carlos-store-tile, carlos-store-tile *).store-tile-glyph .store-glyph-img {
   width: 48px;
   height: 48px;
 }
-.store-tile-glyph .store-glyph-text {
+:where(carlos-store-tile, carlos-store-tile *).store-tile-glyph .store-glyph-text {
   font: 400 40px/1 var(--font-family-base);
 }
-.store-tile-name {
+:where(carlos-store-tile, carlos-store-tile *).store-tile-name {
   position: relative;
   z-index: 1;
   max-width: 100%;
@@ -295,22 +295,22 @@ carlos-store-tile .store-tile {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.store-glyph-img {
+:where(carlos-app-mark, carlos-app-mark *).store-glyph-img {
   display: block;
   object-fit: contain;
 }
-.store-glyph-text {
+:where(carlos-app-mark, carlos-app-mark *).store-glyph-text {
   display: block;
   line-height: 1;
 }
 
 /* Categories: a list that opens one shelf. */
-.store-categories {
+:where(carlos-store-categories, carlos-store-categories *).store-categories {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.store-category {
+:where(carlos-store-categories, carlos-store-categories *).store-category {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -323,11 +323,11 @@ carlos-store-tile .store-tile {
   text-align: left;
   cursor: pointer;
 }
-.store-category-count {
+:where(carlos-store-categories, carlos-store-categories *).store-category-count {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.store-backcats {
+:where(carlos-store-categories, carlos-store-categories *).store-backcats {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -341,18 +341,18 @@ carlos-store-tile .store-tile {
 }
 
 /* Installed: each app with what it got; a long press or the more button opens its menu. */
-.store-installed {
+:where(carlos-store-installed, carlos-store-installed *).store-installed {
   display: flex;
   flex-direction: column;
   padding: 0;
 }
-.store-rows {
+:where(carlos-store-installed, carlos-store-installed *).store-rows {
   flex: 1;
   min-height: 0;
   padding-top: 8px;
   overflow-y: auto;
 }
-.store-rowitem {
+:where(carlos-store-installed, carlos-store-installed *).store-rowitem {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -361,7 +361,7 @@ carlos-store-tile .store-tile {
   color: var(--text-color);
   cursor: pointer;
 }
-.store-kind {
+:where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind {
   display: grid;
   place-items: center;
   flex: none;
@@ -369,34 +369,34 @@ carlos-store-tile .store-tile {
   height: 48px;
   overflow: hidden;
 }
-.store-kind .store-glyph-img {
+:where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind .store-glyph-img {
   width: 22px;
   height: 22px;
 }
-.store-kind .store-glyph-text {
+:where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind .store-glyph-text {
   font: 600 20px/1 var(--font-family-base);
 }
-.store-rowtext {
+:where(carlos-store-installed, carlos-store-installed *).store-rowtext {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
-.store-rowname {
+:where(carlos-store-installed, carlos-store-installed *).store-rowname {
   overflow: hidden;
   font: var(--font-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.store-rowcap {
+:where(carlos-store-installed, carlos-store-installed *).store-rowcap {
   overflow: hidden;
   color: var(--text-secondary);
   font: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.store-more {
+:where(carlos-store-installed, carlos-store-installed *).store-more {
   display: grid;
   place-items: center;
   width: 44px;
@@ -407,7 +407,7 @@ carlos-store-tile .store-tile {
   color: var(--text-secondary);
   cursor: pointer;
 }
-.store-cmdbar {
+:where(carlos-store-installed, carlos-store-installed *).store-cmdbar {
   display: flex;
   flex: none;
   align-items: center;
@@ -417,7 +417,7 @@ carlos-store-tile .store-tile {
   background: var(--color-bar);
   box-shadow: var(--shadow-1);
 }
-.store-cmd {
+:where(carlos-store-installed, carlos-store-installed *).store-cmd {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -430,7 +430,7 @@ carlos-store-tile .store-tile {
   font: var(--font-caption);
   cursor: pointer;
 }
-.store-cmd-ring {
+:where(carlos-store-installed, carlos-store-installed *).store-cmd-ring {
   display: grid;
   place-items: center;
   width: 40px;
@@ -438,13 +438,13 @@ carlos-store-tile .store-tile {
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px var(--text-color);
 }
-.store-menu-scrim {
+:where(carlos-store-installed, carlos-store-installed *).store-menu-scrim {
   position: absolute;
   inset: 0;
   z-index: 55;
   background: var(--canvas-backdrop);
 }
-.store-menu {
+:where(carlos-store-installed, carlos-store-installed *).store-menu {
   position: absolute;
   right: var(--layout-margin);
   bottom: 120px;
@@ -456,7 +456,7 @@ carlos-store-tile .store-tile {
   background: var(--color-chrome);
   box-shadow: var(--shadow-3);
 }
-.store-menu button {
+:where(carlos-store-installed, carlos-store-installed *).store-menu button {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
@@ -466,18 +466,18 @@ carlos-store-tile .store-tile {
   text-align: left;
   cursor: pointer;
 }
-.store-menu button.danger {
+:where(carlos-store-installed, carlos-store-installed *).store-menu button.danger {
   color: #ff7b72;
 }
 
 /* An app's page: the colour at the top, its facts, and Install (or Open) as the one primary action. */
-.store-app-page {
+:where(carlos-store-app-page, carlos-store-app-page *).store-app-page {
   flex: 1;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.store-apphead {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -486,35 +486,35 @@ carlos-store-tile .store-tile {
   padding: 0 var(--layout-margin) 16px;
   color: #fff;
 }
-.store-apphead.ink {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead.ink {
   color: #15171c;
 }
-.store-apphead-glyph .store-glyph-img {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead-glyph .store-glyph-img {
   width: 52px;
   height: 52px;
 }
-.store-apphead-glyph .store-glyph-text {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead-glyph .store-glyph-text {
   font: 300 48px/1 var(--font-family-base);
 }
-.store-apphead-name {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead-name {
   margin-top: 12px;
   font: 300 34px/1.1 var(--font-family-base);
 }
-.store-apphead-cap {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead-cap {
   margin-top: 4px;
   font: var(--font-caption);
   opacity: 0.8;
 }
-.store-apphead .store-appaction {
+:where(carlos-store-app-page, carlos-store-app-page *).store-apphead .store-appaction {
   display: none;
 }
-.store-appbody {
+:where(carlos-store-app-page, carlos-store-app-page *).store-appbody {
   padding: 16px var(--layout-margin) 32px;
 }
-.store-appaction {
+:where(carlos-store-app-page, carlos-store-app-page *).store-appaction {
   margin-bottom: 10px;
 }
-.store-btn {
+:where(carlos-search, carlos-search *, carlos-store-addsite, carlos-store-addsite *, carlos-store-app-page, carlos-store-app-page *, carlos-store-discover, carlos-store-discover *, carlos-store-install, carlos-store-install *).store-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -528,60 +528,60 @@ carlos-store-tile .store-tile {
   white-space: nowrap;
   cursor: pointer;
 }
-.store-btn.primary {
+:where(carlos-search, carlos-search *, carlos-store-addsite, carlos-store-addsite *, carlos-store-app-page, carlos-store-app-page *, carlos-store-discover, carlos-store-discover *, carlos-store-install, carlos-store-install *).store-btn.primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
 }
-.store-btn.wide {
+:where(carlos-search, carlos-search *, carlos-store-addsite, carlos-store-addsite *, carlos-store-app-page, carlos-store-app-page *, carlos-store-discover, carlos-store-discover *, carlos-store-install, carlos-store-install *).store-btn.wide {
   width: 100%;
   height: 48px;
   font-size: 15px;
 }
-.store-btn.small {
+:where(carlos-search, carlos-search *, carlos-store-addsite, carlos-store-addsite *, carlos-store-app-page, carlos-store-app-page *, carlos-store-discover, carlos-store-discover *, carlos-store-install, carlos-store-install *).store-btn.small {
   height: 30px;
   padding: 0 12px;
 }
-.store-appdesc {
+:where(carlos-store-app-page, carlos-store-app-page *).store-appdesc {
   margin-bottom: 10px;
   color: var(--text-secondary);
   font: var(--font-body);
 }
-.store-facts {
+:where(carlos-store-app-page, carlos-store-app-page *).store-facts {
   display: flex;
   flex-direction: column;
 }
-.store-fact {
+:where(carlos-store-app-page, carlos-store-app-page *).store-fact {
   display: flex;
   align-items: flex-start;
   gap: 14px;
   padding: 9px 0;
 }
-.store-fact lc-icon {
+:where(carlos-store-app-page, carlos-store-app-page *).store-fact lc-icon {
   flex: none;
   margin-top: 2px;
   color: var(--text-secondary);
 }
-.store-fact-label {
+:where(carlos-store-app-page, carlos-store-app-page *).store-fact-label {
   font: var(--font-body);
 }
-.store-fact-caption {
+:where(carlos-store-app-page, carlos-store-app-page *).store-fact-caption {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
 
 /* The install sheet: the tile it will get, the switches, then Install. */
-.store-overlay {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-overlay {
   position: absolute;
   inset: 0;
   z-index: 60;
 }
-.store-scrim {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-scrim {
   position: absolute;
   inset: 0;
   background: var(--canvas-backdrop);
 }
-.store-sheet {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -593,60 +593,60 @@ carlos-store-tile .store-tile {
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-.store-grip {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-grip {
   width: 36px;
   height: 4px;
   margin: 10px auto 14px;
   background: var(--text-muted);
 }
-.store-sheet-title {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-title {
   font: var(--font-title);
 }
-.store-sheet-caption {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-caption {
   margin: 6px 0 14px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.store-sheet-tile {
+:where(carlos-store-install, carlos-store-install *).store-sheet-tile {
   display: grid;
   grid-template-columns: repeat(4, 85px);
   grid-auto-rows: 85px;
   margin-bottom: 6px;
 }
-.store-sheet-tile .store-tile {
+:where(carlos-store-install, carlos-store-install *).store-sheet-tile .store-tile {
   pointer-events: none;
 }
-.store-optrow {
+:where(carlos-store-install, carlos-store-install *).store-optrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-height: 56px;
 }
-.store-optname {
+:where(carlos-store-install, carlos-store-install *).store-optname {
   font: var(--font-body);
 }
-.store-optcap {
+:where(carlos-store-install, carlos-store-install *).store-optcap {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.store-sheet-actions {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-actions {
   display: flex;
   gap: 8px;
   margin: 14px 0 18px;
 }
-.store-sheet-actions .store-btn {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-sheet-actions .store-btn {
   flex: 1;
   height: 44px;
 }
-.store-error {
+:where(carlos-store-addsite, carlos-store-addsite *, carlos-store-install, carlos-store-install *).store-error {
   margin-top: 12px;
   padding: 8px 12px;
   background: var(--color-surface);
   color: var(--text-color);
   font: var(--font-caption);
 }
-.store-input {
+:where(carlos-store-addsite, carlos-store-addsite *).store-input {
   width: 100%;
   height: 48px;
   padding: 0 12px;
@@ -667,7 +667,7 @@ carlos-store-app-page {
 }
 
 /* Search's "From the store" row: the same tile, with Install at its end. */
-.search-store-row {
+:where(carlos-search, carlos-search *).search-store-row {
   width: 100%;
   border: 0;
   background: none;
@@ -675,14 +675,14 @@ carlos-store-app-page {
   text-align: left;
   cursor: pointer;
 }
-.search-store-row .store-kind .store-glyph-img {
+:where(carlos-search, carlos-search *).search-store-row .store-kind .store-glyph-img {
   width: 22px;
   height: 22px;
 }
-.search-store-row .store-kind .store-glyph-text {
+:where(carlos-search, carlos-search *).search-store-row .store-kind .store-glyph-text {
   font: 600 20px/1 var(--font-family-base);
 }
-.search-store-row .store-btn {
+:where(carlos-search, carlos-search *).search-store-row .store-btn {
   flex: none;
   margin-left: auto;
 }
@@ -876,19 +876,19 @@ carlos-store-app-page {
   height: 34px;
 }
 
-.search-store-row .search-row-text {
+:where(carlos-search, carlos-search *).search-store-row .search-row-text {
   flex: 1;
   min-width: 0;
 }
-.search-cell .app-icon .store-glyph-img {
+:where(carlos-search, carlos-search *, carlos-windows, carlos-windows *).search-cell .app-icon .store-glyph-img {
   width: 22px;
   height: 22px;
 }
-.search-cell .app-icon .store-glyph-text {
+:where(carlos-search, carlos-search *, carlos-windows, carlos-windows *).search-cell .app-icon .store-glyph-text {
   font: 600 18px/1 var(--font-family-base);
 }
 
 /* Edge to edge on a phone: a page ends with the navigation bar's room. */
-[data-size="compact"] .store-page {
+:where(html)[data-size="compact"] :where(carlos-store-categories, carlos-store-categories *, carlos-store-discover, carlos-store-discover *, carlos-store-installed, carlos-store-installed *).store-page {
   padding-bottom: calc(var(--layout-navbar-clear) + 8px);
 }

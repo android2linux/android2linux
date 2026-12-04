@@ -1,14 +1,14 @@
 /* Settings' Lock screen page: the installed looks as their previews, the chosen look's colour
    presets and fonts, then what the lock may show. It follows design/mobile/SettingsLock. */
 
-.lock-looks {
+:where(carlos-settings-look, carlos-settings-look *).lock-looks {
   display: flex;
   gap: 12px;
   overflow-x: auto;
   padding: 4px 2px;
   scrollbar-width: thin;
 }
-.lock-look {
+:where(carlos-settings-look, carlos-settings-look *).lock-look {
   flex: 0 0 104px;
   display: flex;
   flex-direction: column;
@@ -21,10 +21,10 @@
   text-align: left;
   cursor: pointer;
 }
-.lock-look:active {
+:where(carlos-settings-look, carlos-settings-look *).lock-look:active {
   transform: scale(0.98);
 }
-.lock-look-preview {
+:where(carlos-settings-look, carlos-settings-look *).lock-look-preview {
   position: relative;
   display: block;
   width: 104px;
@@ -33,7 +33,7 @@
   border-radius: 10px;
   background: var(--color-field);
 }
-.lock-look-preview img {
+:where(carlos-settings-look, carlos-settings-look *).lock-look-preview img {
   position: absolute;
   inset: 0;
   display: block;
@@ -41,7 +41,7 @@
   height: 100%;
   object-fit: cover;
 }
-.lock-look-fallback {
+:where(carlos-settings-look, carlos-settings-look *).lock-look-fallback {
   position: absolute;
   inset: 0;
   display: grid;
@@ -50,14 +50,14 @@
   font: 300 15px/1.2 var(--font-family-base);
   text-align: center;
 }
-.lock-look.on .lock-look-preview::after {
+:where(carlos-settings-look, carlos-settings-look *).lock-look.on .lock-look-preview::after {
   content: "";
   position: absolute;
   inset: 0;
   box-shadow: inset 0 0 0 3px var(--color-primary);
   pointer-events: none;
 }
-.lock-look-check {
+:where(carlos-settings-look, carlos-settings-look *).lock-look-check {
   position: absolute;
   right: 0;
   top: 0;
@@ -69,40 +69,20 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-.lock-look-name {
+:where(carlos-settings-look, carlos-settings-look *).lock-look-name {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lock-themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.lock-theme {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  font: 300 24px/1 var(--font-family-base);
-  cursor: pointer;
-  box-shadow: 0 0 0 2px transparent;
-}
-.lock-theme.on {
-  box-shadow: 0 0 0 2px var(--color-primary);
-}
 
-.lock-fonts {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-fonts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.lock-font {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-font {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -117,11 +97,11 @@
   color: var(--text-color);
   cursor: pointer;
 }
-.lock-font-aa {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-font-aa {
   font-size: 24px;
   line-height: 1;
 }
-.lock-font-name {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-font-name {
   max-width: 54px;
   overflow: hidden;
   color: var(--text-secondary);
@@ -131,42 +111,42 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lock-font.on {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-font.on {
   color: var(--color-primary);
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
-.lock-font.on .lock-font-name {
+:where(carlos-settings-lock, carlos-settings-lock *).lock-font.on .lock-font-name {
   color: var(--color-primary);
 }
 
-.lock-seg {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg {
   display: flex;
   background: var(--color-field);
 }
-.lock-seg button {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button {
   height: 32px;
   padding: 0 10px;
   color: var(--text-secondary);
   font: var(--font-label);
   white-space: nowrap;
 }
-.lock-seg button:hover {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button:hover {
   background: var(--color-hover);
   color: var(--text-color);
 }
-.lock-seg button.on {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button.on {
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
 }
-[data-size="compact"] .lock-seg button {
+:where(html)[data-size="compact"] :where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).lock-seg button {
   height: 38px;
   padding: 0 12px;
 }
 
 /* Settings' Home page uses the same cards; Tiles has no package to preview, so it draws a few tiles
    over the background. */
-.home-tiles-preview {
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: 20px;
@@ -176,27 +156,27 @@
   box-sizing: border-box;
   background: var(--carlos-wallpaper) center / cover no-repeat;
 }
-.home-tiles-preview i {
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview i {
   display: block;
   background: rgba(255, 255, 255, 0.22);
 }
-.home-tiles-preview .t0 { grid-column: span 2; grid-row: span 2; background: #4d5b70; }
-.home-tiles-preview .t1 { grid-column: span 2; grid-row: span 2; background: #00aba9; }
-.home-tiles-preview .t2 { grid-column: span 4; grid-row: span 2; background: #a20025; }
-.home-tiles-preview .t7 { grid-column: span 2; grid-row: span 2; background: #1ba1e2; }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t0 { grid-column: span 2; grid-row: span 2; background: #4d5b70; }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t1 { grid-column: span 2; grid-row: span 2; background: #00aba9; }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t2 { grid-column: span 4; grid-row: span 2; background: #a20025; }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t7 { grid-column: span 2; grid-row: span 2; background: #1ba1e2; }
 
 /* Settings' Look page: the layouts as the cards above (one still to come, dimmed), the themes as
    swatches of their ground and ink, the chosen one framed in the accent. */
-.lock-look.soon {
+:where(carlos-settings-look, carlos-settings-look *).lock-look.soon {
   opacity: 0.45;
   cursor: default;
 }
-.look-themes {
+:where(carlos-settings-look, carlos-settings-look *).look-themes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
-.look-theme {
+:where(carlos-settings-look, carlos-settings-look *).look-theme {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -208,15 +188,15 @@
   text-align: left;
   cursor: pointer;
 }
-.look-theme-swatch {
+:where(carlos-settings-look, carlos-settings-look *).look-theme-swatch {
   display: grid;
   place-items: center;
   height: 44px;
   font: 300 22px/1 var(--font-family-base);
 }
-.look-theme.on .look-theme-swatch {
+:where(carlos-settings-look, carlos-settings-look *).look-theme.on .look-theme-swatch {
   box-shadow: 0 0 0 2px var(--canvas-background), 0 0 0 4px var(--color-primary);
 }
-.look-theme.on .look-theme-name {
+:where(carlos-settings-look, carlos-settings-look *).look-theme.on .look-theme-name {
   color: var(--text-color);
 }

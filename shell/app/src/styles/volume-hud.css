@@ -8,7 +8,7 @@ carlos-volume-hud {
   z-index: 75;
   pointer-events: none;
 }
-.volume-hud {
+:where(carlos-volume-hud, carlos-volume-hud *).volume-hud {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -20,19 +20,19 @@ carlos-volume-hud {
   box-shadow: var(--shadow-4);
   animation: volume-hud-in var(--motion-enter, 160ms) var(--motion-ease, ease-out);
 }
-.volume-hud-value {
+:where(carlos-volume-hud, carlos-volume-hud *).volume-hud-value {
   min-height: 16px;
   font: var(--font-label);
   font-variant-numeric: tabular-nums;
 }
-.volume-hud-track {
+:where(carlos-volume-hud, carlos-volume-hud *).volume-hud-track {
   position: relative;
   display: block;
   width: 6px;
   height: 140px;
   background: var(--color-field);
 }
-.volume-hud-fill {
+:where(carlos-volume-hud, carlos-volume-hud *).volume-hud-fill {
   position: absolute;
   left: 0;
   right: 0;
@@ -47,7 +47,7 @@ carlos-volume-hud {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .volume-hud {
+  :where(carlos-volume-hud, carlos-volume-hud *).volume-hud {
     animation: none;
   }
 }
@@ -59,7 +59,7 @@ carlos-screen-flash {
   z-index: 90;
   pointer-events: none;
 }
-.screen-flash {
+:where(carlos-screen-flash, carlos-screen-flash *).screen-flash {
   position: absolute;
   inset: 0;
   background: #fff;
@@ -74,7 +74,7 @@ carlos-screen-flash {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen-flash {
+  :where(carlos-screen-flash, carlos-screen-flash *).screen-flash {
     animation-duration: 1ms;
   }
 }
@@ -87,16 +87,16 @@ carlos-screen-dim {
   z-index: 95;
   pointer-events: none;
 }
-.screen-dim {
+:where(carlos-screen-dim, carlos-screen-dim *).screen-dim {
   position: absolute;
   inset: 0;
   background: #000;
 }
-.screen-dim.in {
+:where(carlos-screen-dim, carlos-screen-dim *).screen-dim.in {
   pointer-events: auto;
   animation: screen-dim-in 260ms cubic-bezier(0.4, 0, 1, 1) both;
 }
-.screen-dim.out {
+:where(carlos-screen-dim, carlos-screen-dim *).screen-dim.out {
   animation: screen-dim-out 200ms ease-out forwards;
 }
 @keyframes screen-dim-in {
@@ -110,8 +110,8 @@ carlos-screen-dim {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen-dim.in,
-  .screen-dim.out {
+  :where(carlos-screen-dim, carlos-screen-dim *).screen-dim.in,
+  :where(carlos-screen-dim, carlos-screen-dim *).screen-dim.out {
     animation-duration: 1ms;
   }
 }

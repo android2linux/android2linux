@@ -3,7 +3,7 @@
 carlos-app-mark {
   display: contents;
 }
-.nt-tile .glyph carlos-app-mark img.store-glyph-img {
+:where(carlos-app-browser, carlos-app-browser *).nt-tile .glyph carlos-app-mark img.store-glyph-img {
   width: 34px;
   height: 34px;
   object-fit: contain;

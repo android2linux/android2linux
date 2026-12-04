@@ -2,11 +2,11 @@
    under the status bar, on the raised surface with the level 3 shadow; it slides 24 px and fades
    in 250 ms and leaves in 150 ms. On the desktop it stays hidden, so nothing changes there. */
 
-#notification-banner {
+:where(carlos-notification) #notification-banner {
   display: none;
 }
 
-[data-size="compact"] #notification-banner {
+:where(html)[data-size="compact"] #notification-banner {
   position: absolute;
   left: var(--layout-margin);
   right: var(--layout-margin);
@@ -28,39 +28,39 @@
   touch-action: none;
   cursor: pointer;
 }
-[data-size="compact"] #notification-banner.open {
+:where(html)[data-size="compact"] #notification-banner.open {
   opacity: 1;
   transform: translateY(0);
 }
-[data-size="compact"] #notification-banner.closing {
+:where(html)[data-size="compact"] #notification-banner.closing {
   opacity: 0;
   transform: translateY(calc(-1 * var(--motion-slide, 24px)));
   transition-duration: var(--motion-leave);
 }
 
-#notification-banner .app-icon {
+:where(carlos-notification) #notification-banner .app-icon {
   width: 40px;
   height: 40px;
   flex: none;
 }
-.notification-body {
+:where(carlos-notification, carlos-notification *).notification-body {
   flex: 1;
   min-width: 0;
 }
-.notification-app {
+:where(carlos-notification, carlos-notification *).notification-app {
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.notification-title {
+:where(carlos-notification, carlos-notification *).notification-title {
   margin-top: 2px;
   font: var(--font-title);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.notification-text {
+:where(carlos-notification, carlos-notification *).notification-text {
   color: var(--text-secondary);
   font: var(--font-caption);
   overflow: hidden;
@@ -71,12 +71,12 @@
 /* The choice a notification offers (design/mobile/Reminder.png): up to two buttons under the
    text, the primary one in the accent, both tall enough for a thumb. The same buttons sit in the
    row quick settings keeps. */
-.notification-actions {
+:where(carlos-notification, carlos-notification *, carlos-quick, carlos-quick *).notification-actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
-.notification-action {
+:where(carlos-notification, carlos-notification *, carlos-quick, carlos-quick *).notification-action {
   height: 44px;
   padding: 0 20px;
   border: 0;
@@ -87,28 +87,28 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.notification-action.primary {
+:where(carlos-notification, carlos-notification *, carlos-quick, carlos-quick *).notification-action.primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
 }
-.notification-action:active {
+:where(carlos-notification, carlos-notification *, carlos-quick, carlos-quick *).notification-action:active {
   transform: scale(var(--motion-press-scale));
 }
-.qs-message .notification-actions {
+:where(carlos-quick, carlos-quick *).qs-message .notification-actions {
   margin-top: 8px;
 }
-.qs-message .notification-action {
+:where(carlos-quick, carlos-quick *).qs-message .notification-action {
   height: 36px;
   padding: 0 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-size="compact"] #notification-banner {
+  :where(html)[data-size="compact"] #notification-banner {
     transform: none;
     transition: opacity var(--motion-enter) var(--motion-ease);
   }
-  [data-size="compact"] #notification-banner.closing {
+  :where(html)[data-size="compact"] #notification-banner.closing {
     transform: none;
     transition-duration: var(--motion-leave);
   }

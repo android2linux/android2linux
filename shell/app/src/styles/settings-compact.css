@@ -1,32 +1,32 @@
 /* settings-compact: Settings at Compact (design/mobile/Settings.dc.html and SettingsPrivacy.dc.html).
    The pages are a list of words; a page opens full screen with the desktop's rows at touch size. */
 
-.settings-list {
+:where(carlos-app-settings, carlos-app-settings *).settings-list {
   display: none;
 }
 
 /* The app fills the screen: the nav pane becomes the list, the page is the whole width. */
-[data-size="compact"] .settings-app {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-app {
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--color-surface);
 }
-[data-size="compact"] .settings-side {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-side {
   display: none;
 }
-[data-size="compact"] .settings-main {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-main {
   flex: 1;
   min-height: 0;
   padding: 0 var(--layout-margin) calc(var(--layout-navbar-clear) + 8px);
   overflow-y: auto;
 }
-[data-size="compact"] .settings-app.settings-list-view .settings-main {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-app.settings-list-view .settings-main {
   display: none;
 }
 
 /* The pages as a list. */
-[data-size="compact"] .settings-list {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-list {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -36,31 +36,31 @@
   overflow-y: auto;
   background: var(--color-surface);
 }
-[data-size="compact"] .settings-app:not(.settings-list-view) .settings-list {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-app:not(.settings-list-view) .settings-list {
   display: none;
 }
-.settings-list-head {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-head {
   display: flex;
   flex-direction: column;
 }
-.settings-list-eyebrow {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-eyebrow {
   margin: 0 0 6px;
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-.settings-list-title {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-title {
   margin: 0 0 16px;
   font: var(--font-headline);
   letter-spacing: var(--font-headline-tracking);
   color: var(--text-color);
 }
-.settings-list-rows {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-rows {
   display: flex;
   flex-direction: column;
 }
-.settings-list-row {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-row {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -69,10 +69,10 @@
   color: var(--text-color);
   text-align: left;
 }
-.settings-list-row:active {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-row:active {
   transform: scale(0.97);
 }
-.settings-list-icon {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -80,20 +80,20 @@
   height: 44px;
   color: #fff;
 }
-.settings-list-icon svg {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-icon svg {
   width: 20px;
   height: 20px;
 }
-.settings-list-text {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-text {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
 }
-.settings-list-name {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-name {
   font: 300 20px/1.2 var(--font-family-base);
 }
-.settings-list-caption {
+:where(carlos-app-settings, carlos-app-settings *).settings-list-caption {
   overflow: hidden;
   color: var(--text-secondary);
   font: var(--font-caption);
@@ -102,14 +102,14 @@
 }
 
 /* A page full screen: a back button, the eyebrow and the title, then the desktop's rows. */
-[data-size="compact"] .settings-compact-head {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-compact-head {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 56px;
   padding-top: 4px;
 }
-[data-size="compact"] .settings-back {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-back {
   display: grid;
   place-items: center;
   width: 44px;
@@ -117,158 +117,158 @@
   margin-left: -10px;
   color: var(--text-color);
 }
-[data-size="compact"] .settings-back svg {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-back svg {
   width: 22px;
   height: 22px;
 }
-[data-size="compact"] .settings-main h1 {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-main h1 {
   margin: 0 0 4px;
   font: var(--font-headline);
   letter-spacing: var(--font-headline-tracking);
 }
-[data-size="compact"] .settings-sub {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-sub {
   margin: 0 0 16px;
 }
 
-.settings-row-action {
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-action {
   cursor: pointer;
 }
-[data-size="compact"] .settings-row-action:active {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-action:active {
   background: var(--color-hover);
 }
-[data-size="compact"] .settings-row-action[aria-disabled="true"] {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-action[aria-disabled="true"] {
   cursor: default;
   opacity: 0.5;
 }
 
 /* Rows at touch height: the label and its caption, then the value or control; a control too wide
    for the line drops under its label rather than squeezing it. */
-[data-size="compact"] .settings-row {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row {
   flex-wrap: wrap;
   gap: 12px;
   min-height: 56px;
   padding: 10px 16px;
 }
-[data-size="compact"] .settings-row-text {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-text {
   flex: 1 1 140px;
 }
-[data-size="compact"] .settings-row-label {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-label {
   font: var(--font-body);
 }
-[data-size="compact"] .settings-row-value {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-value {
   flex: 0 1 auto;
   max-width: 62%;
   font: var(--font-body);
   text-align: right;
 }
-[data-size="compact"] .settings-row-value.settings-row-value-long {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row-value.settings-row-value-long {
   flex: 1 1 100%;
   max-width: none;
   text-align: left;
 }
-[data-size="compact"] .settings-row:has(.settings-select),
-[data-size="compact"] .settings-row:has(.settings-seg),
-[data-size="compact"] .settings-row:has(.settings-btn) {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-select),
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-seg),
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-btn) {
   align-items: flex-start;
 }
-[data-size="compact"] .settings-row:has(.settings-select) .settings-row-end,
-[data-size="compact"] .settings-row:has(.settings-seg) .settings-row-end,
-[data-size="compact"] .settings-row:has(.settings-btn) .settings-row-end {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-select) .settings-row-end,
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-seg) .settings-row-end,
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-btn) .settings-row-end {
   flex: 1 1 100%;
   flex-wrap: wrap;
   justify-content: flex-start;
   margin-left: 0;
 }
-[data-size="compact"] .settings-row:has(.settings-slider) {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-row:has(.settings-slider) {
   align-items: center;
 }
-[data-size="compact"] .settings-slider {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-slider {
   flex: 1 1 100%;
   min-width: 0;
   max-width: none;
 }
-[data-size="compact"] .settings-track {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-track {
   height: 44px;
 }
-[data-size="compact"] .settings-track-line {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-track-line {
   top: 20px;
 }
-[data-size="compact"] .settings-select {
+:where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-select {
   width: 100%;
   min-width: 0;
   height: 44px;
   font: var(--font-body);
 }
-[data-size="compact"] .settings-seg {
+:where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-seg {
   width: 100%;
 }
-[data-size="compact"] .settings-seg button {
+:where(html)[data-size="compact"] :where(carlos-settings-display, carlos-settings-display *).settings-seg button {
   flex: 1;
   height: 44px;
   padding: 0 4px;
 }
-[data-size="compact"] .settings-btn {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-btn {
   min-height: 44px;
   padding: 0 18px;
 }
-[data-size="compact"] .settings-toggle {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle {
   width: 48px;
   height: 28px;
 }
-[data-size="compact"] .settings-toggle::after {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-toggle::after {
   top: 5px;
   width: 18px;
   height: 18px;
 }
-[data-size="compact"] .settings-state {
+:where(html)[data-size="compact"] :where(carlos-settings-security, carlos-settings-security *, carlos-settings-updates, carlos-settings-updates *).settings-state {
   flex: 1 1 100%;
   text-align: left;
 }
-[data-size="compact"] .settings-error {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-error {
   margin: 6px 0 0;
 }
-[data-size="compact"] .settings-group:not(:first-child) .settings-eyebrow {
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-group:not(:first-child) .settings-eyebrow {
   margin-top: 20px;
 }
 
 /* Wi-Fi networks: 56 px rows with the signal's arcs, a lock when secured, a check when connected. */
-.settings-wifi {
+:where(carlos-settings-network, carlos-settings-network *).settings-wifi {
   cursor: pointer;
 }
-.settings-wifi:active {
+:where(carlos-settings-network, carlos-settings-network *).settings-wifi:active {
   transform: scale(0.99);
 }
-[data-size="compact"] .settings-wifi .settings-row {
+:where(html)[data-size="compact"] :where(carlos-settings-network, carlos-settings-network *).settings-wifi .settings-row {
   min-height: 56px;
 }
-.settings-wifi .settings-row-end svg {
+:where(carlos-settings-network, carlos-settings-network *).settings-wifi .settings-row-end svg {
   width: 18px;
   height: 18px;
 }
-.settings-wifi-end {
+:where(carlos-settings-network, carlos-settings-network *).settings-wifi-end {
   gap: 10px;
   color: var(--text-secondary);
 }
-.settings-wifi-check {
+:where(carlos-app-settings, carlos-app-settings *, carlos-settings-about, carlos-settings-about *, carlos-settings-display, carlos-settings-display *, carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *, carlos-settings-network, carlos-settings-network *, carlos-settings-privacy, carlos-settings-privacy *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-sound, carlos-settings-sound *, carlos-settings-updates, carlos-settings-updates *).settings-wifi-check {
   color: var(--color-primary);
 }
 
 /* Joining a network: a sheet from the bottom with the password field and the keyboard up. */
-.settings-sheet-host {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-host {
   display: none;
   position: absolute;
   inset: 0;
   z-index: 70;
 }
-.settings-sheet-host.open {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-host.open {
   display: block;
 }
-.settings-sheet-scrim {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-scrim {
   position: absolute;
   inset: 0;
   background: var(--canvas-backdrop);
 }
-.settings-sheet {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet {
   position: absolute;
   left: 0;
   right: 0;
@@ -280,27 +280,27 @@
   background: var(--color-chrome);
   box-shadow: var(--shadow-4);
 }
-.settings-sheet-grip {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-grip {
   width: 36px;
   height: 4px;
   margin: 0 auto 2px;
   background: var(--text-muted);
 }
-.settings-sheet-title {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-title {
   font: var(--font-title);
   color: var(--text-color);
 }
-.settings-sheet-caption {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-caption {
   margin-top: -6px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.settings-sheet-field {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.settings-sheet-input {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-input {
   flex: 1;
   min-width: 0;
   height: 44px;
@@ -310,28 +310,28 @@
   color: var(--text-color);
   font: var(--font-body);
 }
-.settings-sheet-field .settings-btn {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field .settings-btn {
   min-height: 44px;
 }
-.settings-sheet .settings-error {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet .settings-error {
   margin: 0;
 }
-.settings-sheet-actions {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
-.settings-sheet-actions .settings-btn {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-actions .settings-btn {
   min-height: 44px;
   padding: 0 20px;
 }
 
 /* A choice: one row per value, the current one marked with a check. */
-.settings-sheet-options {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-options {
   display: flex;
   flex-direction: column;
 }
-.settings-sheet-option {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -343,14 +343,14 @@
   font: var(--font-body);
   text-align: left;
 }
-.settings-sheet-option:last-child {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option:last-child {
   border-bottom: 0;
 }
-.settings-sheet-option.on {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option.on {
   color: var(--color-primary);
   font-weight: 600;
 }
-.settings-sheet-option svg {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option svg {
   width: 20px;
   height: 20px;
   flex: none;
@@ -359,26 +359,26 @@
 /* The Look page: the miniature (styles/preview.css) at the top, then the background thumbnails,
    the theme, the typeface and the home. It is the same page at every size; only its column narrows
    on a phone. */
-.look-section {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).look-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 22px;
 }
-.look-section .settings-eyebrow {
+:where(carlos-settings-lock, carlos-settings-lock *, carlos-settings-look, carlos-settings-look *).look-section .settings-eyebrow {
   margin: 0;
 }
 
 /* Backgrounds: a row of small pictures that scrolls sideways; the chosen one is framed in the
    accent, and the credit under the row names it. */
-.look-backgrounds {
+:where(carlos-settings-look, carlos-settings-look *).look-backgrounds {
   display: flex;
   gap: 10px;
   overflow-x: auto;
   padding: 4px 2px 4px;
   scrollbar-width: thin;
 }
-.look-bg {
+:where(carlos-settings-look, carlos-settings-look *).look-bg {
   flex: none;
   width: 72px;
   height: 156px;
@@ -390,29 +390,29 @@
   box-shadow: 0 0 0 2px transparent;
   cursor: pointer;
 }
-.look-bg img {
+:where(carlos-settings-look, carlos-settings-look *).look-bg img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.look-bg.on {
+:where(carlos-settings-look, carlos-settings-look *).look-bg.on {
   box-shadow: 0 0 0 2px var(--color-primary);
 }
-.look-credit {
+:where(carlos-settings-look, carlos-settings-look *).look-credit {
   margin: 0;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
 
 /* Typefaces: one row each, written in that face, so the choice reads as it will look. */
-.look-fonts {
+:where(carlos-settings-look, carlos-settings-look *).look-fonts {
   display: flex;
   flex-direction: column;
   border-radius: 12px;
   background: var(--color-field);
 }
-.look-font {
+:where(carlos-settings-look, carlos-settings-look *).look-font {
   display: flex;
   align-items: baseline;
   gap: 16px;
@@ -425,59 +425,59 @@
   text-align: left;
   cursor: pointer;
 }
-.look-font:last-child {
+:where(carlos-settings-look, carlos-settings-look *).look-font:last-child {
   border-bottom: 0;
 }
-.look-font-aa {
+:where(carlos-settings-look, carlos-settings-look *).look-font-aa {
   width: 36px;
   font-size: 24px;
   line-height: 1;
 }
-.look-font-name {
+:where(carlos-settings-look, carlos-settings-look *).look-font-name {
   font-size: 17px;
 }
-.look-font.on {
+:where(carlos-settings-look, carlos-settings-look *).look-font.on {
   color: var(--color-primary);
 }
 
 /* The access point's sheet (Settings › Network): the carrier's access points with their provider
    under each, then a form for one's own. */
-.settings-sheet-option-text {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 8px 0;
 }
-.settings-sheet-option-text small {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option-text small {
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.settings-sheet-option.on .settings-sheet-option-text small {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option.on .settings-sheet-option-text small {
   font-weight: 400;
 }
-.settings-apn .settings-sheet-options {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-apn .settings-sheet-options {
   max-height: 46vh;
   overflow-y: auto;
 }
-.settings-sheet-label {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-label {
   display: flex;
   flex-direction: column;
   gap: 6px;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
-.settings-sheet-seg {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-seg {
   display: flex;
   gap: 2px;
 }
-.settings-sheet-seg button {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-seg button {
   flex: 1;
   min-height: 40px;
   background: var(--color-field);
   color: var(--text-color);
   font: var(--font-label);
 }
-.settings-sheet-seg button.on {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-seg button.on {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }

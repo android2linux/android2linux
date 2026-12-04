@@ -8,22 +8,22 @@ carlos-app-site > .view {
 }
 
 /* The title bar is the app's colour, with text that reads on it. */
-.fwin[data-app^="app:"] .titlebar {
+:where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .titlebar {
   background: var(--carlos-app-color, var(--color-chrome));
   color: var(--carlos-app-fg, var(--text-color));
 }
-.fwin[data-app^="app:"] .titlebar .cap-btn {
+:where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .titlebar .cap-btn {
   color: var(--carlos-app-fg, var(--text-secondary));
 }
 
 /* A record's icon, wherever a list, the taskbar, the switcher or a title bar draws it. */
-.app-icon img,
-.outside-mark img {
+:where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon img,
+:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-mark img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.fwin[data-app^="app:"] .titlebar .app-icon {
+:where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .titlebar .app-icon {
   overflow: hidden;
 }
 
@@ -35,7 +35,7 @@ body:not(.home):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))
 }
 
 /* An installed app's door on Start. */
-.menu .tile .glyph img {
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .glyph img {
   width: 34px;
   height: 34px;
   object-fit: contain;

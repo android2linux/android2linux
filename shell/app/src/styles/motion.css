@@ -1,45 +1,45 @@
 /* What shell/web/shell/launch-motion.js draws while an app opens out of its tile or goes back
    into it: Start stays under the app until it has the screen, the tile's colour veils the app,
    and the pressed tile is hidden so the app seems to be it. */
-[data-size="compact"] body.motion-hold-start .menu[hidden] {
+:where(html)[data-size="compact"] body.motion-hold-start .menu[hidden] {
   display: flex !important;
 }
-.launch-veil {
+:where(carlos-windows, carlos-windows *).launch-veil {
   position: absolute;
   inset: 0;
   z-index: 1000;
   pointer-events: none;
 }
-.launch-source {
+:where(carlos-windows, carlos-windows *).launch-source {
   visibility: hidden;
 }
 
 /* A page's lists arriving (ui/motion.js cascadeIn): each item of a [data-cascade] list rises and
    fades in, the first eight in turn (20 ms apart, the stagger token) and the rest with the eighth.
    Items drawn while the class is on cascade too, so a list redrawn as its data arrives still does. */
-.cascading [data-cascade] > * {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > * {
   animation: cascade-in var(--motion-enter) var(--motion-ease) backwards;
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 7 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(1) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(1) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 0 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(2) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(2) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 1 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(3) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(3) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 2 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(4) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(4) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 3 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(5) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(5) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 4 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(6) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(6) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 5 * var(--motion-stagger));
 }
-.cascading [data-cascade] > :nth-child(7) {
+:where(carlos-boot, carlos-boot *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *).cascading [data-cascade] > :nth-child(7) {
   animation-delay: calc(var(--carlos-cascade-delay, 0ms) + 6 * var(--motion-stagger));
 }
 @keyframes cascade-in {

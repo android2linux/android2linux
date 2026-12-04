@@ -1,12 +1,12 @@
 /* The keyboard (Compact; shell/keyboard.js): over the navigation bar, the app shrinking above it. Square
    keys on the bar's surface, a step lighter for letters, the accent for a pressed key and for Enter. */
-#keyboard[hidden] {
+:where(carlos-keyboard)#keyboard[hidden] {
   display: none;
 }
 :root[data-size="compact"] {
   --carlos-keyboard: 262px;
 }
-[data-size="compact"] .keyboard {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard {
   position: absolute;
   left: 0;
   right: 0;
@@ -22,22 +22,22 @@
   touch-action: none;
 }
 /* With the keyboard up, the app and home end above it (the bar stays under the keyboard). */
-[data-size="compact"] body.keyboard-open #windows,
-[data-size="compact"] body.keyboard-open .menu {
+:where(html)[data-size="compact"] body.keyboard-open #windows,
+:where(html)[data-size="compact"] body.keyboard-open .menu {
   bottom: calc(var(--layout-navbar-clear) + var(--carlos-keyboard));
 }
-[data-size="compact"] body.keyboard-open .fwin .win-content {
+:where(html)[data-size="compact"] body.keyboard-open .fwin .win-content {
   padding-bottom: 0;
 }
-[data-size="compact"] .keyboard .row {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .row {
   flex: 1;
   display: flex;
   gap: 4px;
 }
-[data-size="compact"] .keyboard .row.inset {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .row.inset {
   padding: 0 calc((100% - 4px * 9) / 20);
 }
-[data-size="compact"] .keyboard .key {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key {
   flex: 1 1 0;
   align-self: stretch;
   height: auto;
@@ -49,39 +49,39 @@
   font: 400 20px/1 var(--font-family-base);
   text-align: center;
 }
-[data-size="compact"] .keyboard .key.mod {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.mod {
   flex-grow: 1.5;
   background: var(--color-surface);
   font: var(--font-label);
 }
-[data-size="compact"] .keyboard .key.space {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.space {
   flex-grow: 5;
   color: var(--text-secondary);
   font: var(--font-label);
 }
-[data-size="compact"] .keyboard .key.enter {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.enter {
   flex-grow: 1.5;
   background: var(--color-primary);
   color: #fff;
 }
-[data-size="compact"] .keyboard .key svg {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key svg {
   width: 20px;
   height: 20px;
 }
-[data-size="compact"] .keyboard .key.shift.on {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.shift.on {
   color: var(--color-primary);
 }
-[data-size="compact"] .keyboard .key.shift.lock {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.shift.lock {
   background: var(--color-primary);
   color: #fff;
 }
-[data-size="compact"] .keyboard .key.down {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.down {
   background: var(--color-primary);
   color: #fff;
 }
 /* The variants of a letter held down: a row above the key, on the raised surface with the level 3
    shadow, each key 40 px wide at least. */
-[data-size="compact"] .keyboard .variants {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .variants {
   position: absolute;
   z-index: 1;
   display: flex;
@@ -92,7 +92,7 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
-[data-size="compact"] .keyboard .variants .variant {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .variants .variant {
   display: grid;
   place-items: center;
   min-width: 40px;
@@ -104,13 +104,13 @@
   text-align: center;
   touch-action: none;
 }
-[data-size="compact"] .keyboard .variants .variant.over {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .variants .variant.over {
   background: var(--color-primary);
   color: #fff;
 }
 /* The key under a finger, shown above it (the thumb hides the key itself): a tile a little wider
    than the key, in the accent, the letter large and light, with the level 3 shadow. */
-[data-size="compact"] .keyboard .preview {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .preview {
   position: absolute;
   z-index: 1;
   height: 58px;
@@ -124,14 +124,14 @@
 }
 /* Suggestions above the keys: three words, the likeliest in the middle and a step brighter; a tap
    types it whole with a space after. Empty between words, so nothing flickers. */
-[data-size="compact"] .keyboard .sugg {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .sugg {
   flex: none;
   display: flex;
   height: 38px;
   margin: -4px -3px 0;
   border-bottom: 1px solid var(--color-surface);
 }
-[data-size="compact"] .keyboard .sugg button {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .sugg button {
   flex: 1 1 0;
   min-width: 0;
   padding: 0 4px;
@@ -143,10 +143,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-[data-size="compact"] .keyboard .sugg button + button {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .sugg button + button {
   border-left: 1px solid var(--color-surface);
 }
-[data-size="compact"] .keyboard .sugg button.best {
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .sugg button.best {
   color: var(--text-color);
   font-weight: 600;
 }

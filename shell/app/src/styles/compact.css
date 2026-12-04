@@ -14,8 +14,8 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: none;
 }
 
-.statusbar,
-.navbar {
+:where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar,
+:where(carlos-root, carlos-root *).navbar {
   display: none;
 }
 
@@ -27,11 +27,11 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 
 /* The system bar. */
-[data-size="compact"] #taskbar,
-[data-size="compact"] #desktop-icons {
+:where(html)[data-size="compact"] #taskbar,
+:where(html)[data-size="compact"] #desktop-icons {
   display: none;
 }
-[data-size="compact"] .statusbar {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar {
   position: absolute;
   left: 0;
   right: 0;
@@ -49,9 +49,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   /* A drag down here opens quick settings; without this Chromium takes it as a scroll. */
   touch-action: none;
 }
-[data-size="compact"] body.home .statusbar,
-[data-size="compact"] body:has(#quicksettings.open) .statusbar,
-[data-size="compact"] body:has(#switcher:not([hidden])) .statusbar {
+:where(html)[data-size="compact"] body.home .statusbar,
+:where(html)[data-size="compact"] body:has(#quicksettings.open) .statusbar,
+:where(html)[data-size="compact"] body:has(#switcher:not([hidden])) .statusbar {
   background: transparent;
   color: var(--text-color);
 }
@@ -59,7 +59,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 /* The navigation bar (design/GUIDELINES.md): Windows Phone's order, Back, the mustache, Search;
    transparent, as on Android: three icons sharing its width, 12 px from the sides and the bottom,
    52 px, over the app's own ground or the wallpaper. The mustache is drawn a little larger. */
-[data-size="compact"] .navbar {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar {
   position: absolute;
   left: 0;
   right: 0;
@@ -74,10 +74,10 @@ html[data-size="compact"] *::-webkit-scrollbar {
   /* A swipe up from here opens the switcher: the bar takes the gesture, not the page. */
   touch-action: none;
 }
-[data-size="compact"][data-navbuttons="centred"] .navbar {
+:where(html)[data-size="compact"][data-navbuttons="centred"] .navbar {
   padding: 0 max(var(--layout-navbar-side), calc((100% - var(--layout-navbar-width)) / 2));
 }
-[data-size="compact"] .navbar button {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button {
   flex: 1;
   display: grid;
   place-items: center;
@@ -86,7 +86,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 /* Over an app the buttons read on a scrim of its ground (lib/bars.js), from clear to nearly solid at the edge;
    over a site's band and a clear app (the camera, a photo) they are white. */
-[data-size="compact"] .navbar::before {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar::before {
   content: "";
   position: absolute;
   left: 0;
@@ -98,37 +98,37 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: linear-gradient(color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 0%, transparent), color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 88%, transparent) 70%);
   pointer-events: none;
 }
-[data-size="compact"][data-front="app"] body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar::before {
+:where(html)[data-size="compact"][data-front="app"] body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar::before {
   display: block;
 }
-[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
+:where(html)[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
   color: #fff;
 }
-[data-size="compact"] body.home .navbar button,
-[data-size="compact"] body.keyboard-open .navbar button,
-[data-size="compact"] body:has(#quicksettings.open) .navbar button,
-[data-size="compact"] body:has(#switcher:not([hidden])) .navbar button {
+:where(html)[data-size="compact"] body.home .navbar button,
+:where(html)[data-size="compact"] body.keyboard-open .navbar button,
+:where(html)[data-size="compact"] body:has(#quicksettings.open) .navbar button,
+:where(html)[data-size="compact"] body:has(#switcher:not([hidden])) .navbar button {
   color: var(--text-color);
 }
-[data-size="compact"] .navbar button svg {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button svg {
   width: 22px;
   height: 22px;
 }
-[data-size="compact"] .navbar button:active {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button:active {
   background: rgba(255, 255, 255, 0.08);
 }
-[data-size="compact"] .navbar button.nav-home svg,
-[data-size="compact"] .navbar button.nav-home lc-icon {
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home svg,
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home lc-icon {
   width: 30px;
   height: 30px;
 }
-[data-size="compact"] body.keyboard-open .navbar button:first-child {
+:where(html)[data-size="compact"] body.keyboard-open .navbar button:first-child {
   color: var(--color-primary);
 }
 
 /* An app: the whole screen between the bars, one shown at a time; no caption buttons, no edges
    to resize (the window manager's inline position is overruled). */
-[data-size="compact"] #windows {
+:where(html)[data-size="compact"] #windows {
   top: var(--carlos-status);
   bottom: 0;
 }
@@ -136,30 +136,30 @@ html[data-size="compact"] *::-webkit-scrollbar {
    sits over its content; its lists end with the bar's room (--layout-navbar-clear) and its fixed bottom
    controls sit above the bar. A site ends above the bar on a dark band: its own bottom bar (tabs,
    a message field) would sit under the buttons (lib/bars.js). */
-[data-size="compact"] .fwin .win-content {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .win-content {
   background: var(--canvas-background);
 }
-[data-size="compact"] .fwin[data-app^="app:"] .win-content {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .win-content {
   padding-bottom: var(--layout-navbar-clear);
   background: #000;
 }
-[data-size="compact"] .fwin {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
   left: 0 !important;
   top: 0 !important;
   width: 100% !important;
   height: 100% !important;
   box-shadow: none;
 }
-[data-size="compact"] .fwin:not(.focused) {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin:not(.focused) {
   visibility: hidden;
 }
-[data-size="compact"] .fwin .caption,
-[data-size="compact"] .fwin .rz {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .caption,
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .rz {
   display: none;
 }
 
 /* Start, the home screen: full screen behind the apps, one column, scrolling. */
-[data-size="compact"] .menu {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu {
   left: 0;
   right: 0;
   top: var(--carlos-status);
@@ -173,25 +173,25 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: transparent;
   box-shadow: none;
 }
-[data-size="compact"] .menu .rail {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .rail {
   display: none;
 }
 
 /* Start, Compact (the Start board in design/mobile): the tiles in four columns of a quarter of the
    width, scrolling, the first group without its heading, no list of all apps; the dock row under
    them. A unit is a quarter of what the margins and the three gaps leave. */
-.menu .dock {
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock {
   display: none;
 }
-[data-size="compact"] .menu {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-[data-size="compact"] .menu .list {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .list {
   display: none;
 }
-[data-size="compact"] .menu .tilescol {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tilescol {
   /* The unit comes from the column's own width (container units), which the page's zoom keeps
      right where viewport units would not. Start fits the screen: the rows do not scroll. */
   container-type: inline-size;
@@ -200,65 +200,65 @@ html[data-size="compact"] *::-webkit-scrollbar {
   overflow: hidden;
   padding: 2px var(--layout-margin) 0;
 }
-[data-size="compact"] .menu .groups {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .groups {
   --carlos-unit: calc((100cqw - 3 * var(--layout-tile-gap)) / 4);
   /* The top block and the apps and sites read as one grid: the same gap between the groups as
      between their rows. */
   gap: var(--layout-tile-gap);
 }
-[data-size="compact"] .menu .groups > :first-child h2 {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .groups > :first-child h2 {
   display: none;
 }
 
 /* The phone's Start and the desktop's panel are different lists of tiles: the phone's top block
    and sites come first in the DOM, the desktop's Everyday and pinned ones after it. */
-.menu .compact-group {
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .compact-group {
   display: none;
 }
-[data-size="compact"] .menu .compact-group {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .compact-group {
   display: block;
 }
-[data-size="compact"] .menu .desktop-group {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .desktop-group {
   display: none;
 }
-[data-size="compact"] .menu .compact-group h2 {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .compact-group h2 {
   margin: 14px 0 8px;
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-[data-size="compact"] .menu .tiles {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tiles {
   grid-template-columns: repeat(4, var(--carlos-unit));
   grid-auto-rows: var(--carlos-unit);
 }
-[data-size="compact"] .menu .tile.w .glyph {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.w .glyph {
   width: var(--carlos-unit);
 }
-[data-size="compact"] .menu .tile.has-glyph .live,
-[data-size="compact"] .menu .tile .has-glyph .live {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.has-glyph .live,
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .has-glyph .live {
   left: var(--carlos-unit) !important;
 }
-[data-size="compact"] .menu .tile .live .big {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live .big {
   font-size: 24px;
   white-space: nowrap;
 }
 /* A 1×1 tile is a quarter of 360 px on the phone: names like "Hacker News" only fit closer in. */
-[data-size="compact"] .menu .tile .name {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .name {
   left: 6px;
   right: 3px;
   letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-[data-size="compact"] .menu .tile:not(.w) .name {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile:not(.w) .name {
   letter-spacing: -0.02em;
   font-size: 11.5px;
 }
-[data-size="compact"] .menu .tile:active {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile:active {
   transform: scale(0.97);
 }
-[data-size="compact"] .menu .tile .count {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .count {
   right: 8px;
   bottom: 8px;
   display: grid;
@@ -269,7 +269,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   box-shadow: inset 0 0 0 2px var(--text-color);
   font: 700 12px/1 var(--font-family-base);
 }
-[data-size="compact"] .menu .dock {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock {
   display: flex;
   gap: 8px;
   align-items: stretch;
@@ -277,16 +277,16 @@ html[data-size="compact"] *::-webkit-scrollbar {
   padding: 8px var(--layout-margin) 4px;
   margin: 0;
 }
-[data-size="compact"] .menu .dock-app {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-app {
   display: grid;
   place-items: center;
   width: 48px;
 }
-[data-size="compact"] .menu .dock-app .app-icon {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-app .app-icon {
   width: 48px;
   height: 48px;
 }
-[data-size="compact"] .menu .dock-search {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-search {
   flex: 1;
   display: flex;
   align-items: center;
@@ -296,12 +296,12 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: rgba(16, 18, 24, 0.86);
   color: var(--text-secondary);
 }
-[data-size="compact"] .menu .dock-search svg {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-search svg {
   flex: none;
   width: 18px;
   height: 18px;
 }
-[data-size="compact"] .menu .dock-search input {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-search input {
   flex: 1;
   min-width: 0;
   background: none;
@@ -314,20 +314,20 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 
 /* Apps at Compact have no title bar: their places and commands are drawn inside them. */
-[data-size="compact"] .fwin {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
   grid-template-rows: 1fr;
 }
-[data-size="compact"] .fwin .titlebar {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .titlebar {
   display: none;
 }
 
 /* The browser, Compact (the Browser and Tabs boards): the page full height, the bar under it with
    back, the address and its blocked count, the tab counter and More. Forward, reload, the zoom
    and downloads leave the bar (More holds them). */
-.toolbar .tabs-count {
+:where(carlos-app-browser, carlos-app-browser *).toolbar .tabs-count {
   display: none;
 }
-[data-size="compact"] .browser-app .toolbar {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar {
   order: 3;
   height: 56px;
   gap: 4px;
@@ -336,53 +336,53 @@ html[data-size="compact"] *::-webkit-scrollbar {
   margin-bottom: var(--layout-navbar-clear);
   background: var(--color-bar);
 }
-[data-size="compact"] .browser-app .progress {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .progress {
   order: 2;
 }
-[data-size="compact"] .browser-app .toolbar .nb {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .nb {
   width: 44px;
   height: 44px;
 }
-[data-size="compact"] .browser-app .toolbar .nb[aria-label="Forward"],
-[data-size="compact"] .browser-app .toolbar .nb[aria-label="Reload"],
-[data-size="compact"] .browser-app .toolbar .nb[aria-label="Stop"],
-[data-size="compact"] .browser-app .toolbar #downloads,
-[data-size="compact"] .browser-app .toolbar .zoom-badge {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .nb[aria-label="Forward"],
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .nb[aria-label="Reload"],
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .nb[aria-label="Stop"],
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar #downloads,
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .zoom-badge {
   display: none;
 }
-[data-size="compact"] .browser-app .toolbar .address-field {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .address-field {
   flex: 1;
   min-width: 0;
   height: 40px;
 }
-[data-size="compact"] .browser-app .toolbar .tabs-count {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .tabs-count {
   display: grid;
   place-items: center;
   font: var(--font-label);
   font-weight: 600;
   color: var(--text-color);
 }
-[data-size="compact"] .browser-app .toolbar .tabs-count::before {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .tabs-count::before {
   content: "";
   position: absolute;
   width: 20px;
   height: 20px;
   box-shadow: inset 0 0 0 2px var(--text-color);
 }
-[data-size="compact"] .browser-app .toolbar .tabs-count {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .tabs-count {
   position: relative;
 }
 
 /* The tabs page: big lowercase pivot words, the tabs as cards in two columns, New tab at the
    bottom. */
-.tabs-page[hidden] {
+:where(carlos-app-browser, carlos-app-browser *).tabs-page[hidden] {
   display: none;
 }
-[data-size="compact"] .browser-app.tabs-open .views,
-[data-size="compact"] .browser-app.tabs-open .progress {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app.tabs-open .views,
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app.tabs-open .progress {
   display: none;
 }
-[data-size="compact"] .tabs-page {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page {
   order: 1;
   flex: 1;
   min-height: 0;
@@ -390,18 +390,18 @@ html[data-size="compact"] *::-webkit-scrollbar {
   flex-direction: column;
   background: var(--canvas-background);
 }
-[data-size="compact"] .tabs-page .pivots {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots {
   display: flex;
   gap: 24px;
   padding: 8px var(--layout-margin) 12px;
 }
-[data-size="compact"] .tabs-page .pivots h1 {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-page .pivots h1 {
   margin: 0;
   font: var(--font-headline);
   letter-spacing: var(--font-headline-tracking);
   color: var(--text-color);
 }
-[data-size="compact"] .tab-cards {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-cards {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -412,19 +412,19 @@ html[data-size="compact"] *::-webkit-scrollbar {
   padding: 0 var(--layout-margin) 12px;
   align-content: start;
 }
-[data-size="compact"] .tab-card {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--color-surface);
 }
-[data-size="compact"] .tab-card.on {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card.on {
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
-[data-size="compact"] .tab-card:active {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card:active {
   transform: scale(0.97);
 }
-[data-size="compact"] .tab-card-head {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -433,14 +433,14 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: var(--color-raised);
   font: var(--font-label);
 }
-[data-size="compact"] .tab-card-head .title {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card-head .title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-[data-size="compact"] .tab-card-close {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card-close {
   display: grid;
   place-items: center;
   width: 36px;
@@ -449,7 +449,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   font-size: 18px;
   text-align: center;
 }
-[data-size="compact"] .tab-card-body {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tab-card-body {
   flex: 1;
   display: grid;
   place-items: center;
@@ -459,7 +459,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   overflow: hidden;
   text-align: center;
 }
-[data-size="compact"] .tabs-new {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-new {
   align-self: center;
   display: flex;
   align-items: center;
@@ -472,78 +472,78 @@ html[data-size="compact"] *::-webkit-scrollbar {
   font: var(--font-label);
   font-weight: 600;
 }
-[data-size="compact"] .tabs-new svg {
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).tabs-new svg {
   width: 18px;
   height: 18px;
 }
 
 /* The status bar's state: Wi-Fi, then the battery's level and a small gauge. */
-[data-size="compact"] .statusbar-state {
+:where(html)[data-size="compact"] :where(carlos-statusbar, carlos-statusbar *).statusbar-state {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-[data-size="compact"] .statusbar-state [hidden] {
+:where(html)[data-size="compact"] :where(carlos-statusbar, carlos-statusbar *).statusbar-state [hidden] {
   display: none;
 }
 /* The mobile network: four bars of rising height, filled by the signal, then its technology in
    small text; the whole mark dims when mobile data is not up. */
-[data-size="compact"] .statusbar .signal {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-[data-size="compact"] .statusbar .signal .bars {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars {
   display: flex;
   align-items: flex-end;
   gap: 2px;
   height: 10px;
 }
-[data-size="compact"] .statusbar .signal .bars i {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i {
   width: 3px;
   background: currentColor;
   opacity: 0.35;
 }
-[data-size="compact"] .statusbar .signal .bars i:nth-child(1) {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(1) {
   height: 3px;
 }
-[data-size="compact"] .statusbar .signal .bars i:nth-child(2) {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(2) {
   height: 5px;
 }
-[data-size="compact"] .statusbar .signal .bars i:nth-child(3) {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(3) {
   height: 7px;
 }
-[data-size="compact"] .statusbar .signal .bars i:nth-child(4) {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(4) {
   height: 9px;
 }
-[data-size="compact"] .statusbar .signal .bars i.on {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i.on {
   opacity: 1;
 }
-[data-size="compact"] .statusbar .signal .tech {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .tech {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-[data-size="compact"] .statusbar .signal.data-off {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal.data-off {
   opacity: 0.4;
 }
-[data-size="compact"] .statusbar .wifi svg {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .wifi svg {
   display: block;
   width: 16px;
   height: 16px;
 }
-[data-size="compact"] .statusbar .battery {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-[data-size="compact"] .statusbar .battery .gauge {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery .gauge {
   position: relative;
   width: 20px;
   height: 10px;
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-[data-size="compact"] .statusbar .battery .gauge i {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery .gauge i {
   position: absolute;
   left: 3px;
   top: 3px;
@@ -551,9 +551,9 @@ html[data-size="compact"] *::-webkit-scrollbar {
   max-width: 14px;
   background: currentColor;
 }
-[data-size="compact"] .statusbar .battery.charging .gauge i {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery.charging .gauge i {
   background: var(--color-primary);
 }
-[data-size="compact"] .statusbar .battery.low .gauge i {
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery.low .gauge i {
   background: #e5484d;
 }
