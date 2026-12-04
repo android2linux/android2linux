@@ -1,0 +1,14 @@
+{
+  "name": "@carlos/host",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "carlOS's host API as a look package sees it: the client carlOS injects, waited for; the values it pushes, followed into signals; a stand-in outside the shell.",
+  "exports": {
+    ".": "./index.js",
+    "./dev": "./dev.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

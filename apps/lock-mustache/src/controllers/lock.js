@@ -1,53 +1,24 @@
 /**
  * @file The Mustache lock's state: the theme and the lines carlOS gives it, the time, and where the
  * lock is in its life (entering, the face, the PIN over it, leaving). It talks to carlOS only
- * through `window.carlos`, which may arrive after this starts (the shell's iframe injects it on
- * load), so it waits for it. It tells carlOS the first frame is drawn (lock.shown) only once it is
+ * through its host API (`@carlos/host`): it waits for the client, then follows the lines, the
+ * music and the theme carlOS sends. It tells carlOS the first frame is drawn (lock.shown) only once it is
  * drawn in the person's theme, so the boot layer never fades into another ground; carlOS answers
  * once the lock can be seen, which settles `revealed`.
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
+import { follow, isLines, isMusic, whenCarlos } from "@carlos/host";
 
-/** @import { Carlos } from "../dev-carlos.js" */
+/** @import { Carlos, Line, Music } from "@carlos/host" */
 
 /**
  * @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme
- * @typedef {{ kind: string, label: string, text: string, detail: string }} Line
  * @typedef {"entering" | "face" | "pin" | "leaving"} Phase
- * @typedef {{ title: string, artist: string, playing: boolean, position: number, duration: number, at: number }} Music
  */
 
 /** @type {Theme} */
 export const COBALT = Object.freeze({ id: "cobalt", name: "Cobalt", ground: "#2457c5", ink: "#f3ead8", inkDim: "#dad8d6", accent: "#f3ead8", font: "Selawik, sans-serif", fontUrl: "" });
-
-/**
- * carlOS's client, once it is there: at once on carlOS, after the iframe's load in a tab.
- * @param {number} [waitMs]
- * @returns {Promise<Carlos | null>}
- */
-const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
-  const started = Date.now();
-  const look = () => {
-    const found = /** @type {{ carlos?: Carlos }} */ (/** @type {unknown} */ (window)).carlos;
-    if (found !== undefined) resolve(found);
-    else if (Date.now() - started > waitMs) resolve(null);
-    else setTimeout(look, 20);
-  };
-  look();
-});
-
-/**
- * @param {unknown} value
- * @returns {value is Music}
- */
-const isMusic = (value) => typeof value === "object" && value !== null && typeof Reflect.get(value, "title") === "string" && typeof Reflect.get(value, "position") === "number";
-
-/**
- * @param {unknown} value
- * @returns {value is Line[]}
- */
-const isLines = (value) => Array.isArray(value) && value.every((line) => typeof line === "object" && line !== null && typeof Reflect.get(line, "label") === "string");
 
 class Lock extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<Theme>} */
@@ -101,16 +72,12 @@ class Lock extends Controller {
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
     this._carlos = carlos;
     if (this._drawn) requestAnimationFrame(() => this._tellShown(carlos));
-    const lines = await carlos.request("lock.lines").catch(() => []);
-    if (isLines(lines)) this.lines.value = lines;
-    this.$own(carlos.on("lock.lines", (/** @type {unknown} */ value) => {
+    this.$own(await follow(carlos, { method: "lock.lines", event: "lock.lines", take: (value) => {
       if (isLines(value)) this.lines.value = value;
-    }));
-    const music = await carlos.request("lock.music").catch(() => null);
-    this.music.value = isMusic(music) ? music : null;
-    this.$own(carlos.on("lock.music", (/** @type {unknown} */ value) => {
+    } }));
+    this.$own(await follow(carlos, { method: "lock.music", event: "lock.music", take: (value) => {
       this.music.value = isMusic(value) ? value : null;
-    }));
+    } }));
     this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
       if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
     }));

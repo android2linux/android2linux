@@ -237,7 +237,7 @@ class LockFace extends View {
   /**
    * The music block (LockMustacheMusic): the song, how far it is with the time left, and the controls,
    * which act without unlocking.
-   * @param {import("../controllers/lock.js").Music} music
+   * @param {import("@carlos/host").Music} music
    * @param {Date} now
    */
   music(music, now) {
