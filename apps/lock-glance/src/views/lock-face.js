@@ -5,6 +5,8 @@
  * away one after another. The handle at the foot is the tap's and the screen reader's way.
  */
 import View from "@lightstart/light";
+import { applyTheme } from "@lightstart/light/theme";
+import { lightThemeOf } from "@carlos/host";
 import { html, nothing, svg } from "@lightstart/light/html";
 import lock from "../controllers/lock.js";
 import { PEEK, SELAWIK, SWIPE, TAP, clockText, dateText, donePercent, releaseDecision, shellImage, fontFace } from "../lib/glance.js";
@@ -31,6 +33,8 @@ class LockFace extends View {
   /** @type {{ id: number, from: number, last: number, at: number, speed: number } | null} */
   _drag = null;
   _shownOnce = false;
+  /** @type {import("@carlos/host").Theme | null} */
+  _applied = null;
   _turning = false;
 
   connected() {
@@ -44,12 +48,12 @@ class LockFace extends View {
   updated() {
     const theme = lock.theme.value;
     const root = document.documentElement;
-    root.style.setProperty("--ground", theme.ground);
-    root.style.setProperty("--ink", theme.ink);
-    root.style.setProperty("--ink-dim", theme.inkDim);
-    root.style.setProperty("--accent", theme.accent);
-    root.style.setProperty("--font", theme.font);
-    root.style.setProperty("--wallpaper", shellImage(lock.glance.value.wallpaper));
+    if (theme !== this._applied) {
+      this._applied = theme;
+      applyTheme(lightThemeOf(theme));
+    }
+    root.style.setProperty("--font-family-base", theme.font);
+    root.style.setProperty("--carlos-wallpaper", shellImage(lock.glance.value.wallpaper));
     this._fonts(theme.font, theme.fontUrl);
     if (!this._shownOnce) {
       this._shownOnce = true;
@@ -191,7 +195,7 @@ class LockFace extends View {
                 <div class="lock-hub-apps">${glance.hub.apps.map((app) => square(app))}</div>
               </div>`}
             ${glance.projects.map((project) => html`
-              <div class="lock-tile lock-project" style=${"--tile:" + project.color}>
+              <div class="lock-tile lock-project" style=${"--carlos-tile:" + project.color}>
                 <div class="lock-live">
                   <span class="lock-line lock-dim">${String(project.open) + " open"}</span>
                   ${project.next === null ? nothing : html`<span class="lock-line">${project.next}</span>`}

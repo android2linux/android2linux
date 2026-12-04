@@ -416,6 +416,10 @@ const captureMetro = async (browser, url, outDir, size, theme, wanted, captured,
   });
   const page = await context.newPage();
   await openPage(page, url, theme, "metro");
+  await surface(page, outDir, size, theme, "metro-lock", async () => {
+    await page.evaluate(() => window.__shell.lock());
+    await lockDrawn(page);
+  }, wanted, captured, skipped);
   await surface(page, outDir, size, theme, "metro", async () => {
     await page.evaluate(() => window.__shell.unlock());
     await page.evaluate(() => window.__shell.home());

@@ -1,25 +1,21 @@
 /* Glance (design/mobile/Lock.dc.html): Start's geometry, locked. Four columns a quarter of the width
    less the gaps, the same margins and gap as Start, the tiles over the wallpaper. The shell's tokens
    are copied here (a package cannot read the shell's stylesheets); the theme gives the ground, the
-   ink and the font as custom properties on the root, and the wallpaper as --wallpaper. Selawik, the
+   ink and the font as custom properties on the root, and the wallpaper as --carlos-wallpaper. Selawik, the
    look's own face, is declared at run time by the view (its files exist only where it is served). */
 :root {
-  --ground: #101114;
-  --ink: #ffffff;
-  --ink-dim: #c8ccd6;
-  --accent: #2d7dff;
-  --font: Selawik, "Segoe UI", "Noto Sans", sans-serif;
-  --wallpaper: none;
-  --status: 44px;
-  --margin: 16px;
-  --tile-gap: 6px;
-  --steel: #4d5b70;
-  --teal: #00aba9;
-  --crimson: #a20025;
-  --type-caption: 400 12px/1.35 var(--font);
-  --type-eyebrow: 600 11px/1.3 var(--font);
-  --track-eyebrow: 0.14em;
-  --track-display: -0.02em;
+  --font-family-base: Selawik, "Segoe UI", "Noto Sans", sans-serif;
+  --carlos-wallpaper: none;
+  --carlos-status: 44px;
+  --layout-margin: 16px;
+  --layout-tile-gap: 6px;
+  --carlos-steel: #4d5b70;
+  --carlos-teal: #00aba9;
+  --carlos-crimson: #a20025;
+  --font-caption: 400 12px/1.35 var(--font-family-base);
+  --font-eyebrow: 600 11px/1.3 var(--font-family-base);
+  --font-eyebrow-tracking: 0.14em;
+  --font-display-tracking: -0.02em;
   --motion-enter: 250ms;
   --motion-leave: 150ms;
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -32,8 +28,8 @@ body {
   background: transparent;
 }
 body {
-  font-family: var(--font);
-  color: var(--ink);
+  font-family: var(--font-family-base);
+  color: var(--text-color);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   touch-action: none;
@@ -53,32 +49,32 @@ lock-face {
   flex-direction: column;
   height: 100%;
   box-sizing: border-box;
-  padding-top: var(--status);
-  background-color: var(--ground);
-  background-image: var(--wallpaper);
+  padding-top: var(--carlos-status);
+  background-color: var(--canvas-background);
+  background-image: var(--carlos-wallpaper);
   background-position: center;
   background-size: cover;
-  color: var(--ink);
+  color: var(--text-color);
 }
 .lock-face {
   container-type: inline-size;
   flex: 1;
   min-height: 0;
-  padding: 6px var(--margin) 0;
+  padding: 6px var(--layout-margin) 0;
 }
 .lock-grid {
-  --unit: calc((100cqw - 3 * var(--tile-gap)) / 4);
+  --carlos-unit: calc((100cqw - 3 * var(--layout-tile-gap)) / 4);
   display: grid;
-  grid-template-columns: repeat(4, var(--unit));
-  grid-auto-rows: var(--unit);
-  gap: var(--tile-gap);
+  grid-template-columns: repeat(4, var(--carlos-unit));
+  grid-auto-rows: var(--carlos-unit);
+  gap: var(--layout-tile-gap);
   perspective: 800px;
 }
 .lock-tile {
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: var(--tile, var(--steel));
+  background: var(--carlos-tile, var(--carlos-steel));
   text-align: left;
   transform-origin: left center;
 }
@@ -103,7 +99,7 @@ lock-face {
 .lock-me {
   grid-column: span 2;
   grid-row: span 2;
-  background: var(--accent);
+  background: var(--color-primary);
 }
 .lock-photo {
   position: absolute;
@@ -136,11 +132,11 @@ lock-face {
   padding: 10px;
 }
 .lock-clock-time {
-  font: 200 58px/1 var(--font);
-  letter-spacing: var(--track-display);
+  font: 200 58px/1 var(--font-family-base);
+  letter-spacing: var(--font-display-tracking);
 }
 .lock-clock-date {
-  font: var(--type-caption);
+  font: var(--font-caption);
   color: #fff;
 }
 .lock-clock-weather {
@@ -148,7 +144,7 @@ lock-face {
   align-items: center;
   gap: 6px;
   margin-top: 2px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   color: rgba(255, 255, 255, 0.8);
 }
 .lock-weather-icon {
@@ -181,11 +177,11 @@ lock-face {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 .lock-today-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
@@ -197,7 +193,7 @@ lock-face {
 .lock-today-bar i {
   display: block;
   height: 100%;
-  background: var(--crimson);
+  background: var(--carlos-crimson);
 }
 .lock-today-done {
   white-space: nowrap;
@@ -207,7 +203,7 @@ lock-face {
   align-items: center;
   gap: 10px;
   height: 23px;
-  font: 15px/1 var(--font);
+  font: 15px/1 var(--font-family-base);
 }
 .lock-today-next-text {
   flex: 1;
@@ -220,7 +216,7 @@ lock-face {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: var(--type-caption);
+  font: var(--font-caption);
   opacity: 0.9;
 }
 .lock-dot {
@@ -236,19 +232,19 @@ lock-face {
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  background: var(--teal);
+  background: var(--carlos-teal);
 }
 .lock-hub:has(.lock-appct:nth-child(3)) .lock-hub-eyebrow {
   display: none;
 }
 .lock-hub-eyebrow {
-  font: var(--type-eyebrow);
-  letter-spacing: var(--track-eyebrow);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
 .lock-hub-big {
-  font: 300 26px/1 var(--font);
+  font: 300 26px/1 var(--font-family-base);
   white-space: nowrap;
 }
 .lock-hub-apps {
@@ -264,7 +260,7 @@ lock-face {
   height: 28px;
   padding-right: 7px;
   background: rgba(0, 0, 0, 0.2);
-  font: 600 13px/1 var(--font);
+  font: 600 13px/1 var(--font-family-base);
 }
 .lock-appct .sq {
   display: grid;
@@ -279,14 +275,14 @@ lock-face {
   height: 16px;
 }
 .lock-appct .sq b {
-  font: 600 14px/1 var(--font);
+  font: 600 14px/1 var(--font-family-base);
 }
 .lock-tile .lock-name {
   position: absolute;
   left: 8px;
   bottom: 6px;
   z-index: 3;
-  font: var(--type-caption);
+  font: var(--font-caption);
   white-space: nowrap;
 }
 .lock-live {
@@ -302,7 +298,7 @@ lock-face {
   grid-column: span 2;
 }
 .lock-line {
-  font: var(--type-caption);
+  font: var(--font-caption);
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -318,7 +314,7 @@ lock-face {
   align-items: center;
   gap: 6px;
   margin: 0 0 18px;
-  font: var(--type-caption);
+  font: var(--font-caption);
 }
 .lock-face,
 .lock-hint {
