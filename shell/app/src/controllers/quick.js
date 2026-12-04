@@ -1,5 +1,5 @@
 /**
- * @file The quick controller.
+ * @file The quick controller: the panel's state; its readings are the device's (controllers/device.js).
  *
  * - `pulled`: how far a pull from the status bar has come, in px, or null when no pull is under way.
  * - `pullBegin`: a pull from the status bar begins; answers whether quick settings follows it.
@@ -8,6 +8,7 @@
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { computed, signal } from "@lightstart/light/signals";
+import device from "./device.js";
 import navigation, { LAYER } from "./navigation.js";
 import system from "./system.js";
 import windows from "./windows.js";
@@ -27,18 +28,21 @@ class Quick extends Controller {
   /** @type {import("@lightstart/light/signals").Signal<number | null>} */
   pulled = signal(/** @type {number | null} */ (null));
   visible = computed(() => this.shown.value || this.pulled.value !== null);
-  /** @type {import("@lightstart/light/signals").Signal<Level>} */
-  brightness = signal(/** @type {Level} */ ({ present: false, level: 0 }));
-  /** @type {import("@lightstart/light/signals").Signal<Volume>} */
-  volume = signal(/** @type {Volume} */ ({ present: false, level: 0, muted: false }));
-  /** @type {import("@lightstart/light/signals").Signal<Radio>} */
-  wifi = signal(/** @type {Radio} */ ({ present: false, on: false, connected: false }));
-  /** @type {import("@lightstart/light/signals").Signal<Radio>} */
-  mobile = signal(/** @type {Radio} */ ({ present: false, on: false }));
-  /** @type {import("@lightstart/light/signals").Signal<Radio>} */
-  airplane = signal(/** @type {Radio} */ ({ present: false, on: false }));
-  blocking = signal(true);
-  battery = signal("");
+  /** @type {import("@lightstart/light/signals").Computed<Level>} */
+  brightness = computed(() => device.brightnessLevel.value.value ?? { present: false, level: 0 });
+  /** @type {import("@lightstart/light/signals").Computed<Volume>} */
+  volume = computed(() => device.volumeLevel.value.value ?? { present: false, level: 0, muted: false });
+  /** @type {import("@lightstart/light/signals").Computed<Radio>} */
+  wifi = computed(() => /** @type {Radio} */ (device.wifiRadio.value.value ?? { present: false, on: false, connected: false }));
+  /** @type {import("@lightstart/light/signals").Computed<Radio>} */
+  mobile = computed(() => /** @type {Radio} */ (device.mobileData.value.value ?? { present: false, on: false }));
+  /** @type {import("@lightstart/light/signals").Computed<Radio>} */
+  airplane = computed(() => /** @type {Radio} */ (device.airplaneMode.value.value ?? { present: false, on: false }));
+  blocking = computed(() => device.privacyInfo.value.value?.blocking !== false);
+  battery = computed(() => {
+    const info = device.batteryInfo.value.value;
+    return info !== undefined && info.present === true ? String(info.level) + "%" : "";
+  });
   /** @type {(() => void) | null} */
   _layer = null;
 
@@ -69,16 +73,9 @@ class Quick extends Controller {
   }
 
   async refresh() {
-    const call = backend().call;
-    await Promise.all([
-      this._attempt(() => call.brightness(), (value) => { this.brightness.value = value; }),
-      this._attempt(() => call.volume(), (value) => { this.volume.value = value; }),
-      this._attempt(() => call.wifi(), (value) => { this.wifi.value = value; }),
-      this._attempt(() => call.mobileData(), (value) => { this.mobile.value = value; }),
-      this._attempt(() => call.airplane(), (value) => { this.airplane.value = value; }),
-      this._attempt(() => call.privacy(), (value) => { this.blocking.value = value.blocking === true; }),
-      this._attempt(() => call.battery(), (info) => { this.battery.value = info.present === true ? String(info.level) + "%" : ""; }),
-    ]);
+    await Promise.all([device.brightnessLevel, device.volumeLevel, device.wifiRadio, device.mobileData, device.airplaneMode, device.privacyInfo, device.batteryInfo].map((reading) => reading.refresh().catch((error) => {
+      void backend().log("warn", "quick settings: " + String(error));
+    })));
   }
 
   _putLayer() {
@@ -143,39 +140,37 @@ class Quick extends Controller {
 
   /** @param {number} level */
   async setBrightness(level) {
-    await this._attempt(() => backend().call.setBrightness(level), (value) => { this.brightness.value = value; });
+    await this._attempt(() => backend().call.setBrightness(level), (value) => device.brightnessLevel.mutate(() => value));
   }
 
   /** @param {number} level */
   async setVolume(level) {
-    await this._attempt(() => backend().call.setVolume(level), (value) => { this.volume.value = value; });
+    await this._attempt(() => backend().call.setVolume(level), (value) => device.volumeLevel.mutate(() => value));
   }
 
   async toggleMute() {
     if (!this.volume.value.present) return;
-    await this._attempt(() => backend().call.setMuted(!this.volume.value.muted), (value) => { this.volume.value = value; });
+    await this._attempt(() => backend().call.setMuted(!this.volume.value.muted), (value) => device.volumeLevel.mutate(() => value));
   }
 
   async toggleWifi() {
     if (!this.wifi.value.present) return;
-    await this._attempt(() => backend().call.setWifi(!this.wifi.value.on), (value) => { this.wifi.value = value; });
+    await this._attempt(() => backend().call.setWifi(!this.wifi.value.on), (value) => device.wifiRadio.mutate(() => value));
   }
 
   async toggleMobile() {
     if (!this.mobile.value.present) return;
-    await this._attempt(() => backend().call.setMobileData(!this.mobile.value.on), (value) => { this.mobile.value = value; });
+    await this._attempt(() => backend().call.setMobileData(!this.mobile.value.on), (value) => device.mobileData.mutate(() => value));
   }
 
   async toggleAirplane() {
     if (!this.airplane.value.present) return;
-    const call = backend().call;
-    await this._attempt(() => call.setAirplane(!this.airplane.value.on), (value) => { this.airplane.value = value; });
-    await this._attempt(() => call.wifi(), (value) => { this.wifi.value = value; });
-    await this._attempt(() => call.mobileData(), (value) => { this.mobile.value = value; });
+    await this._attempt(() => backend().call.setAirplane(!this.airplane.value.on), (value) => device.airplaneMode.mutate(() => value));
+    await Promise.all([device.wifiRadio.refresh(), device.mobileData.refresh()]).catch(() => undefined);
   }
 
   async toggleBlocking() {
-    await this._attempt(() => backend().call.setBlocking(!this.blocking.value), (value) => { this.blocking.value = value.blocking === true; });
+    await this._attempt(() => backend().call.setBlocking(!this.blocking.value), (value) => device.privacyInfo.mutate(() => value));
   }
 
   openSettings() {

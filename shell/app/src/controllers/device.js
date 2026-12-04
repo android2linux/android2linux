@@ -1,27 +1,38 @@
 /**
- * @file The device: what the system reports (the battery, the cell signal and whether Wi-Fi is up;
- * each part that fails hides), polled, and once at the start the line telling the backend the page
- * shows and on what system (the journal's "shown").
+ * @file The device: what the system reports, each reading a `resource()` other controllers and
+ * views share (CONVENTIONS.md, "Data"): the battery, the modem, the network, the Wi-Fi radio, mobile
+ * data, airplane mode, the volume, the brightness and the privacy choices. A write puts the
+ * backend's answer in with `mutate`. The status bar's shapes are computed from them (lib/device.js);
+ * the battery, the modem and the network are read again every 30 seconds. Once at the start it tells
+ * the backend the page shows and on what system (the journal's "shown").
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { signal } from "@lightstart/light/signals";
+import { resource } from "@lightstart/light/controller/resource";
+import { computed } from "@lightstart/light/signals";
 import { backend } from "../lib/backend/index.js";
+import { batteryShown, cellShown, wifiUp } from "../lib/device.js";
 import { shownLine } from "../lib/settings.js";
 
 const POLL = 30000;
 
-/**
- * @typedef {{ level: number, charging: boolean, low: boolean } | null} Battery
- * @typedef {{ bars: number, tech: string, data: boolean } | null} Signal
- */
+/** @type {{ ready: false }} */
+const NOW = { ready: false };
 
 class Device extends Controller {
-  /** @type {import("@lightstart/light/signals").Signal<Battery>} */
-  battery = signal(/** @type {Battery} */ (null));
-  /** @type {import("@lightstart/light/signals").Signal<Signal>} */
-  cell = signal(/** @type {Signal} */ (null));
-  wifi = signal(false);
-  online = signal(false);
+  batteryInfo = resource(() => backend().call.battery(), { ...NOW, name: "device.battery" });
+  modemInfo = resource(() => backend().call.modem(), { ...NOW, name: "device.modem" });
+  networkInfo = resource(() => backend().call.network(), { ...NOW, name: "device.network" });
+  wifiRadio = resource(() => backend().call.wifi(), { ...NOW, name: "device.wifi" });
+  mobileData = resource(() => backend().call.mobileData(), { ...NOW, name: "device.mobile" });
+  airplaneMode = resource(() => backend().call.airplane(), { ...NOW, name: "device.airplane" });
+  volumeLevel = resource(() => backend().call.volume(), { ...NOW, name: "device.volume" });
+  brightnessLevel = resource(() => backend().call.brightness(), { ...NOW, name: "device.brightness" });
+  privacyInfo = resource(() => backend().call.privacy(), { ...NOW, name: "device.privacy" });
+
+  battery = computed(() => batteryShown(this.batteryInfo.value.value));
+  cell = computed(() => cellShown(this.modemInfo.value.value));
+  wifi = computed(() => wifiUp(this.networkInfo.value.value));
+  online = computed(() => this.networkInfo.value.value?.online === true);
 
   constructor() {
     super("device");
@@ -41,35 +52,9 @@ class Device extends Controller {
     } catch {}
   }
 
+  /** @returns {Promise<void>} */
   async poll() {
-    const call = backend().call;
-    try {
-      const info = await call.battery();
-      this.battery.value = info.present === true
-        ? { level: info.level, charging: info.charging === "yes", low: info.level <= 15 && info.charging !== "yes" }
-        : null;
-    } catch {
-      this.battery.value = null;
-    }
-    try {
-      const info = await call.modem();
-      if (info.present !== true) this.cell.value = null;
-      else {
-        const level = Number.isFinite(info.signal) ? Math.max(0, Math.min(100, Math.round(info.signal))) : 0;
-        this.cell.value = { bars: level < 25 ? 1 : level < 50 ? 2 : level < 75 ? 3 : 4, tech: typeof info.tech === "string" ? info.tech : "", data: info.data === true };
-      }
-    } catch {
-      this.cell.value = null;
-    }
-    try {
-      const network = await call.network();
-      const links = Array.isArray(network.interfaces) ? network.interfaces : [];
-      this.online.value = network.online === true;
-      this.wifi.value = links.some((link) => link.kind === "wireless" && ["routable", "carrier", "up"].includes(link.state));
-    } catch {
-      this.online.value = false;
-      this.wifi.value = false;
-    }
+    await Promise.all([this.batteryInfo, this.modemInfo, this.networkInfo].map((reading) => reading.refresh().catch(() => undefined)));
   }
 }
 
