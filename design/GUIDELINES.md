@@ -73,8 +73,9 @@ order Windows Phone had them:
 
 A swipe up from the bar opens the switcher as well, for a thumb already at the bottom. The bar is
 transparent, as on Android: only its three icons over whatever is behind them; no surface. It sits
-on the bottom edge, 48 px tall, as Android's does, its three buttons sharing a centred group
-240 px wide rather than the whole width. **Apps run edge to edge**: an app fills the
+on the bottom edge, 48 px tall, as Android's does, its three buttons sharing its width 12 px in
+from either side; Settings › Display › Navigation buttons can gather them into a centred group
+240 px wide instead. A finger landing on one gives a short vibration on carlOS. **Apps run edge to edge**: an app fills the
 screen to the bottom and the bar floats over its content, which scrolls on behind the buttons; a
 list ends with the bar's room (`--navbar-clear`, 56 px) so its last row can come up above them,
 and fixed bottom controls (a command bar, a player) sit just above the bar. The buttons read over

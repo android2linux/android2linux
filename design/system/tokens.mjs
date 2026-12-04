@@ -303,6 +303,7 @@ export const layout = {
   gesturebar: "34px",
   navbar: "48px",
   navbarInset: "0px",
+  navbarSide: "12px",
   navbarWidth: "240px",
   navbarClear: "56px",
   rowPointer: "44px",
