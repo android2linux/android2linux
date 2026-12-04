@@ -5,8 +5,9 @@ import browser from "../controllers/browser.js";
 import host from "../controllers/host-api.js";
 import windows from "../controllers/windows.js";
 import journal from "../controllers/journal.js";
+import keyboard from "../controllers/keyboard.js";
 import { opensInFrame } from "../lib/browser.js";
-import { FRAME_READY, adapterScripts, handlePermission, newWindowRequest, resetZoom } from "../lib/frame.js";
+import { FRAME_READY, adapterScripts, fieldEdit, fieldScripts, handlePermission, newWindowRequest, resetZoom } from "../lib/frame.js";
 import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { idOfWindow, textOn } from "../lib/installed.js";
@@ -23,6 +24,8 @@ class AppSite extends View {
   _origin = null;
   /** @type {WeakSet<Element>} */
   _mounted = new WeakSet();
+  /** The token each frame's field script signs its lines with. @type {WeakMap<Element, string>} */
+  _fieldTokens = new WeakMap();
 
   connected() {
     const frame = this.closest(".fwin");
@@ -98,7 +101,7 @@ class AppSite extends View {
     try {
       const adapter = await apps.adapterOf(record.id);
       if (typeof frame.addContentScripts === "function") {
-        const scripts = [...adapterScripts(record.entry, adapter), ...noMenuScripts()];
+        const scripts = [...adapterScripts(record.entry, adapter), ...fieldScripts(this._fieldToken(frame)), ...noMenuScripts()];
         if (scripts.length > 0) await Promise.resolve(frame.addContentScripts(scripts)).catch((error) => this._log("warn", "could not install the adapter: " + String(error)));
       }
       resetZoom(/** @type {import("../lib/frame.js").FrameElement} */ (frame));
@@ -116,7 +119,21 @@ class AppSite extends View {
    * @returns {Promise<void>}
    */
   async _mountLight(frame, record, origin) {
-    await attachLightFrame(frame, record, origin, this._mounted, (level, text) => this._log(level, text));
+    let fields = /** @type {unknown[]} */ ([]);
+    try {
+      fields = fieldScripts(this._fieldToken(frame), [new URL(origin).origin + "/*"]);
+    } catch {}
+    await attachLightFrame(frame, record, origin, this._mounted, (level, text) => this._log(level, text), fields);
+  }
+
+  /** @param {Element} frame @returns {string} */
+  _fieldToken(frame) {
+    let token = this._fieldTokens.get(frame);
+    if (token === undefined) {
+      token = crypto.randomUUID();
+      this._fieldTokens.set(frame, token);
+    }
+    return token;
   }
 
   /** @param {Event} event */
@@ -124,6 +141,14 @@ class AppSite extends View {
     const ev = /** @type {{ message?: unknown, consoleMessage?: { message?: unknown } }} */ (event);
     const message = typeof ev.message === "string" ? ev.message : ev.consoleMessage?.message;
     if (typeof message !== "string") return;
+    const frame = event.currentTarget;
+    if (frame instanceof HTMLElement) {
+      const editing = fieldEdit(this._fieldTokens.get(frame) ?? "", message);
+      if (editing !== null) {
+        keyboard.frameField(editing, () => frame.focus());
+        return;
+      }
+    }
     const record = this.record();
     if (record !== null && record.kind === "light") {
       host.accept(record.id, message);

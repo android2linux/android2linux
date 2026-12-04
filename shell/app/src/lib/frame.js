@@ -1,7 +1,7 @@
 /**
  * @file What the Browser and an installed app do with a web frame: a permission request answered
- * (a download allowed, the rest denied), a new-window request read, and an installed app's adapter
- * written as content scripts. What the page itself answers is in attach/frame.js.
+ * (a download allowed, the rest denied), a new-window request read, an installed app's adapter
+ * written as content scripts, and the script by which a frame says a field took the focus. What the page itself answers is in attach/frame.js.
  */
 /** @import { AdapterCode } from "../../../contract.ts" */
 
@@ -97,4 +97,58 @@ export const resetZoom = (frame) => {
   try {
     Promise.resolve(frame.setZoom(1)).catch(() => undefined);
   } catch {}
+};
+
+/**
+ * The script that tells the shell when a field in a frame takes or loses the focus (and takes it
+ * again when the page comes back into view): a console line carrying the frame's token and
+ * `{ "edit": true | false }`, which the shell's frame hears as a console message. It runs in the
+ * content scripts' own world, so the page cannot read the token to speak for it.
+ * @param {string} token
+ * @returns {string}
+ */
+export const fieldScript = (token) => `(() => {
+  const token = ${JSON.stringify(token)};
+  const editable = (node) => node instanceof Element && (node.isContentEditable || node.matches("input:not([type]), input[type=text], input[type=search], input[type=url], input[type=email], input[type=password], input[type=number], input[type=tel], textarea"));
+  addEventListener("focusin", (event) => {
+    if (editable(event.target)) console.log(token + JSON.stringify({ edit: true }));
+  }, true);
+  addEventListener("focusout", (event) => {
+    if (editable(event.target)) console.log(token + JSON.stringify({ edit: false }));
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && editable(document.activeElement)) console.log(token + JSON.stringify({ edit: true }));
+  });
+})();`;
+
+/**
+ * `fieldScript` as the content script a controlled frame is given before it navigates.
+ * @param {string} token
+ * @param {string[]} [urlPatterns]
+ * @returns {unknown[]}
+ */
+export const fieldScripts = (token, urlPatterns = ["http://*/*", "https://*/*"]) => [{
+  name: "carlos-fields",
+  js: { code: fieldScript(token) },
+  urlPatterns,
+  runAt: "document-start",
+  allFrames: true,
+  matchAboutBlank: true,
+}];
+
+/**
+ * What a frame's console line says about its fields: true when one took the focus, false when it
+ * lost it, null when the line is not the frame's (another token, or not about a field).
+ * @param {string} token
+ * @param {unknown} message
+ * @returns {boolean | null}
+ */
+export const fieldEdit = (token, message) => {
+  if (typeof message !== "string" || token.length === 0 || !message.startsWith(token)) return null;
+  try {
+    const value = JSON.parse(message.slice(token.length));
+    return typeof value === "object" && value !== null && typeof value.edit === "boolean" ? value.edit : null;
+  } catch {
+    return null;
+  }
 };

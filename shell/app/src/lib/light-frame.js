@@ -16,13 +16,14 @@ import host from "../controllers/host-api.js";
  * @param {string} origin
  * @param {WeakSet<Element>} attached
  * @param {(level: string, text: string) => void} log
+ * @param {unknown[]} [extra] more content scripts, given before it navigates too
  * @returns {Promise<void>}
  */
-export const attachLightFrame = async (frame, record, origin, attached, log) => {
+export const attachLightFrame = async (frame, record, origin, attached, log, extra = []) => {
   if (attached.has(frame)) return;
   attached.add(frame);
   const session = host.open(record, frame, origin);
-  const scripts = [...session.scripts, ...noMenuScripts()];
+  const scripts = [...session.scripts, ...extra, ...noMenuScripts()];
   if (typeof frame.addContentScripts === "function" && scripts.length > 0)
     try {
       await Promise.resolve(frame.addContentScripts(scripts));

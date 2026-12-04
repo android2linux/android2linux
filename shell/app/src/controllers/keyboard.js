@@ -35,6 +35,9 @@ class Keyboard extends Controller {
   lastShiftTap = 0;
   /** @type {(() => void) | null} */
   beforeKey = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  _frameTimer = null;
+  _lastFrameKeyAt = 0;
   _suggest = createSuggest();
   /** @type {Field} */
   _field = { word: null, empty: false };
@@ -49,6 +52,9 @@ class Keyboard extends Controller {
 
   connected() {
     this.$own(() => this._layer?.());
+    this.$own(() => {
+      if (this._frameTimer !== null) clearTimeout(this._frameTimer);
+    });
     return null;
   }
 
@@ -66,6 +72,34 @@ class Keyboard extends Controller {
     if (system.size.value !== "compact") return;
     this.open();
     this._showOffers(true);
+  }
+
+  /**
+   * A field in a page's frame (a Browser tab, a site's or a Light app's window) took or lost the
+   * focus: on a phone the keyboard follows, a moment late on losing it so moving from one field to
+   * the next does not drop and raise it, and not at all while keys are being typed (each key gives
+   * the frame its focus back first, which the frame hears as the field losing it and taking it).
+   * @param {boolean} editing
+   * @param {() => void} refocus gives the frame back the focus before a key goes to it
+   */
+  frameField(editing, refocus) {
+    if (system.size.value !== "compact") return;
+    if (this._frameTimer !== null) clearTimeout(this._frameTimer);
+    this._frameTimer = null;
+    if (editing) {
+      this.beforeKey = () => {
+        this._lastFrameKeyAt = Date.now();
+        refocus();
+      };
+      this.open();
+      return;
+    }
+    if (Date.now() - this._lastFrameKeyAt < 800) return;
+    this._frameTimer = setTimeout(() => {
+      this._frameTimer = null;
+      this.beforeKey = null;
+      this.close();
+    }, 400);
   }
 
   /** The focused field changed (typed into, or its caret moved). @param {Field} field */

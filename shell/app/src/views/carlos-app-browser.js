@@ -7,7 +7,7 @@ import { splitAddress } from "../lib/address.js";
 import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { markOf } from "../lib/mark.js";
-import { FRAME_READY, handlePermission, newWindowRequest } from "../lib/frame.js";
+import { FRAME_READY, fieldScripts, handlePermission, newWindowRequest } from "../lib/frame.js";
 import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
 
 /** @import { BrowserTab } from "../controllers/browser.js" */
@@ -60,16 +60,6 @@ const shortcutScript = (token) => `(() => {
     event.stopImmediatePropagation();
     console.log(token + JSON.stringify({ key: event.key, code: event.code, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey }));
   }, true);
-  const editable = (node) => node instanceof Element && (node.isContentEditable || node.matches("input:not([type]), input[type=text], input[type=search], input[type=url], input[type=email], input[type=password], input[type=number], input[type=tel], textarea"));
-  addEventListener("focusin", (event) => {
-    if (editable(event.target)) console.log(token + JSON.stringify({ edit: true }));
-  }, true);
-  addEventListener("focusout", (event) => {
-    if (editable(event.target)) console.log(token + JSON.stringify({ edit: false }));
-  }, true);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && editable(document.activeElement)) console.log(token + JSON.stringify({ edit: true }));
-  });
 })();`;
 
 /**
@@ -468,7 +458,7 @@ class BrowserApp extends View {
         runAt: "document-start",
         allFrames: true,
         matchAboutBlank: true,
-      }, ...noMenuScripts()]);
+      }, ...fieldScripts(tab.token), ...noMenuScripts()]);
       Promise.resolve(added).catch((error) => browser.log("warn", "could not install the shortcut listener: " + String(error)));
     } catch (error) {
       browser.log("warn", "could not install the shortcut listener: " + String(error));

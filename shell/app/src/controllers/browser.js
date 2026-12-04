@@ -41,9 +41,6 @@ class Browser extends Controller {
   focusFrame = event();
   /** @type {Signal<BrowserTab[]>} */
   tabs = signal(/** @type {BrowserTab[]} */ ([]));
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  _editTimer = null;
-  _lastKeyAt = 0;
   activeId = signal("");
   addressFocused = signal(false);
   addressText = signal("");
@@ -548,31 +545,14 @@ class Browser extends Controller {
   }
 
   /**
-   * A field in a page took or lost focus: on a phone the keyboard follows, a moment late on losing
-   * it so moving from one field to the next does not drop and raise it, and not at all while keys
-   * are being typed (each key takes the frame's focus and gives it back).
+   * A field in a tab's page took or lost focus: the keyboard follows, giving the tab's frame its
+   * focus back before each key.
    * @param {string} id
    * @param {boolean} editing
    */
   async _pageEdit(id, editing) {
     const { default: keyboard } = await import("./keyboard.js");
-    const { default: system } = await import("./system.js");
-    if (system.size.value !== "compact") return;
-    if (this._editTimer !== null) clearTimeout(this._editTimer);
-    this._editTimer = null;
-    if (editing) {
-      keyboard.beforeKey = () => {
-        this._lastKeyAt = Date.now();
-        this.focusFrame.emit(id);
-      };
-      keyboard.open();
-      return;
-    }
-    if (Date.now() - this._lastKeyAt < 800) return;
-    this._editTimer = setTimeout(() => {
-      keyboard.beforeKey = null;
-      keyboard.close();
-    }, 400);
+    keyboard.frameField(editing, () => this.focusFrame.emit(id));
   }
 
   /**
