@@ -10,7 +10,7 @@ import keyboard from "../controllers/keyboard.js";
 import windows from "../controllers/windows.js";
 import { HOLD_MS, held, homeOpensSwitcher, secondTap, swipedUp } from "../lib/navbar.js";
 import start from "../controllers/start.js";
-import { backend, isNative } from "../lib/backend/index.js";
+import device from "../controllers/device.js";
 
 const keepFocus = (/** @type {Event} */ event) => event.preventDefault();
 
@@ -30,7 +30,7 @@ class NavBar extends View {
       this._consumed = false;
       this.setPointerCapture(event.pointerId);
       const target = event.target instanceof Element ? event.target.closest("button") : null;
-      if (target !== null && isNative()) void Promise.resolve(backend().call.haptic()).catch(() => false);
+      if (target !== null) device.tap();
       if (target?.dataset.nav === "back" && !keyboard.shown.value)
         this._hold = setTimeout(() => {
           this._hold = null;

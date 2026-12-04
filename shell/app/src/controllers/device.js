@@ -3,13 +3,14 @@
  * views share (CONVENTIONS.md, "Data"): the battery, the modem, the network, the Wi-Fi radio, mobile
  * data, airplane mode, the volume, the brightness and the privacy choices. A write puts the
  * backend's answer in with `mutate`. The status bar's shapes are computed from them (lib/device.js);
- * the battery, the modem and the network are read again every 30 seconds. Once at the start it tells
- * the backend the page shows and on what system (the journal's "shown").
+ * the battery, the modem and the network are read again every 30 seconds. `native` says whether the
+ * page runs on the phone's own backend; `tap()` is a navigation button's short vibration there. Once
+ * at the start it tells the backend the page shows and on what system (the journal's "shown").
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { resource } from "@lightstart/light/controller/resource";
 import { computed } from "@lightstart/light/signals";
-import { backend } from "../lib/backend/index.js";
+import { backend, isNative } from "../lib/backend/index.js";
 import { batteryShown, cellShown, wifiUp } from "../lib/device.js";
 import { shownLine } from "../lib/settings.js";
 
@@ -29,6 +30,8 @@ class Device extends Controller {
   brightnessLevel = resource(() => backend().call.brightness(), { ...NOW, name: "device.brightness" });
   privacyInfo = resource(() => backend().call.privacy(), { ...NOW, name: "device.privacy" });
 
+  /** @type {boolean} */
+  native = isNative();
   battery = computed(() => batteryShown(this.batteryInfo.value.value));
   cell = computed(() => cellShown(this.modemInfo.value.value));
   wifi = computed(() => wifiUp(this.networkInfo.value.value));
@@ -50,6 +53,11 @@ class Device extends Controller {
       const info = await backend().call.systemInfo();
       await backend().emit("shown", shownLine(info));
     } catch {}
+  }
+
+  /** @returns {void} */
+  tap() {
+    if (isNative()) void Promise.resolve(backend().call.haptic()).catch(() => false);
   }
 
   /** @returns {Promise<void>} */

@@ -8,7 +8,8 @@ import { element, nothing } from "@lightstart/light/html";
 import homeLook from "../controllers/home-look.js";
 import look from "../controllers/look.js";
 import host from "../controllers/host-api.js";
-import { backend } from "../lib/backend/index.js";
+import journal from "../controllers/journal.js";
+import apps from "../controllers/apps.js";
 import { hasControlledFrame } from "../attach/frame.js";
 import { CLIENT_CODE } from "../lib/host-scripts.js";
 import { attachLightFrame } from "../lib/light-frame.js";
@@ -71,7 +72,7 @@ class HomeFrame extends View {
 
   /** @param {string} level @param {string} text */
   _log(level, text) {
-    void Promise.resolve(backend().log(level, "home " + this._homeId + ": " + text)).catch(() => {});
+    journal.write(level, "home " + this._homeId + ": " + text);
   }
 
   _teardown() {
@@ -103,7 +104,7 @@ class HomeFrame extends View {
     if (hasControlledFrame()) {
       let origin = "";
       try {
-        origin = await backend().call.appOrigin(home.id);
+        origin = await apps.originOf(home.id);
       } catch {
         origin = "";
       }

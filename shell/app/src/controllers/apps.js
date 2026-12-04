@@ -7,6 +7,7 @@
 import { Controller } from "@lightstart/light/controller/class";
 import { liveRows } from "@lightstart/light/model/binder";
 import { computed, effect } from "@lightstart/light/signals";
+import { backend } from "../lib/backend/index.js";
 import { appList, appOfWindow, windowEntry, windowId } from "../lib/installed.js";
 import { apps as appsSlot } from "../slots.js";
 import windows from "./windows.js";
@@ -50,6 +51,25 @@ class Apps extends Controller {
   /** @param {string} id @returns {Installed | null} */
   appOfWindow(id) {
     return appOfWindow(id, this.installed.value);
+  }
+
+  /**
+   * Where an installed Light app, lock screen or home is served, for a frame to open; "" when it is
+   * not one.
+   * @param {string} id
+   * @returns {Promise<string>}
+   */
+  originOf(id) {
+    return backend().call.appOrigin(id);
+  }
+
+  /**
+   * An installed site's phone layout, for its frame to take.
+   * @param {string} id
+   * @returns {Promise<import("../../../contract.ts").AdapterCode>}
+   */
+  adapterOf(id) {
+    return backend().call.appAdapter(id);
   }
 
   /**

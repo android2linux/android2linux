@@ -15,7 +15,8 @@ import lockLook from "../controllers/lock-look.js";
 import preferences from "../controllers/preferences.js";
 import look from "../controllers/look.js";
 import { BACKGROUNDS, FONTS, TILE_STYLES } from "../lib/appearance.js";
-import { backend, isNative } from "../lib/backend/index.js";
+import apps from "../controllers/apps.js";
+import device from "../controllers/device.js";
 import { LAYOUTS, TILES } from "../lib/layouts.js";
 import { THEMES } from "../lib/themes.js";
 import { endBox, group, item } from "./carlos-settings-parts.js";
@@ -39,7 +40,7 @@ class SettingsLook extends View {
   connected() {
     const load = effect(() => {
       const homes = homeLook.homes.value;
-      if (isNative()) void this._loadOrigins(homes);
+      if (device.native) void this._loadOrigins(homes);
     });
     this.$own(() => load.dispose());
     return null;
@@ -51,7 +52,7 @@ class SettingsLook extends View {
     for (const home of homes) {
       if (this._origins.has(home.id) || (home.home?.preview ?? "").length === 0) continue;
       try {
-        const origin = await backend().call.appOrigin(home.id);
+        const origin = await apps.originOf(home.id);
         if (typeof origin === "string" && origin.length > 0) {
           this._origins.set(home.id, origin);
           changed = true;
@@ -66,7 +67,7 @@ class SettingsLook extends View {
     const home = homeLook.homes.value.find((entry) => entry.id === homeId);
     const preview = home?.home?.preview ?? "";
     if (home === undefined || preview.length === 0) return "";
-    if (!isNative()) return appUrl("/homes/" + home.id + "/" + preview);
+    if (!device.native) return appUrl("/homes/" + home.id + "/" + preview);
     const origin = this._origins.get(home.id) ?? "";
     return origin.length > 0 ? origin + preview : "";
   }

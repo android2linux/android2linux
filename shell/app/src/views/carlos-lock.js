@@ -10,7 +10,8 @@ import host from "../controllers/host-api.js";
 import lock from "../controllers/lock.js";
 import lockLook from "../controllers/lock-look.js";
 import systemLook from "../controllers/look.js";
-import { backend } from "../lib/backend/index.js";
+import journal from "../controllers/journal.js";
+import apps from "../controllers/apps.js";
 import { hasControlledFrame } from "../attach/frame.js";
 import { CLIENT_CODE } from "../lib/host-scripts.js";
 import { attachLightFrame } from "../lib/light-frame.js";
@@ -86,7 +87,7 @@ class LockView extends View {
 
   /** @param {string} level @param {string} text */
   _log(level, text) {
-    void Promise.resolve(backend().log(level, "lock " + this._lookId + ": " + text)).catch(() => {});
+    journal.write(level, "lock " + this._lookId + ": " + text);
   }
 
   _teardown() {
@@ -152,7 +153,7 @@ class LockView extends View {
     if (hasControlledFrame()) {
       let origin = "";
       try {
-        origin = await backend().call.appOrigin(look.id);
+        origin = await apps.originOf(look.id);
       } catch {
         origin = "";
       }

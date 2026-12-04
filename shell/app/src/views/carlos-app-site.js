@@ -4,7 +4,7 @@ import apps from "../controllers/apps.js";
 import browser from "../controllers/browser.js";
 import host from "../controllers/host-api.js";
 import windows from "../controllers/windows.js";
-import { backend } from "../lib/backend/index.js";
+import journal from "../controllers/journal.js";
 import { opensInFrame } from "../lib/browser.js";
 import { FRAME_READY, adapterScripts, handlePermission, newWindowRequest, resetZoom } from "../lib/frame.js";
 import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
@@ -47,7 +47,7 @@ class AppSite extends View {
   async _loadOrigin(record) {
     let origin = "";
     try {
-      origin = await backend().call.appOrigin(record.id);
+      origin = await apps.originOf(record.id);
     } catch {
       origin = "";
     }
@@ -61,7 +61,7 @@ class AppSite extends View {
    * @param {string} text
    */
   _log(level, text) {
-    void Promise.resolve(backend().log(level, "app " + String(this._appId) + ": " + text)).catch(() => {});
+    journal.write(level, "app " + String(this._appId) + ": " + text);
   }
 
   /** @returns {boolean} */
@@ -96,7 +96,7 @@ class AppSite extends View {
     if (this._mounted.has(frame)) return;
     this._mounted.add(frame);
     try {
-      const adapter = await backend().call.appAdapter(record.id);
+      const adapter = await apps.adapterOf(record.id);
       if (typeof frame.addContentScripts === "function") {
         const scripts = [...adapterScripts(record.entry, adapter), ...noMenuScripts()];
         if (scripts.length > 0) await Promise.resolve(frame.addContentScripts(scripts)).catch((error) => this._log("warn", "could not install the adapter: " + String(error)));
