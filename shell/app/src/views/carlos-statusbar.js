@@ -1,47 +1,54 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
+import { withPointerDrag } from "@lightstart/components/mixins/pointer-drag.js";
 import clock from "../controllers/clock.js";
 import device from "../controllers/device.js";
 import notifications from "../controllers/notifications.js";
 import quick from "../controllers/quick.js";
 import { clockText } from "../lib/time.js";
 
-class StatusBar extends View {
-  /** @type {{ id: number, x: number, y: number, following: boolean, lastY: number, lastT: number, velocity: number } | null} */
-  _drag = null;
+const StatusBarBase = View.createClass("carlos-statusbar", { mixins: [withPointerDrag({})] });
 
-  connected() {
-    this.addEventListener("pointerdown", (event) => {
-      this._drag = { id: event.pointerId, x: event.clientX, y: event.clientY, following: false, lastY: event.clientY, lastT: event.timeStamp, velocity: 0 };
-      this.setPointerCapture(event.pointerId);
-    });
-    this.addEventListener("pointermove", (event) => {
-      const drag = this._drag;
-      if (drag === null || event.pointerId !== drag.id) return;
-      const pulled = event.clientY - drag.y;
-      if (!drag.following && pulled > 8 && quick.pullBegin()) drag.following = true;
-      if (drag.following) quick.pullMove(pulled);
-      drag.velocity = (event.clientY - drag.lastY) / Math.max(1, event.timeStamp - drag.lastT);
-      drag.lastY = event.clientY;
-      drag.lastT = event.timeStamp;
-    });
-    /** @param {PointerEvent} event */
-    const finish = (event) => {
-      const drag = this._drag;
-      if (drag === null || event.pointerId !== drag.id) return;
-      this._drag = null;
-      const pulled = event.clientY - drag.y;
-      const cancelled = event.type === "pointercancel";
-      if (drag.following) {
-        const panel = document.getElementById("quicksettings");
-        quick.pullEnd(cancelled ? 0 : pulled, cancelled ? 0 : drag.velocity, panel?.offsetHeight || innerHeight);
-        return;
-      }
-      const tap = Math.abs(pulled) < 8 && Math.abs(event.clientX - drag.x) < 8;
-      if (!cancelled && (pulled >= 24 || tap)) quick.open();
-    };
-    this.addEventListener("pointerup", finish);
-    this.addEventListener("pointercancel", finish);
+class StatusBar extends StatusBarBase {
+  static $trackRender = true;
+  static $methodHooks = true;
+
+  /** @type {{ following: boolean } | null} */
+  _pull = null;
+  /** @type {{ y: number, at: number, velocity: number } | null} */
+  _last = null;
+
+  /** @param {{ y: number }} start */
+  onDragStart({ y }) {
+    this._pull = { following: false };
+    this._last = { y, at: performance.now(), velocity: 0 };
+  }
+
+  /** @param {{ dy: number, y: number }} move */
+  onDragMove({ dy, y }) {
+    const pull = this._pull;
+    if (pull === null) return;
+    if (!pull.following && dy > 8 && quick.pullBegin()) pull.following = true;
+    if (pull.following) quick.pullMove(dy);
+    const last = this._last;
+    const now = performance.now();
+    this._last = { y, at: now, velocity: last === null ? 0 : (y - last.y) / Math.max(1, now - last.at) };
+  }
+
+  /** @param {{ dx: number, dy: number, cancelled: boolean }} end */
+  onDragEnd({ dx, dy, cancelled }) {
+    const pull = this._pull;
+    const velocity = this._last?.velocity ?? 0;
+    this._pull = null;
+    this._last = null;
+    if (pull === null) return;
+    if (pull.following) {
+      const panel = document.getElementById("quicksettings");
+      quick.pullEnd(cancelled ? 0 : dy, cancelled ? 0 : velocity, panel?.offsetHeight || innerHeight);
+      return;
+    }
+    const tap = Math.abs(dy) < 8 && Math.abs(dx) < 8;
+    if (!cancelled && (dy >= 24 || tap)) quick.open();
   }
 
   render() {

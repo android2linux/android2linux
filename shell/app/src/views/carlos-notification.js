@@ -1,13 +1,19 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
+import { withSwipeThreshold } from "@lightstart/components/mixins/swipe-threshold.js";
 import notifications from "../controllers/notifications.js";
 
 const APP_IDS = new Set(["browser", "files", "music", "terminal", "notes", "settings", "photos", "tasks"]);
 const SWIPE_DISMISS = 24;
 
-class NotificationBanner extends View {
-  /** @type {number | null} */
-  _startY = null;
+const NotificationBase = View.createClass("carlos-notification", {
+  mixins: [withSwipeThreshold({ axis: "y", threshold: SWIPE_DISMISS, ratio: 0 })],
+});
+
+class NotificationBanner extends NotificationBase {
+  static $trackRender = true;
+  static $methodHooks = true;
+
   _swiped = false;
   _shown = "";
 
@@ -16,7 +22,17 @@ class NotificationBanner extends View {
     const banner = this.querySelector(".notification-banner");
     if (notice === null || banner === null || this._shown === notice.id) return;
     this._shown = notice.id;
+    this._swiped = false;
     requestAnimationFrame(() => requestAnimationFrame(() => banner.classList.add("open")));
+  }
+
+  /** @param {number} direction */
+  onSwipe(direction) {
+    if (direction >= 0) return;
+    const notice = notifications.banner.value;
+    if (notice === null) return;
+    this._swiped = true;
+    notifications.dismiss(notice.id);
   }
 
   render() {
@@ -26,14 +42,6 @@ class NotificationBanner extends View {
     const known = record === null && APP_IDS.has(notice.app);
     return html`
       <div class="notification-banner" id="notification-banner" role="status" tabindex="0"
-        @pointerdown=${(/** @type {PointerEvent} */ e) => { this._startY = e.clientY; this._swiped = false; }}
-        @pointerup=${(/** @type {PointerEvent} */ e) => {
-          if (this._startY === null) return;
-          const rise = this._startY - e.clientY;
-          this._startY = null;
-          if (rise >= SWIPE_DISMISS) { this._swiped = true; notifications.dismiss(notice.id); }
-        }}
-        @pointercancel=${() => { this._startY = null; }}
         @click=${() => { if (this._swiped) { this._swiped = false; return; } notifications.open(notice); }}>
         ${record !== null
           ? html`<carlos-app-mark class="app-icon" .app=${record}></carlos-app-mark>`
