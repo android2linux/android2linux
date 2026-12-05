@@ -26,23 +26,9 @@
   width: 16px;
   height: 16px;
 }
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search > lc-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search .files-search-close lc-icon {
-  width: 20px;
-  height: 20px;
-}
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k lc-icon {
   width: 22px;
   height: 22px;
-}
-:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd lc-icon {
-  width: 19px;
-  height: 19px;
-  color: currentColor;
 }
 lc-icon {
   width: 18px;
@@ -81,18 +67,6 @@ lc-icon {
 :where(carlos-app-browser, carlos-app-browser *, carlos-app-files, carlos-app-files *, carlos-preview, carlos-preview *, carlos-root, carlos-root *, carlos-settings-preview, carlos-settings-preview *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *).field lc-icon {
   width: 15px;
   height: 15px;
-}
-:where(carlos-app-files, carlos-app-files *).fbtn lc-icon {
-  width: 17px;
-  height: 17px;
-  color: var(--text-secondary);
-}
-:where(carlos-app-files, carlos-app-files *).fbtn.primary lc-icon {
-  color: var(--color-on-primary);
-}
-:where(carlos-app-files, carlos-app-files *).addr .nb lc-icon {
-  width: 17px;
-  height: 17px;
 }
 :where(carlos-app-files, carlos-app-files *, carlos-app-tasks, carlos-app-tasks *, carlos-navbar, carlos-navbar *, carlos-preview, carlos-preview *, carlos-settings-preview, carlos-settings-preview *).nav .item lc-icon {
   width: 17px;

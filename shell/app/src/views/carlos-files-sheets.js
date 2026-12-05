@@ -1,0 +1,90 @@
+/**
+ * @file Files' sheets: the prompt for a name or a question, and the sort choices.
+ */
+import View from "@lightstart/light";
+import T from "@lightstart/light/types";
+import { html, nothing } from "@lightstart/light/html";
+import { SORT_CHOICES } from "../lib/files.js";
+
+/** @import { SortKey } from "../lib/files.js" */
+
+/** @typedef {{ title: string, value?: string, note?: string, confirm?: string }} PromptState */
+/**
+ * @typedef {{
+ *   type: "prompt-close",
+ * } | {
+ *   type: "prompt-value", value: string,
+ * } | {
+ *   type: "prompt-finish", value: string | boolean,
+ * } | {
+ *   type: "sort-close" | "sort-ascending", ascending?: boolean,
+ * } | {
+ *   type: "sort-key", key: SortKey,
+ * }} SheetsEvent
+ */
+
+class FilesSheets extends View.props({
+  prompt: /** @type {import("@lightstart/light/types").TypeDefinition<PromptState | null>} */ (T.object({ attribute: false, defaultValue: null })),
+  sortOpen: T.boolean({ defaultValue: false }),
+  sortKey: T.string({ defaultValue: "name" }),
+  sortAscending: T.boolean({ defaultValue: true }),
+}) {
+  connected() {
+    const onKey = (/** @type {KeyboardEvent} */ event) => {
+      const prompt = this.prompt;
+      if (prompt === null) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.$emit("carlos-files-sheets", { type: "prompt-close" });
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        this.$emit("carlos-files-sheets", { type: "prompt-finish", value: prompt.value === undefined ? true : prompt.value });
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    this.$own(() => document.removeEventListener("keydown", onKey, true));
+    return null;
+  }
+
+  _prompt() {
+    const prompt = this.prompt;
+    if (prompt === null) return nothing;
+    return html`
+      <carlos-sheet class="prompt" ?open=${true} ?grip=${true} title=${prompt.title} @close=${() => this.$emit("carlos-files-sheets", { type: "prompt-close" })}>
+        ${prompt.value !== undefined ? html`<lc-input class="prompt-input" spellcheck="false" .value=${prompt.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => this.$emit("carlos-files-sheets", { type: "prompt-value", value: event.detail.value })}></lc-input>` : nothing}
+        ${typeof prompt.note === "string" && prompt.note.length > 0 ? html`<div class="prompt-note">${prompt.note}</div>` : nothing}
+        <div slot="actions" class="prompt-actions">
+          <button type="button" class="fbtn" @click=${() => this.$emit("carlos-files-sheets", { type: "prompt-close" })}>Cancel</button>
+          <button type="button" class="fbtn primary" @click=${() => this.$emit("carlos-files-sheets", { type: "prompt-finish", value: prompt.value === undefined ? true : prompt.value })}>${prompt.confirm ?? "OK"}</button>
+        </div>
+      </carlos-sheet>
+    `;
+  }
+
+  _sort() {
+    if (!this.sortOpen) return nothing;
+    return html`
+      <carlos-sheet class="files-sort" ?open=${true} ?grip=${true} title="Sort by" @close=${() => this.$emit("carlos-files-sheets", { type: "sort-close" })}>
+        <div class="sort-options">
+          ${SORT_CHOICES.map(([id, label]) => html`
+            <button type="button" class=${"sort-option" + (this.sortKey === id ? " on" : "")} @click=${() => this.$emit("carlos-files-sheets", { type: "sort-key", key: id })}>
+              <span>${label}</span>
+              <span class="sort-check">\u2713</span>
+            </button>
+          `)}
+        </div>
+        <div class="sort-directions">
+          ${/** @type {Array<[boolean, string]>} */ ([[true, "Ascending"], [false, "Descending"]]).map(([ascending, label]) => html`
+            <button type="button" class=${"sort-direction" + (this.sortAscending === ascending ? " on" : "")} @click=${() => this.$emit("carlos-files-sheets", { type: "sort-ascending", ascending })}>${label}</button>
+          `)}
+        </div>
+      </carlos-sheet>
+    `;
+  }
+
+  render() {
+    return html`${this._prompt()}${this._sort()}`;
+  }
+}
+
+View.register("carlos-files-sheets", FilesSheets);

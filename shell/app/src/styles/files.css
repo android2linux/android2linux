@@ -1,6 +1,236 @@
-/* files-compact: Compact styles (see styles/compact.css). The desktop keeps the nav pane, the
-   address row, the columns and the flat command bar; at Compact the places become pivots, the
-   rows grow rich, and the commands move to circles at the bottom. */
+/* Files: the app's frame, the desktop chrome (the command bar, the address row, the columns, the
+   status), the sheets, and its icons. At Compact the places become pivots, the rows grow rich, and
+   the commands move to circles at the bottom. */
+
+:where(carlos-files-crumbs),
+:where(carlos-files-head),
+:where(carlos-files-address),
+:where(carlos-files-places),
+:where(carlos-files-listing),
+:where(carlos-files-row),
+:where(carlos-files-commands),
+:where(carlos-files-status),
+:where(carlos-files-sheets) {
+  display: contents;
+}
+
+/* The desktop keeps the nav pane, the address row, the columns and the flat command bar. */
+:where(carlos-app-files, carlos-app-files *).files-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--color-surface);
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *) carlos-command-bar {
+  --carlos-command-bar-height: 50px;
+  --carlos-command-bar-padding: 0 12px;
+  --carlos-command-bar-item-height: 34px;
+  --carlos-command-bar-item-padding: 0 14px;
+  --carlos-command-bar-font: var(--font-label);
+  --carlos-command-bar-icon-size: 17px;
+  --carlos-command-bar-icon-color: var(--text-secondary);
+  --carlos-command-bar-primary-icon-color: var(--color-on-primary);
+  --carlos-command-bar-primary-font-weight: 600;
+  --carlos-command-bar-primary-hover-filter: brightness(1.08);
+  --carlos-command-bar-disabled-opacity: 0.4;
+}
+:where(carlos-app-files, carlos-app-files *).fbtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  color: var(--text-color);
+  font: var(--font-label);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn svg {
+  width: 17px;
+  height: 17px;
+  color: var(--text-secondary);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn:hover {
+  background: var(--color-hover);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+:where(carlos-app-files, carlos-app-files *).fbtn.primary svg {
+  color: var(--color-on-primary);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn.primary:hover {
+  filter: brightness(1.08);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn.dim,
+:where(carlos-app-files, carlos-app-files *).fbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+:where(carlos-app-files, carlos-app-files *).fbtn:disabled:hover {
+  background: transparent;
+}
+:where(carlos-app-files, carlos-app-files *).addr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 50px;
+  padding: 0 10px;
+  background: var(--color-surface);
+}
+:where(carlos-app-files, carlos-app-files *).addr .nb {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--text-secondary);
+}
+:where(carlos-app-files, carlos-app-files *).addr .nb svg {
+  width: 17px;
+  height: 17px;
+}
+:where(carlos-app-files, carlos-app-files *).addr .nb.dim {
+  opacity: 0.4;
+}
+:where(carlos-app-files, carlos-app-files *).addr .nb:hover {
+  background: var(--color-hover);
+  color: var(--text-color);
+}
+:where(carlos-app-files, carlos-app-files *).addr .path {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  margin: 0 6px;
+  padding: 0 12px;
+  overflow: hidden;
+  background: var(--color-field);
+  color: var(--text-color);
+}
+:where(carlos-app-files, carlos-app-files *).crumb {
+  color: var(--text-color);
+  white-space: nowrap;
+}
+:where(carlos-app-files, carlos-app-files *).crumb.home {
+  color: var(--text-secondary);
+}
+:where(carlos-app-files, carlos-app-files *).crumb:hover {
+  color: var(--text-accent);
+}
+:where(carlos-app-files, carlos-app-files *).crumb-sep {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+}
+:where(carlos-app-files, carlos-app-files *).addr lc-search.files-search-field {
+  --lc-search-height: 1.3em;
+  --lc-search-padding-x: 12px;
+  --lc-search-icon-offset: 12px;
+  --lc-search-font-size: 13px;
+  --lc-search-line-height: 1.3;
+  display: flex;
+  align-items: center;
+  width: 300px;
+  height: 34px;
+  background: var(--color-field);
+  flex: none;
+}
+:where(carlos-app-files, carlos-app-files *).addr lc-search.files-search-field .search-icon {
+  width: 15px;
+  height: 15px;
+}
+:where(carlos-app-files, carlos-app-files *).addr lc-search.files-search-field .search-dropdown {
+  display: none;
+}
+:where(carlos-app-files, carlos-app-files *).addr lc-search.files-search-field .search-input {
+  width: calc(100% - 49px);
+  height: 1.3em;
+  margin-left: 37px;
+  padding-left: 0;
+  padding-right: 0;
+}
+:where(carlos-app-files, carlos-app-files *).addr lc-search.files-search-field .search-input:focus-visible {
+  outline: var(--layout-focus-ring) solid var(--color-primary);
+  outline-offset: 2px;
+}
+:where(carlos-app-files, carlos-app-files *).files-body {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+:where(carlos-app-files, carlos-app-files *).drive-note {
+  color: var(--text-muted);
+}
+:where(carlos-app-files, carlos-app-files *).file-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+:where(carlos-app-files, carlos-app-files *).row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(carlos-app-files, carlos-app-files *).status-right {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(carlos-app-files, carlos-app-files *).status-right.error {
+  color: var(--color-danger);
+}
+:where(carlos-app-files, carlos-app-files *).prompt {
+  --carlos-sheet-width: 420px;
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-padding: 18px;
+  --carlos-sheet-shadow: var(--shadow-3);
+  --carlos-sheet-title-font: 350 16px/1.25 var(--font-family-base);
+  --carlos-sheet-grip-margin: 10px auto 14px;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-overlay] {
+  display: contents;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-scrim] {
+  display: none;
+}
+:root:not([data-size="compact"]) :where(carlos-app-files, carlos-app-files *).prompt [part~=carlos-sheet-panel] {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  max-width: none;
+  max-height: none;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+:where(carlos-app-files, carlos-app-files *).prompt lc-input.prompt-input {
+  --lc-input-height: 34px;
+  --lc-input-padding-y: 0;
+  --lc-input-padding-x: 12px;
+  --lc-input-font-size: 13px;
+  --lc-input-line-height: 1.3;
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+:where(carlos-app-files, carlos-app-files *).prompt lc-input.prompt-input input:focus-visible {
+  outline: var(--layout-focus-ring) solid var(--color-primary);
+  outline-offset: 2px;
+}
+:where(carlos-app-files, carlos-app-files *).prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
 
 /* Compact-only pieces; the desktop never draws them. */
 :where(carlos-app-files, carlos-app-files *).files-head,
@@ -263,4 +493,32 @@
 }
 :where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).prompt-actions .fbtn:not(.primary) {
   background: var(--color-raised);
+}
+
+/* Icons: the search field's, the command buttons' and the address row's. */
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search > lc-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-search .files-search-close lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *).files-cmd lc-icon {
+  width: 19px;
+  height: 19px;
+  color: currentColor;
+}
+:where(carlos-app-files, carlos-app-files *).fbtn lc-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--text-secondary);
+}
+:where(carlos-app-files, carlos-app-files *).fbtn.primary lc-icon {
+  color: var(--color-on-primary);
+}
+:where(carlos-app-files, carlos-app-files *).addr .nb lc-icon {
+  width: 17px;
+  height: 17px;
 }
