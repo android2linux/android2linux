@@ -2,6 +2,13 @@
    progress and the active place. On a phone the two places are pivots and the collection is two
    columns; on the desktop the same places sit in a nav pane beside the page. */
 
+:where(carlos-music-now-playing),
+:where(carlos-music-controls),
+:where(carlos-music-collection),
+:where(carlos-music-mini) {
+  display: contents;
+}
+
 :where(carlos-app-music, carlos-app-music *).music-app {
   display: flex;
   flex: 1;
@@ -65,7 +72,7 @@
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-lc-segmented.music-pivots {
+:where(carlos-app-music, carlos-app-music *) lc-segmented.music-pivots {
   display: none;
 }
 
