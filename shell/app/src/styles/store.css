@@ -2,11 +2,6 @@
    what each app got, an app's page and the install sheet (a dialog on the desktop). The app's colour
    fills an app page's top so the phone's status bar takes it (lib/blend.js). */
 
-:where(carlos-app-store) {
-  --carlos-store-on-colour: #fff;
-  --carlos-store-on-colour-dark: #15171c;
-}
-
 :where(carlos-app-store, carlos-app-store *).store-app {
   position: relative;
   display: flex;
@@ -167,12 +162,12 @@
   padding: 14px 16px;
   border: 0;
   overflow: hidden;
-  color: var(--carlos-store-on-colour);
+  color: var(--carlos-on-colour);
   text-align: left;
   cursor: pointer;
 }
 :where(carlos-store-discover, carlos-store-discover *).store-hero.ink {
-  color: var(--carlos-store-on-colour-dark);
+  color: var(--carlos-on-colour-dark);
 }
 :where(carlos-store-discover, carlos-store-discover *).store-hero .store-eyebrow {
   color: inherit;
@@ -234,12 +229,12 @@ carlos-store-tile .store-tile {
   padding: 0;
   border: 0;
   overflow: hidden;
-  color: var(--carlos-store-on-colour);
+  color: var(--carlos-on-colour);
   text-align: left;
   cursor: pointer;
 }
 :where(carlos-store-tile, carlos-store-tile *).store-tile.ink {
-  color: var(--carlos-store-on-colour-dark);
+  color: var(--carlos-on-colour-dark);
 }
 :where(carlos-store-tile, carlos-store-tile *).store-tile.static {
   cursor: default;
@@ -270,7 +265,7 @@ carlos-store-tile .store-tile {
 :where(carlos-store-install, carlos-store-install *).store-toggle.on::after {
   right: 4px;
   left: auto;
-  background: var(--carlos-store-on-colour);
+  background: var(--carlos-on-colour);
 }
 :where(carlos-store-tile, carlos-store-tile *).store-tile-glyph {
   position: absolute;
@@ -442,10 +437,10 @@ carlos-store-tile .store-tile {
   justify-content: flex-end;
   min-height: 176px;
   padding: 0 var(--layout-margin) 16px;
-  color: var(--carlos-store-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-store-app-page, carlos-store-app-page *).store-apphead.ink {
-  color: var(--carlos-store-on-colour-dark);
+  color: var(--carlos-on-colour-dark);
 }
 :where(carlos-store-app-page, carlos-store-app-page *).store-apphead-glyph .store-glyph-img {
   width: 52px;

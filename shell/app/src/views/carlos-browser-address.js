@@ -17,7 +17,6 @@ class BrowserAddress extends View.props({
 
   updated() {
     const input = /** @type {HTMLInputElement | null} */ (this.$(".address-field input"));
-    if (input !== null) input.type = "text";
     if (this.focused && !this._focused) input?.focus();
     this._focused = this.focused;
   }

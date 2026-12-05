@@ -25,9 +25,7 @@
 }
 
 :where(carlos-browser-newtab, carlos-browser-download-row, carlos-browser-outside) {
-  --carlos-browser-on-colour: #fff;
   --carlos-browser-outside-ground: #111111;
-  --carlos-browser-outside-ink: #fff;
   --carlos-browser-outside-ink-dim: rgba(255, 255, 255, 0.72);
 }
 
@@ -281,7 +279,7 @@
   flex: none;
   padding: 0;
   background: var(--carlos-tile, var(--color-chrome));
-  color: var(--carlos-browser-on-colour);
+  color: var(--carlos-on-colour);
   text-align: left;
   overflow: hidden;
 }
@@ -299,7 +297,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  color: var(--carlos-browser-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .glyph svg {
   width: 34px;
@@ -313,7 +311,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--carlos-browser-on-colour);
+  color: var(--carlos-on-colour);
   font: var(--font-label);
 }
 
@@ -356,7 +354,7 @@
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .k svg {
   width: 18px;
   height: 18px;
-  color: var(--carlos-browser-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .n {
   font: var(--font-label);
@@ -700,7 +698,7 @@
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .k lc-icon {
   width: 18px;
   height: 18px;
-  color: var(--carlos-browser-on-colour);
+  color: var(--carlos-on-colour);
 }
 
 /* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
@@ -712,7 +710,7 @@
   padding: 24px;
   box-sizing: border-box;
   background: var(--carlos-browser-outside-ground);
-  color: var(--carlos-browser-outside-ink);
+  color: var(--carlos-on-media);
   font-family: var(--font-family-base);
 }
 :where(carlos-browser-outside, carlos-browser-outside *).outside-card {
@@ -726,7 +724,7 @@
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
   margin-bottom: 20px;
-  color: var(--carlos-browser-outside-ink);
+  color: var(--carlos-on-media);
 }
 :where(carlos-browser-outside, carlos-browser-outside *).outside-mark lc-icon {
   width: 32px;

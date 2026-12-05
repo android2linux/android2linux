@@ -1,7 +1,5 @@
 /* Settings */
 :where(carlos-app-settings, carlos-settings-look) {
-  --carlos-settings-on-colour: #fff;
-  --carlos-settings-placeholder: #757575;
   --carlos-settings-preview-tile: rgba(255, 255, 255, 0.22);
 }
 
@@ -300,7 +298,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  color: var(--carlos-settings-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-settings, carlos-app-settings *).settings-list-icon svg {
   width: 20px;
@@ -698,7 +696,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: var(--carlos-settings-placeholder);
+  --lc-input-placeholder-color: var(--text-muted);
   max-width: 320px;
 }
 :where(carlos-settings-security, carlos-settings-security *) lc-input.security-input input {

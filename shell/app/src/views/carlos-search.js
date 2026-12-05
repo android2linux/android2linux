@@ -33,7 +33,6 @@ class SearchView extends View {
     const focus = () => {
       const field = /** @type {HTMLInputElement | null} */ (this.querySelector(".search-field input"));
       if (field === null) return false;
-      field.type = "text";
       field.focus();
       return true;
     };

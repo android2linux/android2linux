@@ -17,11 +17,6 @@ class FilesAddress extends View.props({
   filter: T.string({ defaultValue: "" }),
   searchLabel: T.string({ defaultValue: "Search" }),
 }) {
-  updated() {
-    const field = /** @type {HTMLInputElement | null} */ (this.$(".files-search-field input"));
-    if (field !== null) field.type = "text";
-  }
-
   /** @param {CrumbsEvent} detail */
   _crumbs(detail) {
     this.$emit("carlos-files-address", detail);

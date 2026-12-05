@@ -1,8 +1,10 @@
 :where(carlos-root) {
-  --carlos-shell-on-tile: #fff;
-  --carlos-shell-on-wallpaper: #fff;
-  --carlos-shell-on-colour: #fff;
-  --carlos-shell-on-media: #fff;
+  --carlos-on-colour: #fff;
+  --carlos-on-colour-dark: #15171c;
+  --carlos-on-media: #fff;
+  --carlos-media-ground: #000;
+  --carlos-on-media-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+  --carlos-on-media-shade: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
   --carlos-shell-terminal-ink: #6ff0b0;
   --carlos-shell-terminal-edge: rgba(255, 255, 255, 0.16);
   --carlos-shell-wallpaper-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
@@ -43,6 +45,18 @@ body {
   box-sizing: BORDER-BOX;
   font: inherit;
   color: inherit;
+}
+
+:where(html) input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:where(html) input[type="search"]::-webkit-search-cancel-button,
+:where(html) input[type="search"]::-webkit-search-decoration,
+:where(html) input[type="search"]::-webkit-search-results-button,
+:where(html) input[type="search"]::-webkit-search-results-decoration {
+  display: none;
 }
 
 :where(html) [hidden] {
@@ -87,7 +101,7 @@ body {
   --carlos-app-mark-size: 56px;
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
-  color: var(--carlos-shell-on-tile);
+  color: var(--carlos-on-colour);
   flex: none;
 }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon svg {
@@ -129,7 +143,7 @@ body {
   align-items: center;
   gap: 6px;
   width: 86px;
-  color: var(--carlos-shell-on-wallpaper);
+  color: var(--carlos-on-media);
   font: var(--font-caption);
   text-align: center;
   text-shadow: var(--carlos-shell-wallpaper-shadow);
@@ -562,7 +576,7 @@ body.dragging controlledframe {
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k svg {
   width: 15px;
   height: 15px;
-  color: var(--carlos-shell-on-colour);
+  color: var(--carlos-on-colour);
   stroke-width: 1.8;
 }
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .m {
@@ -617,6 +631,10 @@ lc-segmented.pivots {
   --lc-segmented-selected-color: var(--text-color);
   --lc-segmented-selected-background: transparent;
   --lc-segmented-selected-font-weight: 300;
+}
+lc-segmented.pivots .segmented-option:focus-visible {
+  outline: var(--layout-focus-ring) solid var(--color-primary);
+  outline-offset: 2px;
 }
 :where(html)[data-size="compact"] lc-segmented.pivots {
   --lc-segmented-font-size: 34px;
@@ -690,7 +708,7 @@ lc-icon {
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k lc-icon {
   width: 15px;
   height: 15px;
-  color: var(--carlos-shell-on-colour);
+  color: var(--carlos-on-colour);
 }
 
 /* Nothing draws a scrollbar on a phone: a list moves under the finger. Scrolling still works,
@@ -792,7 +810,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: block;
 }
 :where(html)[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
-  color: var(--carlos-shell-on-media);
+  color: var(--carlos-on-media);
 }
 :where(html)[data-size="compact"] body.home .navbar button,
 :where(html)[data-size="compact"] body.keyboard-open .navbar button,

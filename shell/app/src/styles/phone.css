@@ -12,11 +12,6 @@
   display: contents;
 }
 
-:where(carlos-app-phone, carlos-call) {
-  --carlos-phone-on-colour: #fff;
-  --carlos-phone-placeholder: #757575;
-}
-
 :where(carlos-app-phone, carlos-app-phone *).phone-app {
   position: relative;
   display: flex;
@@ -100,7 +95,7 @@
   width: 48px;
   height: 48px;
   flex: none;
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: 600 20px/1 var(--font-family-base);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-avatar.unknown {
@@ -169,7 +164,7 @@
   height: 40px;
   margin: 14px var(--layout-margin) 6px;
   background: var(--color-lime);
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: 300 22px/1 var(--font-family-base);
   text-transform: lowercase;
 }
@@ -194,7 +189,7 @@
   width: 120px;
   height: 120px;
   margin: 18px var(--layout-margin) 8px;
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: 200 56px/1 var(--font-family-base);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-lrow {
@@ -210,7 +205,7 @@
   width: 48px;
   height: 48px;
   flex: none;
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-kind svg {
   width: 22px;
@@ -276,7 +271,7 @@
   flex: 1;
   height: 58px;
   background: var(--color-lime);
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-back {
   display: grid;
@@ -311,7 +306,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: var(--carlos-phone-placeholder);
+  --lc-input-placeholder-color: var(--text-muted);
 }
 :where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *) lc-input.phone-field {
   --lc-input-font-size: 15px;
@@ -383,11 +378,11 @@
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-btn.primary {
   background: var(--color-lime);
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-btn.danger {
   background: var(--color-crimson);
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-phone, carlos-app-phone *).phone-error {
   color: var(--color-danger);
@@ -408,7 +403,7 @@
   width: 56px;
   height: 56px;
   background: var(--color-lime);
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: 300 24px/1 var(--font-family-base);
   text-transform: lowercase;
 }
@@ -462,7 +457,7 @@ body.in-call .navbar {
   width: 168px;
   height: 168px;
   margin-top: 28px;
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: 200 72px/1 var(--font-family-base);
 }
 :where(carlos-call, carlos-call *).callscreen .photo svg {
@@ -517,7 +512,7 @@ body.in-call .navbar {
   gap: 10px;
   flex: 1;
   height: 64px;
-  color: var(--carlos-phone-on-colour);
+  color: var(--carlos-on-colour);
   font: var(--font-label);
 }
 :where(carlos-call, carlos-call *).callend button svg {

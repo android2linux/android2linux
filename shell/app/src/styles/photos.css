@@ -2,8 +2,6 @@
    apart; the viewer is the photo alone on black, its day and camera above, Info and Delete below. */
 
 :where(carlos-app-photos) {
-  --carlos-photos-ground: #000;
-  --carlos-photos-ink: #fff;
   --carlos-photos-shade: rgba(0, 0, 0, 0.6);
   --carlos-photos-ink-dim: rgba(255, 255, 255, 0.75);
   --carlos-photos-line: rgba(255, 255, 255, 0.08);
@@ -83,15 +81,15 @@
   height: calc(100% + var(--carlos-status)) !important;
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.photos-viewing .win-content {
-  background: var(--carlos-photos-ground);
+  background: var(--carlos-media-ground);
 }
 
 :where(carlos-photos-viewer, carlos-photos-viewer *).photos-viewer {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--carlos-photos-ground);
-  color: var(--carlos-photos-ink);
+  background: var(--carlos-media-ground);
+  color: var(--carlos-on-media);
   touch-action: none;
 }
 :where(carlos-photos-viewer, carlos-photos-viewer *).photos-viewer[hidden] {
@@ -160,7 +158,7 @@
   --carlos-sheet-padding-compact: 0 20px var(--layout-navbar-clear);
   --carlos-sheet-grip-display: block;
   --carlos-sheet-grip-margin: 10px auto 14px;
-  --carlos-sheet-title-color: var(--carlos-photos-ink);
+  --carlos-sheet-title-color: var(--carlos-on-media);
 }
 :where(carlos-photos-sheet) carlos-sheet [part~=carlos-sheet-title] {
   overflow-wrap: anywhere;

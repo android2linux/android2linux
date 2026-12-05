@@ -29,29 +29,16 @@ class FilesSheets extends View.props({
   sortKey: T.string({ defaultValue: "name" }),
   sortAscending: T.boolean({ defaultValue: true }),
 }) {
-  connected() {
-    const onKey = (/** @type {KeyboardEvent} */ event) => {
-      const prompt = this.prompt;
-      if (prompt === null) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        this.$emit("carlos-files-sheets", { type: "prompt-close" });
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        this.$emit("carlos-files-sheets", { type: "prompt-finish", value: prompt.value === undefined ? true : prompt.value });
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    this.$own(() => document.removeEventListener("keydown", onKey, true));
-    return null;
-  }
-
   _prompt() {
     const prompt = this.prompt;
     if (prompt === null) return nothing;
     return html`
       <carlos-sheet class="prompt" ?open=${true} ?grip=${true} title=${prompt.title} @close=${() => this.$emit("carlos-files-sheets", { type: "prompt-close" })}>
-        ${prompt.value !== undefined ? html`<lc-input class="prompt-input" spellcheck="false" .value=${prompt.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => this.$emit("carlos-files-sheets", { type: "prompt-value", value: event.detail.value })}></lc-input>` : nothing}
+        ${prompt.value !== undefined ? html`<lc-input class="prompt-input" spellcheck="false" .value=${prompt.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => this.$emit("carlos-files-sheets", { type: "prompt-value", value: event.detail.value })} @keydown=${(/** @type {KeyboardEvent} */ event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          this.$emit("carlos-files-sheets", { type: "prompt-finish", value: prompt.value });
+        }}></lc-input>` : nothing}
         ${typeof prompt.note === "string" && prompt.note.length > 0 ? html`<div class="prompt-note">${prompt.note}</div>` : nothing}
         <div slot="actions" class="prompt-actions">
           <button type="button" class="fbtn" @click=${() => this.$emit("carlos-files-sheets", { type: "prompt-close" })}>Cancel</button>

@@ -3,8 +3,6 @@
    on the left, the shutter as a white ring in the middle, switching cameras dimmed on the right. */
 
 :where(carlos-app-camera) {
-  --carlos-camera-ground: #000;
-  --carlos-camera-ink: #fff;
   --carlos-camera-scrim: rgba(0, 0, 0, 0.45);
   --carlos-camera-band: rgba(0, 0, 0, 0.55);
   --carlos-camera-shot: #333;
@@ -23,8 +21,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--carlos-camera-ground);
-  color: var(--carlos-camera-ink);
+  background: var(--carlos-media-ground);
+  color: var(--carlos-on-media);
 }
 :where(carlos-app-camera, carlos-app-camera *).camera-view {
   position: absolute;
@@ -33,7 +31,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: var(--carlos-camera-ground);
+  background: var(--carlos-media-ground);
 }
 
 /* A soft shade at the top, so the status bar reads on a bright scene. */
@@ -67,7 +65,7 @@
   height: 28px;
   padding: 0 10px;
   background: var(--carlos-camera-scrim);
-  color: var(--carlos-camera-ink);
+  color: var(--carlos-on-media);
   font: var(--font-caption);
   white-space: nowrap;
   max-width: 70%;
@@ -118,7 +116,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  box-shadow: inset 0 0 0 5px var(--carlos-camera-ink);
+  box-shadow: inset 0 0 0 5px var(--carlos-on-media);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -127,7 +125,7 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: var(--carlos-camera-ink);
+  background: var(--carlos-on-media);
   transition: transform 120ms ease;
 }
 :where(carlos-app-camera, carlos-app-camera *).shutter:active i,
@@ -144,7 +142,7 @@
   display: grid;
   place-items: center;
   background: var(--carlos-camera-control);
-  color: var(--carlos-camera-ink);
+  color: var(--carlos-on-media);
   cursor: pointer;
 }
 :where(carlos-app-camera, carlos-app-camera *).camside:disabled {
@@ -168,7 +166,7 @@
   transform: translateX(-50%);
   padding: 8px 14px;
   background: var(--carlos-camera-toast);
-  color: var(--carlos-camera-ink);
+  color: var(--carlos-on-media);
   font: var(--font-caption);
   white-space: nowrap;
   pointer-events: none;

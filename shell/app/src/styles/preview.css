@@ -1,9 +1,7 @@
 /* The Look page's miniature of Start. The rules follow design/compare.html, scoped under .preview
    so they cannot touch the real menu; the tiles' places are set by u/preview.js from the grid. */
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview {
-  --carlos-preview-ink: #fff;
   --carlos-preview-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --carlos-preview-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
   --carlos-preview-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   --carlos-preview-track: rgba(255, 255, 255, 0.3);
   --carlos-preview-bar: rgba(255, 255, 255, 0.25);
@@ -13,7 +11,6 @@
   --carlos-preview-person-top: #243553;
   --carlos-preview-person-mid: #111a2c;
   --carlos-preview-person-bottom: #05070d;
-  --carlos-preview-person-shade: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
   --carlos-preview-field: #101218;
   --carlos-preview-field-ink: #6b7280;
   --carlos-preview-door: #3a3f4b;
@@ -25,7 +22,7 @@
   margin: 4px auto 0;
   overflow: hidden;
   border-radius: 18px;
-  color: var(--carlos-preview-ink);
+  color: var(--carlos-on-media);
   box-shadow: var(--carlos-preview-shadow);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview *,
@@ -43,7 +40,7 @@
   overflow: hidden;
   background: var(--carlos-img, none) center / cover;
   /* White text on a picture or a colour carries a soft shadow, so it reads on any background. */
-  text-shadow: var(--carlos-preview-text-shadow);
+  text-shadow: var(--carlos-on-media-shadow);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .st {
   display: flex;
@@ -121,7 +118,7 @@
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .bx {
   width: 15px;
   height: 15px;
-  box-shadow: inset 0 0 0 1.5px var(--carlos-preview-ink);
+  box-shadow: inset 0 0 0 1.5px var(--carlos-on-media);
   flex: none;
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .it .m {
@@ -145,7 +142,7 @@
   display: block;
   width: 43%;
   height: 100%;
-  background: var(--carlos-preview-ink);
+  background: var(--carlos-on-media);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .suggest-line {
   font-weight: 300;
@@ -226,7 +223,7 @@
   display: block;
   width: 38%;
   height: 100%;
-  background: var(--carlos-preview-ink);
+  background: var(--carlos-on-media);
 }
 /* The person: a dark gradient in place of the demo photo, the greeting and the name over it. */
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t.me {
@@ -236,7 +233,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--carlos-preview-person-shade);
+  background: var(--carlos-on-media-shade);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t.me > * {
   position: relative;
@@ -289,7 +286,7 @@
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .nav i {
   width: 16px;
   height: 16px;
-  background: var(--carlos-preview-ink);
+  background: var(--carlos-on-media);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .nav i:nth-child(2) {
   border-radius: 50%;
@@ -321,7 +318,7 @@
   background: var(--carlos-brand);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview[data-tiles="solid"] .t.door .gl {
-  color: var(--carlos-preview-ink) !important;
+  color: var(--carlos-on-media) !important;
 }
 
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t .gl lc-icon {

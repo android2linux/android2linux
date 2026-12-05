@@ -1,6 +1,6 @@
 :where(.carlos-command-bar, carlos-command-bar) {
   --carlos-command-bar-band-scrim: rgba(0, 0, 0, 0.55);
-  --carlos-command-bar-band-ink: #fff;
+  --carlos-command-bar-band-ink: var(--carlos-on-media, #fff);
   display: flex;
   flex: none;
   min-height: 0;

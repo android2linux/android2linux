@@ -13,9 +13,7 @@
 }
 
 :where(carlos-app-tasks) {
-  --carlos-tasks-on-colour: #fff;
   --carlos-tasks-on-colour-dim: rgba(255, 255, 255, 0.85);
-  --carlos-tasks-placeholder: #757575;
 }
 
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-app {
@@ -106,10 +104,10 @@
   flex: none;
   height: 150px;
   padding: 0 16px 14px;
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-phead-eyebrow {
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
   opacity: 0.8;
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
@@ -173,7 +171,7 @@
   min-height: 72px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.done .tasks-box {
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
   background: var(--color-crimson);
   box-shadow: none;
 }
@@ -247,7 +245,7 @@
   width: 52px;
   height: 52px;
   flex: none;
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
   font: 300 24px/1 var(--font-family-base);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-projlock {
@@ -287,7 +285,7 @@
   justify-content: flex-end;
   height: 120px;
   padding: 14px;
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-pcard-caption {
   overflow: hidden;
@@ -307,7 +305,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: var(--carlos-tasks-placeholder);
+  --lc-input-placeholder-color: var(--text-muted);
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-input.tasks-field {
   --lc-input-font-size: 15px;
@@ -356,7 +354,7 @@
   height: 32px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-swatch.on {
-  box-shadow: 0 0 0 3px var(--carlos-tasks-on-colour);
+  box-shadow: 0 0 0 3px var(--carlos-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-actions {
   display: flex;
@@ -380,7 +378,7 @@
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-btn.danger {
   background: var(--color-crimson);
-  color: var(--carlos-tasks-on-colour);
+  color: var(--carlos-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-error {
   color: var(--color-danger);

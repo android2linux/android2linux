@@ -3,7 +3,6 @@
    site, so this is never drawn there. */
 :where(carlos-app-photos, carlos-app-site) {
   --carlos-browser-outside-ground: #111111;
-  --carlos-browser-outside-ink: #fff;
   --carlos-browser-outside-ink-dim: rgba(255, 255, 255, 0.72);
 }
 :where(carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *).views .view.outside {
@@ -12,7 +11,7 @@
   padding: 24px;
   box-sizing: border-box;
   background: var(--carlos-browser-outside-ground);
-  color: var(--carlos-browser-outside-ink);
+  color: var(--carlos-on-media);
   font-family: var(--font-family-base);
 }
 :where(carlos-app-site, carlos-app-site *).outside-card {
@@ -26,7 +25,7 @@
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
   margin-bottom: 20px;
-  color: var(--carlos-browser-outside-ink);
+  color: var(--carlos-on-media);
 }
 :where(carlos-app-site, carlos-app-site *).outside-mark lc-icon {
   width: 32px;

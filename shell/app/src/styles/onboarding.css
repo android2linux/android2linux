@@ -3,7 +3,6 @@
    holds the foot. */
 :where(carlos-onboarding) {
   --carlos-onboarding-ground: #0c0e15;
-  --carlos-onboarding-ink: #fff;
   --carlos-onboarding-veil: rgba(6, 8, 14, 0.62);
   --carlos-onboarding-dot: rgba(255, 255, 255, 0.28);
   --carlos-onboarding-ink-soft: rgba(255, 255, 255, 0.8);
@@ -14,10 +13,7 @@
   --carlos-onboarding-placeholder: rgba(255, 255, 255, 0.5);
   --carlos-onboarding-button: rgba(255, 255, 255, 0.1);
   --carlos-onboarding-person: #243553;
-  --carlos-onboarding-person-shade: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
-  --carlos-onboarding-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
   --carlos-onboarding-sheet-scrim: rgba(0, 0, 0, 0.5);
-  --carlos-onboarding-photo-ground: #000;
 }
 
 :where(carlos-onboarding)#onboarding {
@@ -25,7 +21,7 @@
   inset: 0;
   z-index: 100;
   display: flex;
-  color: var(--carlos-onboarding-ink);
+  color: var(--carlos-on-media);
   background: var(--carlos-onboarding-ground) var(--carlos-wallpaper, none) center / cover no-repeat;
   touch-action: none;
 }
@@ -142,7 +138,7 @@
   --lc-input-border-radius: 4px;
   --lc-input-background: var(--carlos-onboarding-field);
   --lc-input-focus-background: var(--carlos-onboarding-field);
-  --lc-input-color: var(--carlos-onboarding-ink);
+  --lc-input-color: var(--carlos-on-media);
   --lc-input-font-size: 20px;
   --lc-input-line-height: 1.2;
   --lc-input-placeholder-color: var(--carlos-onboarding-placeholder);
@@ -160,11 +156,11 @@
   justify-content: flex-end;
   padding: 12px;
   overflow: hidden;
-  color: var(--carlos-onboarding-ink);
+  color: var(--carlos-on-media);
   background:
-    var(--carlos-onboarding-person-shade),
+    var(--carlos-on-media-shade),
     var(--carlos-person-picture, var(--carlos-onboarding-person)) center / cover no-repeat;
-  text-shadow: var(--carlos-onboarding-text-shadow);
+  text-shadow: var(--carlos-on-media-shadow);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-person-greet { font: 400 14px/1.2 var(--font-family-base); opacity: 0.92; }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-person-name {
@@ -188,7 +184,7 @@
   padding: 0 12px;
   border: 0;
   background: var(--carlos-onboarding-button);
-  color: var(--carlos-onboarding-ink);
+  color: var(--carlos-on-media);
   font: 400 15px/1.2 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-picture.on {
@@ -224,7 +220,7 @@
   border: 0;
   border-radius: 4px;
   background: var(--carlos-onboarding-field);
-  color: var(--carlos-onboarding-ink);
+  color: var(--carlos-on-media);
   font: 400 14px/1 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-theme.on,
@@ -245,7 +241,7 @@
   border: 0;
   border-radius: 4px;
   background: var(--carlos-onboarding-field);
-  color: var(--carlos-onboarding-ink);
+  color: var(--carlos-on-media);
   font: 400 13px/1 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-font-aa {
@@ -300,7 +296,7 @@
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: var(--carlos-onboarding-photo-ground);
+  background: var(--carlos-media-ground);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-photo img {
   display: block;

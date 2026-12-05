@@ -10,11 +10,6 @@ class StoreApp extends View {
     void store.enter();
   }
 
-  updated() {
-    const field = /** @type {HTMLInputElement | null} */ (this.$(".store-field input"));
-    if (field !== null) field.type = "text";
-  }
-
   render() {
     const catalogue = store.catalogue.value;
     const groups = shelves(catalogue?.apps ?? []);
