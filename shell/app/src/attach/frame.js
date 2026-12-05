@@ -1,8 +1,16 @@
 /**
  * @file What the page itself answers about a web frame: whether it has a controlled frame at all,
- * and the script it gets on a phone so a long press opens no desktop menu. The frame's data, the
- * permission and window requests and the adapter scripts are in lib/frame.js.
+ * the script it gets on a phone so a long press opens no desktop menu, and the one helper that
+ * opens a host session on a frame and its transport. The frame's data, the permission and window
+ * requests and the adapter scripts are in lib/frame.js.
  */
+import host from "../controllers/host-api.js";
+import { MESSAGE_EVENT, REQUEST_EVENT } from "../lib/host-api.js";
+import { CLIENT_CODE, RPC_FLAG } from "../lib/host-scripts.js";
+import { attachLightFrame } from "../lib/light-frame.js";
+
+/** @import { Installed } from "../../../contract.ts" */
+/** @import { FrameElement } from "../lib/frame.js" */
 
 /** @returns {boolean} */
 export const hasControlledFrame = () => {
@@ -29,3 +37,55 @@ export const noMenuScripts = () =>
   typeof document !== "undefined" && document.documentElement.dataset.size === "compact" && document.documentElement.dataset.devmenu !== "on"
     ? [{ name: "carlos-no-menu", js: { code: NO_MENU_CODE }, urlPatterns: ["http://*/*", "https://*/*"], runAt: "document-start", allFrames: true, matchAboutBlank: true }]
     : [];
+
+/**
+ * Opens a host session on a frame and its transport. A controlled frame gets its token, content
+ * script and origin before it navigates; a browser tab's iframe gets the client, its listener and a
+ * session that posts frames into the page. The same path serves the lock, the home and an app.
+ * @param {FrameElement} frame
+ * @param {Installed} record
+ * @param {{
+ *   origin?: string,
+ *   attached: WeakSet<Element>,
+ *   tabs?: WeakSet<Document>,
+ *   log?: (level: string, text: string) => void,
+ *   extra?: unknown[],
+ * }} options
+ * @returns {Promise<void>}
+ */
+export const attachFrame = async (frame, record, options) => {
+  const log = options.log ?? (() => undefined);
+  if (typeof frame.executeScript === "function") {
+    await attachLightFrame(frame, record, options.origin ?? "", options.attached, log, options.extra ?? []);
+    return;
+  }
+  const tabs = options.tabs ?? new WeakSet();
+  if (!options.attached.has(frame)) {
+    options.attached.add(frame);
+    host.open(record, frame, "", (message) => {
+      const win = /** @type {HTMLIFrameElement} */ (frame).contentWindow;
+      if (win === null) return;
+      win.dispatchEvent(new CustomEvent(MESSAGE_EVENT, { detail: JSON.stringify(message) }));
+    });
+  }
+  const tab = /** @type {HTMLIFrameElement} */ (frame);
+  const doc = tab.contentDocument;
+  const win = tab.contentWindow;
+  if (doc === null || win === null || tabs.has(doc)) return;
+  tabs.add(doc);
+  win.addEventListener(REQUEST_EVENT, (event) => {
+    const detail = /** @type {CustomEvent} */ (event).detail;
+    if (typeof detail !== "string") return;
+    let data;
+    try {
+      data = JSON.parse(detail);
+    } catch {
+      return;
+    }
+    host.receive(record.id, data);
+  }, true);
+  const script = doc.createElement("script");
+  script.textContent = "window." + RPC_FLAG + " = true;\n" + CLIENT_CODE;
+  (doc.head ?? doc.documentElement).append(script);
+  script.remove();
+};

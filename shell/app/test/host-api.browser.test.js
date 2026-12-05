@@ -4,7 +4,12 @@ import { openPage } from "@lightstart/app/web/test";
 import { demoStores } from "./fixtures/demo-worker.js";
 import manifest from "../.light/app.js";
 import apps from "../src/controllers/apps.js";
+import device from "../src/controllers/device.js";
+import host from "../src/controllers/host-api.js";
+import notifications from "../src/controllers/notifications.js";
 import { act } from "../src/lib/actions.js";
+import { refusal } from "../src/lib/host-api.js";
+import { CLIENT_CODE, RPC_FLAG } from "../src/lib/host-scripts.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
 let page = null;
@@ -47,6 +52,34 @@ const lightApp = {
   tested: [],
 };
 
+/**
+ * @param {string} id
+ * @param {string[]} granted
+ * @returns {import("../../contract.ts").Installed}
+ */
+const hosted = (id, granted) => /** @type {import("../../contract.ts").Installed} */ (/** @type {unknown} */ ({
+  ...lightApp,
+  id,
+  name: id,
+  granted,
+  start: false,
+  notifications: false,
+  addedAt: 0,
+  updatedAt: 0,
+}));
+
+/** @returns {import("../src/lib/frame.js").FrameElement} */
+const fakeFrame = () => /** @type {import("../src/lib/frame.js").FrameElement} */ (/** @type {unknown} */ ({}));
+
+/**
+ * @param {unknown} reading
+ * @param {unknown} value
+ */
+const setReading = (reading, value) => {
+  const writable = /** @type {import("@lightstart/light/signals").Signal<{ value: unknown, error: string }>} */ (reading);
+  writable.value = { value, error: "" };
+};
+
 describe("a Light app's window", () => {
   before(async () => {
     page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
@@ -67,5 +100,79 @@ describe("a Light app's window", () => {
     await act("apps.uninstall", { id: "light-demo" });
     await until(() => document.querySelector('.fwin[data-app="app:light-demo"]') === null);
     assert.equal(document.querySelector('.fwin[data-app="app:light-demo"]'), null);
+  });
+
+  it("answers a refused method with an error and never runs it", async () => {
+    /** @type {Array<Record<string, unknown>>} */
+    const sent = [];
+    const record = hosted("refused-demo", []);
+    const session = host.open(record, fakeFrame(), "https://example.com/", (message) => sent.push(/** @type {Record<string, unknown>} */ (message)));
+    let ran = 0;
+    const original = notifications.notify;
+    notifications.notify = () => {
+      ran += 1;
+      return "n";
+    };
+    try {
+      host.accept(record.id, session.token + JSON.stringify({ kind: "request", id: "r1", name: "notify", payload: [{ title: "Hi" }] }));
+      await until(() => sent.some((message) => message.kind === "response"));
+      const response = sent.find((message) => message.kind === "response");
+      assert.equal(response?.ok, false);
+      const error = /** @type {Record<string, unknown>} */ (response?.error);
+      assert.match(String(error.message), /may not use notifications/);
+      assert.equal(ran, 0);
+    } finally {
+      notifications.notify = original;
+      host.forget(record.id);
+    }
+  });
+
+  it("sends a followed value through the mirror when the shell's value changes", async () => {
+    /** @type {Array<Record<string, unknown>>} */
+    const sent = [];
+    const record = hosted("mirror-demo", ["system:battery"]);
+    assert.equal(refusal(record, "system.battery"), null, "the battery is granted");
+    const session = host.open(record, fakeFrame(), "https://example.com/", (message) => sent.push(/** @type {Record<string, unknown>} */ (message)));
+    assert.ok((host._sessions.get(record.id)?.stops.length ?? 0) >= 2, "the table and the mirror are listening");
+    const mirrors = () => sent.filter((message) => message.kind === "mirror" && message.signal === "system.battery");
+    try {
+      host.accept(record.id, session.token + JSON.stringify({ kind: "hello", signal: "system.battery" }));
+      await until(() => mirrors().length > 0);
+      const before = mirrors().at(-1)?.value;
+      const previous = typeof before === "object" && before !== null ? /** @type {Record<string, unknown>} */ (before) : null;
+      const level = previous !== null && previous.level === 87 ? 88 : 87;
+      setReading(device.readings.battery, { present: true, charging: "no", level });
+      await until(() => {
+        const value = mirrors().at(-1)?.value;
+        return typeof value === "object" && value !== null && /** @type {Record<string, unknown>} */ (value).level === level;
+      });
+    } finally {
+      host.forget(record.id);
+    }
+  });
+
+  it("carries a request and its response over window.carlos.port", async () => {
+    const fake = new EventTarget();
+    Reflect.set(fake, RPC_FLAG, true);
+    const api = /** @type {{ carlos: { port: { postMessage: (frame: unknown) => void, addEventListener: (type: string, fn: (event: { data: unknown }) => void) => void } } }} */ (/** @type {unknown} */ (fake));
+    new Function("window", "CustomEvent", CLIENT_CODE)(fake, CustomEvent);
+    /** @type {Array<Record<string, unknown>>} */
+    const out = [];
+    /** @type {Array<Record<string, unknown>>} */
+    const incoming = [];
+    fake.addEventListener("carlos-request", (event) => {
+      const detail = /** @type {CustomEvent} */ (event).detail;
+      if (typeof detail === "string") out.push(JSON.parse(detail));
+    });
+    api.carlos.port.addEventListener("message", (event) => incoming.push(/** @type {Record<string, unknown>} */ (event.data)));
+    api.carlos.port.postMessage({ kind: "request", id: "p1", name: "app.info", payload: [] });
+    await until(() => out.some((frame) => frame.id === "p1"));
+    const request = out.find((frame) => frame.id === "p1");
+    assert.deepEqual(request, { kind: "request", id: "p1", name: "app.info", payload: [] });
+    fake.dispatchEvent(new CustomEvent("carlos-message", { detail: JSON.stringify({ kind: "response", id: "p1", ok: true, value: { carried: true } }) }));
+    await until(() => incoming.some((frame) => frame.id === "p1"));
+    const response = incoming.find((frame) => frame.id === "p1");
+    assert.equal(response?.kind, "response");
+    assert.deepEqual(response?.value, { carried: true });
   });
 });

@@ -1,23 +1,22 @@
 /**
  * @file The live half of the host API: each open Light app's frame has a token from
- * `lib/host-api.js`, a console handler that accepts only that token's requests, and the answers
- * the app was granted. The battery, as the backend shapes it ({ present, level, charging }), is pushed to apps that subscribed through `carlos.on`.
+ * `lib/host-api.js`, a Port over its transport that accepts only that token's frames, and one
+ * `@lightstart/rpc` table of the host's methods. A session follows the values it says hello for
+ * (mirrors owned here) and hears the lock's occurrences (relayed events).
  */
 import { Controller } from "@lightstart/light/controller/class";
-import { effect, signal, untracked } from "@lightstart/light/signals";
+import { effect, event, signal } from "@lightstart/light/signals";
+import { mirror, relay, serve } from "@lightstart/rpc";
 import { backend } from "../lib/backend/index.js";
 import {
-  EVENT_EVENT,
-  RESPONSE_EVENT,
+  CAPABILITIES,
   argumentError,
-  eventPayload,
+  messageCode,
   newToken,
-  readChannelMessage,
+  readChannelFrame,
   readNotify,
-  readRequest,
+  readRpcFrame,
   refusal,
-  responsePayload,
-  wireCode,
 } from "../lib/host-api.js";
 import { hostScripts } from "../lib/host-scripts.js";
 import { backgroundFile } from "../lib/appearance.js";
@@ -46,163 +45,98 @@ import weather from "./weather.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
-/** @import { Request } from "../lib/host-api.js" */
+/** @import { Emitter, Signal } from "@lightstart/light/signals" */
+/** @import { LockMusic } from "../lib/lock-music.js" */
+/** @import { Port } from "@lightstart/rpc" */
 
 /**
  * @typedef {{
  *   record: Installed,
  *   frame: FrameElement,
  *   token: string,
- *   battery: boolean,
- *   lines: boolean,
- *   glance: boolean,
- *   music: boolean,
- *   apps: boolean,
- *   send: (name: string, detail: string) => void,
+ *   port: Port,
+ *   deliver: (frame: Record<string, unknown>) => void,
+ *   stops: Array<{ dispose: () => void }>,
+ *   events: { pin: Emitter<unknown>, wake: Emitter<unknown> } | null,
  * }} HostSession
  */
 
+const LOCK_MIRRORS = ["lock.lines", "lock.music", "lock.glance", "lock.theme"];
+const HOME_MIRRORS = ["home.info", "home.lines", "home.apps", "home.music"];
+
 class HostApi extends Controller {
-  /** The heights a home keeps clear at the top and the bottom: the status bar's and the navigation bar's, which float over it (carlos-root reads them from the page). @type {import("@lightstart/light/signals").Signal<{ top: number, bottom: number }>} */
+  /** The heights a home keeps clear at the top and the bottom: the status bar's and the navigation bar's, which float over it (carlos-root reads them from the page). @type {Signal<{ top: number, bottom: number }>} */
   insets = signal({ top: 44, bottom: 62 });
   /** @type {Map<string, HostSession>} */
   _sessions = new Map();
+  /** The values a session may follow, owned here; a session is told one when it says hello. @type {Record<string, Signal<unknown>>} */
+  _values = {
+    "lock.lines": signal(/** @type {unknown} */ (null)),
+    "lock.music": signal(/** @type {unknown} */ (null)),
+    "lock.glance": signal(/** @type {unknown} */ (null)),
+    "lock.theme": signal(/** @type {unknown} */ (null)),
+    "home.info": signal(/** @type {unknown} */ (null)),
+    "home.lines": signal(/** @type {unknown} */ (null)),
+    "home.apps": signal(/** @type {unknown} */ (null)),
+    "home.music": signal(/** @type {unknown} */ (null)),
+    "system.battery": signal(/** @type {unknown} */ (null)),
+  };
 
   constructor() {
     super("host-api");
   }
 
   connected() {
-    const follow = effect(() => {
-      const value = device.now("battery");
-      if (value === null) return;
-      untracked(() => {
-        for (const session of this._sessions.values()) if (session.battery) this._run(session, EVENT_EVENT, eventPayload("system.battery", value));
-      });
-    });
-    this.$own(() => follow.dispose());
-
-    let linesReady = false;
-    let linesJson = "";
-    const lineChanges = effect(() => {
-      const value = this._linesValue();
-      const json = JSON.stringify(value);
-      if (!linesReady) {
-        linesReady = true;
-        return;
-      }
-      if (json === linesJson) return;
-      linesJson = json;
-      for (const session of this._lockSessions())
-        if (session.lines) this._run(session, EVENT_EVENT, eventPayload("lock.lines", value));
-
-    });
-    this.$own(() => lineChanges.dispose());
-
-    /** @type {import("../lib/lock-music.js").LockMusic | null} */
-    let musicSent = null;
-    let musicReady = false;
-    const musicChanges = effect(() => {
-      const value = this._musicValue();
-      if (!musicReady) {
-        musicReady = true;
-        musicSent = value;
-        return;
-      }
-      if (!musicChanged(musicSent, value)) return;
-      musicSent = value;
-      for (const session of this._lockSessions())
-        if (session.music) this._run(session, EVENT_EVENT, eventPayload("lock.music", value));
-    });
-    this.$own(() => musicChanges.dispose());
-
-    let glanceReady = false;
-    let glanceJson = "";
-    const glanceChanges = effect(() => {
-      const value = this._glanceValue();
-      const json = JSON.stringify(value);
-      if (!glanceReady) {
-        glanceReady = true;
-        return;
-      }
-      if (json === glanceJson) return;
-      glanceJson = json;
-      for (const session of this._lockSessions())
-        if (session.glance) this._run(session, EVENT_EVENT, eventPayload("lock.glance", value));
-
-    });
-    this.$own(() => glanceChanges.dispose());
-
-    let themeReady = false;
-    let themeJson = "";
-    const themeChanges = effect(() => {
-      const value = look.packageTheme.value;
-      const json = JSON.stringify(value);
-      if (!themeReady) {
-        themeReady = true;
-        themeJson = json;
-        return;
-      }
-      if (json === themeJson) return;
-      themeJson = json;
-      for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.theme", value));
-    });
-    this.$own(() => themeChanges.dispose());
-
     /**
-     * Pushes a home's value to every home that asked for it, when it changes.
+     * Keeps one of the host's values in a signal, so every session following it hears the change.
+     * `changed` decides when two reads are the same value (music sends only a seek, a song or a
+     * play state).
      * @param {string} name
      * @param {() => unknown} read
-     * @param {(session: HostSession) => boolean} asked
+     * @param {(last: unknown, next: unknown) => boolean} [changed]
      */
-    const homeEvent = (name, read, asked) => {
-      let ready = false;
-      let json = "";
+    const watch = (name, read, changed) => {
+      /** @type {unknown} */
+      let last;
+      let started = false;
+      const value = this._values[name];
+      if (value === undefined) return;
       const changes = effect(() => {
-        const value = read();
-        const next = JSON.stringify(value);
-        if (!ready) {
-          ready = true;
-          json = next;
+        const now = read();
+        if (!started) {
+          started = true;
+          last = now;
+          value.value = now;
           return;
         }
-        if (next === json) return;
-        json = next;
-        for (const session of this._homeSessions()) if (asked(session)) this._run(session, EVENT_EVENT, eventPayload(name, value));
+        const differs = changed === undefined ? JSON.stringify(last) !== JSON.stringify(now) : changed(last, now);
+        if (!differs) return;
+        last = now;
+        value.value = now;
       });
       this.$own(() => changes.dispose());
     };
-    homeEvent("home.lines", () => this._homeLinesValue(), (session) => session.lines);
-    homeEvent("home.apps", () => this._homeAppsValue(), (session) => session.apps);
-    homeEvent("home.info", () => ({ ...this._homeInfoValue(), now: 0 }), () => true);
-
-    /** @type {import("../lib/lock-music.js").LockMusic | null} */
-    let homeMusicSent = null;
-    let homeMusicReady = false;
-    const homeMusicChanges = effect(() => {
-      const value = this._homeMusicValue();
-      if (!homeMusicReady) {
-        homeMusicReady = true;
-        homeMusicSent = value;
-        return;
-      }
-      if (!musicChanged(homeMusicSent, value)) return;
-      homeMusicSent = value;
-      for (const session of this._homeSessions()) if (session.music) this._run(session, EVENT_EVENT, eventPayload("home.music", value));
-    });
-    this.$own(() => homeMusicChanges.dispose());
+    watch("lock.lines", () => this._linesValue());
+    watch("lock.music", () => this._musicValue(), (last, next) => musicChanged(/** @type {LockMusic | null} */ (last), /** @type {LockMusic | null} */ (next)));
+    watch("lock.glance", () => this._glanceValue());
+    watch("lock.theme", () => look.packageTheme.value);
+    watch("home.info", () => ({ ...this._homeInfoValue(), now: 0 }));
+    watch("home.lines", () => this._homeLinesValue());
+    watch("home.apps", () => this._homeAppsValue());
+    watch("home.music", () => this._homeMusicValue(), (last, next) => musicChanged(/** @type {LockMusic | null} */ (last), /** @type {LockMusic | null} */ (next)));
+    watch("system.battery", () => device.now("battery"));
 
     const pinChanges = effect(() => {
-      const event = lock.pinEvent.value;
-      if (event === null) return;
-      for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.pin", event));
+      const value = lock.pinEvent.value;
+      if (value === null) return;
+      for (const session of this._lockSessions()) session.events?.pin.emit(value);
     });
     this.$own(() => pinChanges.dispose());
 
     let screenLast = power.screenOn.value;
     const wakeChanges = effect(() => {
       const on = power.screenOn.value;
-      if (on && !screenLast) for (const session of this._lockSessions()) this._run(session, EVENT_EVENT, eventPayload("lock.wake", null));
+      if (on && !screenLast) for (const session of this._lockSessions()) session.events?.wake.emit(null);
       screenLast = on;
     });
     this.$own(() => wakeChanges.dispose());
@@ -210,40 +144,82 @@ class HostApi extends Controller {
   }
 
   /**
-   * Starts a frame's channel: a new token, its content script, and the session that answers it.
-   * A controlled frame answers through `executeScript`; a browser tab's iframe gives its own send,
-   * which dispatches the event in the page directly.
+   * Starts a frame's channel: a new token, its content script, and a Port over its transport. A
+   * controlled frame answers through `executeScript`; a browser tab's iframe gives its own send,
+   * which dispatches the frame in the page directly.
    * @param {Installed} record
    * @param {FrameElement} frame
    * @param {string} origin
-   * @param {(name: string, detail: string) => void} [send]
+   * @param {(frame: unknown) => void} [send]
    * @returns {{ token: string, scripts: unknown[] }}
    */
   open(record, frame, origin, send) {
     const token = newToken();
-    const deliver = send ?? ((name, detail) => {
+    const post = send ?? ((message) => {
       if (typeof frame.executeScript !== "function") return;
       try {
-        Promise.resolve(frame.executeScript({ code: wireCode(name, detail) })).catch(() => {});
+        Promise.resolve(frame.executeScript({ code: messageCode(message) })).catch(() => {});
       } catch {}
     });
-    this._sessions.set(record.id, { record, frame, token, battery: false, lines: false, glance: false, music: false, apps: false, send: deliver });
+    /** @type {Set<(event: { data: unknown }) => void>} */
+    const listeners = new Set();
+    /** @type {Port} */
+    const port = {
+      postMessage: (message) => {
+        try {
+          post(message);
+        } catch {}
+      },
+      addEventListener: (type, listener) => {
+        if (type === "message") listeners.add(listener);
+      },
+      removeEventListener: (type, listener) => {
+        if (type === "message") listeners.delete(listener);
+      },
+    };
+    /** @type {HostSession} */
+    const session = {
+      record,
+      frame,
+      token,
+      port,
+      deliver: (message) => {
+        for (const listener of [...listeners]) try {
+          listener({ data: message });
+        } catch {}
+      },
+      stops: [],
+      events: null,
+    };
+    session.stops.push(serve(port, this._handlers(session)));
+    const names = record.kind === "lockscreen" ? LOCK_MIRRORS : record.kind === "home" ? HOME_MIRRORS : refusal(record, "system.battery") === null ? ["system.battery"] : [];
+    for (const name of names) {
+      const value = this._values[name];
+      if (value !== undefined) session.stops.push(mirror(port, name, value, { owner: true }));
+    }
+    if (record.kind === "lockscreen") {
+      const pin = /** @type {Emitter<unknown>} */ (event());
+      const wake = /** @type {Emitter<unknown>} */ (event());
+      session.events = { pin, wake };
+      session.stops.push(relay(port, { "lock.pin": pin, "lock.wake": wake }));
+    }
+    this._sessions.set(record.id, session);
     return { token, scripts: hostScripts(origin, token) };
   }
 
-  /** Drops a frame's token and its subscription when its window closes or the app goes. @param {string} id */
+  /** Drops a frame's Port and its subscriptions when its window closes or the app goes. @param {string} id */
   forget(id) {
+    const session = this._sessions.get(id);
+    if (session === undefined) return;
     this._sessions.delete(id);
+    for (const stop of session.stops) try {
+      stop.dispose();
+    } catch {}
   }
 
   /** @returns {HostSession[]} */
   _lockSessions() {
     return [...this._sessions.values()].filter((session) => session.record.kind === "lockscreen");
-  }
-
-  /** @returns {HostSession[]} */
-  _homeSessions() {
-    return [...this._sessions.values()].filter((session) => session.record.kind === "home");
   }
 
   /** A home sees everything a lock may show, unfiltered: it is behind the lock. @returns {ReturnType<typeof lockLines>} */
@@ -323,55 +299,47 @@ class HostApi extends Controller {
   }
 
   /**
-   * Reads one console line; anything but this frame's token-prefixed request is ignored.
-   * @param {string} id
-   * @param {string} message
+   * The one table `serve` answers for a session: every method of the host's protocol, each body in
+   * `_call`, behind the capability and argument checks.
+   * @param {HostSession} session
+   * @returns {Record<string, (payload: unknown) => Promise<unknown> | unknown>}
    */
-  accept(id, message) {
-    const session = this._sessions.get(id);
-    if (session === undefined) return;
-    const request = readChannelMessage(session.token, message);
-    if (request === null) return;
-    void this._handle(session, request).catch((error) => this._reply(session, request.id, false, "carlOS could not answer: " + String(error)));
-  }
-
-  /**
-   * Reads one request a browser tab's iframe dispatched in its own page, with no token.
-   * @param {string} id
-   * @param {unknown} value
-   */
-  receive(id, value) {
-    const session = this._sessions.get(id);
-    if (session === undefined) return;
-    const request = readRequest(value);
-    if (request === null) return;
-    void this._handle(session, request).catch((error) => this._reply(session, request.id, false, "carlOS could not answer: " + String(error)));
+  _handlers(session) {
+    /** @type {Record<string, (payload: unknown) => Promise<unknown> | unknown>} */
+    const handlers = {};
+    for (const method of Object.keys(CAPABILITIES)) handlers[method] = (payload) => this._call(session, method, payload);
+    return handlers;
   }
 
   /**
    * @param {HostSession} session
-   * @param {Request} request
-   * @returns {Promise<void>}
+   * @param {string} method
+   * @param {unknown} payload
+   * @returns {Promise<unknown>}
    */
-  async _handle(session, request) {
-    const reason = refusal(session.record, request.method);
+  async _call(session, method, payload) {
+    const reason = refusal(session.record, method);
     if (reason !== null) {
-      this._log(session, request.method, reason);
-      this._reply(session, request.id, false, reason);
-      return;
+      this._log(session, method, reason);
+      throw new Error(reason);
     }
-    const bad = argumentError(request.method, request.args);
+    const raw = payload === undefined ? [] : payload;
+    if (!Array.isArray(raw)) {
+      const bad = method + " takes its arguments as an array";
+      this._log(session, method, bad);
+      throw new Error(bad);
+    }
+    const args = /** @type {unknown[]} */ (raw);
+    const bad = argumentError(method, args);
     if (bad !== null) {
-      this._log(session, request.method, bad);
-      this._reply(session, request.id, false, bad);
-      return;
+      this._log(session, method, bad);
+      throw new Error(bad);
     }
-    if (request.method === "notify") {
-      const read = readNotify(request.args);
+    if (method === "notify") {
+      const read = readNotify(args);
       if ("error" in read) {
-        this._log(session, request.method, read.error);
-        this._reply(session, request.id, false, read.error);
-        return;
+        this._log(session, method, read.error);
+        throw new Error(read.error);
       }
       notifications.notify({
         app: session.record.id,
@@ -380,111 +348,97 @@ class HostApi extends Controller {
         text: read.value.body,
         record: session.record,
       });
-      this._log(session, request.method, "");
-      this._reply(session, request.id, true, null);
-      return;
+      this._log(session, method, "");
+      return null;
     }
     /** @type {unknown} */
     let value = null;
-    if (request.method === "app.info")
+    if (method === "app.info")
       value = {
         id: session.record.id,
         name: session.record.name,
         version: session.record.version,
         capabilities: [...session.record.granted],
       };
-    else if (request.method === "lock.info") {
+    else if (method === "lock.info") {
       /** @type {boolean} */
       let pinRequired = true;
       try {
         pinRequired = (await backend().call.pinRequired()) !== false;
       } catch {}
       value = { theme: look.packageTheme.value, privacy: lockLook.privacy.value, pinRequired, now: Date.now() };
-    } else if (request.method === "lock.lines") {
-      session.lines = true;
-      value = this._linesValue();
-    } else if (request.method === "lock.music") {
-      session.music = true;
-      value = this._musicValue();
-    } else if (request.method === "lock.music.toggle" || request.method === "lock.music.next" || request.method === "lock.music.previous") {
+    } else if (method === "lock.lines") value = this._linesValue();
+    else if (method === "lock.music") value = this._musicValue();
+    else if (method === "lock.music.toggle" || method === "lock.music.next" || method === "lock.music.previous") {
       if (this._musicValue() !== null)
-        if (request.method === "lock.music.toggle") await music.toggle();
-        else if (request.method === "lock.music.next") music.next();
+        if (method === "lock.music.toggle") await music.toggle();
+        else if (method === "lock.music.next") music.next();
         else music.previous();
-
       value = this._musicValue();
-    } else if (request.method === "lock.glance") {
-      session.glance = true;
-      value = this._glanceValue();
-    } else if (request.method === "lock.unlock") value = await lock.go();
-    else if (request.method === "lock.opened") {
+    } else if (method === "lock.glance") value = this._glanceValue();
+    else if (method === "lock.unlock") value = await lock.go();
+    else if (method === "lock.opened") {
       lock.opened();
       value = null;
-    } else if (request.method === "lock.shown") {
+    } else if (method === "lock.shown") {
       lock.shown();
       await Promise.race([boot.whenDone(), new Promise((resolve) => setTimeout(resolve, CAP_MS))]);
       value = null;
-    } else if (request.method === "home.info") value = this._homeInfoValue();
-    else if (request.method === "home.lines") {
-      session.lines = true;
-      value = this._homeLinesValue();
-    } else if (request.method === "home.apps") {
-      session.apps = true;
-      value = this._homeAppsValue();
-    } else if (request.method === "home.music") {
-      session.music = true;
-      value = this._homeMusicValue();
-    } else if (request.method === "home.music.toggle" || request.method === "home.music.next" || request.method === "home.music.previous") {
+    } else if (method === "home.info") value = this._homeInfoValue();
+    else if (method === "home.lines") value = this._homeLinesValue();
+    else if (method === "home.apps") value = this._homeAppsValue();
+    else if (method === "home.music") value = this._homeMusicValue();
+    else if (method === "home.music.toggle" || method === "home.music.next" || method === "home.music.previous") {
       if (this._homeMusicValue() !== null)
-        if (request.method === "home.music.toggle") await music.toggle();
-        else if (request.method === "home.music.next") music.next();
+        if (method === "home.music.toggle") await music.toggle();
+        else if (method === "home.music.next") music.next();
         else music.previous();
       value = this._homeMusicValue();
-    } else if (request.method === "home.open") {
-      const id = /** @type {string} */ (request.args[0]);
+    } else if (method === "home.open") {
+      const id = /** @type {string} */ (args[0]);
       if (appById(id) !== null) start.launch(id);
       else if (apps.installed.value.some((record) => record.id === id && record.kind !== "lockscreen" && record.kind !== "home")) void apps.open(id);
       else {
-        this._log(session, request.method, "no app " + id);
-        this._reply(session, request.id, false, "carlOS has no app " + id);
-        return;
+        this._log(session, method, "no app " + id);
+        throw new Error("carlOS has no app " + id);
       }
       value = null;
-    } else if (request.method === "home.search") {
+    } else if (method === "home.search") {
       await start.search();
       value = null;
-    } else if (request.method === "home.shown") {
+    } else if (method === "home.shown") {
       homeLook.drawn(session.record.id);
       value = null;
-    } else if (request.method === "system.battery") {
-      session.battery = true;
-      value = device.now("battery");
-    } else if (request.method === "system.network")
-      value = { online: device.online.value, wifi: device.wifi.value, cell: device.cell.value };
-    this._log(session, request.method, "");
-    this._reply(session, request.id, true, value);
+    } else if (method === "system.battery") value = device.now("battery");
+    else if (method === "system.network") value = { online: device.online.value, wifi: device.wifi.value, cell: device.cell.value };
+    this._log(session, method, "");
+    return value;
   }
 
   /**
-   * @param {HostSession} session
-   * @param {number} id
-   * @param {boolean} ok
+   * Reads one console line; anything but this frame's token-prefixed frame is ignored.
+   * @param {string} id
+   * @param {string} message
+   */
+  accept(id, message) {
+    const session = this._sessions.get(id);
+    if (session === undefined) return;
+    const frame = readChannelFrame(session.token, message);
+    if (frame === null) return;
+    session.deliver(frame);
+  }
+
+  /**
+   * Reads one frame a browser tab's iframe dispatched in its own page, with no token.
+   * @param {string} id
    * @param {unknown} value
    */
-  _reply(session, id, ok, value) {
-    this._run(session, RESPONSE_EVENT, responsePayload(id, ok, value));
-  }
-
-  /**
-   * Sends one event to the frame; a failure is dropped like a closed window's.
-   * @param {HostSession} session
-   * @param {string} name
-   * @param {string} detail
-   */
-  _run(session, name, detail) {
-    try {
-      session.send(name, detail);
-    } catch {}
+  receive(id, value) {
+    const session = this._sessions.get(id);
+    if (session === undefined) return;
+    const frame = readRpcFrame(value);
+    if (frame === null) return;
+    session.deliver(frame);
   }
 
   /**

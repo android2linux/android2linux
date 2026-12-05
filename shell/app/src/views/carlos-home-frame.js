@@ -10,9 +10,7 @@ import look from "../controllers/look.js";
 import host from "../controllers/host-api.js";
 import journal from "../controllers/journal.js";
 import apps from "../controllers/apps.js";
-import { hasControlledFrame } from "../attach/frame.js";
-import { CLIENT_CODE } from "../lib/host-scripts.js";
-import { attachLightFrame } from "../lib/light-frame.js";
+import { hasControlledFrame, attachFrame } from "../attach/frame.js";
 
 /** @import { App, Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
@@ -131,7 +129,7 @@ class HomeFrame extends View {
     const frame = /** @type {FrameElement | null} */ (this.querySelector("controlledframe"));
     if (frame === null) return;
     this._sessionId = home.id;
-    void attachLightFrame(frame, installedOf(home), this._origin, this._attached, (level, text) => this._log(level, text));
+    void attachFrame(frame, installedOf(home), { origin: this._origin, attached: this._attached, log: (level, text) => this._log(level, text) });
   }
 
   /** @param {Event} event */
@@ -146,33 +144,8 @@ class HomeFrame extends View {
     const home = homeLook.shown.value;
     const frame = /** @type {HTMLIFrameElement | null} */ (this.querySelector("iframe"));
     if (home === null || frame === null) return;
-    if (this._sessionId !== home.id) {
-      this._sessionId = home.id;
-      host.open(installedOf(home), /** @type {FrameElement} */ (frame), "", (name, detail) => {
-        const win = frame.contentWindow;
-        if (win === null) return;
-        win.dispatchEvent(new CustomEvent(name, { detail }));
-      });
-    }
-    const doc = frame.contentDocument;
-    const win = frame.contentWindow;
-    if (doc === null || win === null || this._tabs.has(doc)) return;
-    this._tabs.add(doc);
-    win.addEventListener("carlos-request", (event) => {
-      const detail = /** @type {CustomEvent} */ (event).detail;
-      if (typeof detail !== "string") return;
-      let data;
-      try {
-        data = JSON.parse(detail);
-      } catch {
-        return;
-      }
-      host.receive(home.id, data);
-    }, true);
-    const script = doc.createElement("script");
-    script.textContent = CLIENT_CODE;
-    (doc.head ?? doc.documentElement).append(script);
-    script.remove();
+    this._sessionId = home.id;
+    void attachFrame(/** @type {FrameElement} */ (frame), installedOf(home), { attached: this._attached, tabs: this._tabs, log: (level, text) => this._log(level, text) });
   }
 
   render() {

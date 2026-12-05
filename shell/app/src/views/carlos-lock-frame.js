@@ -11,8 +11,7 @@ import { effect } from "@lightstart/light/signals";
 import host from "../controllers/host-api.js";
 import journal from "../controllers/journal.js";
 import lock from "../controllers/lock.js";
-import { CLIENT_CODE } from "../lib/host-scripts.js";
-import { attachLightFrame } from "../lib/light-frame.js";
+import { attachFrame } from "../attach/frame.js";
 
 /** @import { App, Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
@@ -38,8 +37,6 @@ const FrameProps = View.props({
 class LockFrame extends FrameProps {
   /** @type {ReturnType<typeof setTimeout> | null} */
   _timer = null;
-  /** @type {string} */
-  _sessionId = "";
   /** @type {WeakSet<Element>} */
   _attached = new WeakSet();
   /** @type {WeakSet<Document>} */
@@ -58,7 +55,6 @@ class LockFrame extends FrameProps {
     this._stopTimer();
     const look = this.look;
     if (look !== null) host.forget(look.id);
-    this._sessionId = "";
   }
 
   updated() {
@@ -67,7 +63,7 @@ class LockFrame extends FrameProps {
     if (look === null) return;
     const frame = /** @type {FrameElement | null} */ (this.querySelector("controlledframe"));
     if (frame === null) return;
-    void attachLightFrame(frame, installedOf(look), this.origin, this._attached, (level, text) => this._log(level, text));
+    void attachFrame(frame, installedOf(look), { origin: this.origin, attached: this._attached, log: (level, text) => this._log(level, text) });
   }
 
   /** @param {string} level @param {string} text */
@@ -105,34 +101,7 @@ class LockFrame extends FrameProps {
     const look = this.look;
     const frame = /** @type {HTMLIFrameElement | null} */ (this.querySelector("iframe"));
     if (look === null || frame === null) return;
-    if (this._sessionId !== look.id) {
-      this._sessionId = look.id;
-      host.open(installedOf(look), /** @type {FrameElement} */ (frame), "", (name, detail) => {
-        const win = frame.contentWindow;
-        if (win === null) return;
-        win.dispatchEvent(new CustomEvent(name, { detail }));
-      });
-    }
-    const doc = frame.contentDocument;
-    const win = frame.contentWindow;
-    if (doc === null || win === null) return;
-    if (this._tabs.has(doc)) return;
-    this._tabs.add(doc);
-    win.addEventListener("carlos-request", (event) => {
-      const detail = /** @type {CustomEvent} */ (event).detail;
-      if (typeof detail !== "string") return;
-      let data;
-      try {
-        data = JSON.parse(detail);
-      } catch {
-        return;
-      }
-      host.receive(look.id, data);
-    }, true);
-    const script = doc.createElement("script");
-    script.textContent = CLIENT_CODE;
-    (doc.head ?? doc.documentElement).append(script);
-    script.remove();
+    void attachFrame(/** @type {FrameElement} */ (frame), installedOf(look), { attached: this._attached, tabs: this._tabs, log: (level, text) => this._log(level, text) });
   }
 
   render() {

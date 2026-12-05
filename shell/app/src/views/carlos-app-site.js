@@ -8,10 +8,9 @@ import journal from "../controllers/journal.js";
 import keyboard from "../controllers/keyboard.js";
 import { opensInFrame } from "../lib/browser.js";
 import { FRAME_READY, adapterScripts, fieldEdit, fieldScripts, handlePermission, newWindowRequest, resetZoom } from "../lib/frame.js";
-import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
+import { hasControlledFrame, noMenuScripts, attachFrame } from "../attach/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { idOfWindow, textOn } from "../lib/installed.js";
-import { attachLightFrame } from "../lib/light-frame.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
@@ -122,7 +121,7 @@ class AppSite extends View {
     try {
       fields = fieldScripts(this._fieldToken(frame), [new URL(origin).origin + "/*"]);
     } catch {}
-    await attachLightFrame(frame, record, origin, this._mounted, (level, text) => this._log(level, text), fields);
+    await attachFrame(frame, record, { origin, attached: this._mounted, log: (level, text) => this._log(level, text), extra: fields });
   }
 
   /** @param {Element} frame @returns {string} */

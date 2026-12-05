@@ -1,14 +1,15 @@
 /**
  * @file The channel between an installed Light app and the shell (ARCHITECTURE.md, "The host API").
- * The app dispatches `carlos-request` CustomEvents carrying JSON; a document-start content script
- * in an isolated world holds a per-frame token and relays each one through the console; the shell
- * answers with `executeScript` code that dispatches `carlos-response`, and sends `carlos-event` for
- * changes the app subscribed to. This module builds both pieces of code, reads token-prefixed
- * messages, and holds the method and capability tables. The arguments themselves are checked here
- * too, so no app value reaches the backend unchecked.
+ * The app dispatches `carlos-request` CustomEvents carrying `@lightstart/rpc` frames; a
+ * document-start content script in an isolated world holds a per-frame token and relays each one
+ * through the console; the shell answers, mirrors a value or relays an event by `executeScript`
+ * code that dispatches `carlos-message`. This module builds the pieces of code, reads
+ * token-prefixed frames, and holds the method and capability tables. The arguments themselves are
+ * checked here too, so no app value reaches the backend unchecked.
  */
 
 export const REQUEST_EVENT = "carlos-request";
+export const MESSAGE_EVENT = "carlos-message";
 export const RESPONSE_EVENT = "carlos-response";
 export const EVENT_EVENT = "carlos-event";
 
@@ -110,6 +111,43 @@ export const readRequest = (value) => {
 };
 
 /**
+ * A `@lightstart/rpc` frame from the app, or null when it is not one: an object with a string
+ * `kind`, and the id and name a request needs, the signal a hello names or the event an event
+ * names.
+ * @param {unknown} value
+ * @returns {Record<string, unknown> | null}
+ */
+export const readRpcFrame = (value) => {
+  if (typeof value !== "object" || value === null) return null;
+  const record = /** @type {Record<string, unknown>} */ (value);
+  const kind = record.kind;
+  if (typeof kind !== "string") return null;
+  if (kind === "request" && (typeof record.id !== "string" || typeof record.name !== "string")) return null;
+  if (kind === "hello" && typeof record.signal !== "string") return null;
+  if (kind === "event" && typeof record.event !== "string") return null;
+  return record;
+};
+
+/**
+ * The rpc frame a token-prefixed console line carries, or null when the line is not this frame's or
+ * is not a frame.
+ * @param {string} token
+ * @param {unknown} message
+ * @returns {Record<string, unknown> | null}
+ */
+export const readChannelFrame = (token, message) => {
+  if (typeof token !== "string" || token.length === 0) return null;
+  if (typeof message !== "string" || !message.startsWith(token)) return null;
+  let data;
+  try {
+    data = JSON.parse(message.slice(token.length));
+  } catch {
+    return null;
+  }
+  return readRpcFrame(data);
+};
+
+/**
  * Whether the method belongs to the lock screen's API.
  * @param {string} method
  * @returns {boolean}
@@ -189,6 +227,13 @@ export const argumentError = (method, args) => {
  */
 export const wireCode = (name, detail) =>
   "window.dispatchEvent(new CustomEvent(" + JSON.stringify(name) + ",{detail:" + JSON.stringify(detail) + "}))";
+
+/**
+ * An rpc frame to the app, as `executeScript` code.
+ * @param {unknown} frame
+ * @returns {string}
+ */
+export const messageCode = (frame) => wireCode(MESSAGE_EVENT, JSON.stringify(frame));
 
 /**
  * The answer to a request, as the JSON a `carlos-response` event carries.
