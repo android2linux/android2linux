@@ -2,6 +2,16 @@
    the keypad as pivots; a person's own page; the call over everything, the caller large and light,
    square buttons, lime to answer and crimson to end. */
 
+:where(carlos-phone-recents),
+:where(carlos-phone-people),
+:where(carlos-phone-person),
+:where(carlos-phone-keypad),
+:where(carlos-phone-sheets),
+:where(carlos-phone-commands),
+:where(carlos-phone-call-row) {
+  display: contents;
+}
+
 :where(carlos-app-phone, carlos-app-phone *).phone-app {
   position: relative;
   display: flex;

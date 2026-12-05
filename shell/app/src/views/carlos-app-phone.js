@@ -1,288 +1,104 @@
-import View from "@lightstart/light";
-import { html, key, nothing } from "@lightstart/light/html";
+/**
+ * @file Phone: the parent that composes its pivots (the recents, the people and the keypad), a
+ * person's page, the command bar and its sheets, and wires each to the phone controller.
+ */
+import View, { defineMixin } from "@lightstart/light";
+import { html, nothing } from "@lightstart/light/html";
+import { withSwipeThreshold } from "@lightstart/components/mixins/swipe-threshold.js";
 import phone from "../controllers/phone.js";
-import { avatarColour, collapseLog, contactFor, digitsOf, formatDial, formatTime, initialOf, matchText, personCalls } from "../lib/phone.js";
+import system from "../controllers/system.js";
 
-/** @import { CallLogEntry, Contact } from "../../../contract.ts" */
-/** @typedef {CallLogEntry & { count?: number, name?: string }} RowEntry */
-/** @typedef {{ kind: "letters", letters: string[] } | { kind: "import" } | { kind: "contact", person: Contact | null } | { kind: "delete", person: Contact }} Overlay */
+/** @import { RecentsEvent } from "./carlos-phone-recents.js" */
+/** @import { PeopleEvent } from "./carlos-phone-people.js" */
+/** @import { PersonEvent } from "./carlos-phone-person.js" */
+/** @import { KeypadEvent } from "./carlos-phone-keypad.js" */
+/** @import { SheetsEvent } from "./carlos-phone-sheets.js" */
+
+/** @typedef {{ id: string }} CommandsEvent */
 
 const PIVOTS = ["recents", "people", "keypad"];
-const DIAL_KEYS = [
-  ["1", ""],
-  ["2", "ABC"],
-  ["3", "DEF"],
-  ["4", "GHI"],
-  ["5", "JKL"],
-  ["6", "MNO"],
-  ["7", "PQRS"],
-  ["8", "TUV"],
-  ["9", "WXYZ"],
-  ["*", ""],
-  ["0", "+"],
-  ["#", ""],
-];
 
-class PhoneApp extends View {
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  _holdTimer = null;
-  _held = false;
+const withPivotSwipe = defineMixin({
+  mixins: [withSwipeThreshold({ axis: "x", threshold: 60, ratio: 1.5, enabled: "_swipeEnabled" })],
+  connected() {
+    const host = /** @type {View & { _swipe?: unknown }} */ (this);
+    /** @param {Event} event */
+    const skip = (event) => {
+      if (event.target instanceof Element && event.target.closest("input, textarea, .no-swipe") !== null) host._swipe = null;
+    };
+    host.addEventListener("pointerdown", skip);
+    host.$own(() => host.removeEventListener("pointerdown", skip));
+  },
+});
+
+const PhoneBase = View.createClass("carlos-app-phone", { mixins: [withPivotSwipe] });
+
+class PhoneApp extends PhoneBase {
+  static $methodHooks = true;
+
   _lastView = "";
-  _overlayKind = "";
-  _rowCount = 0;
 
-  /** @param {RowEntry} entry */
-  callRow(entry) {
-    const known = contactFor(phone.contacts.value, entry.number);
-    const name = typeof entry.name === "string" && entry.name.length > 0 ? entry.name : known !== null ? known.contact.name : "";
-    const who = name.length > 0 ? name : entry.number;
-    const count = typeof entry.count === "number" ? entry.count : 0;
-    const how = entry.missed ? "Missed" : entry.direction === "out" ? "Outgoing" : "Incoming";
-    return html`
-      <lc-list-row static @click=${() => {
-        if (known !== null) phone.openPerson(known.contact);
-        else phone.placeCall(entry.number);
-      }}>
-        <span slot="leading" class=${"phone-avatar" + (name.length > 0 ? "" : " unknown")} style=${name.length > 0 ? "background:" + avatarColour(name) : ""}>
-          ${name.length > 0 ? initialOf(name) : html`<lc-icon name="os-user"></lc-icon>`}
-        </span>
-        <div slot="label" class=${"phone-who" + (entry.missed ? " missed" : "")}>
-          <span class="phone-who-name">${who}</span>
-          ${count > 1 ? html`<span class="phone-count"> (${count})</span>` : nothing}
-        </div>
-        <div slot="label" class="phone-how">
-          <lc-icon name=${"os-" + (entry.missed ? "callin" : entry.direction === "out" ? "callout" : "callin")}></lc-icon>
-          <span>${how + " · " + (name.length > 0 ? "mobile" : "Rio de Janeiro")}</span>
-        </div>
-        <span slot="trailing" class="phone-time">${formatTime(entry.at)}</span>
-        <button slot="trailing" class="phone-dial" type="button" aria-label=${"Call " + who} @click=${(/** @type {Event} */ event) => {
-          event.stopPropagation();
-          phone.placeCall(entry.number);
-        }}><lc-icon name="os-phone"></lc-icon></button>
-      </lc-list-row>
-    `;
+  get _swipeEnabled() {
+    return system.size.value === "compact";
   }
 
-  /** @param {Contact} person */
-  personRow(person) {
-    const first = (person.numbers || [])[0];
-    return html`
-      <lc-list-row label=${person.name} hint=${first !== undefined ? first.kind : ""} @select=${() => phone.openPerson(person)}>
-        <span slot="leading" class="phone-avatar" style=${"background:" + avatarColour(person.name)}>${initialOf(person.name)}</span>
-      </lc-list-row>
-    `;
+  /** @param {number} direction */
+  onSwipe(direction) {
+    phone.stepPivot(-direction);
   }
 
-  recents() {
-    const rows = collapseLog(phone.log.value);
-    if (rows.length === 0) return html`<lc-empty-state description="No calls"></lc-empty-state>`;
-    return rows.map((entry) => key(entry.id, this.callRow(entry)));
+  /** @param {RecentsEvent} detail */
+  _onRecents(detail) {
+    if (detail.type === "open") phone.openPerson(detail.person);
+    else phone.placeCall(detail.number);
   }
 
-  people() {
-    const people = [...phone.contacts.value].sort((left, right) => left.name.localeCompare(right.name));
-    if (people.length === 0)
-      return html`
-        <lc-empty-state description="No people yet. People come from a .vcf file (Google Contacts and Android export one) or are added here."></lc-empty-state>
-        <lc-list-row size="sm" label="Import contacts" @select=${() => phone.openImport()}>
-          <lc-icon slot="leading" name="os-download"></lc-icon>
-          <lc-icon slot="trailing" name="os-chevron"></lc-icon>
-        </lc-list-row>
-      `;
+  /** @param {PeopleEvent} detail */
+  _onPeople(detail) {
+    if (detail.type === "open") phone.openPerson(detail.person);
+    else if (detail.type === "import") phone.openImport();
+    else phone.openLetters(detail.letters);
+  }
 
-    /** @type {Map<string, Contact[]>} */
-    const groups = new Map();
-    for (const person of people) {
-      const letter = person.name.trim().charAt(0).toUpperCase() || "#";
-      const group = groups.get(letter);
-      if (group === undefined) groups.set(letter, [person]);
-      else group.push(person);
+  /** @param {PersonEvent} detail */
+  _onPerson(detail) {
+    if (detail.type === "open") phone.openPerson(detail.person);
+    else if (detail.type === "text") phone.textNumber(detail.number);
+    else phone.placeCall(detail.number);
+  }
+
+  /** @param {KeypadEvent} detail */
+  _onKeypad(detail) {
+    if (detail.type === "key") phone.addKey(detail.key);
+    else if (detail.type === "call") phone.placeCall(detail.number);
+    else phone.backspace();
+  }
+
+  /** @param {SheetsEvent} detail */
+  _onSheets(detail) {
+    if (detail.type === "close") phone.closeOverlay();
+    else if (detail.type === "import-path") phone.setImportPath(detail.value);
+    else if (detail.type === "import-run") phone.runImport();
+    else if (detail.type === "delete") phone.deleteContact();
+    else if (detail.type === "name") phone.setContactName(detail.value);
+    else if (detail.type === "number") phone.setContactNumber(detail.index, detail.value);
+    else if (detail.type === "kind") phone.setContactKind(detail.index, detail.value);
+    else if (detail.type === "add-number") phone.addContactRow();
+    else if (detail.type === "remove-number") phone.removeContactRow(detail.index);
+    else if (detail.type === "save") phone.saveContact();
+    else if (detail.type === "letters-jump") {
+      phone.closeOverlay();
+      this.$('[data-letter="' + detail.letter + '"]')?.scrollIntoView({ block: "start" });
     }
-    const letters = [...groups.keys()];
-    return [...groups].map(([letter, list]) => key(letter, html`
-      <button class="phone-letter" type="button" aria-label=${"Jump to " + letter} data-letter=${letter} @click=${() => phone.openLetters(letters)}>${letter.toLowerCase()}</button>
-      ${list.map((person) => key(person.id, this.personRow(person)))}
-    `));
   }
 
-  person() {
+  /** @param {CommandsEvent} detail */
+  _onCommands(detail) {
     const person = phone.currentPerson.value;
-    if (person === null) return nothing;
-    const first = (person.numbers || [])[0];
-    const recent = personCalls(person, phone.log.value);
-    return html`
-      <div class="phone-contact-name">${person.name}</div>
-      <div class="phone-photo" style=${"background:" + avatarColour(person.name)}>${initialOf(person.name)}</div>
-      ${(person.numbers || []).map((entry) => html`
-        <button class="phone-lrow" type="button" aria-label=${"Call " + entry.kind} @click=${() => phone.placeCall(entry.number)}>
-          <span class="phone-kind" style="background:var(--color-lime)"><lc-icon name="os-phone"></lc-icon></span>
-          <div class="phone-grow">
-            <div class="phone-lrow-title">${"Call " + (entry.kind || "mobile")}</div>
-            <div class="phone-lrow-caption">${entry.number}</div>
-          </div>
-        </button>
-      `)}
-      ${first === undefined ? nothing : html`
-        <button class="phone-lrow" type="button" aria-label="Text" @click=${() => phone.textNumber(first.number)}>
-          <span class="phone-kind" style="background:var(--color-teal)"><lc-icon name="os-message"></lc-icon></span>
-          <div class="phone-grow">
-            <div class="phone-lrow-title">Text</div>
-            <div class="phone-lrow-caption">In Messages</div>
-          </div>
-        </button>
-      `}
-      ${recent.length === 0 ? nothing : html`
-        <div class="phone-eyebrow phone-recent-eyebrow">Recent</div>
-        ${recent.slice(0, 6).map((entry) => key(entry.id, this.callRow({ ...entry, name: person.name, count: 0 })))}
-      `}
-    `;
-  }
-
-  keypad() {
-    return html`
-      <div class="phone-dialnum">${formatDial(phone.keypadText.value)}</div>
-      <div class="phone-dialmatch">${matchText(phone.contacts.value, phone.keypadText.value)}</div>
-      <div class="phone-spacer"></div>
-      <div class="phone-dialpad">
-        ${DIAL_KEYS.map(([digit, letters]) => key(digit, html`
-          <button class="phone-key" type="button" aria-label=${digit} data-key=${digit}
-            @pointerdown=${() => digit === "0" ? this.holdStart() : undefined}
-            @pointerup=${() => digit === "0" ? this.holdCancel() : undefined}
-            @pointerleave=${() => digit === "0" ? this.holdCancel() : undefined}
-            @click=${() => {
-              if (digit === "0" && this._held) {
-                this._held = false;
-                return;
-              }
-              phone.addKey(digit);
-            }}>
-            <span>${digit}</span><small>${letters.length > 0 ? letters : "\u00a0"}</small>
-          </button>
-        `))}
-      </div>
-      <div class="phone-dialgo">
-        <button class="phone-callbtn" type="button" aria-label="Call" @click=${() => {
-          if (digitsOf(phone.keypadText.value).length > 0) phone.placeCall(phone.keypadText.value);
-        }}><lc-icon name="os-phone"></lc-icon></button>
-        <button class="phone-back" type="button" aria-label="Backspace" @click=${() => phone.backspace()}><lc-icon name="os-left"></lc-icon></button>
-      </div>
-    `;
-  }
-
-  /** @param {Overlay} overlay */
-  sheet(overlay) {
-    if (overlay.kind === "letters")
-      return html`
-        <carlos-sheet ?open=${true} class="phone-letters-sheet" @close=${() => phone.closeOverlay()}>
-          <div class="phone-letters">
-            ${overlay.letters.map((letter) => html`
-              <button class="phone-letterbtn" type="button" aria-label=${"Jump to " + letter} @click=${() => {
-                phone.closeOverlay();
-                this.$('[data-letter="' + letter + '"]')?.scrollIntoView({ block: "start" });
-              }}>${letter.toLowerCase()}</button>
-            `)}
-          </div>
-        </carlos-sheet>
-      `;
-
-    if (overlay.kind === "import")
-      return html`
-        <carlos-sheet ?open=${true} ?grip=${true} title="Import contacts" caption="A .vcf file under your home, as Google Contacts and Android export one." @close=${() => phone.closeOverlay()}>
-          <lc-input class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="Downloads/contacts.vcf" aria-label="Path to the .vcf file" .value=${phone.importPath.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setImportPath(event.detail.value)}></lc-input>
-          <div class="phone-sheet-status" ?hidden=${!phone.importStatusShown.value}>${phone.importStatus.value}</div>
-          <div slot="actions" class="phone-actions">
-            <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
-            <button class="phone-btn primary" type="button" @click=${() => phone.runImport()}>Import</button>
-          </div>
-        </carlos-sheet>
-      `;
-
-    if (overlay.kind === "delete")
-      return html`
-        <carlos-sheet ?open=${true} ?grip=${true} title=${"Delete “" + overlay.person.name + "”?"} caption="The calls in recents stay." @close=${() => phone.closeOverlay()}>
-          <div slot="actions" class="phone-actions">
-            <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
-            <button class="phone-btn danger" type="button" @click=${() => phone.deleteContact()}>Delete</button>
-          </div>
-        </carlos-sheet>
-      `;
-
-    return html`
-      <carlos-sheet ?open=${true} ?grip=${true} title=${overlay.person === null ? "New person" : "Edit person"} @close=${() => phone.closeOverlay()}>
-        <lc-input class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="Name" aria-label="Name" .value=${phone.contactName.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactName(event.detail.value)}></lc-input>
-        <div class="phone-eyebrow">Numbers</div>
-        <div class="phone-numberrows">
-          ${phone.contactRows.value.map((row, index) => html`
-            <lc-list-row static>
-              <lc-input slot="label" class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="+55 21 5550-0100" aria-label="Number" .value=${row.number} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactNumber(index, event.detail.value)}></lc-input>
-              <lc-input slot="label" class="phone-field phone-kindfield" type="text" autocomplete="off" spellcheck="false" placeholder="mobile" aria-label="Kind" .value=${row.kind} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactKind(index, event.detail.value)}></lc-input>
-              <button slot="trailing" class="phone-numremove" type="button" aria-label="Remove number" @click=${() => phone.removeContactRow(index)}><lc-icon name="os-x"></lc-icon></button>
-            </lc-list-row>
-          `)}
-        </div>
-        <button class="phone-addnumber" type="button" aria-label="Add number" @click=${() => phone.addContactRow()}><lc-icon name="os-plus"></lc-icon><span>Add number</span></button>
-        <div class="phone-error" ?hidden=${phone.contactError.value.length === 0}>${phone.contactError.value}</div>
-        <div slot="actions" class="phone-actions">
-          <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
-          <button class="phone-btn primary" type="button" @click=${() => phone.saveContact()}>Save</button>
-        </div>
-      </carlos-sheet>
-    `;
-  }
-
-  overlayView() {
-    const overlay = phone.overlay.value;
-    if (overlay === null) return nothing;
-    return this.sheet(overlay);
-  }
-
-  commandItems() {
-    const view = phone.view.value;
-    const person = phone.currentPerson.value;
-    if (view === "person" && person !== null)
-      return [
-        { id: "edit", icon: "os-settings", short: "edit", long: "Edit" },
-        { id: "delete", icon: "os-trash", short: "delete", long: "Delete" },
-      ];
-
-    if (view === "people")
-      return [
-        { id: "new-person", icon: "os-plus", short: "new person", long: "New person" },
-        { id: "import", icon: "os-download", short: "import contacts", long: "Import contacts" },
-      ];
-
-    return [];
-  }
-
-  /** @param {CustomEvent<{ id: string }>} event */
-  command(event) {
-    const id = event.detail.id;
-    const person = phone.currentPerson.value;
-    if (id === "edit" && person !== null) phone.openContact(person);
-    else if (id === "delete" && person !== null) phone.openDelete(person);
-    else if (id === "new-person") phone.openContact(null);
-    else if (id === "import") phone.openImport();
-  }
-
-  hasCommands() {
-    const view = phone.view.value;
-    return (view === "person" && phone.currentPerson.value !== null) || view === "people";
-  }
-
-  holdStart() {
-    this.holdCancel();
-    this._held = false;
-    this._holdTimer = setTimeout(() => {
-      this._held = true;
-      phone.addKey("+");
-    }, 500);
-  }
-
-  holdCancel() {
-    if (this._holdTimer !== null) {
-      clearTimeout(this._holdTimer);
-      this._holdTimer = null;
-    }
+    if (detail.id === "edit" && person !== null) phone.openContact(person);
+    else if (detail.id === "delete" && person !== null) phone.openDelete(person);
+    else if (detail.id === "new-person") phone.openContact(null);
+    else if (detail.id === "import") phone.openImport();
   }
 
   slide() {
@@ -299,92 +115,18 @@ class PhoneApp extends View {
     head?.animate([{ transform: "translateX(" + String(28 * direction) + "px)" }, { transform: "none" }], { duration: 220, easing: "ease", fill: "backwards" });
   }
 
-  watchSwipes() {
-    /** @type {{ id: number, x: number, y: number } | null} */
-    let start = null;
-    let taken = false;
-    /** @type {{ x: number, y: number } | null} */
-    let touch = null;
-    const down = (/** @type {PointerEvent} */ event) => {
-      if (document.documentElement.dataset.size !== "compact") return;
-      if (event.target instanceof Element && event.target.closest("input, textarea, .no-swipe") !== null) return;
-      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    };
-    const up = (/** @type {PointerEvent} */ event) => {
-      if (start === null || event.pointerId !== start.id) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
-      start = null;
-      if (event.type !== "pointerup" || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      taken = true;
-      if (dx < 0) phone.stepPivot(1);
-      else phone.stepPivot(-1);
-    };
-    const touchStart = (/** @type {TouchEvent} */ event) => {
-      touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
-      taken = false;
-    };
-    const touchEnd = (/** @type {TouchEvent} */ event) => {
-      if (touch === null || event.changedTouches.length === 0) return;
-      const dx = event.changedTouches[0].clientX - touch.x;
-      const dy = event.changedTouches[0].clientY - touch.y;
-      touch = null;
-      if (taken) {
-        taken = false;
-        return;
-      }
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      if (dx < 0) phone.stepPivot(1);
-      else phone.stepPivot(-1);
-    };
-    const cancel = () => {
-      start = null;
-    };
-    this.addEventListener("pointerdown", down);
-    this.addEventListener("pointerup", up);
-    this.addEventListener("pointercancel", cancel);
-    this.addEventListener("touchstart", touchStart, { passive: true });
-    this.addEventListener("touchend", touchEnd, { passive: true });
-    this.$own(() => {
-      this.removeEventListener("pointerdown", down);
-      this.removeEventListener("pointerup", up);
-      this.removeEventListener("pointercancel", cancel);
-      this.removeEventListener("touchstart", touchStart);
-      this.removeEventListener("touchend", touchEnd);
-    });
-  }
-
   connected() {
     phone.show();
-    this.watchSwipes();
     return null;
   }
 
   disconnected() {
-    this.holdCancel();
     phone.close();
     return null;
   }
 
   updated() {
     this.slide();
-    const overlay = phone.overlay.value;
-    const kind = overlay === null ? "" : overlay.kind;
-    if (kind === "contact" && this._overlayKind !== "contact") {
-      const field = this.$("carlos-sheet .phone-field input");
-      if (field instanceof HTMLElement) field.focus();
-      else requestAnimationFrame(() => /** @type {HTMLInputElement | null} */ (this.$("carlos-sheet .phone-field input"))?.focus());
-    }
-
-    if (kind === "contact" && phone.contactRows.value.length > this._rowCount && this._overlayKind === "contact") {
-      const rows = this.$$(".phone-numberrows lc-list-row");
-      const last = /** @type {Element | undefined} */ (rows[rows.length - 1]);
-      const field = last?.querySelector(".phone-field input");
-      if (field instanceof HTMLElement) field.focus();
-      else requestAnimationFrame(() => /** @type {HTMLInputElement | null} */ (last?.querySelector(".phone-field input"))?.focus());
-    }
-    this._overlayKind = kind;
-    this._rowCount = phone.contactRows.value.length;
   }
 
   render() {
@@ -401,13 +143,21 @@ class PhoneApp extends View {
           `}
         </div>
         <div class="phone-body" data-cascade="">
-          ${view === "recents" ? this.recents() : nothing}
-          ${view === "people" ? this.people() : nothing}
-          ${view === "keypad" ? this.keypad() : nothing}
-          ${view === "person" ? this.person() : nothing}
+          ${view === "recents" ? html`<carlos-phone-recents .log=${phone.log.value} .contacts=${phone.contacts.value}
+            @carlos-phone-recents=${(/** @type {CustomEvent<RecentsEvent>} */ event) => this._onRecents(event.detail)}></carlos-phone-recents>` : nothing}
+          ${view === "people" ? html`<carlos-phone-people .people=${phone.contacts.value}
+            @carlos-phone-people=${(/** @type {CustomEvent<PeopleEvent>} */ event) => this._onPeople(event.detail)}></carlos-phone-people>` : nothing}
+          ${view === "keypad" ? html`<carlos-phone-keypad .text=${phone.keypadText.value} .contacts=${phone.contacts.value}
+            @carlos-phone-keypad=${(/** @type {CustomEvent<KeypadEvent>} */ event) => this._onKeypad(event.detail)}></carlos-phone-keypad>` : nothing}
+          ${view === "person" ? html`<carlos-phone-person .person=${phone.currentPerson.value} .log=${phone.log.value} .contacts=${phone.contacts.value}
+            @carlos-phone-person=${(/** @type {CustomEvent<PersonEvent>} */ event) => this._onPerson(event.detail)}></carlos-phone-person>` : nothing}
         </div>
-        <carlos-command-bar .items=${this.commandItems()} @command=${(/** @type {CustomEvent<{ id: string }>} */ event) => this.command(event)} ?hidden=${!this.hasCommands()}></carlos-command-bar>
-        ${this.overlayView()}
+        <carlos-phone-commands .view=${view} .person=${phone.currentPerson.value}
+          @carlos-phone-commands=${(/** @type {CustomEvent<CommandsEvent>} */ event) => this._onCommands(event.detail)}></carlos-phone-commands>
+        <carlos-phone-sheets .overlay=${phone.overlay.value} .importPath=${phone.importPath.value}
+          .importStatus=${phone.importStatus.value} .importStatusShown=${phone.importStatusShown.value}
+          .contactName=${phone.contactName.value} .contactRows=${phone.contactRows.value} .contactError=${phone.contactError.value}
+          @carlos-phone-sheets=${(/** @type {CustomEvent<SheetsEvent>} */ event) => this._onSheets(event.detail)}></carlos-phone-sheets>
       </div>
     `;
   }
