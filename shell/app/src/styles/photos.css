@@ -77,8 +77,8 @@
 
 /* On a phone the viewer runs under the status bar, which stays transparent over the picture. */
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.photos-viewing {
-  top: calc(-1 * var(--carlos-status)) !important;
-  height: calc(100% + var(--carlos-status)) !important;
+  top: calc(-1 * var(--carlos-status)) !important; /* important: the viewer's full-screen geometry beats the window's inline frame */
+  height: calc(100% + var(--carlos-status)) !important; /* important: the viewer runs under the status bar over its inline height */
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.photos-viewing .win-content {
   background: var(--carlos-media-ground);

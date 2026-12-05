@@ -82,14 +82,14 @@
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip):not([data-role="content"]) {
   --carlos-tile-background: color-mix(in srgb, var(--text-color) 16%, transparent);
-  --carlos-mark: var(--text-color) !important;
+  --carlos-mark: var(--text-color) !important; /* important: the themed tile's mark beats the theme's own --carlos-mark */
   color: var(--text-color);
   text-shadow: none;
 }
 :root[data-size="compact"][data-tiles="themed"] .menu .tile[data-role="door"],
 :root[data-size="compact"][data-tiles="themed"] .menu .dock4 .sq {
   --carlos-tile-background: color-mix(in srgb, var(--text-color) 8%, transparent);
-  --carlos-mark: var(--text-color) !important;
+  --carlos-mark: var(--text-color) !important; /* important: the themed tile's mark beats the theme's own --carlos-mark */
   color: var(--text-color);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip, .dock4 .sq):not([data-role="content"]) :is(svg, .glyph, lc-icon) {

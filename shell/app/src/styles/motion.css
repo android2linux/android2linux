@@ -2,7 +2,7 @@
    into it: Start stays under the app until it has the screen, the tile's colour veils the app,
    and the pressed tile is hidden so the app seems to be it. */
 :where(html)[data-size="compact"] body.motion-hold-start .menu[hidden] {
-  display: flex !important;
+  display: flex !important; /* important: the held Start menu stays flex despite [hidden] */
 }
 :where(carlos-windows, carlos-windows *).launch-veil {
   position: absolute;

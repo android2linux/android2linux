@@ -71,7 +71,7 @@ export const topLevelRules = (css) => {
 };
 
 export default defineRule({
-  severity: "warn",
+  severity: "error",
   description: "Every top-level selector in the shell's stylesheets is scoped through a view's tag",
   why: "the stylesheets load into one document, so an unscoped class reaches every element that happens to share its name; scoping through the tag (`:where(carlos-thing) …`), as Light's components do, keeps each rule to the view it belongs to",
   check(ctx) {

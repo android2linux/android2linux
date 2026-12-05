@@ -17,7 +17,7 @@
 }
 
 :where(carlos-app-terminal, carlos-app-terminal *).terminal-app .xterm-viewport {
-  background-color: transparent !important;
+  background-color: transparent !important; /* important: the vendored xterm viewport rule sets a background */
 }
 
 :where(carlos-app-terminal, carlos-app-terminal *).terminal-message {

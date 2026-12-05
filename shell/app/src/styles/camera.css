@@ -13,8 +13,8 @@
 
 /* On a phone the picture runs under the status bar, which stays transparent over it. */
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin.camera-win {
-  top: calc(-1 * var(--carlos-status)) !important;
-  height: calc(100% + var(--carlos-status)) !important;
+  top: calc(-1 * var(--carlos-status)) !important; /* important: the camera's full-screen geometry beats the window's inline frame */
+  height: calc(100% + var(--carlos-status)) !important; /* important: the camera runs under the status bar over its inline height */
 }
 
 :where(carlos-app-camera, carlos-app-camera *).camera-app {

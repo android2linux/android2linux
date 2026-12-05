@@ -43,7 +43,7 @@ const blankStrings = (source) => {
 const inScope = (file) => file.endsWith(".js") && (file.startsWith("src/controllers/") || (file.startsWith("src/lib/") && !file.startsWith("src/lib/backend/demo/")));
 
 export default defineRule({
-  severity: "warn",
+  severity: "error",
   description: "A controller or a lib module reaches no document, window or element",
   why: "a controller holds state and the methods that change it, and a lib module is pure logic tested under node; what touches the page belongs to the view that draws it, a mixin, or an attach*(host) helper the view owns",
   check(ctx) {

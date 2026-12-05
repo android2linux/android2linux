@@ -318,7 +318,7 @@
   background: var(--carlos-brand);
 }
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview[data-tiles="solid"] .t.door .gl {
-  color: var(--carlos-on-media) !important;
+  color: var(--carlos-on-media) !important; /* important: the solid door's mark beats the tile's inline colour */
 }
 
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t .gl lc-icon {

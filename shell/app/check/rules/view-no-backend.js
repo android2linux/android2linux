@@ -8,7 +8,7 @@ import { stripComments } from "@lightstart/light/check/strip-comments.js";
 const BACKEND = /from\s+["'][^"']*lib\/backend\/[^"']*["']|\bbackend\(\)/g;
 
 export default defineRule({
-  severity: "warn",
+  severity: "error",
   description: "A view does not reach the backend",
   why: "the backend's data and actions belong to a controller (or a model over the device store), so every view of the same data shares one copy and one place handles its errors",
   check(ctx) {

@@ -20,7 +20,7 @@
   z-index: 45;
 }
 :where(html)[data-size="compact"] body.switching .fwin.switcher-shown {
-  display: grid !important;
+  display: grid !important; /* important: the switcher shows a frame the app's own display hides */
   visibility: visible;
   box-shadow: var(--shadow-3);
   will-change: transform;

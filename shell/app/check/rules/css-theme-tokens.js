@@ -12,7 +12,7 @@ const READ = /var\(\s*(--[\w-]+)/g;
 const ALLOWED = /^--(?:canvas|text|color|font|border|radius|shadow|spacing|motion|control|layout|lc|carlos)-/;
 
 export default defineRule({
-  severity: "warn",
+  severity: "error",
   description: "A stylesheet reads the theme's names or a view's own --carlos-* variables",
   why: "one name per concept is what lets a theme dress the whole page, Light's components included; a token of carlOS's own beside Light's is a second vocabulary the components never read",
   check(ctx) {

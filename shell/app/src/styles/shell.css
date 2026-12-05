@@ -60,7 +60,7 @@ body {
 }
 
 :where(html) [hidden] {
-  display: none !important;
+  display: none !important; /* important: [hidden] must beat a component's own display */
 }
 
 :where(html) :focus-visible {
@@ -852,10 +852,10 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: var(--carlos-shell-app-ground);
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
-  left: 0 !important;
-  top: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
+  left: 0 !important; /* important: a phone's windows fill the screen over their inline geometry */
+  top: 0 !important; /* important: a phone's windows fill the screen over their inline geometry */
+  width: 100% !important; /* important: a phone's windows fill the screen over their inline geometry */
+  height: 100% !important; /* important: a phone's windows fill the screen over their inline geometry */
   box-shadow: none;
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin:not(.focused) {
