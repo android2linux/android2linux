@@ -224,7 +224,7 @@ class BrowserApp extends View {
     return html`
       <button type="button" class="nt-tile" style=${"--carlos-tile:" + mark.color} title=${record.entry} @click=${() => browser.openUrl(record.entry)}>
         <span class="glyph" style=${text ? "font:600 30px 'Noto Sans', sans-serif;color:" + (mark.ink ? "#15171c" : "#fff") : ""}>
-          <carlos-app-mark .app=${record}></carlos-app-mark>
+          <carlos-app-mark bare .app=${record}></carlos-app-mark>
         </span>
         <span class="name">${record.name}</span>
       </button>
@@ -242,13 +242,12 @@ class BrowserApp extends View {
     const site = siteForHost(hostOf(tab.url), apps.installed.value);
     const entry = site === null ? null : apps.byId(site.id);
     const name = site?.name ?? host;
-    const mark = entry === null ? null : markOf(entry);
     return html`
       <div class="view outside" data-outside=${tab.id} style=${style}>
         <div class="outside-card">
-          <span class="outside-mark" style=${"background:" + (mark?.color ?? colourFor(tab.url)) + ";color:" + (mark?.ink === true ? "#15171c" : "#fff")}>
-            ${entry === null ? html`<b>${letterFor(tab.url)}</b>` : html`<carlos-app-mark .app=${entry}></carlos-app-mark>`}
-          </span>
+          ${entry === null
+            ? html`<span class="outside-mark" style=${"background:" + colourFor(tab.url) + ";color:#fff"}><b>${letterFor(tab.url)}</b></span>`
+            : html`<carlos-app-mark class="outside-mark" .app=${entry}></carlos-app-mark>`}
           <h2>${name} opens in a new tab</h2>
           <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>
           <button type="button" class="outside-open" @click=${() => window.open(tab.url, "_blank", "noopener")}>Open ${host}</button>

@@ -15,7 +15,7 @@ class StoreDiscover extends View {
     const icon = markOf(app);
     return html`<button type="button" class=${"store-hero" + (icon.ink ? " ink" : "")} style=${"background:" + icon.color}
       data-app-id=${app.id} @click=${() => store.openApp(app)}>
-      <span class="store-hero-art"><carlos-app-mark .app=${app}></carlos-app-mark></span>
+      <span class="store-hero-art"><carlos-app-mark bare .app=${app}></carlos-app-mark></span>
       <span class="store-eyebrow">This week</span>
       <span class="store-hero-name">${app.name}</span>
       <span class="store-hero-caption">${app.description}</span>

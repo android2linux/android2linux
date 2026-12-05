@@ -4,14 +4,12 @@ import apps from "../controllers/apps.js";
 import search from "../controllers/search.js";
 import store from "../controllers/store.js";
 import { gotText } from "../lib/store.js";
-import { markOf } from "../lib/mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 
 class StoreInstalled extends View {
   /** @param {Installed} entry */
   _row(entry) {
-    const icon = markOf(entry);
     return html`<lc-list-row static class="store-rowitem" data-app-id=${entry.id} label=${entry.name} hint=${gotText(entry)} role="button" tabindex="0"
       @click=${() => apps.open(entry.id)}
       @keydown=${(/** @type {KeyboardEvent} */ event) => {
@@ -23,9 +21,7 @@ class StoreInstalled extends View {
         event.preventDefault();
         store.openMenu(entry.id);
       }}>
-      <span slot="leading" class="store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}>
-        <carlos-app-mark .app=${entry}></carlos-app-mark>
-      </span>
+      <carlos-app-mark slot="leading" class="store-kind" .app=${entry}></carlos-app-mark>
       <button slot="trailing" type="button" class="store-more" aria-label=${"More for " + entry.name} @click=${(/** @type {Event} */ event) => {
         event.stopPropagation();
         store.openMenu(entry.id);

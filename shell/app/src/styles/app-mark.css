@@ -1,10 +1,34 @@
-/* A mark draws inside the wrapper that already sizes and colours it, so the element itself adds
-   no box; only the browser's new-tab tile needs a picture sized like its glyph. */
+/* An app's mark: the coloured square its record names, sized by --carlos-app-mark-size, with its
+   picture, icon or text at --carlos-app-mark-glyph-size (half the square when not given). A bare
+   mark draws only that inside, on a caller that is already the app's colour. */
 carlos-app-mark {
-  display: contents;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--carlos-app-mark-size, 56px);
+  height: var(--carlos-app-mark-size, 56px);
+  background: var(--carlos-app-mark-color);
+  color: #fff;
+}
+carlos-app-mark[data-ink] {
+  color: #15171c;
+}
+carlos-app-mark[data-bare] {
+  color: inherit;
+}
+carlos-app-mark .store-glyph-img {
+  display: block;
+  width: var(--carlos-app-mark-glyph-size, 50%);
+  height: var(--carlos-app-mark-glyph-size, 50%);
+  object-fit: contain;
 }
 :where(carlos-app-browser, carlos-app-browser *).nt-tile .glyph carlos-app-mark img.store-glyph-img {
   width: 34px;
   height: 34px;
   object-fit: contain;
+}
+carlos-app-mark .store-glyph-text {
+  display: block;
+  line-height: 1;
+  font-size: var(--carlos-app-mark-glyph-size, inherit);
 }

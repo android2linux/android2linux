@@ -6,7 +6,6 @@ import desktop from "../controllers/desktop.js";
 import taskbar from "../controllers/taskbar.js";
 import windows from "../controllers/windows.js";
 import apps from "../controllers/apps.js";
-import { markOf } from "../lib/mark.js";
 import { clockParts } from "../lib/desktop.js";
 
 /** @param {Event} event */
@@ -29,7 +28,7 @@ class TaskbarView extends View {
           else if (active) windows.minimize(app.id);
           else windows.focus(app.id);
         }}>
-        <span class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span>
+        <carlos-app-mark class=${"app-icon " + app.id} .app=${app}></carlos-app-mark>
       </button>
     `;
   }
@@ -39,7 +38,6 @@ class TaskbarView extends View {
     const id = apps.windowId(record.id);
     const open = windows.list.value.some((win) => win.id === id);
     const active = open && windows.focused.value === id && !windows.list.value.some((win) => win.id === id && win.minimized);
-    const mark = markOf(record);
     return html`
       <button type="button" class=${"slot" + (open ? " run" : "") + (active ? " on" : "")} data-app=${id} aria-label=${record.name} title=${record.name}
         @click=${() => {
@@ -47,9 +45,7 @@ class TaskbarView extends View {
           else if (active) windows.minimize(id);
           else windows.focus(id);
         }}>
-        <span class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-          <carlos-app-mark .app=${record}></carlos-app-mark>
-        </span>
+        <carlos-app-mark class="app-icon" .app=${record}></carlos-app-mark>
       </button>
     `;
   }

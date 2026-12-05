@@ -4,7 +4,6 @@ import apps from "../controllers/apps.js";
 import search from "../controllers/search.js";
 import store from "../controllers/store.js";
 import { appById } from "../lib/apps.js";
-import { markOf } from "../lib/mark.js";
 import { looksLikeAddress, readTask } from "../lib/search.js";
 import { matchApps } from "../lib/store.js";
 
@@ -49,16 +48,14 @@ class SearchView extends View {
   cells(entries) {
     return html`<div class="search-apps">${entries.map((entry) => {
       const installed = entry.installed;
-      if (installed !== undefined) {
-        const icon = markOf(installed);
+      if (installed !== undefined)
         return html`<button type="button" class="search-cell" @click=${() => apps.open(installed.id)}>
-          <span class="app-icon" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${installed}></carlos-app-mark></span><span>${entry.name}</span>
+          <carlos-app-mark class="app-icon" .app=${installed}></carlos-app-mark><span>${entry.name}</span>
         </button>`;
-      }
       const app = entry.app === undefined ? null : appById(entry.app);
       if (app === null) return nothing;
       return html`<button type="button" class="search-cell" @click=${() => search.launch(app.id)}>
-        <span class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span><span>${app.name}</span>
+        <carlos-app-mark class=${"app-icon " + app.id} .app=${app}></carlos-app-mark><span>${app.name}</span>
       </button>`;
     })}</div>`;
   }
@@ -72,9 +69,8 @@ class SearchView extends View {
 
   /** @param {App} app */
   _storeRow(app) {
-    const icon = markOf(app);
     return html`<lc-list-row label=${app.name} hint=${this._storeCaption(app)} @select=${() => search.showInStore(app)}>
-      <span slot="leading" class="kind store-kind" style=${"background:" + icon.color + ";color:" + (icon.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${app}></carlos-app-mark></span>
+      <carlos-app-mark slot="leading" class="kind store-kind" .app=${app}></carlos-app-mark>
       <span slot="trailing" class="store-btn primary small">Install</span>
     </lc-list-row>`;
   }

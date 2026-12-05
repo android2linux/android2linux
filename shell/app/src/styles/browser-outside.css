@@ -17,8 +17,9 @@
 :where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-mark {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  --carlos-app-mark-size: 64px;
+  width: var(--carlos-app-mark-size);
+  height: var(--carlos-app-mark-size);
   margin-bottom: 20px;
   color: #fff;
 }

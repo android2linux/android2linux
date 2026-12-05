@@ -21,7 +21,7 @@ class StoreTile extends View.props({
       @click=${() => {
         if (this.interactive) store.openApp(app);
       }}>
-      <span class="store-tile-glyph"><carlos-app-mark .app=${app}></carlos-app-mark></span>
+      <span class="store-tile-glyph"><carlos-app-mark bare .app=${app}></carlos-app-mark></span>
       <span class="store-tile-name">${app.name}</span>
     </button>`;
   }

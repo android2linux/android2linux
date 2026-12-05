@@ -194,8 +194,8 @@ class DesktopStartView extends View {
         ${mark === null
           ? html`<span slot="leading" class="app-icon"><lc-icon name="os-apps"></lc-icon></span>`
           : entry.installed !== undefined
-            ? html`<span slot="leading" class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}><carlos-app-mark .app=${entry.installed}></carlos-app-mark></span>`
-            : html`<span slot="leading" class=${"app-icon " + (entry.app ?? "")}><carlos-app-mark .app=${record}></carlos-app-mark></span>`}
+            ? html`<carlos-app-mark slot="leading" class="app-icon" .app=${entry.installed}></carlos-app-mark>`
+            : html`<carlos-app-mark slot="leading" class=${"app-icon " + (entry.app ?? "")} .app=${record}></carlos-app-mark>`}
       </lc-list-row>
     `;
   }

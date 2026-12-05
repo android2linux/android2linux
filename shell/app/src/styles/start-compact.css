@@ -75,8 +75,7 @@
   background: var(--color-hover);
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .start-page-list .list .app .app-icon {
-  width: 40px;
-  height: 40px;
+  --carlos-app-mark-size: 40px;
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .start-page-list .list .app.site-app {
   display: flex;
@@ -475,8 +474,7 @@
   text-align: center;
 }
 :where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-cell .app-icon {
-  width: 56px;
-  height: 56px;
+  --carlos-app-mark-size: 56px;
 }
 :where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-cell span:last-child {
   max-width: 100%;
@@ -818,8 +816,7 @@
   width: auto;
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .start-page-tiles .dock-app .app-icon {
-  width: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
-  height: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
+  --carlos-app-mark-size: calc(var(--carlos-step, 45px) - var(--layout-tile-gap));
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .start-page-tiles .dock-field {
   grid-column: span 2;

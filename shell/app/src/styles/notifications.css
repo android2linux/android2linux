@@ -39,8 +39,7 @@
 }
 
 :where(carlos-notification) #notification-banner .app-icon {
-  width: 40px;
-  height: 40px;
+  --carlos-app-mark-size: 40px;
   flex: none;
 }
 :where(carlos-notification, carlos-notification *).notification-body {

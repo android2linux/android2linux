@@ -243,8 +243,7 @@
   transform: scale(var(--motion-press-scale));
 }
 :where(carlos-quick, carlos-quick *).qs-message .app-icon {
-  width: 36px;
-  height: 36px;
+  --carlos-app-mark-size: 36px;
   flex: none;
 }
 :where(carlos-quick, carlos-quick *).qs-message-body {

@@ -22,7 +22,7 @@ const square = (entry, className, font) => {
   if (entry === HUB_MESSAGES) return html`<span class=${className} style=${"background:" + HUB_MESSAGES.color}><lc-icon name="os-app-messages"></lc-icon></span>`;
   const mark = markOf(/** @type {Installed} */ (entry));
   const text = mark.image.length === 0 && mark.glyph.length === 0;
-  return html`<span class=${className} style=${"background:" + mark.color + (text ? ";font:" + font : "")}><carlos-app-mark .app=${/** @type {Installed} */ (entry)}></carlos-app-mark></span>`;
+  return html`<carlos-app-mark class=${className} style=${text ? "font:" + font : ""} .app=${/** @type {Installed} */ (entry)}></carlos-app-mark>`;
 };
 
 /** @param {string} id */

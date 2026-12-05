@@ -55,8 +55,7 @@
 }
 :where(body) > .switcher-hits .switcher-card-head .app-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  --carlos-app-mark-size: 24px;
 }
 :where(body) > .switcher-hits .switcher-card-name {
   flex: 1;

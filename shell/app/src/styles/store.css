@@ -290,15 +290,6 @@ carlos-store-tile .store-tile {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:where(carlos-app-mark, carlos-app-mark *).store-glyph-img {
-  display: block;
-  object-fit: contain;
-}
-:where(carlos-app-mark, carlos-app-mark *).store-glyph-text {
-  display: block;
-  line-height: 1;
-}
-
 /* Categories: a list that opens one shelf. */
 :where(carlos-store-categories, carlos-store-categories *).store-categories {
   display: flex;
@@ -364,11 +355,8 @@ carlos-store-tile .store-tile {
   --lc-list-row-label-size: 15px;
 }
 :where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind {
-  display: grid;
-  place-items: center;
+  --carlos-app-mark-size: 48px;
   flex: none;
-  width: 48px;
-  height: 48px;
   overflow: hidden;
 }
 :where(carlos-search, carlos-search *, carlos-store-installed, carlos-store-installed *).store-kind .store-glyph-img {

@@ -12,7 +12,6 @@ import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
 import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
 import { idOfWindow, textOn } from "../lib/installed.js";
 import { attachLightFrame } from "../lib/light-frame.js";
-import { markOf } from "../lib/mark.js";
 
 /** @import { Installed } from "../../../contract.ts" */
 /** @import { FrameElement } from "../lib/frame.js" */
@@ -159,13 +158,10 @@ class AppSite extends View {
 
   /** @param {Installed} record */
   onCarlos(record) {
-    const mark = markOf(record);
     return html`
       <div class="view outside">
         <div class="outside-card">
-          <span class="outside-mark" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-            <carlos-app-mark .app=${record}></carlos-app-mark>
-          </span>
+          <carlos-app-mark class="outside-mark" .app=${record}></carlos-app-mark>
           <h2>${record.name} runs on carlOS</h2>
           <p>On a carlOS phone it opens right here, in its own window. A browser tab cannot run an installed app.</p>
         </div>
@@ -175,7 +171,6 @@ class AppSite extends View {
 
   /** @param {Installed} record */
   outside(record) {
-    const mark = markOf(record);
     const host = (() => {
       try {
         return new URL(record.entry).hostname.replace(/^www\./, "");
@@ -186,9 +181,7 @@ class AppSite extends View {
     return html`
       <div class="view outside">
         <div class="outside-card">
-          <span class="outside-mark" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-            <carlos-app-mark .app=${record}></carlos-app-mark>
-          </span>
+          <carlos-app-mark class="outside-mark" .app=${record}></carlos-app-mark>
           <h2>${record.name} opens in a new tab</h2>
           <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>
           <button type="button" class="outside-open" @click=${() => window.open(record.entry, "_blank", "noopener")}>Open ${host}</button>

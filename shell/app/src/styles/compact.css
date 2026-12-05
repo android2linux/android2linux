@@ -283,8 +283,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   width: 48px;
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-app .app-icon {
-  width: 48px;
-  height: 48px;
+  --carlos-app-mark-size: 48px;
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-search {
   flex: 1;

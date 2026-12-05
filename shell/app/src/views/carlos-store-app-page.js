@@ -52,7 +52,7 @@ class StoreAppPage extends View {
     const category = categoryOf(app);
     return html`<div class="store-app-page">
       <div class=${"store-apphead" + (icon.ink ? " ink" : "")} style=${"background:" + icon.color}>
-        <span class="store-apphead-glyph"><carlos-app-mark .app=${app}></carlos-app-mark></span>
+        <span class="store-apphead-glyph"><carlos-app-mark bare .app=${app}></carlos-app-mark></span>
         <div class="store-apphead-name">${app.name}</div>
         <div class="store-apphead-cap">${[host, category].filter((part) => part.length > 0).join(" · ")}</div>
         ${this._action(app, installed)}

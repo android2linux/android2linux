@@ -7,7 +7,6 @@ import system from "../controllers/system.js";
 import start from "../controllers/start.js";
 import apps from "../controllers/apps.js";
 import { appById } from "../lib/apps.js";
-import { markOf } from "../lib/mark.js";
 
 /** @import { HomeTile } from "../lib/home.js" */
 /** @import { Installed } from "../../../contract.ts" */
@@ -51,15 +50,11 @@ class StartView extends View {
 
   /** @param {ListEntry} entry */
   mark(entry) {
-    if (entry.installed !== undefined) {
-      const mark = markOf(entry.installed);
-      return html`<span slot="leading" class="app-icon" style=${"background:" + mark.color + ";color:" + (mark.ink ? "#15171c" : "#fff")}>
-        <carlos-app-mark .app=${entry.installed}></carlos-app-mark>
-      </span>`;
-    }
+    if (entry.installed !== undefined)
+      return html`<carlos-app-mark slot="leading" class="app-icon" .app=${entry.installed}></carlos-app-mark>`;
     const app = entry.app === undefined ? null : appById(entry.app);
     if (app === null) return html`<span slot="leading" class="app-icon"><lc-icon name="os-globe"></lc-icon></span>`;
-    return html`<span slot="leading" class=${"app-icon " + app.id}><carlos-app-mark .app=${app}></carlos-app-mark></span>`;
+    return html`<carlos-app-mark slot="leading" class=${"app-icon " + app.id} .app=${app}></carlos-app-mark>`;
   }
 
   list() {
