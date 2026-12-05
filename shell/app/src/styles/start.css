@@ -518,3 +518,86 @@
 :root[data-size="compact"][data-tiles="dark"] .menu .dock4 .sq[data-role="door"] lc-icon {
   color: var(--carlos-mark, currentColor);
 }
+
+/* Start, the home screen: full screen behind the apps, one column, scrolling. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu {
+  left: 0;
+  right: 0;
+  top: var(--carlos-status);
+  bottom: var(--layout-navbar-clear);
+  z-index: 4;
+  grid-template-columns: 1fr;
+  width: auto;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  background: transparent;
+  box-shadow: none;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .rail {
+  display: none;
+}
+
+/* Start, Compact (the Start board in design/mobile): the tiles in four columns of a quarter of the
+   width, scrolling, the first group without its heading, no list of all apps; the dock row under
+   them. A unit is a quarter of what the margins and the three gaps leave. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .list {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tilescol {
+  /* The unit comes from the column's own width (container units), which the page's zoom keeps
+     right where viewport units would not. Start fits the screen: the rows do not scroll. */
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px var(--layout-margin) 0;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .groups {
+  --carlos-unit: calc((100cqw - 3 * var(--layout-tile-gap)) / 4);
+  /* The top block and the apps and sites read as one grid: the same gap between the groups as
+     between their rows. */
+  gap: var(--layout-tile-gap);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .groups > :first-child h2 {
+  display: none;
+}
+
+/* The phone's Start and the desktop's panel are different lists of tiles: the phone's top block
+   and sites come first in the DOM, the desktop's Everyday and pinned ones after it. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .desktop-group {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tiles {
+  grid-template-columns: repeat(4, var(--carlos-unit));
+  grid-auto-rows: var(--carlos-unit);
+}
+/* A wide door's mark sits in the half beside its words, as the tag's glyph box does on the
+   desktop; a one-column tile's name runs a little tighter to fit at 360 px. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="2"] carlos-tile[data-role="door"] [part~=carlos-tile-glyph] {
+  inset: 0 auto 0 0;
+  width: var(--carlos-unit);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="2"] carlos-tile [part~=carlos-tile-name] {
+  font-size: 12px;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="1"] carlos-tile [part~=carlos-tile-name] {
+  letter-spacing: -0.02em;
+  font-size: 11.5px;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols]:active {
+  transform: scale(0.97);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-app {
+  display: grid;
+  place-items: center;
+  width: 48px;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock-app .app-icon {
+  --carlos-app-mark-size: 48px;
+}

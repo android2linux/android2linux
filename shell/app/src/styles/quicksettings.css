@@ -1,4 +1,4 @@
-/* quicksettings: Compact only (see styles/compact.css and design/mobile/QuickSettings.dc.html).
+/* quicksettings: Compact only (see styles/shell.css and design/mobile/QuickSettings.dc.html).
    The panel covers the screen from the top, below the status bar and under the navigation bar; it
    slides in from the top in 250 ms and leaves in 150 ms. Everything here is hidden unless the page
    is Compact, so the desktop does not change. */

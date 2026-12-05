@@ -68,3 +68,247 @@ lc-icon {
   height: 15px;
   color: #fff;
 }
+
+/* Nothing draws a scrollbar on a phone: a list moves under the finger. Scrolling still works,
+   by touch; only the mark is gone (websites keep Chromium's overlay marks, in their own frames). */
+html[data-size="compact"],
+html[data-size="compact"] * {
+  scrollbar-width: none;
+}
+html[data-size="compact"]::-webkit-scrollbar,
+html[data-size="compact"] *::-webkit-scrollbar {
+  display: none;
+}
+
+:where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar,
+:where(carlos-root, carlos-root *).navbar {
+  display: none;
+}
+
+/* The floating bar's height, inset and the room an app keeps clear under it come from the design's
+   tokens (--layout-navbar, --layout-navbar-inset, --layout-navbar-width, --layout-navbar-clear). */
+:root[data-size="compact"] {
+  /* The status bar's height is the design's (44 px): room at the top for the camera and the edge. */
+  --carlos-status: var(--layout-statusbar);
+}
+
+/* The system bar. */
+:where(html)[data-size="compact"] #taskbar,
+:where(html)[data-size="compact"] #desktop-icons {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--carlos-status);
+  padding: 0 var(--layout-margin);
+  /* The app in front's top colour and a text colour that reads on it (shell/blend.js). */
+  background: var(--carlos-status-bg, var(--color-bar));
+  color: var(--carlos-status-fg, var(--text-color));
+  font: 600 14px/1 var(--font-family-base);
+  /* A drag down here opens quick settings; without this Chromium takes it as a scroll. */
+  touch-action: none;
+}
+:where(html)[data-size="compact"] body.home .statusbar,
+:where(html)[data-size="compact"] body:has(#quicksettings.open) .statusbar,
+:where(html)[data-size="compact"] body:has(#switcher:not([hidden])) .statusbar {
+  background: transparent;
+  color: var(--text-color);
+}
+
+/* The navigation bar (design/GUIDELINES.md): Windows Phone's order, Back, the mustache, Search;
+   transparent, as on Android: three icons sharing its width, 12 px from the sides and the bottom,
+   52 px, over the app's own ground or the wallpaper. The mustache is drawn a little larger. */
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--layout-navbar-inset);
+  /* The three buttons share the bar's width (Settings › Display › Navigation buttons: Spread), or a
+     centred group (--layout-navbar-width) with Centred. */
+  padding: 0 var(--layout-navbar-side);
+  z-index: 46;
+  display: flex;
+  height: var(--layout-navbar);
+  background: transparent;
+  /* A swipe up from here opens the switcher: the bar takes the gesture, not the page. */
+  touch-action: none;
+}
+:where(html)[data-size="compact"][data-navbuttons="centred"] .navbar {
+  padding: 0 max(var(--layout-navbar-side), calc((100% - var(--layout-navbar-width)) / 2));
+}
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  color: var(--text-color);
+}
+/* Over an app the buttons read on a scrim of its ground (lib/bars.js), from clear to nearly solid at the edge;
+   over a site's band and a clear app (the camera, a photo) they are white. */
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--layout-navbar-inset));
+  z-index: -1;
+  display: none;
+  height: calc(var(--layout-navbar-clear) + 36px);
+  background: linear-gradient(color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 0%, transparent), color-mix(in srgb, var(--carlos-nav-scrim, var(--canvas-background)) 88%, transparent) 70%);
+  pointer-events: none;
+}
+:where(html)[data-size="compact"][data-front="app"] body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar::before {
+  display: block;
+}
+:where(html)[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
+  color: #fff;
+}
+:where(html)[data-size="compact"] body.home .navbar button,
+:where(html)[data-size="compact"] body.keyboard-open .navbar button,
+:where(html)[data-size="compact"] body:has(#quicksettings.open) .navbar button,
+:where(html)[data-size="compact"] body:has(#switcher:not([hidden])) .navbar button {
+  color: var(--text-color);
+}
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button svg {
+  width: 22px;
+  height: 22px;
+}
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home svg,
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home lc-icon {
+  width: 30px;
+  height: 30px;
+}
+:where(html)[data-size="compact"] body.keyboard-open .navbar button:first-child {
+  color: var(--color-primary);
+}
+
+/* An app: the whole screen between the bars, one shown at a time; no caption buttons, no edges
+   to resize (the window manager's inline position is overruled). */
+:where(html)[data-size="compact"] #windows {
+  top: var(--carlos-status);
+  bottom: 0;
+}
+/* Edge to edge (design/GUIDELINES.md): a shell app runs to the bottom edge and the floating bar
+   sits over its content; its lists end with the bar's room (--layout-navbar-clear) and its fixed bottom
+   controls sit above the bar. A site ends above the bar on a dark band: its own bottom bar (tabs,
+   a message field) would sit under the buttons (lib/bars.js). */
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .win-content {
+  background: var(--canvas-background);
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .win-content {
+  padding-bottom: var(--layout-navbar-clear);
+  background: #000;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  box-shadow: none;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin:not(.focused) {
+  visibility: hidden;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .caption,
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .rz {
+  display: none;
+}
+
+/* Apps at Compact have no title bar: their places and commands are drawn inside them. */
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
+  grid-template-rows: 1fr;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin .titlebar {
+  display: none;
+}
+
+/* The status bar's state: Wi-Fi, then the battery's level and a small gauge. */
+:where(html)[data-size="compact"] :where(carlos-statusbar, carlos-statusbar *).statusbar-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(html)[data-size="compact"] :where(carlos-statusbar, carlos-statusbar *).statusbar-state [hidden] {
+  display: none;
+}
+/* The mobile network: four bars of rising height, filled by the signal, then its technology in
+   small text; the whole mark dims when mobile data is not up. */
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i {
+  width: 3px;
+  background: currentColor;
+  opacity: 0.35;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(1) {
+  height: 3px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(2) {
+  height: 5px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(3) {
+  height: 7px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i:nth-child(4) {
+  height: 9px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .bars i.on {
+  opacity: 1;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal .tech {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .signal.data-off {
+  opacity: 0.4;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .wifi svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery .gauge {
+  position: relative;
+  width: 20px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery .gauge i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  bottom: 3px;
+  max-width: 14px;
+  background: currentColor;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery.charging .gauge i {
+  background: var(--color-primary);
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery.low .gauge i {
+  background: #e5484d;
+}
