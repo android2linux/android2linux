@@ -12,8 +12,8 @@ class SettingsSecurity extends View {
    */
   pinInput(label, value, field) {
     return html`
-      <input type="password" inputmode="numeric" autocomplete="off" class="security-input" placeholder=${label} aria-label=${label}
-        .value=${value} @input=${(/** @type {Event} */ event) => settings.setSecurityField(field, /** @type {HTMLInputElement} */ (event.currentTarget).value)}>
+      <lc-input type="password" inputmode="numeric" autocomplete="off" class="security-input" placeholder=${label} aria-label=${label}
+        .value=${value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => settings.setSecurityField(field, event.detail.value)}></lc-input>
     `;
   }
 

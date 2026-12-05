@@ -107,6 +107,8 @@ lc-icon {
   height: 15px;
 }
 :where(carlos-app-browser, carlos-app-browser *).address-field lc-icon {
+  width: 15px;
+  height: 15px;
   color: var(--color-success);
 }
 :where(carlos-app-browser, carlos-app-browser *).nt-search lc-icon {

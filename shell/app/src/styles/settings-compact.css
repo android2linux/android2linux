@@ -259,15 +259,27 @@
   align-items: center;
   gap: 8px;
 }
-:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-input {
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-field lc-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: var(--color-field);
-  color: var(--text-color);
-  font: var(--font-body);
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *) lc-input.settings-sheet-input {
+  --lc-input-height: 44px;
+  --lc-input-padding-x: 14px;
+  --lc-input-padding-y: 0;
+  --lc-input-font-size: 14px;
+  --lc-input-line-height: 1.45;
+  --lc-input-placeholder-color: currentColor;
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-apn .settings-sheet-label .settings-sheet-input {
+  display: contents;
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-apn .settings-sheet-label .settings-sheet-input input {
+  flex: 1;
+  min-width: 0;
+}
+:where(html)[data-size="compact"] :where(carlos-settings-sheet, carlos-settings-sheet *) lc-input.settings-sheet-input {
+  --lc-input-font-size: 15px;
 }
 :where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet .settings-error {
   margin: 0;

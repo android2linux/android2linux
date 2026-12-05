@@ -43,6 +43,11 @@ class FilesApp extends View {
     return null;
   }
 
+  updated() {
+    const field = /** @type {HTMLInputElement | null} */ (this.$(".files-search-field input"));
+    if (field !== null) field.type = "text";
+  }
+
   /**
    * @param {Entry} entry
    * @param {PointerEvent} event
@@ -222,7 +227,7 @@ class FilesApp extends View {
     if (prompt === null) return nothing;
     return html`
       <carlos-sheet class="prompt" ?open=${true} ?grip=${true} title=${prompt.title} @close=${() => files.finishPrompt(null)}>
-        ${prompt.value !== undefined ? html`<input type="text" spellcheck="false" .value=${prompt.value} @input=${(/** @type {Event} */ event) => files.setPromptValue(inputValue(event))}>` : nothing}
+        ${prompt.value !== undefined ? html`<lc-input class="prompt-input" spellcheck="false" .value=${prompt.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => files.setPromptValue(event.detail.value)}></lc-input>` : nothing}
         ${typeof prompt.note === "string" && prompt.note.length > 0 ? html`<div class="prompt-note">${prompt.note}</div>` : nothing}
         <div slot="actions" class="prompt-actions">
           <button type="button" class="fbtn" @click=${() => files.finishPrompt(null)}>Cancel</button>
@@ -281,10 +286,9 @@ class FilesApp extends View {
           <button type="button" class=${"nb" + (files.canUp.value ? "" : " dim")} aria-label="Up" title="Up" @click=${() => files.goUp()}><lc-icon name="os-up"></lc-icon></button>
           <button type="button" class="nb" aria-label="Refresh" title="Refresh" @click=${() => void files.refresh()}><lc-icon name="os-reload"></lc-icon></button>
           <div class="path">${this.path()}</div>
-          <div class="field search">
-            <lc-icon name="os-search"></lc-icon>
-            <input type="text" spellcheck="false" autocomplete="off" aria-label=${searchLabel} placeholder=${searchLabel} .value=${files.filter.value} @input=${(/** @type {Event} */ event) => files.setFilter(inputValue(event))}>
-          </div>
+          <lc-search class="files-search-field" .query=${files.filter.value} placeholder=${searchLabel}
+            aria-label=${searchLabel} spellcheck="false"
+            @search-input=${(/** @type {CustomEvent<string>} */ event) => files.setFilter(event.detail)}></lc-search>
         </div>
 
         <div class="files-body">

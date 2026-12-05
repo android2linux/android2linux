@@ -122,3 +122,7 @@
   object-fit: cover;
   object-position: top;
 }
+
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar .address-field lc-search {
+  --lc-search-font-size: 15px;
+}

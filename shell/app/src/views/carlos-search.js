@@ -30,7 +30,19 @@ class SearchView extends View {
 
   updated() {
     this.hidden = !search.shown.value;
-    if (search.shown.value) (/** @type {HTMLInputElement | null} */ (this.querySelector(".search-field input")))?.focus();
+    if (!search.shown.value) return;
+    const focus = () => {
+      const field = /** @type {HTMLInputElement | null} */ (this.querySelector(".search-field input"));
+      if (field === null) return false;
+      field.type = "text";
+      field.focus();
+      return true;
+    };
+    if (focus()) return;
+    requestAnimationFrame(() => {
+      if (focus()) return;
+      requestAnimationFrame(() => focus());
+    });
   }
 
   /** @param {ReadonlyArray<AppListEntry>} entries */
@@ -108,12 +120,9 @@ class SearchView extends View {
   render() {
     if (!search.shown.value) return nothing;
     return html`
-      <label class="search-field">
-        <lc-icon name="os-search"></lc-icon>
-        <input type="text" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search" .value=${search.query.value}
-          @input=${(/** @type {Event} */ e) => { search.query.value = /** @type {HTMLInputElement} */ (e.target).value; }}
-          @keydown=${(/** @type {KeyboardEvent} */ e) => { if (e.key === "Enter") { e.preventDefault(); search.go(search.query.value); } }} />
-      </label>
+      <lc-search class="search-field" .query=${search.query.value} placeholder="Search" aria-label="Search" spellcheck="false"
+        @search-input=${(/** @type {CustomEvent<string>} */ e) => { search.query.value = e.detail; }}
+        @keydown=${(/** @type {KeyboardEvent} */ e) => { if (e.key === "Enter") { e.preventDefault(); search.go(search.query.value); } }}></lc-search>
       ${this.results()}
     `;
   }

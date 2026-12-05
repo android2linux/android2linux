@@ -10,6 +10,11 @@ class StoreApp extends View {
     void store.enter();
   }
 
+  updated() {
+    const field = /** @type {HTMLInputElement | null} */ (this.$(".store-field input"));
+    if (field !== null) field.type = "text";
+  }
+
   render() {
     const catalogue = store.catalogue.value;
     const groups = shelves(catalogue?.apps ?? []);
@@ -46,12 +51,9 @@ class StoreApp extends View {
                 @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => store.setPlace(/** @type {"discover" | "categories" | "installed"} */ (event.detail.value))}></lc-segmented>
               <h1 class="store-headline">${place}</h1>
             </div>
-            <label class="store-field">
-              <lc-icon name="os-search" size="18"></lc-icon>
-              <input type="text" placeholder="Search apps and sites" aria-label="Search apps and sites" autocomplete="off" spellcheck="false"
-                .value=${store.query.value}
-                @input=${(/** @type {Event} */ event) => store.setQuery(event.target instanceof HTMLInputElement ? event.target.value : "")}>
-            </label>
+            <lc-search class="store-field" .query=${store.query.value} placeholder="Search apps and sites"
+              aria-label="Search apps and sites" spellcheck="false"
+              @search-input=${(/** @type {CustomEvent<string>} */ event) => store.setQuery(event.detail)}></lc-search>
           </div>` : nothing}
         ${app !== null
           ? html`<carlos-store-app-page></carlos-store-app-page>`

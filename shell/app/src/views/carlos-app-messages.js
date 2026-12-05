@@ -30,7 +30,7 @@ class MessagesApp extends View {
     return html`
       <lc-list-row label=${who} hint="Message" @select=${() => {
         messages.newTo.value = entry.number;
-        /** @type {HTMLInputElement | null} */ (this.$(".messages-new-input"))?.focus();
+        /** @type {HTMLInputElement | null} */ (this.$(".messages-new-input input"))?.focus();
       }}>
         <span slot="leading" class="messages-avatar" style=${"background:" + avatarColour(who)}>${avatarChar(who)}</span>
       </lc-list-row>
@@ -74,13 +74,13 @@ class MessagesApp extends View {
         </div>
         <div class="messages-error" ?hidden=${messages.convError.value.length === 0}>${messages.convError.value}</div>
         <div class="messages-compose">
-          <input class="messages-input" type="text" spellcheck="false" autocomplete="off" placeholder="Message" aria-label="Message" .value=${messages.draft.value} @input=${(/** @type {Event} */ event) => {
-            messages.draft.value = /** @type {HTMLInputElement} */ (event.target).value;
+          <lc-input class="messages-input" type="text" autocomplete="off" spellcheck="false" placeholder="Message" aria-label="Message" .value=${messages.draft.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => {
+            messages.draft.value = event.detail.value;
           }} @keydown=${(/** @type {KeyboardEvent} */ event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
             void messages.sendCurrent();
-          }}>
+          }}></lc-input>
           <button class="messages-send" type="button" aria-label="Send" title="Send" @click=${() => void messages.sendCurrent()}><lc-icon name="os-send"></lc-icon></button>
         </div>
       </section>
@@ -96,13 +96,13 @@ class MessagesApp extends View {
           <div class="messages-new-title">New message</div>
         </div>
         <div class="messages-to">
-          <input class="messages-to-input" type="text" spellcheck="false" autocomplete="off" placeholder="Number" aria-label="To: phone number" .value=${messages.newTo.value} @input=${(/** @type {Event} */ event) => {
-            messages.newTo.value = /** @type {HTMLInputElement} */ (event.target).value;
+          <lc-input class="messages-to-input" type="text" autocomplete="off" spellcheck="false" placeholder="Number" aria-label="To: phone number" .value=${messages.newTo.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => {
+            messages.newTo.value = event.detail.value;
           }} @keydown=${(/** @type {KeyboardEvent} */ event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
-            /** @type {HTMLInputElement | null} */ (this.$(".messages-new-input"))?.focus();
-          }}>
+            /** @type {HTMLInputElement | null} */ (this.$(".messages-new-input input"))?.focus();
+          }}></lc-input>
         </div>
         <div class="messages-suggestions">
           ${suggestions.length === 0 ? nothing : html`
@@ -113,13 +113,13 @@ class MessagesApp extends View {
         <div class="messages-new-space"></div>
         <div class="messages-error" ?hidden=${messages.newError.value.length === 0}>${messages.newError.value}</div>
         <div class="messages-compose">
-          <input class="messages-new-input" type="text" spellcheck="false" autocomplete="off" placeholder="Message" aria-label="Message" .value=${messages.newDraft.value} @input=${(/** @type {Event} */ event) => {
-            messages.newDraft.value = /** @type {HTMLInputElement} */ (event.target).value;
+          <lc-input class="messages-new-input" type="text" autocomplete="off" spellcheck="false" placeholder="Message" aria-label="Message" .value=${messages.newDraft.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => {
+            messages.newDraft.value = event.detail.value;
           }} @keydown=${(/** @type {KeyboardEvent} */ event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
             void messages.sendNew();
-          }}>
+          }}></lc-input>
           <button class="messages-send" type="button" aria-label="Send" title="Send" @click=${() => void messages.sendNew()}><lc-icon name="os-send"></lc-icon></button>
         </div>
       </section>

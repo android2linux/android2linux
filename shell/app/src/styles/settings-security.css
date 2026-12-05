@@ -6,15 +6,20 @@
   padding: 14px 16px;
   background: var(--color-pane);
 }
-:where(carlos-settings-security, carlos-settings-security *).security-input {
-  height: 40px;
+:where(carlos-settings-security, carlos-settings-security *) lc-input.security-input {
+  --lc-input-height: 40px;
+  --lc-input-padding-x: 12px;
+  --lc-input-padding-y: 0;
+  --lc-input-font-size: 14px;
+  --lc-input-line-height: 1.45;
+  --lc-input-placeholder-color: #757575;
   max-width: 320px;
-  padding: 0 12px;
-  border: 0;
-  background: var(--color-field);
-  color: var(--text-color);
-  font: var(--font-body);
+}
+:where(carlos-settings-security, carlos-settings-security *) lc-input.security-input input {
   letter-spacing: 0.2em;
+}
+:where(html)[data-size="compact"] :where(carlos-settings-security, carlos-settings-security *) lc-input.security-input {
+  --lc-input-font-size: 15px;
 }
 :where(carlos-settings-security, carlos-settings-security *).security-actions {
   display: flex;

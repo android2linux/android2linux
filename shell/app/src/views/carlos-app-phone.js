@@ -188,7 +188,7 @@ class PhoneApp extends View {
     if (overlay.kind === "import")
       return html`
         <carlos-sheet ?open=${true} ?grip=${true} title="Import contacts" caption="A .vcf file under your home, as Google Contacts and Android export one." @close=${() => phone.closeOverlay()}>
-          <input class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="Downloads/contacts.vcf" aria-label="Path to the .vcf file" .value=${phone.importPath.value} @input=${(/** @type {Event} */ event) => phone.setImportPath(/** @type {HTMLInputElement} */ (event.target).value)}>
+          <lc-input class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="Downloads/contacts.vcf" aria-label="Path to the .vcf file" .value=${phone.importPath.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setImportPath(event.detail.value)}></lc-input>
           <div class="phone-sheet-status" ?hidden=${!phone.importStatusShown.value}>${phone.importStatus.value}</div>
           <div slot="actions" class="phone-actions">
             <button class="phone-btn" type="button" @click=${() => phone.closeOverlay()}>Cancel</button>
@@ -209,13 +209,13 @@ class PhoneApp extends View {
 
     return html`
       <carlos-sheet ?open=${true} ?grip=${true} title=${overlay.person === null ? "New person" : "Edit person"} @close=${() => phone.closeOverlay()}>
-        <input class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="Name" aria-label="Name" .value=${phone.contactName.value} @input=${(/** @type {Event} */ event) => phone.setContactName(/** @type {HTMLInputElement} */ (event.target).value)}>
+        <lc-input class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="Name" aria-label="Name" .value=${phone.contactName.value} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactName(event.detail.value)}></lc-input>
         <div class="phone-eyebrow">Numbers</div>
         <div class="phone-numberrows">
           ${phone.contactRows.value.map((row, index) => html`
             <lc-list-row static>
-              <input slot="label" class="phone-field" type="text" spellcheck="false" autocomplete="off" placeholder="+55 21 5550-0100" aria-label="Number" .value=${row.number} @input=${(/** @type {Event} */ event) => phone.setContactNumber(index, /** @type {HTMLInputElement} */ (event.target).value)}>
-              <input slot="label" class="phone-field phone-kindfield" type="text" spellcheck="false" autocomplete="off" placeholder="mobile" aria-label="Kind" .value=${row.kind} @input=${(/** @type {Event} */ event) => phone.setContactKind(index, /** @type {HTMLInputElement} */ (event.target).value)}>
+              <lc-input slot="label" class="phone-field" type="text" autocomplete="off" spellcheck="false" placeholder="+55 21 5550-0100" aria-label="Number" .value=${row.number} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactNumber(index, event.detail.value)}></lc-input>
+              <lc-input slot="label" class="phone-field phone-kindfield" type="text" autocomplete="off" spellcheck="false" placeholder="mobile" aria-label="Kind" .value=${row.kind} @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => phone.setContactKind(index, event.detail.value)}></lc-input>
               <button slot="trailing" class="phone-numremove" type="button" aria-label="Remove number" @click=${() => phone.removeContactRow(index)}><lc-icon name="os-x"></lc-icon></button>
             </lc-list-row>
           `)}
@@ -370,13 +370,18 @@ class PhoneApp extends View {
     this.slide();
     const overlay = phone.overlay.value;
     const kind = overlay === null ? "" : overlay.kind;
-    if (kind === "contact" && this._overlayKind !== "contact")
-      /** @type {HTMLInputElement | null} */ (this.$("carlos-sheet .phone-field"))?.focus();
+    if (kind === "contact" && this._overlayKind !== "contact") {
+      const field = this.$("carlos-sheet .phone-field input");
+      if (field instanceof HTMLElement) field.focus();
+      else requestAnimationFrame(() => /** @type {HTMLInputElement | null} */ (this.$("carlos-sheet .phone-field input"))?.focus());
+    }
 
     if (kind === "contact" && phone.contactRows.value.length > this._rowCount && this._overlayKind === "contact") {
       const rows = this.$$(".phone-numberrows lc-list-row");
       const last = /** @type {Element | undefined} */ (rows[rows.length - 1]);
-      /** @type {HTMLInputElement | null} */ (last?.querySelector(".phone-field"))?.focus();
+      const field = last?.querySelector(".phone-field input");
+      if (field instanceof HTMLElement) field.focus();
+      else requestAnimationFrame(() => /** @type {HTMLInputElement | null} */ (last?.querySelector(".phone-field input"))?.focus());
     }
     this._overlayKind = kind;
     this._rowCount = phone.contactRows.value.length;

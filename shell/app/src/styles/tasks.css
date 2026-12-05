@@ -284,13 +284,38 @@
   font: 300 22px/1.2 var(--font-family-base);
 }
 
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-field {
+:where(carlos-app-tasks, carlos-app-tasks *) lc-input.tasks-field {
+  display: contents;
+  --lc-input-height: 44px;
+  --lc-input-padding-x: 14px;
+  --lc-input-padding-y: 0;
+  --lc-input-font-size: 14px;
+  --lc-input-line-height: 1.45;
+  --lc-input-placeholder-color: #757575;
+}
+:where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-input.tasks-field {
+  --lc-input-font-size: 15px;
+}
+
+:where(carlos-app-tasks, carlos-app-tasks *, carlos-app-phone, carlos-app-phone *, carlos-app-messages, carlos-app-messages *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-security, carlos-settings-security *, carlos-onboarding, carlos-onboarding *, carlos-app-files, carlos-app-files *, carlos-store-addsite, carlos-store-addsite *) lc-input input {
+  display: block;
   width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  background: var(--color-field);
-  color: var(--text-color);
-  font: var(--font-body);
+  height: var(--lc-input-height, 2.5rem);
+  padding: var(--lc-input-padding-y, 0.5rem) var(--lc-input-padding-x, 0.75rem);
+  background: var(--lc-input-background, transparent);
+  color: var(--lc-input-color, inherit);
+  border: var(--lc-input-border-width, 0) solid var(--lc-input-border-color, transparent);
+  border-radius: var(--lc-input-border-radius, 0);
+  box-shadow: var(--lc-input-shadow, none);
+  font-family: inherit;
+  font-size: var(--lc-input-font-size, 14px);
+  font-weight: var(--lc-input-font-weight, 400);
+  line-height: var(--lc-input-line-height, 1.45);
+  box-sizing: border-box;
+}
+:where(carlos-app-tasks, carlos-app-tasks *, carlos-app-phone, carlos-app-phone *, carlos-app-messages, carlos-app-messages *, carlos-settings-sheet, carlos-settings-sheet *, carlos-settings-security, carlos-settings-security *, carlos-onboarding, carlos-onboarding *, carlos-app-files, carlos-app-files *, carlos-store-addsite, carlos-store-addsite *) lc-input input::placeholder {
+  color: var(--lc-input-placeholder-color, var(--text-muted));
+  opacity: 1;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-chips {
   display: flex;

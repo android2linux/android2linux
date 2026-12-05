@@ -116,12 +116,12 @@ class Root extends View {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     }));
     document.addEventListener("focusin", this._focusIn);
-    document.addEventListener("input", this._fieldChanged);
+    document.addEventListener("input", this._fieldChanged, true);
     document.addEventListener("selectionchange", this._fieldChanged);
     document.addEventListener("focusout", this._focusOut);
     this.$own(() => {
       document.removeEventListener("focusin", this._focusIn);
-      document.removeEventListener("input", this._fieldChanged);
+      document.removeEventListener("input", this._fieldChanged, true);
       document.removeEventListener("selectionchange", this._fieldChanged);
       document.removeEventListener("focusout", this._focusOut);
     });

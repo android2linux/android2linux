@@ -116,23 +116,17 @@
 }
 
 /* The name field. */
-:where(carlos-onboarding, carlos-onboarding *).onboarding-field {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.11);
-  color: #fff;
-  font: 400 20px/1.2 var(--font-family-base);
-  box-sizing: border-box;
-}
-:where(carlos-onboarding, carlos-onboarding *).onboarding-field::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-:where(carlos-onboarding, carlos-onboarding *).onboarding-field:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+:where(carlos-onboarding, carlos-onboarding *) lc-input.onboarding-field {
+  --lc-input-height: 48px;
+  --lc-input-padding-x: 14px;
+  --lc-input-padding-y: 0;
+  --lc-input-border-radius: 4px;
+  --lc-input-background: rgba(255, 255, 255, 0.11);
+  --lc-input-focus-background: rgba(255, 255, 255, 0.11);
+  --lc-input-color: #fff;
+  --lc-input-font-size: 20px;
+  --lc-input-line-height: 1.2;
+  --lc-input-placeholder-color: rgba(255, 255, 255, 0.5);
 }
 
 /* The person's face: a square of the chosen background, or the photo, with the initial over it. */

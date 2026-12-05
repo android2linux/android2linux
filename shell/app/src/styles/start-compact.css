@@ -421,33 +421,35 @@
 :where(html)[data-size="compact"] body.keyboard-open .search-page {
   bottom: calc(var(--layout-navbar-clear) + var(--carlos-keyboard));
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-field {
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page lc-search.search-field {
+  --lc-search-height: 1.45em;
+  --lc-search-icon-offset: 16px;
+  --lc-search-font-size: 15px;
+  --lc-search-line-height: 1.45;
   display: flex;
   align-items: center;
-  gap: 10px;
   flex: none;
   height: 48px;
   margin: 0 var(--layout-margin);
-  padding: 0 16px;
   background: var(--color-field);
   color: var(--text-muted);
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-field svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page lc-search.search-field .search-icon {
+  width: 17px;
+  height: 17px;
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-field input {
-  flex: 1;
-  min-width: 0;
-  background: none;
-  border: 0;
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page lc-search.search-field .search-dropdown {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page lc-search.search-field .search-input:focus-visible {
   outline: none;
-  color: var(--text-color);
-  font: var(--font-body);
 }
-:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-field input::placeholder {
-  color: var(--text-muted);
+:where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page lc-search.search-field .search-input {
+  width: calc(100% - 60px);
+  height: 1.45em;
+  margin-left: 44px;
+  padding-left: 0;
+  padding-right: 0;
 }
 :where(html)[data-size="compact"] :where(carlos-search, carlos-search *).search-page .search-eyebrow {
   margin: 18px var(--layout-margin) 12px;

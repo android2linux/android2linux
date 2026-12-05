@@ -126,7 +126,7 @@ class BrowserApp extends View {
     const focused = browser.addressFocused.value;
     const insecure = parts !== null && parts.scheme === "http";
     return html`
-      <div class="field address-field" @mousedown=${(/** @type {MouseEvent} */ event) => {
+      <div class="address-field" @mousedown=${(/** @type {MouseEvent} */ event) => {
         if (/** @type {Element} */ (event.target).closest("input") !== null) return;
         event.preventDefault();
         browser.focusAddress();
@@ -144,14 +144,16 @@ class BrowserApp extends View {
           <span class=${"addr-host" + (url.length === 0 ? " placeholder" : "")}>${url.length === 0 ? "Search or enter a URL" : parts !== null ? parts.host : url}</span>
           <span class="addr-rest">${parts !== null ? parts.rest : ""}</span>
         </div>
-        <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter a URL" aria-label="Address" ?hidden=${!focused} .value=${browser.addressText.value}
-          @focus=${() => {
+        <lc-search class="addr-field" ?hidden=${!focused} .query=${browser.addressText.value} placeholder="Search or enter a URL"
+          aria-label="Address" spellcheck="false"
+          @search-input=${(/** @type {CustomEvent<string>} */ event) => {
+            browser.addressText.value = event.detail;
+          }}
+          @focusin=${(/** @type {FocusEvent} */ event) => {
             if (!browser.addressFocused.value) browser.focusAddress();
+            if (event.target instanceof HTMLInputElement) event.target.select();
           }}
-          @blur=${() => browser.blurAddress()}
-          @input=${(/** @type {Event} */ event) => {
-            browser.addressText.value = /** @type {HTMLInputElement} */ (event.target).value;
-          }}
+          @focusout=${() => browser.blurAddress()}
           @keydown=${(/** @type {KeyboardEvent} */ event) => {
             if (event.key === "Escape") {
               event.preventDefault();
@@ -161,7 +163,7 @@ class BrowserApp extends View {
             if (event.key !== "Enter") return;
             event.preventDefault();
             browser.submitAddress();
-          }} />
+          }}></lc-search>
       </div>
     `;
   }
@@ -572,11 +574,9 @@ class BrowserApp extends View {
 
   updated() {
     const focused = browser.addressFocused.value;
-    if (focused && !this._addressFocused) {
-      const input = /** @type {HTMLInputElement | null} */ (this.$("#address"));
-      input?.focus();
-      input?.select();
-    }
+    const input = /** @type {HTMLInputElement | null} */ (this.$(".address-field input"));
+    if (input !== null) input.type = "text";
+    if (focused && !this._addressFocused) input?.focus();
     this._addressFocused = focused;
     const tick = browser.reloadTick.value;
     if (tick !== this._reloadTick) {

@@ -9,7 +9,7 @@ import { COLORS, LOCK_WORDS, WEEKDAYS, daysWords, timeOf, todayString } from "..
  * @param {Event} event
  * @returns {string}
  */
-const inputValue = (event) => (event.target instanceof HTMLInputElement ? event.target.value : "");
+const inputValue = (event) => event instanceof CustomEvent && typeof event.detail?.value === "string" ? event.detail.value : event.target instanceof HTMLInputElement ? event.target.value : "";
 
 const checkIcon = () => svg`<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>`;
 
@@ -329,8 +329,8 @@ class TasksApp extends View {
       const whens = /** @type {Array<["today" | "tomorrow" | "none", string]>} */ ([["today", "Today"], ["tomorrow", "Tomorrow"], ["none", "No date"]]);
       const projects = [{ id: /** @type {string | null} */ (null), name: "Inbox", color: /** @type {string | null} */ (null) }, ...tasks.projects.value.map((project) => ({ id: /** @type {string | null} */ (project.id), name: project.name, color: /** @type {string | null} */ (project.color) }))];
       return html`
-        <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}>
-        <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}>
+        <lc-input class="tasks-field" type="text" autocomplete="off" spellcheck="false" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}></lc-input>
+        <lc-input class="tasks-field" type="text" autocomplete="off" spellcheck="false" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}></lc-input>
         <div class="tasks-eyebrow">When</div>
         <div class="tasks-chips">
           ${whens.map(([id, label]) => html`<button type="button" class=${"tasks-chip" + (sheet.when === id ? " on" : "")} aria-label=${label} @click=${() => tasks.setSheet({ when: id })}><span>${label}</span></button>`)}
@@ -355,7 +355,7 @@ class TasksApp extends View {
     }
     if (sheet.kind === "newProject" || sheet.kind === "edit")
       return html`
-        <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Name" aria-label="Project name" .value=${sheet.name} @input=${(/** @type {Event} */ event) => tasks.setSheet({ name: inputValue(event) })}>
+        <lc-input class="tasks-field" type="text" autocomplete="off" spellcheck="false" placeholder="Name" aria-label="Project name" .value=${sheet.name} @input=${(/** @type {Event} */ event) => tasks.setSheet({ name: inputValue(event) })}></lc-input>
         <div class="tasks-chips">
           ${COLORS.map((value) => html`<button type="button" class=${"tasks-swatch" + (value.toLowerCase() === sheet.color.toLowerCase() ? " on" : "")} aria-label=${value} style=${"background:" + value} @click=${() => tasks.setSheet({ color: value })}></button>`)}
         </div>
@@ -364,8 +364,8 @@ class TasksApp extends View {
     if (sheet.kind === "delete") return nothing;
     if (sheet.kind === "duty")
       return html`
-        <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}>
-        <input type="text" class="tasks-field" spellcheck="false" autocomplete="off" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}>
+        <lc-input class="tasks-field" type="text" autocomplete="off" spellcheck="false" placeholder="Title" aria-label="Title" .value=${sheet.title} @input=${(/** @type {Event} */ event) => tasks.setSheet({ title: inputValue(event) })}></lc-input>
+        <lc-input class="tasks-field" type="text" autocomplete="off" spellcheck="false" placeholder="Time" aria-label="Time, HH:MM" .value=${sheet.time} @input=${(/** @type {Event} */ event) => tasks.setSheet({ time: inputValue(event) })}></lc-input>
         <div class="tasks-eyebrow">Days</div>
         <div class="tasks-chips">
           ${WEEKDAYS.map((label, day) => html`<button type="button" class=${"tasks-chip" + (sheet.days.includes(day) ? " on" : "")} aria-label=${label} @click=${() => tasks.toggleDay(day)}><span>${label}</span></button>`)}

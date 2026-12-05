@@ -131,8 +131,8 @@ class OnboardingView extends View {
     const picture = onboarding.picture.value;
     return html`<div class="onboarding-step" data-step="you">
       <h2 class="onboarding-heading">What should we call you?</h2>
-      <input type="text" class="onboarding-field" placeholder="Your name" aria-label="Your name" .value=${onboarding.name.value}
-        @input=${(/** @type {Event} */ event) => { onboarding.name.value = /** @type {HTMLInputElement} */ (event.target).value; }} />
+      <lc-input type="text" class="onboarding-field" placeholder="Your name" aria-label="Your name" .value=${onboarding.name.value}
+        @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => { onboarding.name.value = event.detail.value; }}></lc-input>
       ${this.personPreview()}
       <div class="onboarding-pictures">
         <button type="button" class=${"onboarding-picture" + (picture === null ? " on" : "")} aria-pressed=${picture === null ? "true" : "false"}

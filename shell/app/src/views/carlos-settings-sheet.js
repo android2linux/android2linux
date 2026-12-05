@@ -7,9 +7,14 @@ import { button, checkIcon } from "./carlos-settings-parts.js";
 
 class SettingsSheet extends View {
   updated() {
-    const input = this.$(".settings-sheet-input");
+    const input = this.$(".settings-sheet-input input");
     const typing = document.activeElement instanceof HTMLInputElement && this.contains(document.activeElement);
     if (input instanceof HTMLElement && !typing) input.focus();
+    else if (!typing)
+      requestAnimationFrame(() => {
+        if (document.activeElement instanceof HTMLInputElement && this.contains(document.activeElement)) return;
+        /** @type {HTMLInputElement | null} */ (this.$(".settings-sheet-input input"))?.focus();
+      });
   }
 
   /**
@@ -21,13 +26,13 @@ class SettingsSheet extends View {
   apnField(label, field, value, type = "text") {
     return html`
       <label class="settings-sheet-label">${label}
-        <input type=${type} class="settings-sheet-input" autocomplete="off" spellcheck="false" autocapitalize="off" .value=${value}
-          @input=${(/** @type {Event} */ event) => settings.setApnField(field, /** @type {HTMLInputElement} */ (event.currentTarget).value)}
+        <lc-input type=${type} class="settings-sheet-input" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${value}
+          @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => settings.setApnField(field, event.detail.value)}
           @keydown=${(/** @type {KeyboardEvent} */ event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
             void settings.chooseApn("form");
-          }}>
+          }}></lc-input>
       </label>
     `;
   }
@@ -108,14 +113,14 @@ class SettingsSheet extends View {
         <carlos-sheet class="settings-sheet" ?open=${true} ?grip=${true} title=${join.ssid} caption="Enter the password to join."
           @close=${() => settings.closeJoin()}>
           <div class="settings-sheet-field">
-            <input type=${join.show ? "text" : "password"} class="settings-sheet-input" autocomplete="off" spellcheck="false"
+            <lc-input type=${join.show ? "text" : "password"} class="settings-sheet-input" autocomplete="off" spellcheck="false"
               aria-label=${"Password for " + join.ssid} .value=${join.password}
-              @input=${(/** @type {Event} */ event) => settings.setJoinPassword(/** @type {HTMLInputElement} */ (event.currentTarget).value)}
+              @input=${(/** @type {CustomEvent<{ value: string }>} */ event) => settings.setJoinPassword(event.detail.value)}
               @keydown=${(/** @type {KeyboardEvent} */ event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();
                 void settings.submitJoin();
-              }}>
+              }}></lc-input>
             ${button(join.show ? "Hide" : "Show", () => settings.toggleJoinShow())}
           </div>
           ${join.error.length > 0 ? html`<div class="settings-error">${join.error}</div>` : nothing}
