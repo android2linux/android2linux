@@ -5,59 +5,14 @@
 import View from "@lightstart/light";
 import T from "@lightstart/light/types";
 import { html, nothing } from "@lightstart/light/html";
+import { withPointerDrag } from "@lightstart/components/mixins/pointer-drag.js";
 import { timeText, yearText } from "../lib/music.js";
 
 /** @import { ControlsEvent } from "./carlos-music-controls.js" */
 
 /** @typedef {{ type: "seek", ratio: number } | { type: "control", action: "shuffle" | "previous" | "toggle" | "next" | "repeat" }} NowEvent */
 
-/**
- * Follows a pointer along the scrubber, from the press to the lift.
- * @param {HTMLElement} host
- * @param {(clientX: number) => void} seek
- * @returns {() => void}
- */
-const attachSeek = (host, seek) => {
-  /** @type {number | null} */
-  let pointer = null;
-  /** @param {Event} event @returns {Element | null} */
-  const barOf = (event) => (event.target instanceof Element ? event.target.closest(".music-progress") : null);
-  /** @param {Event} event */
-  const down = (event) => {
-    if (!(event instanceof PointerEvent) || barOf(event) === null) return;
-    event.preventDefault();
-    pointer = event.pointerId;
-    host.setPointerCapture(pointer);
-    seek(event.clientX);
-  };
-  /** @param {Event} event */
-  const move = (event) => {
-    if (!(event instanceof PointerEvent) || event.pointerId !== pointer) return;
-    seek(event.clientX);
-  };
-  /** @param {Event} event */
-  const up = (event) => {
-    if (!(event instanceof PointerEvent) || event.pointerId !== pointer) return;
-    if (host.hasPointerCapture(pointer)) host.releasePointerCapture(pointer);
-    seek(event.clientX);
-    pointer = null;
-  };
-  const cancel = () => {
-    pointer = null;
-  };
-  host.addEventListener("pointerdown", down);
-  host.addEventListener("pointermove", move);
-  host.addEventListener("pointerup", up);
-  host.addEventListener("pointercancel", cancel);
-  return () => {
-    host.removeEventListener("pointerdown", down);
-    host.removeEventListener("pointermove", move);
-    host.removeEventListener("pointerup", up);
-    host.removeEventListener("pointercancel", cancel);
-  };
-};
-
-class MusicNowPlaying extends View.props({
+const NowPlayingProps = View.props({
   hasTrack: T.boolean({ defaultValue: false }),
   cover: T.string({ defaultValue: "" }),
   title: T.string({ defaultValue: "" }),
@@ -68,11 +23,12 @@ class MusicNowPlaying extends View.props({
   playing: T.boolean({ defaultValue: false }),
   shuffle: T.boolean({ defaultValue: false }),
   repeat: T.boolean({ defaultValue: false }),
-}) {
-  connected() {
-    this.$own(attachSeek(/** @type {HTMLElement} */ (this), (clientX) => this._seek(clientX)));
-    return null;
-  }
+});
+
+const NowPlayingBase = /** @type {typeof NowPlayingProps} */ (View.createClass("carlos-music-now-playing", { mixins: [withPointerDrag({ handle: ".music-progress" })] }, NowPlayingProps));
+
+class MusicNowPlaying extends NowPlayingBase {
+  static $methodHooks = true;
 
   /** @param {number} clientX */
   _seek(clientX) {
@@ -84,11 +40,19 @@ class MusicNowPlaying extends View.props({
     this.$emit("carlos-music-now-playing", { type: "seek", ratio: (clientX - rect.left) / rect.width });
   }
 
-  /** @param {Event} event */
-  _clickSeek(event) {
-    if (!(event instanceof MouseEvent)) return;
-    event.stopPropagation();
-    this._seek(event.clientX);
+  /** @param {{ x: number }} gesture */
+  onDragStart({ x }) {
+    this._seek(x);
+  }
+
+  /** @param {{ x: number }} gesture */
+  onDragMove({ x }) {
+    this._seek(x);
+  }
+
+  /** @param {{ x: number, cancelled: boolean }} gesture */
+  onDragEnd({ x, cancelled }) {
+    if (!cancelled) this._seek(x);
   }
 
   /** @param {ControlsEvent} detail */
@@ -127,7 +91,7 @@ class MusicNowPlaying extends View.props({
       <div class="music-eyebrow">${this.artist + (year.length > 0 ? " · " + year : "")}</div>
       <div class="music-scrub">
         <span class="music-time">${timeText(this.position)}</span>
-        <button type="button" class="music-progress" aria-label="Seek" @click=${(/** @type {Event} */ event) => this._clickSeek(event)}>
+        <button type="button" class="music-progress" aria-label="Seek">
           <span class="music-progress-fill" style=${"width:" + String(percent) + "%"}></span>
         </button>
         <span class="music-time">${timeText(duration)}</span>

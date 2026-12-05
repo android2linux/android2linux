@@ -32,6 +32,33 @@ const until = async (check, timeout = 6000) => {
 /** @param {string} label @returns {HTMLElement | null} */
 const control = (label) => document.querySelector('carlos-app-music .music-control[aria-label="' + label + '"]');
 
+/** @param {Element} element @returns {Element} */
+const captureless = (element) => {
+  if (element instanceof HTMLElement) {
+    element.setPointerCapture = () => {};
+    element.releasePointerCapture = () => {};
+    element.hasPointerCapture = () => false;
+  }
+  return element;
+};
+
+/**
+ * @param {EventTarget} target
+ * @param {string} type
+ * @param {{ x?: number, y?: number, id?: number }} [init]
+ */
+const point = (target, type, { x = 0, y = 0, id = 1 } = {}) =>
+  target.dispatchEvent(new PointerEvent(type, {
+    pointerId: id,
+    clientX: x,
+    clientY: y,
+    button: 0,
+    pointerType: "touch",
+    bubbles: true,
+    composed: true,
+    cancelable: true,
+  }));
+
 const fakeAudio = () => {
   let paused = true;
   let currentTime = 0;
@@ -97,5 +124,25 @@ describe("Music, on the demo backend", () => {
     next.click();
     await until(() => music.title.value === "Make It Good");
     assert.equal(music.title.value, "Make It Good");
+  });
+
+  it("seeks on a press and follows a drag along the scrubber", async () => {
+    music.useAudio(fakeAudio());
+    music.selectAlbum("jazz-hop", false);
+    await opened().settle();
+    await until(() => music.duration.value > 0);
+    const duration = music.duration.value;
+    const bar = document.querySelector("carlos-app-music carlos-music-now-playing .music-progress");
+    assert.ok(bar instanceof HTMLElement, "the player offers the scrubber");
+    captureless(/** @type {Element} */ (document.querySelector("carlos-app-music carlos-music-now-playing")));
+    const rect = bar.getBoundingClientRect();
+    const y = rect.top + rect.height / 2;
+    point(bar, "pointerdown", { x: rect.left + rect.width * 0.25, y, id: 3 });
+    point(bar, "pointerup", { x: rect.left + rect.width * 0.25, y, id: 3 });
+    await until(() => Math.abs(music.position.value / duration - 0.25) < 0.02);
+    point(bar, "pointerdown", { x: rect.left + rect.width * 0.25, y, id: 4 });
+    point(bar, "pointermove", { x: rect.left + rect.width * 0.75, y, id: 4 });
+    point(bar, "pointerup", { x: rect.left + rect.width * 0.75, y, id: 4 });
+    await until(() => Math.abs(music.position.value / duration - 0.75) < 0.02);
   });
 });
