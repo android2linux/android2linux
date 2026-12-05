@@ -58,6 +58,8 @@ first: a Light web app made with `light new web notes`, then turned into a notes
 
 - `apps/notes/src/` is the app: a `note` model (its text, and when it was made and changed), a
   `notes` controller over IndexedDB, and views for the list and the editor under an amber top bar.
+  Its look is carlOS's: the theme from `@carlos/ui`'s theme module (Night with Notes' amber), the
+  list as `lc-list-row`, the text as `lc-textarea`, Delete's question in a `carlos-sheet`.
 - `apps/notes/app.json` is the record: kind `light`, a `version`, and `entry: "bundle/"`.
 - `apps/notes/build.sh` runs `light build` and replaces `bundle/` with the build's files.
 - `bundle/files.json` is written last: `{ "version", "files": [{ "path", "size" }] }`, every file
@@ -149,14 +151,16 @@ follows this method with you.
 
 A lock screen is a package of kind `lockscreen`, made like a Light app (`apps/lock-mustache/` and
 `apps/lock-glance/` are the two carlOS ships). It draws the face and its gesture; carlOS owns
-locking. It asks through carlOS's host API (`window.carlos`, reached with
-[`@carlos/host`](../packages/carlos-host/README.md): wait for the client, follow a value into a
-signal, apply the theme as a Light theme object), and only for the lock's methods: `lock.info` (its theme
+locking. It asks through carlOS's host API, `@lightstart/rpc` frames on `window.carlos.port`
+(reached with [`@carlos/host`](../packages/carlos-host/README.md): wait for the client, follow a
+value carlOS mirrors into a signal, apply the theme as a Light theme object), and only for the
+lock's methods: `lock.info` (its theme
 and font, what the person lets the lock show), `lock.lines` or `lock.glance` (what waits, already
 filtered), `lock.music` (the song, playing or paused, with its position and when it was read)
 and its controls `lock.music.toggle`, `.next` and `.previous`, `lock.shown` once its first frame is drawn, `lock.unlock` (carlOS answers `"open"`, or
 `"pin"` and takes the PIN with its own keypad, the package's `mark` at the top), and `lock.opened`
-once its leaving animation is done; events `lock.pin`, `lock.wake`, `lock.theme`. If it never says
+once its leaving animation is done. `lock.lines`, `lock.glance`, `lock.music` and `lock.theme` are
+values carlOS owns and mirrors; `lock.pin` and `lock.wake` are occurrences it relays. If it never says
 `lock.shown` within 3 s, carlOS shows its own fallback lock.
 
 - `app.json` has `lock`: its colour presets (`themes`, each readable at 4.5:1), `defaultTheme`,

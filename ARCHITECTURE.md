@@ -249,16 +249,20 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   `apps/<id>/<version>/` in the state folder and points `apps/<id>/current` at it, keeping the
   previous version; the backend serves it at `http://<id>.apps.localhost:8471/`, and the page opens
   it in its own window and partition like a site. `apps/README.md` has how to make one.
-- **The host API.** A Light app asks carlOS through `window.carlos`: `present`, `ready` (its name,
-  version and granted capabilities), `can`, `request(method, args)` and `on(name, fn)`. The page
-  (`src/lib/host-api.js`, the `host-api` controller) injects the client and a content script that
-  holds a per-frame token the app cannot read; the app's request travels as a DOM event to the
-  content script, through the console to the page, which checks it against the app's `granted`
-  list, answers, and replies through `executeScript` as another DOM event. The methods: `app.info`
-  (always), `system.battery` (`system:battery`; the contract's `{ present, level, charging }`, and
-  an event when it changes), `system.network` (`system:network`; `{ online, wifi, cell }`),
-  `notify` (`notifications`; a title and a body shown as the app's notification). Anything else is
-  refused with a plain reason. `shell/test/light-app.e2e.test.ts` runs the whole chain in Chromium.
+- **The host API.** A Light app or a look speaks `@lightstart/rpc` with carlOS on
+  `window.carlos.port`, and `window.carlos` keeps `present`, `ready` (its name, version and granted
+  capabilities), `can`, `request(method, args)` and `on(name, fn)` over it (`@carlos/host` is the
+  client the apps import). The page (`src/lib/host-api.js`, the `host-api` controller) gives each
+  frame a session: a `Port` over the frame's carrier (a controlled frame's console line, checked
+  against a per-frame token the app cannot read, and `executeScript` back; a tab's iframe's
+  events), with one serve table of the host's methods, each behind the capability check against
+  the app's `granted` list and the arguments' checks. The values a frame follows are mirrors the
+  shell owns (`system.battery`, the lock's and the home's values below), the occurrences relayed
+  events. The three frame views attach a frame the same way (`attachFrame`). The methods:
+  `app.info` (always), `system.battery` (`system:battery`; `{ present, level, charging }`, also
+  mirrored), `system.network` (`system:network`; `{ online, wifi, cell }`), `notify`
+  (`notifications`; a title and a body shown as the app's notification). Anything else is refused
+  with a plain reason. `shell/test/light-app.e2e.test.ts` runs the whole chain in Chromium.
 - **The lock API.** A `lockscreen` package may call only `app.info` and `lock.*`, and no other kind
   may call `lock.*`: `lock.info` (the system theme, its few colours and app palette, with the
   looks' typeface; the privacy choices; whether a PIN is wanted), `lock.lines` and `lock.glance` (what waits, filtered by Settings' privacy choices in
@@ -267,8 +271,9 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
   the time left by its own clock; sent again only on another song, play or pause, or a seek;
   nothing when Settings keeps music off the lock) with `lock.music.toggle`, `.next` and
   `.previous`, which act without unlocking, `lock.unlock`
-  (the shell decides: `"open"`, or `"pin"` and its own keypad), `lock.opened`, `lock.shown`, and
-  the events `lock.wake`, `lock.theme`, `lock.pin`. The shell owns locking: a package never sees a
+  (the shell decides: `"open"`, or `"pin"` and its own keypad), `lock.opened` and `lock.shown`.
+  `lock.lines`, `lock.glance`, `lock.music` and `lock.theme` are mirrored, `lock.wake` and
+  `lock.pin` relayed. The shell owns locking: a package never sees a
   digit, and `lock.opened` finishes only an opening the shell granted. A lock picked apart from the
   layout, the typeface and privacy are the `setting` row's `lock*` fields (the `lock-look`
   controller); the address bar's `lock` and `lockFont` try them without saving.

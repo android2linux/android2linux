@@ -253,6 +253,9 @@ and below the glyph takes half the tile.
   `--color-*`, the type roles `--font-<role>`, the layout `--layout-*`
   (`shell/app/CONVENTIONS.md` maps each). The canvases keep the short names (`--ground`, `--text2`)
   in `design/system/tokens.css`. None of these files is edited by hand.
+- `@carlos/ui` (`packages/carlos-ui`) is where the shell, the looks and Notes take the pieces they
+  share: the theme module, carlOS's own tags (`carlos-command-bar`, `carlos-sheet`, `carlos-tile`)
+  and the look's words, faces and music; Light's `lc-*` tags, dressed by the theme, are the rest.
 - `design/system/kit.mjs` draws the components the canvases compose; each one names the shell
   view (or `lc-*` component) that implements it, so a screen and its code use the same pieces.
 - A new screen belongs to a band in its canvas, with a note when it decides something.

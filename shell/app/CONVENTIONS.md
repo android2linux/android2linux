@@ -20,7 +20,8 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 | A view's DOM helper | `src/attach/<name>.js` | `attach*(host, …) => teardown`, which a view calls in `connected()` and `$own`s (gestures, transforms, frames), as Light's components keep `utils/long-press.js`; its maths stays in `src/lib/` |
 | Shared behaviour of views | `src/mixins/<name>.js` | A `defineMixin` fragment used by two views or more (one host means it is that view's own code) |
 | An app | `src/views/carlos-app-<id>.js` | The view `windows` draws inside the app's window (`lib/apps.js` names the apps); its parts are `carlos-<id>-<part>.js` |
-| Styles | `src/styles/<area>.css` | The rules of the views of one area, every selector scoped through a view's tag |
+| Styles | `src/styles/<area>.css` | The rules of the views of one area, every selector scoped through a view's tag, the phone size beside the rule it changes |
+| carlOS's own tags | `packages/carlos-ui/<tag>/` (`@carlos/ui`) | A piece several views, the looks and Notes share that no `lc-*` is (`carlos-command-bar`, `carlos-sheet`, `carlos-tile`): a `defineComponent` with its own stylesheet and parts, listed in its `tags.json`; also the theme module (`theme/`) and what the looks share (`look/`) |
 | The theme | `src/theme.js`, `@carlos/ui/theme/themes.js` (re-exported by `src/lib/themes.js`) | The carlOS theme as a Light theme object, generated from `design/system/tokens.mjs` |
 
 ## Data
@@ -66,21 +67,29 @@ for something carlOS needs, Light is extended (an issue and a pull request there
 
 ## Views
 
-- **Light's components first.** Use an `lc-*` tag wherever it is the same control:
-  `lc-setting-row`, `lc-switch`, `lc-slider`, `lc-button`, `lc-segmented`, `lc-input`,
-  `lc-textarea`, `lc-list-row`, `lc-bottom-sheet`, `lc-modal`, `lc-alert-dialog`, `lc-icon`, … A
-  view writes the tag and imports nothing. The carlOS theme dresses them; nothing restyles a
-  component by writing CSS around it.
+- **Light's components first, then `@carlos/ui`'s.** Use an `lc-*` tag wherever it is the same
+  control: `lc-setting-row`, `lc-switch`, `lc-slider`, `lc-button`, `lc-segmented` (`.pivots`),
+  `lc-input`, `lc-search`, `lc-textarea`, `lc-list-row`, `lc-empty-state`, `lc-modal`, `lc-icon`, …
+  The carlOS theme dresses them through its `lc` groups (`@carlos/ui/theme/theme.js`
+  `lightThemeOf`); nothing restyles a component by writing CSS around it. A carlOS piece no `lc-*`
+  is comes from `@carlos/ui` (`carlos-command-bar`, `carlos-sheet`, `carlos-tile`), and a view sets
+  its `--carlos-<tag>-*` variables rather than reaching into its parts. A view writes the tag and
+  imports nothing. When a component is short of what carlOS needs, Light or `@carlos/ui` grows it.
 - **Props.** A view used in more than one place declares its props with `View.props({ … })` or `T`
   descriptors, and its parent passes them (`.prop=${value}`, `?flag=${bool}`). It does not look its
   data up in a controller by an id it was handed.
 - **News to the parent** goes through `this.$emit("<tag>-<what>", detail)` on a reusable view; an
   app's own screen calls its controller's methods.
 - **No DOM by hand.** Bind with the template (`@event`, `.prop`, `?attr`, `class=`, `style=`);
-  reach an element with `this.$(selector)`; listen with `this.$on`; behaviour two views share is a
-  mixin, Light's first (`withPointerDrag`, `withSwipeThreshold`, `withResize`, `withOverlay`,
-  `withEscapeKey`, `withClickOutside` from `@lightstart/components/mixins`). A listener added in
-  `connected()` is named and its removal `$own`ed.
+  reach an element with `this.$(selector)`; listen with `this.$on`; a gesture or a key is a mixin,
+  Light's first (`withPointerDrag`, `withSwipeThreshold`, `withKeyTap`, `withResize`,
+  `withOverlay`, `withEscapeKey`, `withClickOutside` from `@lightstart/components/mixins`). A view
+  takes mixins through `View.createClass("<tag>", { mixins: [...] }, Props)`, and its own
+  `connected`, `disconnected` and `updated` then run only with `static $methodHooks = true`. A
+  listener added in `connected()` is named and its removal `$own`ed.
+- **A view stays under 250 lines** (`carlos-os/view-max-lines`): a bigger screen is split into
+  part views (`carlos-<id>-<part>`) with props and `$emit`. A part that only groups markup inside its
+  parent's layout is `display: contents`.
 - **No browser globals in a render**: `env` (`@lightstart/light/env`) has the viewport, the
   breakpoint and the scheme.
 - No `innerHTML`, no `createElement`: a tag chosen at run time is `element(tag)`; a list whose order
@@ -112,6 +121,18 @@ for something carlOS needs, Light is extended (an issue and a pull request there
   `design/system/build.mjs`. A view's own value is `--carlos-<name>` (`--carlos-lock-ink`,
   `--carlos-wallpaper`). `carlos-os/css-theme-tokens` holds this; a vendored stylesheet (an
   `@license` header) is left alone.
+- **A colour is a name, never a literal on a property** (`carlos-os/css-no-colour-literal`, over the
+  shell's sheets, `@carlos/ui`'s and the carlOS apps'). A colour that stands for a theme role is
+  that role; one fixed by design (over media, a scrim, a shadow) is a custom property declared
+  once, on its area (`--carlos-<area>-*`) or, when several areas share it, on `carlos-root`
+  (`--carlos-on-colour`, `--carlos-on-colour-dark`, `--carlos-on-media`, `--carlos-media-ground`,
+  `--carlos-on-media-shadow`, `--carlos-on-media-shade`).
+- **No `!important`** unless the line ends with `/* important: <reason> */`
+  (`carlos-os/css-no-important`): it is for an inline style or a vendored rule a selector cannot
+  beat.
+- **The phone size sits beside the rule it changes**, in the same stylesheet, under
+  `:where(html)[data-size="compact"]`; a tag of `@carlos/ui` keeps its own inside its stylesheet.
+  Code never selects on the size (`carlos-os/js-no-size-selector`): it reads `system.size`.
 - **Every top-level selector is scoped through its view's tag**, `:where(carlos-thing) …`, as Light's
   components are. A part is named by its tag (`part="carlos-thing-body"`) and selected as
   `& [part~=carlos-thing-body]`.
