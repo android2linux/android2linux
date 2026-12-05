@@ -50,6 +50,7 @@
     "doc": {
       "description": "A Metro tile: a coloured square with its mark, its name in the corner and, for a live tile, a number",
       "parts": [
+        { "name": "carlos-tile-cover", "description": "The cover slot, a transparent box so its content lays out in the tile" },
         { "name": "carlos-tile-glyph", "description": "The mark's box" },
         { "name": "carlos-tile-live", "description": "The live number or label" },
         { "name": "carlos-tile-body", "description": "The default slot's container" },
@@ -59,6 +60,7 @@
       "slots": [
         { "name": "glyph", "description": "The mark: a bare app mark, an icon, an image or letters" },
         { "name": "live", "description": "The number or label a live tile shows" },
+        { "name": "cover", "description": "The photo or album art a content tile fills itself with" },
         { "name": "", "description": "The body of a content tile" }
       ]
     }
