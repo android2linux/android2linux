@@ -2,7 +2,7 @@
  * @file Phone: the parent that composes its pivots (the recents, the people and the keypad), a
  * person's page, the command bar and its sheets, and wires each to the phone controller.
  */
-import View, { defineMixin } from "@lightstart/light";
+import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import { withSwipeThreshold } from "@lightstart/components/mixins/swipe-threshold.js";
 import phone from "../controllers/phone.js";
@@ -18,20 +18,9 @@ import system from "../controllers/system.js";
 
 const PIVOTS = ["recents", "people", "keypad"];
 
-const withPivotSwipe = defineMixin({
-  mixins: [withSwipeThreshold({ axis: "x", threshold: 60, ratio: 1.5, enabled: "_swipeEnabled" })],
-  connected() {
-    const host = /** @type {View & { _swipe?: unknown }} */ (this);
-    /** @param {Event} event */
-    const skip = (event) => {
-      if (event.target instanceof Element && event.target.closest("input, textarea, .no-swipe") !== null) host._swipe = null;
-    };
-    host.addEventListener("pointerdown", skip);
-    host.$own(() => host.removeEventListener("pointerdown", skip));
-  },
+const PhoneBase = View.createClass("carlos-app-phone", {
+  mixins: [withSwipeThreshold({ axis: "x", threshold: 60, ratio: 1.5, enabled: "_swipeEnabled", ignore: "input, textarea, .no-swipe" })],
 });
-
-const PhoneBase = View.createClass("carlos-app-phone", { mixins: [withPivotSwipe] });
 
 class PhoneApp extends PhoneBase {
   static $methodHooks = true;

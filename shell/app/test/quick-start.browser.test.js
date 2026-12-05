@@ -198,6 +198,25 @@ describe("quick settings and the desktop Start, on the demo backend", () => {
     await opened().settle();
   });
 
+  it("toggles the desktop Start on Meta pressed alone, and not on Meta with another key", async () => {
+    desktop.close();
+    await opened().settle();
+    /** @param {string} type @param {string} key */
+    const send = (type, key) => document.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }));
+    send("keydown", "Meta");
+    send("keyup", "Meta");
+    await until(() => desktop.shown.value);
+    send("keydown", "Meta");
+    send("keydown", "l");
+    send("keyup", "l");
+    send("keyup", "Meta");
+    await wait(20);
+    assert.equal(desktop.shown.value, true);
+    send("keydown", "Meta");
+    send("keyup", "Meta");
+    await until(() => !desktop.shown.value);
+  });
+
   it("keeps the desktop Start open on an arrow key", async () => {
     desktop.open();
     await opened().settle();

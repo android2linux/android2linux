@@ -2,7 +2,7 @@
  * @file Music: the parent that composes the nav pane, the pivots, now playing and the collection,
  * wires each to the music controller, and slides the page when a pivot changes.
  */
-import View, { defineMixin } from "@lightstart/light";
+import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { withSwipeThreshold } from "@lightstart/components/mixins/swipe-threshold.js";
 import music from "../controllers/music.js";
@@ -13,20 +13,9 @@ import { PLACES } from "../lib/music.js";
 /** @import { NowEvent } from "./carlos-music-now-playing.js" */
 /** @import { CollectionEvent } from "./carlos-music-collection.js" */
 
-const withPivotSwipe = defineMixin({
-  mixins: [withSwipeThreshold({ axis: "x", threshold: 60, ratio: 1.5, enabled: "_swipeEnabled" })],
-  connected() {
-    const host = /** @type {View & { _swipe?: unknown }} */ (this);
-    /** @param {Event} event */
-    const skip = (event) => {
-      if (event.target instanceof Element && event.target.closest("input, textarea, .no-swipe") !== null) host._swipe = null;
-    };
-    host.addEventListener("pointerdown", skip);
-    host.$own(() => host.removeEventListener("pointerdown", skip));
-  },
+const MusicBase = View.createClass("carlos-app-music", {
+  mixins: [withSwipeThreshold({ axis: "x", threshold: 60, ratio: 1.5, enabled: "_swipeEnabled", ignore: "input, textarea, .no-swipe, .music-progress" })],
 });
-
-const MusicBase = View.createClass("carlos-app-music", { mixins: [withPivotSwipe] });
 
 class MusicApp extends MusicBase {
   static $methodHooks = true;

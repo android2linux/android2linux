@@ -1,7 +1,8 @@
-import View, { defineMixin } from "@lightstart/light";
+import View from "@lightstart/light";
 import { html, key, nothing } from "@lightstart/light/html";
 import { withClickOutside } from "@lightstart/components/mixins/click-outside.js";
 import { withEscapeKey } from "@lightstart/components/mixins/escape-key.js";
+import { withKeyTap } from "@lightstart/components/mixins/key-tap.js";
 import browser from "../controllers/browser.js";
 import clock from "../controllers/clock.js";
 import desktop from "../controllers/desktop.js";
@@ -22,30 +23,8 @@ import { markOf } from "../lib/mark.js";
 
 const EVERYDAY = Object.freeze(["browser", "files", "settings", "messages", "store"]);
 
-const withMetaToggle = defineMixin({
-  connected() {
-    const host = /** @type {View} */ (this);
-    let alone = false;
-    /** @param {KeyboardEvent} event */
-    const down = (event) => {
-      alone = event.key === "Meta";
-    };
-    /** @param {KeyboardEvent} event */
-    const up = (event) => {
-      if (event.key === "Meta" && alone && system.size.value !== "compact") desktop.toggle();
-      alone = false;
-    };
-    document.addEventListener("keydown", down, true);
-    document.addEventListener("keyup", up, true);
-    host.$own(() => {
-      document.removeEventListener("keydown", down, true);
-      document.removeEventListener("keyup", up, true);
-    });
-  },
-});
-
 const StartBase = View.createClass("carlos-desktop-start", {
-  mixins: [withClickOutside({ events: "pointerdown" }), withEscapeKey, withMetaToggle],
+  mixins: [withClickOutside({ events: "pointerdown" }), withEscapeKey, withKeyTap({ key: "Meta", enabled: "_onDesktop" })],
 });
 
 class DesktopStartView extends StartBase {
@@ -65,6 +44,14 @@ class DesktopStartView extends StartBase {
     if (target.closest("[data-start]") !== null) return;
     if (target.closest(".taskbar .search") !== null) return;
     desktop.close();
+  }
+
+  get _onDesktop() {
+    return system.size.value !== "compact";
+  }
+
+  onKeyTap() {
+    desktop.toggle();
   }
 
   /** @param {KeyboardEvent} event */
