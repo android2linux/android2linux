@@ -1,0 +1,42 @@
+/**
+ * @file The keyboard's bottom row: the layer key, comma, space, period and Enter, each marked down
+ * while a finger holds it.
+ */
+import View from "@lightstart/light";
+import T from "@lightstart/light/types";
+import { html } from "@lightstart/light/html";
+
+class KeyboardBottom extends View.props({
+  layer: T.string({ defaultValue: "letters" }),
+  upper: T.boolean({ defaultValue: false }),
+  down: /** @type {import("@lightstart/light/types").TypeDefinition<string[]>} */ (T.array({ defaultValue: [] })),
+}) {
+  /** @param {string} base */
+  _key(base) {
+    const label = this.upper ? base.toUpperCase() : base;
+    const key = "char:" + base;
+    return html`<button type="button" tabindex="-1" class=${"key" + (this.down.includes(key) ? " down" : "")} data-key=${key} data-base=${base} data-char=${label}>${label}</button>`;
+  }
+
+  /**
+   * @param {string} action
+   * @param {import("@lightstart/light/html").TemplateValue} content
+   * @param {string} className
+   * @param {string} key
+   */
+  _action(action, content, className, key) {
+    return html`<button type="button" tabindex="-1" class=${"key " + className + (this.down.includes(key) ? " down" : "")} data-action=${action} data-key=${key} data-repeat=${action === "backspace" ? "true" : "false"}>${content}</button>`;
+  }
+
+  render() {
+    return html`<div class="row">
+      ${this._action("layer", this.layer === "letters" ? "&123" : "abc", "wide mod", "action:layer")}
+      ${this._key(",")}
+      ${this._action("space", "space", "space", "action:space")}
+      ${this._key(".")}
+      ${this._action("enter", html`<lc-icon name="os-enter"></lc-icon>`, "wide enter", "action:enter")}
+    </div>`;
+  }
+}
+
+View.register("carlos-keyboard-bottom", KeyboardBottom);

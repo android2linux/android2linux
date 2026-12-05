@@ -1,20 +1,19 @@
+/**
+ * @file The on-screen keyboard: the suggestion strip, the layer of keys, the key preview and the
+ * long-press alternates, sliding in and out; it keeps the presses of every finger, mapping a point
+ * to a key across the rows, and wires them to the keyboard controller.
+ */
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
 import { withPointerDrag } from "@lightstart/components/mixins/pointer-drag.js";
 import keyboard from "../controllers/keyboard.js";
-import {
-  LETTERS,
-  REPEAT_DELAY,
-  REPEAT_EVERY,
-  SYMBOLS,
-  VARIANT_DELAY,
-  variantsFor,
-} from "../lib/keyboard.js";
+import { REPEAT_DELAY, REPEAT_EVERY, VARIANT_DELAY } from "../lib/keyboard.js";
 import { animate } from "../attach/motion.js";
+import { elementOfKey, entryOfKey, nearestKey, pickVariant, popupOf, previewOf } from "./carlos-keyboard-keys.js";
 
-/** @typedef {{ key: string, base: string, char: string | null, action: string | null, repeat: boolean, variants: string[] }} Entry */
-/** @typedef {{ text: string, left: number, width: number, bottom: number }} Preview */
-/** @typedef {{ bottom: number, left: number, chars: string[], over: string | null }} Popup */
+/** @import { Preview } from "./carlos-keyboard-preview.js" */
+/** @import { Popup } from "./carlos-keyboard-variants.js" */
+
 /** @typedef {{ id: number, key: string, base: string, char: string | null, action: string | null, repeat: boolean, variants: string[], timer: number | null, preview: Preview | null, popup: Popup | null }} Press */
 
 const KeyboardBase = View.createClass("carlos-keyboard", { mixins: [withPointerDrag({ multiple: true })] });
@@ -65,68 +64,15 @@ class KeyboardView extends KeyboardBase {
     }, () => undefined);
   }
 
-  /** @param {string} key @returns {boolean} */
-  _isDown(key) {
-    for (const press of this._presses.values()) if (press.key === key) return true;
-    return false;
-  }
-
-  /** @param {string} key @returns {Element | null} */
-  _elementOfKey(key) {
-    for (const element of this.querySelectorAll("button.key")) if (element.getAttribute("data-key") === key) return element;
-    return null;
-  }
-
-  /** @param {number} x @param {number} y @returns {Element | null} */
-  _nearest(x, y) {
-    /** @type {Element | null} */
-    let best = null;
-    let bestDistance = Infinity;
-    for (const element of this.querySelectorAll("button.key")) {
-      const rect = element.getBoundingClientRect();
-      const dx = x < rect.left ? rect.left - x : x > rect.right ? x - rect.right : 0;
-      const dy = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
-      const distance = dx * dx + dy * dy;
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = element;
-      }
-    }
-    return best;
-  }
-
-  /** @param {Element} element @returns {Entry} */
-  _entryOf(element) {
-    const char = element.getAttribute("data-char");
-    const base = element.getAttribute("data-base") ?? "";
-    const action = element.getAttribute("data-action");
-    const key = element.getAttribute("data-key") ?? base;
-    return {
-      key,
-      base,
-      char,
-      action,
-      repeat: element.getAttribute("data-repeat") === "true",
-      variants: char === null ? [] : variantsFor(keyboard.layer.value, base, keyboard.shift.value),
-    };
-  }
-
   _paint() {
     void this.$requestUpdate();
   }
 
   /** @param {Press} press */
   _showPreview(press) {
-    const element = this._elementOfKey(press.key);
+    const element = elementOfKey(this, press.key);
     if (element === null) return;
-    const keyRect = element.getBoundingClientRect();
-    const baseRect = this.getBoundingClientRect();
-    press.preview = {
-      text: element.textContent ?? "",
-      left: keyRect.left - baseRect.left - 7,
-      width: keyRect.width + 14,
-      bottom: baseRect.bottom - keyRect.top + 6,
-    };
+    press.preview = previewOf(element, this);
     this._paint();
   }
 
@@ -134,32 +80,10 @@ class KeyboardView extends KeyboardBase {
   _showVariants(press) {
     press.timer = null;
     press.preview = null;
-    const element = this._elementOfKey(press.key);
+    const element = elementOfKey(this, press.key);
     if (element === null) return;
-    const keyRect = element.getBoundingClientRect();
-    const baseRect = this.getBoundingClientRect();
-    const chars = press.variants;
-    const width = chars.length * 40 + Math.max(0, chars.length - 1) * 4 + 8;
-    const half = width / 2;
-    const center = keyRect.left - baseRect.left + keyRect.width / 2;
-    press.popup = {
-      bottom: baseRect.bottom - keyRect.top + 6,
-      left: Math.max(half + 4, Math.min(center, baseRect.width - half - 4)),
-      chars,
-      over: null,
-    };
+    press.popup = popupOf(element, this, press.variants);
     this._paint();
-  }
-
-  /** @param {Press} press @param {number} x @param {number} y @returns {string | null} */
-  _pickAt(press, x, y) {
-    const popup = this.querySelector('[data-press="' + String(press.id) + '"]');
-    if (!(popup instanceof Element)) return null;
-    for (const variant of popup.querySelectorAll(".variant")) {
-      const rect = variant.getBoundingClientRect();
-      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return variant.getAttribute("data-char");
-    }
-    return null;
   }
 
   /** @param {string | null} action */
@@ -199,7 +123,7 @@ class KeyboardView extends KeyboardBase {
     this._presses.clear();
   }
 
-  /** @param {Press} press @param {Entry} entry */
+  /** @param {Press} press @param {import("./carlos-keyboard-keys.js").Entry} entry */
   _onEntry(press, entry) {
     if (press.timer !== null) {
       window.clearTimeout(press.timer);
@@ -228,9 +152,9 @@ class KeyboardView extends KeyboardBase {
       const char = other.char;
       if (char !== null && other.popup === null) this._typeFrom(other, char);
     }
-    const element = this._nearest(x, y);
+    const element = nearestKey(this, x, y);
     if (element === null) return;
-    const entry = this._entryOf(element);
+    const entry = entryOfKey(element, keyboard.layer.value, keyboard.shift.value);
     const press = /** @type {Press} */ ({
       id: pointerId,
       key: entry.key,
@@ -263,16 +187,16 @@ class KeyboardView extends KeyboardBase {
     const press = this._presses.get(pointerId);
     if (press === undefined || press.char === null) return;
     if (press.popup !== null) {
-      const next = this._pickAt(press, x, y);
+      const next = pickVariant(this, press.id, x, y);
       if (next !== press.popup.over) {
         press.popup.over = next;
         this._paint();
       }
       return;
     }
-    const element = this._nearest(x, y);
+    const element = nearestKey(this, x, y);
     if (element === null) return;
-    const entry = this._entryOf(element);
+    const entry = entryOfKey(element, keyboard.layer.value, keyboard.shift.value);
     if (entry.key !== press.key && entry.char !== null) this._onEntry(press, entry);
   }
 
@@ -285,9 +209,9 @@ class KeyboardView extends KeyboardBase {
       return;
     }
     if (press.popup !== null) {
-      const choice = this._pickAt(press, x, y) ?? press.popup.over;
-      const element = this._nearest(x, y);
-      const entry = element === null ? null : this._entryOf(element);
+      const choice = pickVariant(this, press.id, x, y) ?? press.popup.over;
+      const element = nearestKey(this, x, y);
+      const entry = element === null ? null : entryOfKey(element, keyboard.layer.value, keyboard.shift.value);
       if (choice !== null) this._typeFrom(press, choice);
       else if (entry !== null && entry.key === press.key) this._typeFrom(press, press.char);
       else this._endPress(press);
@@ -301,58 +225,19 @@ class KeyboardView extends KeyboardBase {
     const layer = keyboard.layer.value;
     const shift = keyboard.shift.value;
     const offers = keyboard.offers.value;
-    const chars = layer === "letters" ? LETTERS : SYMBOLS;
-    const upper = layer === "letters" && shift !== "off";
-    /** @param {string} base */
-    const charKey = (base) => {
-      const label = upper ? base.toUpperCase() : base;
-      const key = "char:" + base;
-      return html`<button type="button" tabindex="-1" class=${"key" + (this._isDown(key) ? " down" : "")} data-key=${key} data-base=${base} data-char=${label}>${label}</button>`;
-    };
-    /**
-     * @param {string} action
-     * @param {import("@lightstart/light/html").TemplateValue} content
-     * @param {string} className
-     * @param {string} key
-     */
-    const actionKey = (action, content, className, key) => html`<button type="button" tabindex="-1" class=${"key " + className + (this._isDown(key) ? " down" : "")} data-action=${action} data-key=${key} data-repeat=${action === "backspace" ? "true" : "false"}>${content}</button>`;
-    const shiftClass = "wide mod shift" + (shift === "once" ? " on" : shift === "lock" ? " on lock" : "");
-    const third = layer === "letters"
-      ? html`${actionKey("shift", html`<lc-icon name="os-shift"></lc-icon>`, shiftClass, "action:shift")}${[...chars[2]].map(charKey)}${actionKey("backspace", html`<lc-icon name="os-backspace"></lc-icon>`, "wide mod", "action:backspace")}`
-      : html`${actionKey("layer", "abc", "wide mod", "action:layer")}${[...chars[2]].map(charKey)}${actionKey("backspace", html`<lc-icon name="os-backspace"></lc-icon>`, "wide mod", "action:backspace")}`;
-    const strip = html`
-      <div class="sugg" data-shown=${shown ? "true" : "false"}>
-        ${offers.map((text, index) => html`<button type="button" tabindex="-1" class=${index === 1 ? "best" : ""} data-offer=${String(index)}>${text}</button>`)}
-      </div>`;
-    const previews = [...this._presses.values()].flatMap((press) => {
-      const preview = press.preview;
-      if (preview === null) return [];
-      const style = "left:" + String(preview.left) + "px;width:" + String(preview.width) + "px;bottom:" + String(preview.bottom) + "px";
-      return [html`<div class="preview" style=${style}>${preview.text}</div>`];
-    });
-    const popups = [...this._presses.values()].flatMap((press) => {
+    const presses = [...this._presses.values()];
+    const down = presses.map((press) => press.key);
+    const previews = presses.flatMap((press) => (press.preview === null ? [] : [press.preview]));
+    const popups = presses.flatMap((press) => {
       const popup = press.popup;
       if (popup === null) return [];
-      const style = "left:" + String(popup.left) + "px;bottom:" + String(popup.bottom) + "px";
-      return [html`
-        <div class="variants" data-press=${String(press.id)} style=${style}>
-          ${popup.chars.map((char) => html`<button type="button" tabindex="-1" class=${"variant" + (popup.over === char ? " over" : "")} data-char=${char}>${char}</button>`)}
-        </div>`];
+      return [{ id: press.id, left: popup.left, bottom: popup.bottom, chars: popup.chars, over: popup.over }];
     });
     return html`
-      ${strip}
-      <div class="row">${[...chars[0]].map(charKey)}</div>
-      <div class=${"row" + (chars[1].length < 10 ? " inset" : "")}>${[...chars[1]].map(charKey)}</div>
-      <div class="row">${third}</div>
-      <div class="row">
-        ${actionKey("layer", layer === "letters" ? "&123" : "abc", "wide mod", "action:layer")}
-        ${charKey(",")}
-        ${actionKey("space", "space", "space", "action:space")}
-        ${charKey(".")}
-        ${actionKey("enter", html`<lc-icon name="os-enter"></lc-icon>`, "wide enter", "action:enter")}
-      </div>
-      ${previews}
-      ${popups}
+      <carlos-keyboard-strip .offers=${offers} .shown=${shown}></carlos-keyboard-strip>
+      <carlos-keyboard-keys .layer=${layer} .shift=${shift} .down=${down}></carlos-keyboard-keys>
+      <carlos-keyboard-preview .items=${previews}></carlos-keyboard-preview>
+      <carlos-keyboard-variants .items=${popups}></carlos-keyboard-variants>
     `;
   }
 }

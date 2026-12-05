@@ -150,3 +150,8 @@
   color: var(--text-color);
   font-weight: 600;
 }
+
+/* The keyboard's parts draw their rows and tiles straight into the board's layout. */
+:where(carlos-keyboard-keys, carlos-keyboard-strip, carlos-keyboard-row, carlos-keyboard-third, carlos-keyboard-bottom, carlos-keyboard-preview, carlos-keyboard-variants) {
+  display: contents;
+}
