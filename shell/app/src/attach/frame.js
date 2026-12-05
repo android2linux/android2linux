@@ -6,7 +6,7 @@
  */
 import host from "../controllers/host-api.js";
 import { MESSAGE_EVENT, REQUEST_EVENT } from "../lib/host-api.js";
-import { CLIENT_CODE, RPC_FLAG } from "../lib/host-scripts.js";
+import { CLIENT_CODE } from "../lib/host-scripts.js";
 import { attachLightFrame } from "../lib/light-frame.js";
 
 /** @import { Installed } from "../../../contract.ts" */
@@ -85,7 +85,7 @@ export const attachFrame = async (frame, record, options) => {
     host.receive(record.id, data);
   }, true);
   const script = doc.createElement("script");
-  script.textContent = "window." + RPC_FLAG + " = true;\n" + CLIENT_CODE;
+  script.textContent = CLIENT_CODE;
   (doc.head ?? doc.documentElement).append(script);
   script.remove();
 };

@@ -5,9 +5,6 @@
  * and answers stay in lib/host-api.js.
  */
 
-/** The main world's marker that the client speaks rpc frames; a page without it runs the older event shapes. */
-export const RPC_FLAG = "__carlosHostRpc";
-
 /**
  * The client's code: the main world's `window.carlos`. It sends rpc request frames and settles each
  * promise by id when a response arrives; `on` keeps listeners for a mirrored signal (saying hello)
@@ -15,11 +12,9 @@ export const RPC_FLAG = "__carlosHostRpc";
  * `@lightstart/rpc` itself.
  */
 export const CLIENT_CODE = `(() => {
-  const rpc = window.${RPC_FLAG} === true;
   const pending = new Map();
   const listeners = new Map();
   const ports = new Set();
-  const mirrors = new Set(["system.battery", "lock.lines", "lock.glance", "lock.music", "lock.theme", "home.info", "home.lines", "home.apps", "home.music"]);
   let seq = 0;
   let info = null;
   const deliver = (name, value) => {
@@ -30,12 +25,7 @@ export const CLIENT_CODE = `(() => {
     }
   };
   const emit = (frame) => {
-    if (rpc) {
-      window.dispatchEvent(new CustomEvent("carlos-request", { detail: JSON.stringify(frame) }));
-      return;
-    }
-    if (frame.kind !== "request") return;
-    window.dispatchEvent(new CustomEvent("carlos-request", { detail: JSON.stringify({ id: Number(frame.id), method: frame.name, args: frame.payload === undefined ? [] : frame.payload }) }));
+    window.dispatchEvent(new CustomEvent("carlos-request", { detail: JSON.stringify(frame) }));
   };
   const receive = (frame) => {
     for (const fn of [...ports]) {
@@ -62,34 +52,17 @@ export const CLIENT_CODE = `(() => {
     emit({ kind: "request", id: id, name: method, payload: args === undefined ? [] : args });
   });
   const hello = (name) => {
-    if (rpc) {
-      emit({ kind: "hello", signal: name });
-      return;
-    }
-    if (mirrors.has(name)) send(name, []).then((value) => deliver(name, value)).catch(() => {});
+    emit({ kind: "hello", signal: name });
   };
   const frameOf = (event) => {
     let data;
     try { data = JSON.parse(event.detail); } catch (error) { return null; }
     return data !== null && typeof data === "object" ? data : null;
   };
-  if (rpc) {
-    window.addEventListener("carlos-message", (event) => {
-      const frame = frameOf(event);
-      if (frame !== null) receive(frame);
-    }, true);
-  } else {
-    window.addEventListener("carlos-response", (event) => {
-      const data = frameOf(event);
-      if (data === null || typeof data.id !== "number") return;
-      receive({ kind: "response", id: String(data.id), ok: data.ok, value: data.value, error: data.error === undefined ? undefined : { message: String(data.error) } });
-    }, true);
-    window.addEventListener("carlos-event", (event) => {
-      const data = frameOf(event);
-      if (data === null || typeof data.name !== "string") return;
-      receive({ kind: "event", event: data.name, value: data.value });
-    }, true);
-  }
+  window.addEventListener("carlos-message", (event) => {
+    const frame = frameOf(event);
+    if (frame !== null) receive(frame);
+  }, true);
   const ready = send("app.info", []);
   ready.then((value) => {
     if (value !== null && typeof value === "object") info = value;
@@ -129,7 +102,7 @@ export const contentScript = (token) => {
   const lines = [
     "(() => {",
     "  const token = " + JSON.stringify(token) + ";",
-    "  const client = " + JSON.stringify("window." + RPC_FLAG + " = true;\n" + CLIENT_CODE) + ";",
+    "  const client = " + JSON.stringify(CLIENT_CODE) + ";",
     "  const inject = () => {",
     "    const script = document.createElement(\"script\");",
     "    script.textContent = client;",

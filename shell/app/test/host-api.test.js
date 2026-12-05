@@ -6,13 +6,12 @@ import {
   MAX_TITLE,
   argumentError,
   capabilityOf,
-  eventCode,
   isMethod,
+  messageCode,
   newToken,
-  readChannelMessage,
+  readChannelFrame,
   readNotify,
   refusal,
-  responseCode,
 } from "../src/lib/host-api.js";
 
 /** @typedef {{ type: string, detail?: string }} FakeEvent */
@@ -67,7 +66,7 @@ const fakeWindow = () => {
 };
 
 const runClient = () => {
-  /** @type {import("../src/lib/host-api.js").Request[]} */
+  /** @type {Record<string, unknown>[]} */
   const sent = [];
   const window = fakeWindow();
   window.addEventListener("carlos-request", (event) => {
@@ -79,9 +78,9 @@ const runClient = () => {
   return { window, sent, client };
 };
 
-/** @param {FakeWindow} window @param {Record<string, unknown>} payload */
-const respond = (window, payload) => {
-  window.dispatchEvent(new FakeCustomEvent("carlos-response", { detail: JSON.stringify(payload) }));
+/** @param {FakeWindow} window @param {Record<string, unknown>} frame */
+const respond = (window, frame) => {
+  window.dispatchEvent(new FakeCustomEvent("carlos-message", { detail: JSON.stringify(frame) }));
 };
 
 describe("the host API's channel", () => {
@@ -91,21 +90,26 @@ describe("the host API's channel", () => {
     assert.notEqual(first, newToken());
   });
 
-  it("accepts only a token-prefixed, well-formed request", () => {
+  it("accepts only a token-prefixed, well-formed rpc frame", () => {
     const token = newToken();
-    const request = { id: 7, method: "app.info", args: [] };
-    assert.deepEqual(readChannelMessage(token, token + JSON.stringify(request)), request);
-    assert.equal(readChannelMessage(token, "not-the-token" + JSON.stringify(request)), null);
-    assert.equal(readChannelMessage(token, token + "{bad"), null);
-    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: "7", method: "app.info", args: [] })), null);
-    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: 7, method: "", args: [] })), null);
-    assert.equal(readChannelMessage(token, token + JSON.stringify({ id: 7, method: "app.info", args: "no" })), null);
-    assert.equal(readChannelMessage("", token + JSON.stringify(request)), null);
+    const request = { kind: "request", id: "7", name: "app.info", payload: [] };
+    assert.deepEqual(readChannelFrame(token, token + JSON.stringify(request)), request);
+    assert.equal(readChannelFrame(token, "not-the-token" + JSON.stringify(request)), null);
+    assert.equal(readChannelFrame(token, token + "{bad"), null);
+    assert.equal(readChannelFrame(token, token + JSON.stringify({ kind: "request", id: 7, name: "app.info" })), null);
+    assert.equal(readChannelFrame(token, token + JSON.stringify({ kind: "request", id: "7", name: 7 })), null);
+    assert.equal(readChannelFrame(token, token + JSON.stringify({ kind: "hello" })), null);
+    assert.equal(readChannelFrame(token, token + JSON.stringify({ kind: "event" })), null);
+    assert.equal(readChannelFrame(token, token + JSON.stringify({ kind: 7 })), null);
+    assert.equal(readChannelFrame("", token + JSON.stringify(request)), null);
   });
 
-  it("treats a missing args array as empty", () => {
+  it("carries a hello and an event as frames too", () => {
     const token = newToken();
-    assert.deepEqual(readChannelMessage(token, token + JSON.stringify({ id: 1, method: "app.info" })), { id: 1, method: "app.info", args: [] });
+    const hello = { kind: "hello", signal: "lock.lines" };
+    const event = { kind: "event", event: "lock.wake", value: null };
+    assert.deepEqual(readChannelFrame(token, token + JSON.stringify(hello)), hello);
+    assert.deepEqual(readChannelFrame(token, token + JSON.stringify(event)), event);
   });
 });
 
@@ -207,14 +211,11 @@ describe("the host API's generated code", () => {
     assert.deepEqual(hostScripts("not a url", token), []);
   });
 
-  it("writes responses and events as JSON-string CustomEvents", () => {
-    assert.equal(
-      responseCode(3, true, { level: 40 }),
-      "window.dispatchEvent(new CustomEvent(\"carlos-response\",{detail:\"{\\\"id\\\":3,\\\"ok\\\":true,\\\"value\\\":{\\\"level\\\":40}}\"}))",
-    );
-    assert.match(responseCode(4, false, "no"), /carlos-response/);
-    assert.match(responseCode(4, false, "no"), /\\"error\\":\\"no\\"/);
-    assert.match(eventCode("system.battery", { level: 40 }), /carlos-event/);
+  it("writes a frame as a JSON-string CustomEvent", () => {
+    const code = messageCode({ kind: "response", id: "3", ok: true, value: { level: 40 } });
+    assert.match(code, /carlos-message/);
+    assert.match(code, /\\"kind\\":\\"response\\"/);
+    assert.match(code, /\\"level\\":40/);
   });
 });
 
@@ -222,9 +223,8 @@ describe("the client in the app's main world", () => {
   it("answers ready with app.info, and can() after it", async () => {
     const { window, sent, client } = runClient();
     assert.equal(client.present, true);
-    assert.equal(sent.length, 1);
-    assert.equal(sent[0].method, "app.info");
-    respond(window, { id: sent[0].id, ok: true, value: { id: "notes", name: "Notes", version: "1", capabilities: ["system:battery"] } });
+    assert.deepEqual(sent[0], { kind: "request", id: "1", name: "app.info", payload: [] });
+    respond(window, { kind: "response", id: sent[0]["id"], ok: true, value: { id: "notes", name: "Notes", version: "1", capabilities: ["system:battery"] } });
     await client.ready;
     assert.equal(client.can("system:battery"), true);
     assert.equal(client.can("notifications"), false);
@@ -232,60 +232,61 @@ describe("the client in the app's main world", () => {
 
   it("matches a request's id and ignores another id", async () => {
     const { window, sent, client } = runClient();
-    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    respond(window, { kind: "response", id: sent[0]["id"], ok: true, value: { capabilities: [] } });
     await client.ready;
     const pending = client.request("system.battery");
     const request = sent[1];
     let settled = false;
     void pending.then(() => { settled = true; });
-    respond(window, { id: request.id + 1, ok: true, value: "wrong" });
+    respond(window, { kind: "response", id: "wrong", ok: true, value: "wrong" });
     await tick();
     assert.equal(settled, false);
-    respond(window, { id: request.id, ok: true, value: { level: 42 } });
+    respond(window, { kind: "response", id: request["id"], ok: true, value: { level: 42 } });
     assert.deepEqual(await pending, { level: 42 });
   });
 
   it("rejects with the refusal's text", async () => {
     const { window, sent, client } = runClient();
-    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    respond(window, { kind: "response", id: sent[0]["id"], ok: true, value: { capabilities: [] } });
     await client.ready;
     const pending = client.request("notify", [{ title: "Hi" }]);
     const request = sent[1];
-    respond(window, { id: request.id, ok: false, error: "Notes may not use notifications" });
+    respond(window, { kind: "response", id: request["id"], ok: false, error: { name: "Error", message: "Notes may not use notifications" } });
     await assert.rejects(pending, /Notes may not use notifications/);
   });
 
-  it("lets on() listen, asks for the battery, and unsubscribes", async () => {
+  it("lets on() say hello for a mirrored value, hears it, and unsubscribes", async () => {
     const { window, sent, client } = runClient();
-    respond(window, { id: sent[0].id, ok: true, value: { capabilities: ["system:battery"] } });
+    respond(window, { kind: "response", id: sent[0]["id"], ok: true, value: { capabilities: ["system:battery"] } });
     await client.ready;
     /** @type {unknown[]} */
     const seen = [];
     const off = client.on("system.battery", (value) => seen.push(value));
-    assert.equal(sent.length, 2);
-    assert.equal(sent[1].method, "system.battery");
-    respond(window, { id: sent[1].id, ok: true, value: { level: 50 } });
+    assert.deepEqual(sent[1], { kind: "hello", signal: "system.battery" });
+    respond(window, { kind: "mirror", signal: "system.battery", value: { level: 50 } });
     await tick();
     assert.deepEqual(seen, [{ level: 50 }]);
-    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "system.battery", value: { level: 60 } }) }));
+    respond(window, { kind: "mirror", signal: "system.battery", value: { level: 60 } });
     assert.deepEqual(seen, [{ level: 50 }, { level: 60 }]);
     off();
-    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "system.battery", value: { level: 70 } }) }));
+    respond(window, { kind: "mirror", signal: "system.battery", value: { level: 70 } });
     assert.deepEqual(seen, [{ level: 50 }, { level: 60 }]);
   });
 
-  it("asks for the lock's lines once and hears them change", async () => {
+  it("says hello to the lock's lines once and hears them change", async () => {
     const { window, sent, client } = runClient();
-    respond(window, { id: sent[0].id, ok: true, value: { capabilities: [] } });
+    respond(window, { kind: "response", id: sent[0]["id"], ok: true, value: { capabilities: [] } });
     await client.ready;
     /** @type {unknown[]} */
     const seen = [];
     const off = client.on("lock.lines", (value) => seen.push(value));
-    assert.equal(sent[1].method, "lock.lines");
-    respond(window, { id: sent[1].id, ok: true, value: [{ kind: "messages", label: "Messages", text: "2 new", detail: "" }] });
+    assert.deepEqual(sent[1], { kind: "hello", signal: "lock.lines" });
+    client.on("lock.lines", () => {});
+    assert.equal(sent.length, 2, "a second follower does not say hello again");
+    respond(window, { kind: "mirror", signal: "lock.lines", value: [{ kind: "messages", label: "Messages", text: "2 new", detail: "" }] });
     await tick();
     assert.equal(seen.length, 1);
-    window.dispatchEvent(new FakeCustomEvent("carlos-event", { detail: JSON.stringify({ name: "lock.lines", value: [] }) }));
+    respond(window, { kind: "mirror", signal: "lock.lines", value: [] });
     assert.deepEqual(seen, [[{ kind: "messages", label: "Messages", text: "2 new", detail: "" }], []]);
     off();
   });

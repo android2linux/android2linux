@@ -1,14 +1,18 @@
 /**
  * @file carlOS's host API as a lock screen, a home or a Light app reaches it (ARCHITECTURE.md, "The
  * host API"). carlOS injects `window.carlos` into the app's frame, which may come after the app
- * starts (the shell's iframe injects it on load), so `whenCarlos` waits for it. `follow` keeps a
- * signal on one of carlOS's values: it asks for it once and then takes every event that carries
- * it, owned by the controller that follows it. The shapes carlOS sends are checked before they
- * reach a signal (`isLines`, `isMusic`). The theme carlOS gives a look (its ground, ink, dimmed ink
- * and accent) becomes a Light theme object with `lightThemeOf` (`@carlos/ui/theme/look.js`), which
- * the look applies with Light's `applyTheme`, so its stylesheet reads Light's names
- * (`--canvas-background`, `--text-color`, `--text-secondary`, `--color-primary`).
+ * starts (the shell's iframe injects it on load), so `whenCarlos` waits for it. That client's
+ * `port` carries `@lightstart/rpc` frames: `whenCarlos` runs a `client` on it for requests, a
+ * `relay` for the occurrences carlOS reports (`lock.pin`, `lock.wake`), and `follow` keeps a
+ * signal on one of the values carlOS mirrors (`lock.lines`, `lock.music`, the theme, the home's
+ * values). The shapes carlOS sends are checked before they reach a signal (`isLines`, `isMusic`).
+ * The theme carlOS gives a look (its ground, ink, dimmed ink and accent) becomes a Light theme
+ * object with `lightThemeOf` (`@carlos/ui/theme/look.js`), which the look applies with Light's
+ * `applyTheme`, so its stylesheet reads Light's names (`--canvas-background`, `--text-color`,
+ * `--text-secondary`, `--color-primary`).
  */
+
+import { client, mirror, relay } from "@lightstart/rpc";
 
 /**
  * The client carlOS puts on the page.
@@ -18,6 +22,7 @@
  *   can: (name: string) => boolean,
  *   request: (method: string, args?: unknown[]) => Promise<unknown>,
  *   on: (name: string, fn: (value: unknown) => void) => () => void,
+ *   port: import("@lightstart/rpc").Port,
  * }} Carlos
  */
 
@@ -25,18 +30,104 @@
 /** @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme */
 /** @typedef {{ title: string, artist: string, playing: boolean, position: number, duration: number, at: number }} Music */
 
+/** The occurrences carlOS reports to a lock screen, relayed rather than mirrored. */
+const RELAYED = ["lock.pin", "lock.wake"];
+
+/** The shape each mirrored value must have before it reaches a signal. */
+const CHECKS = {
+  "lock.lines": (value) => isLines(value),
+  "home.lines": (value) => isLines(value),
+  "lock.music": (value) => value === null || isMusic(value),
+  "home.music": (value) => value === null || isMusic(value),
+};
+
 /**
- * carlOS's client, once it is there; null when it has not come after `waitMs` (a page opened on
- * its own, without the dev stand-in).
+ * @returns {{ on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }}
+ */
+const emitter = () => {
+  /** @type {Set<(value: unknown) => void>} */
+  const listeners = new Set();
+  return {
+    on: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    emit: (value) => {
+      for (const fn of [...listeners]) {
+        try {
+          fn(value);
+        } catch {}
+      }
+    },
+  };
+};
+
+/**
+ * A signal that checks each value on its way in, so a malformed value is dropped before it reaches
+ * the app's own signal.
+ * @param {import("@lightstart/rpc").MirrorSignal<unknown>} signal
+ * @param {(value: unknown) => boolean} check
+ * @returns {import("@lightstart/rpc").MirrorSignal<unknown>}
+ */
+const checked = (signal, check) => ({
+  get value() {
+    return signal.value;
+  },
+  set value(next) {
+    if (check(next)) signal.value = next;
+  },
+  peek: () => signal.peek(),
+  subscribe: (fn) => signal.subscribe(fn),
+});
+
+/** @type {WeakMap<object, { port: import("@lightstart/rpc").Port, carlos: Carlos }>} */
+const connections = new WeakMap();
+/** @type {{ port: import("@lightstart/rpc").Port } | null} */
+let followed = null;
+
+/**
+ * Once carlOS's client is there, or null when it has not come after `waitMs` (a page opened on its
+ * own, without the dev stand-in). The answer runs `@lightstart/rpc` on the client's port: its
+ * `request` sends frames, its `ready` is `app.info`, and its `on` hears the relayed occurrences.
  * @param {number} [waitMs]
  * @returns {Promise<Carlos | null>}
  */
 export const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
   const started = Date.now();
   const look = () => {
-    const found = /** @type {{ carlos?: Carlos }} */ (/** @type {unknown} */ (globalThis)).carlos;
-    if (found !== undefined) resolve(found);
-    else if (Date.now() - started > waitMs) resolve(null);
+    const found = /** @type {{ carlos?: { port: import("@lightstart/rpc").Port } }} */ (/** @type {unknown} */ (globalThis)).carlos;
+    if (found !== undefined) {
+      const cached = connections.get(found);
+      if (cached !== undefined) {
+        followed = cached;
+        resolve(cached.carlos);
+        return;
+      }
+      const rpc = client(found.port);
+      /** @type {Record<string, { on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }>} */
+      const events = {};
+      for (const name of RELAYED) events[name] = emitter();
+      relay(found.port, events);
+      /** @type {{ capabilities?: unknown } | null} */
+      let info = null;
+      const ready = rpc.request("app.info", []).then((value) => {
+        if (value !== null && typeof value === "object") info = /** @type {{ capabilities?: unknown }} */ (value);
+        return value;
+      });
+      /** @type {Carlos} */
+      const carlos = {
+        present: true,
+        ready,
+        can: (name) => info !== null && Array.isArray(info.capabilities) && info.capabilities.includes(name),
+        request: (method, args) => rpc.request(method, args === undefined ? [] : args),
+        on: (name, fn) => events[name]?.on(fn) ?? (() => {}),
+        port: found.port,
+      };
+      const connection = { port: found.port, carlos };
+      connections.set(found, connection);
+      followed = connection;
+      resolve(carlos);
+    } else if (Date.now() - started > waitMs) resolve(null);
     else setTimeout(look, 20);
   };
   look();
@@ -55,17 +146,18 @@ export const isLines = (value) => Array.isArray(value) && value.every((line) => 
 export const isMusic = (value) => typeof value === "object" && value !== null && typeof Reflect.get(value, "title") === "string" && typeof Reflect.get(value, "position") === "number";
 
 /**
- * Keeps one of carlOS's values: asks for it with `method` (when given) and takes every `event`
- * that carries it, each through `take`, which decides what of it to keep. Answers the function
- * that stops following, for the controller's `$own`.
- * @param {Carlos} carlos
- * @param {{ method?: string, event: string, take: (value: unknown) => void }} what
- * @returns {Promise<() => void>}
+ * Keeps `signal` on one of the values carlOS mirrors, through `mirror` with carlOS as the owner.
+ * The value is checked for its shape before it reaches the signal. Call it after `whenCarlos` has
+ * answered. Answers the function that stops following, for the controller's `$own`.
+ * @param {string} name
+ * @param {import("@lightstart/rpc").MirrorSignal<unknown>} signal
+ * @returns {() => void}
  */
-export const follow = async (carlos, { method, event, take }) => {
-  const stop = carlos.on(event, take);
-  if (method !== undefined) take(await carlos.request(method).catch(() => null));
-  return stop;
+export const follow = (name, signal) => {
+  if (followed === null) throw new Error("@carlos/host: whenCarlos must answer before follow");
+  const check = CHECKS[name] ?? (() => true);
+  const mirrored = mirror(followed.port, name, checked(signal, check), { owner: false });
+  return () => mirrored.dispose();
 };
 
 export { lookThemeOf as lightThemeOf } from "@carlos/ui/theme/look.js";

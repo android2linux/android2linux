@@ -9,7 +9,7 @@ import host from "../src/controllers/host-api.js";
 import notifications from "../src/controllers/notifications.js";
 import { act } from "../src/lib/actions.js";
 import { refusal } from "../src/lib/host-api.js";
-import { CLIENT_CODE, RPC_FLAG } from "../src/lib/host-scripts.js";
+import { CLIENT_CODE } from "../src/lib/host-scripts.js";
 
 /** @type {Awaited<ReturnType<typeof openPage>> | null} */
 let page = null;
@@ -153,7 +153,6 @@ describe("a Light app's window", () => {
 
   it("carries a request and its response over window.carlos.port", async () => {
     const fake = new EventTarget();
-    Reflect.set(fake, RPC_FLAG, true);
     const api = /** @type {{ carlos: { port: { postMessage: (frame: unknown) => void, addEventListener: (type: string, fn: (event: { data: unknown }) => void) => void } } }} */ (/** @type {unknown} */ (fake));
     new Function("window", "CustomEvent", CLIENT_CODE)(fake, CustomEvent);
     /** @type {Array<Record<string, unknown>>} */

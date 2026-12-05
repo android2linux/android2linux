@@ -9,7 +9,8 @@
     "./dev": "./dev.js"
   },
   "dependencies": {
-    "@carlos/ui": "link:../carlos-ui"
+    "@carlos/ui": "link:../carlos-ui",
+    "@lightstart/rpc": "link:../../../light/packages/rpc"
   },
   "scripts": {
     "test": "node --test test/*.test.js"

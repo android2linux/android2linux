@@ -11,3 +11,6 @@ importers:
       '@carlos/ui':
         specifier: link:../carlos-ui
         version: link:../carlos-ui
+      '@lightstart/rpc':
+        specifier: link:../../../light/packages/rpc
+        version: link:../../../light/packages/rpc

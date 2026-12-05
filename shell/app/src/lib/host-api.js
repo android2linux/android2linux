@@ -10,8 +10,6 @@
 
 export const REQUEST_EVENT = "carlos-request";
 export const MESSAGE_EVENT = "carlos-message";
-export const RESPONSE_EVENT = "carlos-response";
-export const EVENT_EVENT = "carlos-event";
 
 export const MAX_TITLE = 120;
 export const MAX_BODY = 300;
@@ -48,7 +46,6 @@ export const CAPABILITIES = Object.freeze({
   "home.shown": null,
 });
 
-/** @typedef {{ id: number, method: string, args: unknown[] }} Request */
 /** @typedef {{ title: string, body: string }} NotifyInput */
 
 /**
@@ -74,41 +71,6 @@ export const isMethod = (method) => Object.prototype.hasOwnProperty.call(CAPABIL
  * @returns {string | null}
  */
 export const capabilityOf = (method) => (isMethod(method) ? CAPABILITIES[method] : null);
-
-/**
- * The request a message carries, or null when it is not one: a token-prefixed console line whose
- * rest is a JSON request with a numeric id, a non-empty method and an argument array.
- * @param {string} token
- * @param {unknown} message
- * @returns {Request | null}
- */
-export const readChannelMessage = (token, message) => {
-  if (typeof token !== "string" || token.length === 0) return null;
-  if (typeof message !== "string" || !message.startsWith(token)) return null;
-  let data;
-  try {
-    data = JSON.parse(message.slice(token.length));
-  } catch {
-    return null;
-  }
-  return readRequest(data);
-};
-
-/**
- * @param {unknown} value
- * @returns {Request | null}
- */
-export const readRequest = (value) => {
-  if (typeof value !== "object" || value === null) return null;
-  const record = /** @type {Record<string, unknown>} */ (value);
-  const id = record.id;
-  if (typeof id !== "number" || !Number.isFinite(id)) return null;
-  const method = record.method;
-  if (typeof method !== "string" || method.length === 0) return null;
-  const args = record.args === undefined ? [] : record.args;
-  if (!Array.isArray(args)) return null;
-  return { id, method, args };
-};
 
 /**
  * A `@lightstart/rpc` frame from the app, or null when it is not one: an object with a string
@@ -234,40 +196,3 @@ export const wireCode = (name, detail) =>
  * @returns {string}
  */
 export const messageCode = (frame) => wireCode(MESSAGE_EVENT, JSON.stringify(frame));
-
-/**
- * The answer to a request, as the JSON a `carlos-response` event carries.
- * @param {number} id
- * @param {boolean} ok
- * @param {unknown} value
- * @returns {string}
- */
-export const responsePayload = (id, ok, value) => {
-  const payload = ok ? { id, ok: true, value } : { id, ok: false, error: String(value) };
-  return JSON.stringify(payload);
-};
-
-/**
- * An unrequested event for an app, as the JSON a `carlos-event` event carries.
- * @param {string} name
- * @param {unknown} value
- * @returns {string}
- */
-export const eventPayload = (name, value) => JSON.stringify({ name, value });
-
-/**
- * The answer to a request, as `executeScript` code.
- * @param {number} id
- * @param {boolean} ok
- * @param {unknown} value
- * @returns {string}
- */
-export const responseCode = (id, ok, value) => wireCode(RESPONSE_EVENT, responsePayload(id, ok, value));
-
-/**
- * An unrequested event for an app, as `executeScript` code.
- * @param {string} name
- * @param {unknown} value
- * @returns {string}
- */
-export const eventCode = (name, value) => wireCode(EVENT_EVENT, eventPayload(name, value));
