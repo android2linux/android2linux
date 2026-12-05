@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { openPage } from "@lightstart/app/web/test";
+import { demoStores } from "./fixtures/demo-worker.js";
+import manifest from "../.light/app.js";
+import desktop from "../src/controllers/desktop.js";
+import lock from "../src/controllers/lock.js";
+import quick from "../src/controllers/quick.js";
+import system from "../src/controllers/system.js";
+
+/** @type {Awaited<ReturnType<typeof openPage>> | null} */
+let page = null;
+
+const opened = () => {
+  if (page === null) throw new Error("the page is not open");
+  return page;
+};
+
+/**
+ * @param {() => boolean} check
+ * @param {number} [timeout]
+ * @returns {Promise<void>}
+ */
+const until = async (check, timeout = 5000) => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (check()) return;
+    if (Date.now() >= end) throw new Error("timed out waiting");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+};
+
+/** @param {number} ms */
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** @param {Element} element */
+const capture = (element) => {
+  element.setPointerCapture = () => undefined;
+  element.releasePointerCapture = () => undefined;
+  element.hasPointerCapture = () => false;
+};
+
+/**
+ * @param {EventTarget} target
+ * @param {string} type
+ * @param {{ x?: number, y?: number, id?: number }} [init]
+ */
+const point = (target, type, { x = 0, y = 0, id = 1 } = {}) =>
+  target.dispatchEvent(new PointerEvent(type, {
+    pointerId: id,
+    clientX: x,
+    clientY: y,
+    button: 0,
+    pointerType: "touch",
+    bubbles: true,
+    composed: true,
+    cancelable: true,
+  }));
+
+/**
+ * @param {Element} target
+ * @param {number} fromY
+ * @param {number} toY
+ * @param {number} [steps]
+ * @param {number} [delay]
+ */
+const drag = async (target, fromY, toY, steps = 10, delay = 40) => {
+  capture(target);
+  point(target, "pointerdown", { x: 20, y: fromY });
+  for (let step = 1; step <= steps; step++) {
+    await wait(delay);
+    point(target, "pointermove", { x: 20, y: fromY + ((toY - fromY) * step) / steps });
+  }
+  point(target, "pointerup", { x: 20, y: toY });
+  await wait(delay);
+};
+
+/** @returns {Element} */
+const quickElement = () => {
+  const found = document.querySelector("carlos-quick");
+  if (!(found instanceof Element)) throw new Error("no quick settings");
+  return found;
+};
+
+/** @param {string} key */
+const press = (key) => document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+
+describe("quick settings and the desktop Start, on the demo backend", () => {
+  before(async () => {
+    page = await openPage(manifest, { args: { backend: "demo", setup: "skip", boot: "fast", tiles: "dark" }, stores: demoStores() });
+    system.width.value = 390;
+    lock.unlock();
+    await opened().settle();
+  });
+
+  after(async () => {
+    await page?.stop();
+  });
+
+  it("opens quick settings", async () => {
+    quick.open();
+    await opened().settle();
+    assert.equal(quick.shown.value, true);
+    assert.equal(quickElement().classList.contains("open"), true);
+    assert.equal(quickElement().hasAttribute("hidden"), false);
+  });
+
+  it("springs the panel back when a drag comes up short of the threshold", async () => {
+    quick.open();
+    await opened().settle();
+    const host = quickElement();
+    const height = host instanceof HTMLElement && host.offsetHeight > 0 ? host.offsetHeight : window.innerHeight;
+    await drag(host, 200, 200 - height * 0.1);
+    assert.equal(quick.shown.value, true);
+    assert.equal(/** @type {HTMLElement} */ (host).style.transform, "");
+  });
+
+  it("closes the panel when it is dragged past the threshold", async () => {
+    quick.open();
+    await opened().settle();
+    const host = quickElement();
+    const height = host instanceof HTMLElement && host.offsetHeight > 0 ? host.offsetHeight : window.innerHeight;
+    await drag(host, 200, 200 - height * 0.35);
+    await until(() => !quick.shown.value);
+  });
+
+  it("commits the brightness when its slider is dragged", async () => {
+    quick.open();
+    await opened().settle();
+    const track = document.querySelector("carlos-quick .qs-slider .qs-track");
+    assert.ok(track instanceof HTMLElement);
+    capture(track);
+    const rect = track.getBoundingClientRect();
+    const before = quick.brightness.value.level;
+    point(track, "pointerdown", { x: rect.left + rect.width * 0.2, y: rect.top + rect.height / 2 });
+    point(track, "pointermove", { x: rect.left + rect.width * 0.8, y: rect.top + rect.height / 2 });
+    point(track, "pointerup", { x: rect.left + rect.width * 0.8, y: rect.top + rect.height / 2 });
+    await until(() => quick.brightness.value.level !== before && quick.brightness.value.level >= 70);
+    quick.close();
+    await opened().settle();
+  });
+
+  it("closes on Escape", async () => {
+    quick.open();
+    await opened().settle();
+    press("Escape");
+    await until(() => !quick.shown.value);
+  });
+
+  it("closes on a tap outside its controls", async () => {
+    quick.open();
+    await opened().settle();
+    const body = document.querySelector("carlos-quick .qs-body");
+    assert.ok(body instanceof HTMLElement);
+    body.click();
+    await until(() => !quick.shown.value);
+  });
+
+  it("opens the desktop Start", async () => {
+    quick.close();
+    system.width.value = 1440;
+    await opened().settle();
+    desktop.open();
+    await opened().settle();
+    const start = document.querySelector("carlos-desktop-start");
+    assert.equal(desktop.shown.value, true);
+    assert.ok(start instanceof HTMLElement);
+    assert.equal(start.hidden, false);
+  });
+
+  it("closes the desktop Start on Escape", async () => {
+    desktop.open();
+    await opened().settle();
+    press("Escape");
+    await until(() => !desktop.shown.value);
+  });
+
+  it("closes the desktop Start on a click outside it", async () => {
+    desktop.open();
+    await opened().settle();
+    await wait(20);
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true, cancelable: true }));
+    await until(() => !desktop.shown.value);
+  });
+
+  it("opens and filters the desktop Start when the search is typed into", async () => {
+    desktop.close();
+    desktop.setFilter("");
+    await opened().settle();
+    const input = document.querySelector("carlos-taskbar .search input");
+    assert.ok(input instanceof HTMLInputElement);
+    input.value = "Files";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await until(() => desktop.shown.value && desktop.filter.value === "Files");
+    await until(() => [...document.querySelectorAll("carlos-desktop-start .list lc-list-row")].some((row) => row.getAttribute("label") === "Files"));
+    desktop.setFilter("");
+    desktop.close();
+    await opened().settle();
+  });
+
+  it("keeps the desktop Start open on an arrow key", async () => {
+    desktop.open();
+    await opened().settle();
+    press("ArrowDown");
+    await wait(20);
+    assert.equal(desktop.shown.value, true);
+    desktop.close();
+    system.width.value = 390;
+    await opened().settle();
+  });
+});

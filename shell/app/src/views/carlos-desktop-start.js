@@ -1,5 +1,7 @@
-import View from "@lightstart/light";
+import View, { defineMixin } from "@lightstart/light";
 import { html, key, nothing } from "@lightstart/light/html";
+import { withClickOutside } from "@lightstart/components/mixins/click-outside.js";
+import { withEscapeKey } from "@lightstart/components/mixins/escape-key.js";
 import browser from "../controllers/browser.js";
 import clock from "../controllers/clock.js";
 import desktop from "../controllers/desktop.js";
@@ -20,46 +22,56 @@ import { markOf } from "../lib/mark.js";
 
 const EVERYDAY = Object.freeze(["browser", "files", "settings", "messages", "store"]);
 
-class DesktopStartView extends View {
+const withMetaToggle = defineMixin({
+  connected() {
+    const host = /** @type {View} */ (this);
+    let alone = false;
+    /** @param {KeyboardEvent} event */
+    const down = (event) => {
+      alone = event.key === "Meta";
+    };
+    /** @param {KeyboardEvent} event */
+    const up = (event) => {
+      if (event.key === "Meta" && alone && system.size.value !== "compact") desktop.toggle();
+      alone = false;
+    };
+    document.addEventListener("keydown", down, true);
+    document.addEventListener("keyup", up, true);
+    host.$own(() => {
+      document.removeEventListener("keydown", down, true);
+      document.removeEventListener("keyup", up, true);
+    });
+  },
+});
+
+const StartBase = View.createClass("carlos-desktop-start", {
+  mixins: [withClickOutside({ events: "pointerdown" }), withEscapeKey, withMetaToggle],
+});
+
+class DesktopStartView extends StartBase {
+  static $methodHooks = true;
+  static $trackRender = true;
+
   connected() {
     this.classList.add("menu", "metro");
     this.hidden = true;
-    /** @param {PointerEvent} event */
-    const outside = (event) => {
-      if (!desktop.shown.value) return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (this.contains(target) || target.closest("[data-start]") !== null) return;
-      if (target.closest(".taskbar .search") !== null) return;
-      desktop.close();
-    };
-    /** @param {KeyboardEvent} event */
-    const escape = (event) => {
-      if (event.key !== "Escape" || !desktop.shown.value) return;
-      event.preventDefault();
-      desktop.close();
-    };
-    let metaAlone = false;
-    /** @param {KeyboardEvent} event */
-    const metaDown = (event) => {
-      if (event.key === "Meta") metaAlone = true;
-      else metaAlone = false;
-    };
-    /** @param {KeyboardEvent} event */
-    const metaUp = (event) => {
-      if (event.key === "Meta" && metaAlone && system.size.value !== "compact") desktop.toggle();
-      metaAlone = false;
-    };
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("keydown", escape);
-    document.addEventListener("keydown", metaDown, true);
-    document.addEventListener("keyup", metaUp, true);
-    this.$own(() => {
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("keydown", escape);
-      document.removeEventListener("keydown", metaDown, true);
-      document.removeEventListener("keyup", metaUp, true);
-    });
+  }
+
+  /** @param {Event} event */
+  onClickOutside(event) {
+    if (!desktop.shown.value) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest("[data-start]") !== null) return;
+    if (target.closest(".taskbar .search") !== null) return;
+    desktop.close();
+  }
+
+  /** @param {KeyboardEvent} event */
+  onEscape(event) {
+    if (!desktop.shown.value) return;
+    event.preventDefault();
+    desktop.close();
   }
 
   updated() {

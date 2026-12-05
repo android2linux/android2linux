@@ -1,6 +1,8 @@
 import View from "@lightstart/light";
 import { html, nothing } from "@lightstart/light/html";
 import { effect } from "@lightstart/light/signals";
+import { withPointerDrag } from "@lightstart/components/mixins/pointer-drag.js";
+import { withEscapeKey } from "@lightstart/components/mixins/escape-key.js";
 import clock from "../controllers/clock.js";
 import notifications from "../controllers/notifications.js";
 import quick from "../controllers/quick.js";
@@ -26,61 +28,66 @@ const tile = (glyph, label, on, action, hidden = false) => hidden ? nothing : ht
   </button>`;
 
 /**
- * A track the finger drags across: the level follows it and is committed on release.
- * @param {number} level
- * @param {(level: number) => void} commit
+ * @param {Element} track
+ * @param {number} x
+ * @returns {number}
  */
-const track = (level, commit) => {
-  /** @param {PointerEvent} event */
-  const at = (event) => {
-    const rect = /** @type {HTMLElement} */ (event.currentTarget).getBoundingClientRect();
-    return Math.max(0, Math.min(100, Math.round(rect.width > 0 ? ((event.clientX - rect.left) / rect.width) * 100 : 0)));
-  };
-  /** @param {PointerEvent} event @param {number} value */
-  const show = (event, value) => {
-    const fill = /** @type {HTMLElement} */ (event.currentTarget).querySelector(".qs-fill");
-    if (fill instanceof HTMLElement) fill.style.width = value + "%";
-  };
-  let dragging = false;
-  return html`
-    <div class="qs-track" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${String(level)}
-      @pointerdown=${(/** @type {PointerEvent} */ e) => { dragging = true; /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); show(e, at(e)); e.preventDefault(); }}
-      @pointermove=${(/** @type {PointerEvent} */ e) => { if (dragging) show(e, at(e)); }}
-      @pointerup=${(/** @type {PointerEvent} */ e) => { if (!dragging) return; dragging = false; commit(at(e)); }}
-      @pointercancel=${() => { dragging = false; }}
-      @keydown=${(/** @type {KeyboardEvent} */ e) => {
-        const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -5 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 5 : 0;
-        if (e.key === "Home") commit(0);
-        else if (e.key === "End") commit(100);
-        else if (step !== 0) commit(Math.max(0, Math.min(100, level + step)));
-        else return;
-        e.preventDefault();
-      }}>
-      <div class="qs-track-line"><i class="qs-fill" style=${"width:" + level + "%"}></i></div>
-    </div>`;
+const levelAt = (track, x) => {
+  const rect = track.getBoundingClientRect();
+  return Math.max(0, Math.min(100, Math.round(rect.width > 0 ? ((x - rect.left) / rect.width) * 100 : 0)));
 };
+
+/**
+ * @param {string} kind
+ * @param {number} level
+ * @param {(event: KeyboardEvent) => void} keys
+ */
+const track = (kind, level, keys) => html`
+  <div class="qs-track" data-quick-track=${kind} tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${String(level)} @keydown=${keys}>
+    <div class="qs-track-line"><i class="qs-fill" style=${"width:" + level + "%"}></i></div>
+  </div>`;
 
 const CLOSE_SHARE = 0.2;
 const CLOSE_FLICK = 0.5;
 const FOLLOW = 8;
 
-class QuickView extends View {
-  /** @type {{ id: number, y: number, lastY: number, lastT: number, velocity: number, following: boolean } | null} */
-  _drag = null;
+/**
+ * The panel's own gesture state: which control the finger started on, where it began, and how
+ * fast it is moving. `withPointerDrag` owns the pointer bookkeeping; this says what the deltas do.
+ * @typedef {{
+ *   kind: "panel" | "track" | "note" | "none",
+ *   track: HTMLElement | null,
+ *   trackKind: string | null,
+ *   fill: HTMLElement | null,
+ *   note: string | null,
+ *   panel: boolean,
+ *   startY: number,
+ *   lastY: number,
+ *   lastT: number,
+ *   velocity: number,
+ *   following: boolean,
+ * }} Gesture
+ */
+
+/** @typedef {{ x: number, y: number, event: Event }} DragStart */
+/** @typedef {{ x: number, y: number }} DragPoint */
+/** @typedef {{ x: number, y: number, dx: number, dy: number, cancelled: boolean }} DragEnd */
+
+const QuickBase = View.createClass("carlos-quick", { mixins: [withPointerDrag({ capture: false }), withEscapeKey] });
+
+class QuickView extends QuickBase {
+  static $methodHooks = true;
+  static $trackRender = true;
+
+  /** @type {Gesture | null} */
+  _gesture = null;
   _dragged = false;
+  /** @type {string | null} */
+  _swiped = null;
 
   connected() {
     this.classList.add("quicksettings");
     this.id = "quicksettings";
-    /** @param {KeyboardEvent} event */
-    const escape = (event) => {
-      if (quick.shown.value && event.key === "Escape") {
-        event.preventDefault();
-        quick.close();
-      }
-    };
-    document.addEventListener("keydown", escape);
-    this.$own(() => document.removeEventListener("keydown", escape));
     const follow = effect(() => {
       const pulled = quick.pulled.value;
       const shown = quick.shown.value;
@@ -90,56 +97,115 @@ class QuickView extends View {
       this.style.transform = pulled === null ? "" : "translateY(" + String(Math.min(0, pulled - (this.offsetHeight || innerHeight))) + "px)";
     });
     this.$own(() => follow.dispose());
-    this.addEventListener("pointerdown", (event) => this._down(event));
-    this.addEventListener("pointermove", (event) => this._move(event));
-    this.addEventListener("pointerup", (event) => this._up(event));
-    this.addEventListener("pointercancel", (event) => this._up(event));
   }
 
-  /** @param {PointerEvent} event */
-  _down(event) {
+  /** @param {KeyboardEvent} event */
+  onEscape(event) {
+    if (!quick.shown.value) return;
+    event.preventDefault();
+    quick.close();
+  }
+
+  /** @param {DragStart} gesture */
+  onDragStart({ x, y, event }) {
     this._dragged = false;
-    if (!quick.shown.value || this._onSlider(event) || this._inNotes(event)) return;
-    this._drag = { id: event.pointerId, y: event.clientY, lastY: event.clientY, lastT: event.timeStamp, velocity: 0, following: false };
+    this._swiped = null;
+    const target = event.target instanceof Element ? event.target : null;
+    const track = /** @type {HTMLElement | null} */ (target?.closest(".qs-track") ?? null);
+    const note = target?.closest(".qs-message") ?? null;
+    const scroller = target?.closest(".qs-notes.scrolls") != null;
+    const panel = quick.shown.value && track === null && !scroller;
+    const kind = !quick.shown.value ? "none" : track !== null ? "track" : note !== null ? "note" : panel ? "panel" : "none";
+    const fill = track?.querySelector(".qs-fill") ?? null;
+    this._gesture = {
+      kind,
+      track,
+      trackKind: track?.dataset.quickTrack ?? null,
+      fill: fill instanceof HTMLElement ? fill : null,
+      note: note instanceof HTMLElement ? note.dataset.notice ?? null : null,
+      panel,
+      startY: y,
+      lastY: y,
+      lastT: performance.now(),
+      velocity: 0,
+      following: false,
+    };
+    if (this._gesture.kind === "track") this._showTrack(x);
   }
 
-  /** @param {PointerEvent} event */
-  _move(event) {
-    const drag = this._drag;
-    if (drag === null || event.pointerId !== drag.id) return;
-    const rise = drag.y - event.clientY;
-    if (!drag.following && rise > FOLLOW) {
-      drag.following = true;
-      this.setPointerCapture(event.pointerId);
+  /** @param {DragPoint} gesture */
+  onDragMove({ x, y }) {
+    const state = this._gesture;
+    if (state === null) return;
+    if (state.kind === "track") {
+      this._showTrack(x);
+      return;
+    }
+    if (!state.panel) return;
+    const now = performance.now();
+    const rise = state.startY - y;
+    if (!state.following && rise > FOLLOW) {
+      state.following = true;
       this.style.transition = "none";
     }
-    drag.velocity = (drag.lastY - event.clientY) / Math.max(1, event.timeStamp - drag.lastT);
-    drag.lastY = event.clientY;
-    drag.lastT = event.timeStamp;
-    if (drag.following) this.style.transform = "translateY(" + String(-Math.max(0, rise)) + "px)";
+    state.velocity = (state.lastY - y) / Math.max(1, now - state.lastT);
+    state.lastY = y;
+    state.lastT = now;
+    if (state.following) this.style.transform = "translateY(" + String(-Math.max(0, rise)) + "px)";
   }
 
-  /** @param {PointerEvent} event */
-  _up(event) {
-    const drag = this._drag;
-    if (drag === null || event.pointerId !== drag.id) return;
-    this._drag = null;
-    if (!drag.following) return;
-    this._dragged = true;
-    const rise = event.type === "pointerup" ? drag.y - event.clientY : 0;
+  /** @param {DragEnd} gesture */
+  onDragEnd({ x, y, dx, dy, cancelled }) {
+    const state = this._gesture;
+    this._gesture = null;
+    if (state === null) return;
+    if (state.kind === "track") {
+      if (!cancelled && state.track !== null && state.trackKind !== null) this._commitTrack(state.trackKind, levelAt(state.track, x));
+      return;
+    }
+    if (state.note !== null && !cancelled && Math.abs(dx) >= SWIPE_ROW && Math.abs(dx) > Math.abs(dy)) {
+      this._swiped = state.note;
+      notifications.dismiss(state.note);
+    }
+    if (!state.panel) return;
+    const rise = cancelled ? 0 : state.startY - y;
     this.style.transition = "";
     this.style.transform = "";
-    if (rise > (this.offsetHeight || innerHeight) * CLOSE_SHARE || (event.type === "pointerup" && drag.velocity > CLOSE_FLICK)) quick.close();
+    if (!state.following) return;
+    this._dragged = true;
+    if (!cancelled && (rise > (this.offsetHeight || innerHeight) * CLOSE_SHARE || state.velocity > CLOSE_FLICK)) quick.close();
   }
 
-  /** @param {Event} event */
-  _onSlider(event) {
-    return event.target instanceof Element && event.target.closest(".qs-slider, .qs-track") !== null;
+  /** @param {number} x */
+  _showTrack(x) {
+    const state = this._gesture;
+    if (state === null || state.track === null || state.fill === null) return;
+    state.fill.style.width = levelAt(state.track, x) + "%";
   }
 
-  /** @param {Event} event */
-  _inNotes(event) {
-    return event.target instanceof Element && event.target.closest(".qs-notes.scrolls") !== null;
+  /**
+   * @param {string} kind
+   * @param {number} level
+   */
+  _commitTrack(kind, level) {
+    if (kind === "volume") void quick.setVolume(level);
+    else void quick.setBrightness(level);
+  }
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {string} kind
+   * @param {number} level
+   */
+  _trackKey(event, kind, level) {
+    const step = event.key === "ArrowLeft" || event.key === "ArrowDown" ? -5 : event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : 0;
+    let next = null;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = 100;
+    else if (step !== 0) next = Math.max(0, Math.min(100, level + step));
+    if (next === null) return;
+    event.preventDefault();
+    this._commitTrack(kind, next);
   }
 
   updated() {
@@ -149,22 +215,18 @@ class QuickView extends View {
 
   /** @param {Notice} item */
   note(item) {
-    /** @type {{ x: number, y: number } | null} */
-    let start = null;
-    let swiped = false;
     const record = item.record;
     const known = record === null && APP_IDS.has(item.app);
     return html`
-      <div class="qs-message" role="button" tabindex="0"
-        @pointerdown=${(/** @type {PointerEvent} */ e) => { start = { x: e.clientX, y: e.clientY }; swiped = false; }}
-        @pointerup=${(/** @type {PointerEvent} */ e) => {
-          if (start === null) return;
-          const dx = e.clientX - start.x;
-          const dy = e.clientY - start.y;
-          start = null;
-          if (Math.abs(dx) >= SWIPE_ROW && Math.abs(dx) > Math.abs(dy)) { swiped = true; notifications.dismiss(item.id); }
-        }}
-        @click=${() => { if (swiped) { swiped = false; return; } quick.close(); notifications.open(item); }}>
+      <div class="qs-message" role="button" tabindex="0" data-notice=${item.id}
+        @click=${() => {
+          if (this._swiped === item.id) {
+            this._swiped = null;
+            return;
+          }
+          quick.close();
+          notifications.open(item);
+        }}>
         ${record !== null
           ? html`<carlos-app-mark class="app-icon" .app=${record}></carlos-app-mark>`
           : html`<span class=${"app-icon" + (known ? " " + item.app : "")} style=${known ? "" : "background:var(--text-muted)"}><lc-icon name=${"os-" + (known ? "app-" + item.app : item.app)}></lc-icon></span>`}
@@ -210,8 +272,8 @@ class QuickView extends View {
           ${tile("settings", "All settings", false, () => quick.openSettings())}
         </div>
         <div class="qs-sliders">
-          ${brightness.present ? html`<div class="qs-slider"><span class="qs-slider-icon"><lc-icon name="os-sun"></lc-icon></span>${track(brightness.level, (level) => void quick.setBrightness(level))}</div>` : nothing}
-          ${volume.present ? html`<div class="qs-slider"><button type="button" class=${"qs-slider-icon" + (volume.muted ? " muted" : "")} aria-label=${volume.muted ? "Unmute" : "Mute"} @click=${() => void quick.toggleMute()}><lc-icon name=${"os-" + (volume.muted ? "mute" : "volume")}></lc-icon></button>${track(volume.level, (level) => void quick.setVolume(level))}</div>` : nothing}
+          ${brightness.present ? html`<div class="qs-slider"><span class="qs-slider-icon"><lc-icon name="os-sun"></lc-icon></span>${track("brightness", brightness.level, (e) => this._trackKey(e, "brightness", brightness.level))}</div>` : nothing}
+          ${volume.present ? html`<div class="qs-slider"><button type="button" class=${"qs-slider-icon" + (volume.muted ? " muted" : "")} aria-label=${volume.muted ? "Unmute" : "Mute"} @click=${() => void quick.toggleMute()}><lc-icon name=${"os-" + (volume.muted ? "mute" : "volume")}></lc-icon></button>${track("volume", volume.level, (e) => this._trackKey(e, "volume", volume.level))}</div>` : nothing}
         </div>
         <div class="qs-notifications">
           <div class="qs-notes-head"><div class="qs-eyebrow">Notifications</div>${items.length === 0 ? nothing : html`<button type="button" class="qs-clear" @click=${() => notifications.clear()}>Clear all</button>`}</div>
