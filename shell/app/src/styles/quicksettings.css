@@ -3,8 +3,15 @@
    slides in from the top in 250 ms and leaves in 150 ms. Everything here is hidden unless the page
    is Compact, so the desktop does not change. */
 
-:where(carlos-quick) #quicksettings[hidden] {
+:where(carlos-quick)#quicksettings[hidden] {
   display: none;
+}
+
+:where(carlos-quick) carlos-quick-head,
+:where(carlos-quick) carlos-quick-toggles,
+:where(carlos-quick) carlos-quick-slider,
+:where(carlos-quick) carlos-quick-notices {
+  display: contents;
 }
 
 :where(html)[data-size="compact"] #quicksettings {
@@ -39,33 +46,33 @@
 }
 
 /* The date and time, large; the date beside them. */
-:where(carlos-quick, carlos-quick *).qs-head {
+:where(carlos-quick-head, carlos-quick-head *).qs-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin: 4px 0 16px;
 }
-:where(carlos-quick, carlos-quick *).qs-clock {
+:where(carlos-quick-head, carlos-quick-head *).qs-clock {
   font: var(--font-display);
   font-size: 48px;
   line-height: 1;
   letter-spacing: var(--font-display-tracking);
 }
-:where(carlos-quick, carlos-quick *).qs-when {
+:where(carlos-quick-head, carlos-quick-head *).qs-when {
   white-space: nowrap;
   color: var(--text-secondary);
   font: var(--font-caption);
 }
 
 /* The tiles: four columns. One that is on uses the accent; one the system cannot back is hidden. */
-:where(carlos-quick, carlos-quick *).qs-grid {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: 82px;
   gap: 6px;
 }
-:where(carlos-quick, carlos-quick *).qs-tile {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -82,24 +89,24 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-:where(carlos-quick, carlos-quick *).qs-tile[hidden] {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-tile[hidden] {
   display: none;
 }
-:where(carlos-quick, carlos-quick *).qs-tile.on {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-tile.on {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-:where(carlos-quick, carlos-quick *).qs-tile:active {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-tile:active {
   transform: scale(var(--motion-press-scale));
 }
-:where(carlos-quick, carlos-quick *).qs-icon {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-icon {
   display: flex;
 }
-:where(carlos-quick, carlos-quick *).qs-icon svg {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-icon svg {
   width: 20px;
   height: 20px;
 }
-:where(carlos-quick, carlos-quick *).qs-label {
+:where(carlos-quick-toggles, carlos-quick-toggles *).qs-label {
   max-width: 100%;
   overflow: hidden;
   line-height: 1.15;
@@ -112,16 +119,16 @@
   gap: 4px;
   margin: 10px 0 18px;
 }
-:where(carlos-quick, carlos-quick *).qs-slider {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-slider {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 44px;
 }
-:where(carlos-quick, carlos-quick *).qs-slider[hidden] {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-slider[hidden] {
   display: none;
 }
-:where(carlos-quick, carlos-quick *).qs-slider-icon {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-slider-icon {
   display: grid;
   place-items: center;
   width: 24px;
@@ -132,21 +139,21 @@
   color: var(--text-color);
   cursor: pointer;
 }
-:where(carlos-quick) span.qs-slider-icon {
+:where(carlos-quick-slider) span.qs-slider-icon {
   cursor: default;
 }
-:where(carlos-quick, carlos-quick *).qs-slider-icon svg {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-slider-icon svg {
   width: 18px;
   height: 18px;
 }
-:where(carlos-quick, carlos-quick *).qs-track {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-track {
   position: relative;
   flex: 1;
   height: 44px;
   cursor: pointer;
   touch-action: none;
 }
-:where(carlos-quick, carlos-quick *).qs-track-line {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-track-line {
   position: absolute;
   left: 0;
   right: 0;
@@ -154,43 +161,43 @@
   height: 4px;
   background: var(--color-hover);
 }
-:where(carlos-quick, carlos-quick *).qs-fill {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-fill {
   display: block;
   width: 0;
   height: 100%;
   background: var(--text-color);
 }
-:where(carlos-quick, carlos-quick *).qs-track:focus-visible {
+:where(carlos-quick-slider, carlos-quick-slider *).qs-track:focus-visible {
   outline: var(--layout-focus-ring) solid var(--color-primary);
   outline-offset: 2px;
 }
 
 /* Notifications: the heading with Clear all, then a row per notification (design/mobile/
    QuickSettingsMessages.dc.html). */
-:where(carlos-quick, carlos-quick *).qs-notifications {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-notifications {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-:where(carlos-quick, carlos-quick *).qs-notes-head {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-notes-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
 }
-:where(carlos-quick, carlos-quick *).qs-notes-head .qs-eyebrow {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-notes-head .qs-eyebrow {
   margin-bottom: 0;
 }
-:where(carlos-quick, carlos-quick *).qs-eyebrow {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-eyebrow {
   margin-bottom: 10px;
   color: var(--text-secondary);
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
 }
-:where(carlos-quick, carlos-quick *).qs-clear {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-clear {
   padding: 4px 0;
   border: 0;
   background: none;
@@ -199,18 +206,18 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-:where(carlos-quick, carlos-quick *).qs-clear[hidden] {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-clear[hidden] {
   display: none;
 }
-:where(carlos-quick, carlos-quick *).qs-clear:active {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-clear:active {
   transform: scale(var(--motion-press-scale));
 }
-:where(carlos-quick, carlos-quick *) lc-empty-state {
+:where(carlos-quick-notices, carlos-quick-notices *) lc-empty-state {
   --lc-empty-state-padding: 0;
   --lc-empty-state-desc-size: 12px;
   --lc-empty-state-desc-line-height: 1.35;
 }
-:where(carlos-quick, carlos-quick *).qs-notes {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-notes {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -222,10 +229,10 @@
      view); otherwise a push from it moves the panel, like anywhere else. */
   touch-action: none;
 }
-:where(carlos-quick, carlos-quick *).qs-notes.scrolls {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-notes.scrolls {
   touch-action: pan-y;
 }
-:where(carlos-quick, carlos-quick *).qs-message {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -239,24 +246,24 @@
   cursor: pointer;
   touch-action: pan-y;
 }
-:where(carlos-quick, carlos-quick *).qs-message:active {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message:active {
   transform: scale(var(--motion-press-scale));
 }
-:where(carlos-quick, carlos-quick *).qs-message .app-icon {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message .app-icon {
   --carlos-app-mark-size: 36px;
   flex: none;
 }
-:where(carlos-quick, carlos-quick *).qs-message-body {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message-body {
   flex: 1;
   min-width: 0;
 }
-:where(carlos-quick, carlos-quick *).qs-message-title {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message-title {
   font: var(--font-label);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-:where(carlos-quick, carlos-quick *).qs-message-text {
+:where(carlos-quick-notices, carlos-quick-notices *).qs-message-text {
   color: var(--text-secondary);
   font: var(--font-caption);
   overflow: hidden;
