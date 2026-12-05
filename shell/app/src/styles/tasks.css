@@ -502,3 +502,25 @@
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) carlos-sheet lc-list-row.tasks-planrow {
   --lc-list-row-padding: 12px 0;
 }
+
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-navitem lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-tm lc-icon {
+  width: 14px;
+  height: 14px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow > lc-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-lockrow .tasks-tm lc-icon {
+  width: 14px;
+  height: 14px;
+}
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-projlock lc-icon {
+  width: 13px;
+  height: 13px;
+}

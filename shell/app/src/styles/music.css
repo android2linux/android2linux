@@ -356,3 +356,25 @@
 :where(html)[data-size="compact"] :where(carlos-app-music, carlos-app-music *).music-mini {
   margin-top: 18px;
 }
+
+:where(carlos-app-music, carlos-app-music *).music-nav-list button lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(carlos-app-music, carlos-app-music *).music-cover.empty lc-icon,
+:where(carlos-app-music, carlos-app-music *).music-album-cover.empty lc-icon {
+  width: 48px;
+  height: 48px;
+}
+:where(carlos-app-music, carlos-app-music *).music-control lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(carlos-app-music, carlos-app-music *).music-control.primary lc-icon {
+  width: 28px;
+  height: 28px;
+}
+:where(carlos-app-music, carlos-app-music *).music-mini-play lc-icon {
+  width: 22px;
+  height: 22px;
+}

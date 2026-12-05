@@ -699,3 +699,25 @@
 :where(carlos-settings-look, carlos-settings-look *).look-theme.on .look-theme-name {
   color: var(--text-color);
 }
+
+:where(carlos-app-settings, carlos-app-settings *).settings-nav lc-icon {
+  width: 17px;
+  height: 17px;
+}
+:where(carlos-app-settings, carlos-app-settings *).settings-list-icon lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-settings, carlos-app-settings *).settings-back lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(carlos-settings-network, carlos-settings-network *).settings-wifi .settings-row-end lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-settings-sheet, carlos-settings-sheet *).settings-sheet-option lc-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}

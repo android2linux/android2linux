@@ -303,3 +303,16 @@
 :where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview[data-tiles="solid"] .t.door .gl {
   color: #fff !important;
 }
+
+:where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t .gl lc-icon {
+  width: 100%;
+  height: 100%;
+}
+:where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t.strip .cover lc-icon {
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-app-camera, carlos-app-camera *, carlos-keyboard, carlos-keyboard *, carlos-onboarding, carlos-onboarding *, carlos-preview, carlos-preview *, carlos-settings-look, carlos-settings-look *, carlos-settings-preview, carlos-settings-preview *).preview .t.strip .ctl lc-icon {
+  width: 18px;
+  height: 18px;
+}

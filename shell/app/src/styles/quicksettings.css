@@ -285,3 +285,12 @@
     opacity: 0;
   }
 }
+
+:where(carlos-quick, carlos-quick *).qs-icon lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(carlos-quick, carlos-quick *).qs-slider-icon lc-icon {
+  width: 18px;
+  height: 18px;
+}

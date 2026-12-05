@@ -374,3 +374,29 @@
   --carlos-command-bar-gap-compact: 0;
   --carlos-command-bar-text-align-compact: left;
 }
+
+:where(carlos-app-messages, carlos-app-messages *).messages-newbtn lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-app-messages, carlos-app-messages *).messages-search > lc-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-app-messages, carlos-app-messages *).messages-search-close lc-icon {
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-app-messages, carlos-app-messages *).messages-send lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search > lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *).messages-search-close lc-icon {
+  width: 20px;
+  height: 20px;
+}

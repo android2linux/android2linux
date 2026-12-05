@@ -552,3 +552,36 @@ body.in-call .navbar {
 :where(html)[data-size="compact"] :where(carlos-app-phone, carlos-app-phone *).phone-body {
   padding-bottom: var(--layout-navbar-clear);
 }
+
+:where(carlos-app-phone, carlos-app-phone *).phone-avatar.unknown lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-how lc-icon {
+  width: 14px;
+  height: 14px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-dial lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-kind lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(carlos-app-phone, carlos-app-phone *).phone-addnumber lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-call, carlos-call *).callscreen .photo lc-icon {
+  width: 72px;
+  height: 72px;
+}
+:where(carlos-call, carlos-call *).callbtns button lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(carlos-call, carlos-call *).callend button lc-icon {
+  width: 22px;
+  height: 22px;
+}

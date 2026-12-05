@@ -165,3 +165,16 @@
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *).camera-app .camtoast {
   bottom: calc(150px + var(--layout-navbar-clear));
 }
+
+:where(carlos-app-camera, carlos-app-camera *).camchip lc-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+:where(carlos-app-camera, carlos-app-camera *).camside lc-icon {
+  width: 24px;
+  height: 24px;
+}
+:where(carlos-app-camera, carlos-app-camera *).camside.turning lc-icon {
+  transform: rotate(180deg);
+}

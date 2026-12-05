@@ -12,3 +12,59 @@
 :root:not([data-size="compact"]) carlos-start {
   display: none;
 }
+
+:where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button lc-icon {
+  width: 22px;
+  height: 22px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .wifi lc-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+:where(html)[data-size="compact"] :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k lc-icon {
+  width: 22px;
+  height: 22px;
+}
+lc-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+:where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon lc-icon {
+  width: 50%;
+  height: 50%;
+}
+:where(carlos-desktop-icons, carlos-desktop-icons *, carlos-root, carlos-root *).desk .ic .app-icon lc-icon {
+  width: 26px;
+  height: 26px;
+}
+:where(carlos-windows, carlos-windows *).cap-btn lc-icon {
+  width: 15px;
+  height: 15px;
+}
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-root, carlos-root *, carlos-taskbar, carlos-taskbar *).taskbar .start lc-icon {
+  width: 21px;
+  height: 21px;
+}
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-root, carlos-root *, carlos-taskbar, carlos-taskbar *).taskbar .search lc-icon {
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-taskbar, carlos-taskbar *).tray lc-icon {
+  width: 17px;
+  height: 17px;
+}
+:where(carlos-app-browser, carlos-app-browser *, carlos-app-files, carlos-app-files *, carlos-preview, carlos-preview *, carlos-root, carlos-root *, carlos-settings-preview, carlos-settings-preview *, carlos-settings-security, carlos-settings-security *, carlos-settings-sheet, carlos-settings-sheet *).field lc-icon {
+  width: 15px;
+  height: 15px;
+}
+:where(carlos-app-files, carlos-app-files *, carlos-app-tasks, carlos-app-tasks *, carlos-navbar, carlos-navbar *, carlos-preview, carlos-preview *, carlos-settings-preview, carlos-settings-preview *).nav .item lc-icon {
+  width: 17px;
+  height: 17px;
+}
+:where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k lc-icon {
+  width: 15px;
+  height: 15px;
+  color: #fff;
+}

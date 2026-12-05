@@ -155,3 +155,8 @@
 :where(carlos-keyboard-keys, carlos-keyboard-strip, carlos-keyboard-row, carlos-keyboard-third, carlos-keyboard-bottom, carlos-keyboard-preview, carlos-keyboard-variants) {
   display: contents;
 }
+
+:where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key lc-icon {
+  width: 20px;
+  height: 20px;
+}

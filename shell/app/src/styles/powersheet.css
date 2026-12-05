@@ -104,3 +104,8 @@
     transition: none;
   }
 }
+
+:where(carlos-powersheet, carlos-powersheet *).power-icon lc-icon {
+  width: 48px;
+  height: 48px;
+}

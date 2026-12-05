@@ -122,3 +122,8 @@
     animation: none;
   }
 }
+
+:where(html)[data-size="compact"] :where(carlos-lock-pin, carlos-lock-pin *).lock-pin-key lc-icon {
+  width: 28px;
+  height: 28px;
+}
