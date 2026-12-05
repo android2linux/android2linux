@@ -1,5 +1,6 @@
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
+import { withPointerDrag } from "@lightstart/components/mixins/pointer-drag.js";
 import keyboard from "../controllers/keyboard.js";
 import {
   LETTERS,
@@ -16,7 +17,12 @@ import { animate } from "../attach/motion.js";
 /** @typedef {{ bottom: number, left: number, chars: string[], over: string | null }} Popup */
 /** @typedef {{ id: number, key: string, base: string, char: string | null, action: string | null, repeat: boolean, variants: string[], timer: number | null, preview: Preview | null, popup: Popup | null }} Press */
 
-class KeyboardView extends View {
+const KeyboardBase = View.createClass("carlos-keyboard", { mixins: [withPointerDrag({ multiple: true })] });
+
+class KeyboardView extends KeyboardBase {
+  static $trackRender = true;
+  static $methodHooks = true;
+
   /** @type {Map<number, Press>} */
   _presses = new Map();
   /** @type {Animation | null} */
@@ -28,15 +34,7 @@ class KeyboardView extends View {
     this.id = "keyboard";
     this.hidden = !keyboard.shown.value;
     this._lastShown = keyboard.shown.value;
-    this.addEventListener("pointerdown", this._onDown);
-    this.addEventListener("pointermove", this._onMove);
-    this.addEventListener("pointerup", this._onUp);
-    this.addEventListener("pointercancel", this._onCancel);
     this.$own(() => {
-      this.removeEventListener("pointerdown", this._onDown);
-      this.removeEventListener("pointermove", this._onMove);
-      this.removeEventListener("pointerup", this._onUp);
-      this.removeEventListener("pointercancel", this._onCancel);
       this._clearPresses();
       this._slide?.cancel();
     });
@@ -183,7 +181,6 @@ class KeyboardView extends View {
     }
     press.preview = null;
     press.popup = null;
-    if (this.hasPointerCapture(press.id)) this.releasePointerCapture(press.id);
     this._paint();
   }
 
@@ -199,7 +196,6 @@ class KeyboardView extends View {
         window.clearTimeout(press.timer);
         window.clearInterval(press.timer);
       }
-
     this._presses.clear();
   }
 
@@ -219,9 +215,8 @@ class KeyboardView extends View {
     this._showPreview(press);
   }
 
-  /** @param {PointerEvent} event */
-  _onDown(event) {
-    event.preventDefault();
+  /** @param {{ x: number, y: number, event: Event, pointerId: number }} start */
+  onDragStart({ x, y, event, pointerId }) {
     if (event.target instanceof Element) {
       const offer = event.target.closest("[data-offer]");
       if (offer !== null) {
@@ -233,15 +228,11 @@ class KeyboardView extends View {
       const char = other.char;
       if (char !== null && other.popup === null) this._typeFrom(other, char);
     }
-    const element = this._nearest(event.clientX, event.clientY);
+    const element = this._nearest(x, y);
     if (element === null) return;
-    try {
-      this.setPointerCapture(event.pointerId);
-    } catch {
-    }
     const entry = this._entryOf(element);
     const press = /** @type {Press} */ ({
-      id: event.pointerId,
+      id: pointerId,
       key: entry.key,
       base: entry.base,
       char: entry.char,
@@ -252,7 +243,7 @@ class KeyboardView extends View {
       preview: null,
       popup: null,
     });
-    this._presses.set(event.pointerId, press);
+    this._presses.set(pointerId, press);
     if (entry.char === null) {
       this._act(entry.action);
       if (entry.repeat)
@@ -267,35 +258,35 @@ class KeyboardView extends View {
     if (entry.variants.length > 0) press.timer = window.setTimeout(() => this._showVariants(press), VARIANT_DELAY);
   }
 
-  /** @param {PointerEvent} event */
-  _onMove(event) {
-    const press = this._presses.get(event.pointerId);
+  /** @param {{ x: number, y: number, pointerId: number }} move */
+  onDragMove({ x, y, pointerId }) {
+    const press = this._presses.get(pointerId);
     if (press === undefined || press.char === null) return;
     if (press.popup !== null) {
-      const next = this._pickAt(press, event.clientX, event.clientY);
+      const next = this._pickAt(press, x, y);
       if (next !== press.popup.over) {
         press.popup.over = next;
         this._paint();
       }
       return;
     }
-    const element = this._nearest(event.clientX, event.clientY);
+    const element = this._nearest(x, y);
     if (element === null) return;
     const entry = this._entryOf(element);
     if (entry.key !== press.key && entry.char !== null) this._onEntry(press, entry);
   }
 
-  /** @param {PointerEvent} event */
-  _onUp(event) {
-    const press = this._presses.get(event.pointerId);
+  /** @param {{ x: number, y: number, cancelled: boolean, pointerId: number }} end */
+  onDragEnd({ x, y, cancelled, pointerId }) {
+    const press = this._presses.get(pointerId);
     if (press === undefined) return;
-    if (press.char === null) {
+    if (cancelled || press.char === null) {
       this._endPress(press);
       return;
     }
     if (press.popup !== null) {
-      const choice = this._pickAt(press, event.clientX, event.clientY) ?? press.popup.over;
-      const element = this._nearest(event.clientX, event.clientY);
+      const choice = this._pickAt(press, x, y) ?? press.popup.over;
+      const element = this._nearest(x, y);
       const entry = element === null ? null : this._entryOf(element);
       if (choice !== null) this._typeFrom(press, choice);
       else if (entry !== null && entry.key === press.key) this._typeFrom(press, press.char);
@@ -303,12 +294,6 @@ class KeyboardView extends View {
       return;
     }
     this._typeFrom(press, press.char);
-  }
-
-  /** @param {PointerEvent} event */
-  _onCancel(event) {
-    const press = this._presses.get(event.pointerId);
-    if (press !== undefined) this._endPress(press);
   }
 
   render() {
