@@ -1,0 +1,748 @@
+/* browser: the Browser's parts and their rules, scoped through each part's tag. The desktop's
+   tab strip, toolbar and address field, the new-tab page and its tiles, the downloads flyout, the
+   phone's tabs page, More sheet, and the page of a site that refuses to be framed. */
+
+:where(carlos-app-browser) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+:where(carlos-browser-tabstrip),
+:where(carlos-browser-toolbar),
+:where(carlos-browser-address),
+:where(carlos-browser-newtab),
+:where(carlos-browser-frames),
+:where(carlos-browser-frame),
+:where(carlos-browser-downloads),
+:where(carlos-browser-tabs-page),
+:where(carlos-browser-more),
+:where(carlos-browser-outside),
+:where(carlos-browser-download-row) {
+  display: contents;
+}
+
+:where(carlos-app-browser, carlos-app-browser *).browser-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--color-surface);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 250px;
+  min-width: 80px;
+  width: 250px;
+  height: 100%;
+  padding: 0 10px 0 14px;
+  color: var(--text-secondary);
+  font: var(--font-label);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .fav {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  overflow: hidden;
+  font: 700 10px/1 var(--font-family-base);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .fav svg {
+  width: 12px;
+  height: 12px;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .tab-close {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .tab-close:hover {
+  background: var(--color-hover);
+  color: var(--text-color);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab.on {
+  background: var(--color-chrome);
+  color: var(--text-color);
+  box-shadow: inset 0 3px 0 var(--color-primary);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .new {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: var(--text-secondary);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .new svg {
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .new:hover {
+  background: var(--color-hover);
+  color: var(--text-color);
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .fav .favimg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--color-chrome);
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--text-secondary);
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb svg {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb:hover {
+  background: var(--color-hover);
+  color: var(--text-color);
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  margin: 0 8px;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--color-field);
+  color: var(--text-muted);
+  font: var(--font-label);
+  cursor: text;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search {
+  --lc-search-height: 1.45em;
+  --lc-search-padding-x: 0;
+  --lc-search-icon-offset: 0px;
+  --lc-search-font-size: 14px;
+  --lc-search-line-height: 1.45;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search .search-wrapper {
+  position: static;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search .search-icon,
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search .search-dropdown {
+  display: none;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search .search-input {
+  padding-left: 0;
+  text-rendering: geometricPrecision;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-search .search-input:focus-visible {
+  outline: var(--layout-focus-ring) solid var(--color-primary);
+  outline-offset: 2px;
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--text-muted);
+  font: var(--font-label);
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-status.insecure {
+  color: var(--color-warning);
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-display {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  font: var(--font-body);
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-host {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-color);
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-host.placeholder {
+  color: var(--text-muted);
+}
+:where(carlos-browser-address, carlos-browser-address *).addr-rest {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .zoom-badge {
+  border: 0;
+  cursor: pointer;
+  background: var(--color-hover);
+  color: var(--text-color);
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .zoom-badge:hover {
+  background: var(--color-primary-soft);
+  color: var(--text-accent);
+}
+
+/* A tab with no address is the shell's own page: a search field and the pinned sites. */
+:where(carlos-browser-newtab, carlos-browser-newtab *).newtab {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120px 32px 32px;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).newtab[hidden] {
+  display: none;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(640px, 100%);
+  height: 52px;
+  padding: 0 16px;
+  background: var(--color-field);
+  color: var(--text-muted);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-search svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--text-color);
+  font: var(--font-body);
+  font-size: 16px;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-search input::placeholder {
+  color: var(--text-muted);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: min(640px, 100%);
+  margin-top: 48px;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex: none;
+  padding: 0;
+  background: var(--carlos-tile, var(--color-chrome));
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile:hover {
+  filter: brightness(1.08);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile:active {
+  transform: scale(0.97);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .glyph {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .glyph svg {
+  width: 34px;
+  height: 34px;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  font: var(--font-label);
+}
+
+/* The downloads flyout: level 3 */
+:where(carlos-browser-downloads, carlos-browser-downloads *).fly {
+  position: absolute;
+  right: 14px;
+  top: 54px;
+  z-index: 8;
+  width: 420px;
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-3);
+}
+:where(carlos-browser-downloads, carlos-browser-downloads *).fly-head {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px 8px;
+  font: var(--font-label);
+  font-weight: 600;
+}
+:where(carlos-browser-downloads, carlos-browser-downloads *).fly-open {
+  margin-left: auto;
+  color: var(--text-accent);
+  font: var(--font-caption);
+  font-weight: 400;
+  cursor: pointer;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *) lc-list-row.dl {
+  --lc-list-row-gap: 12px;
+  --lc-list-row-padding: 10px 16px;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .k {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .k svg {
+  width: 18px;
+  height: 18px;
+  color: #fff;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .n {
+  font: var(--font-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .m {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font: var(--font-caption);
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .bar {
+  height: 4px;
+  margin-top: 7px;
+  background: var(--color-hover);
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .bar i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+:where(carlos-browser-downloads, carlos-browser-downloads *) .fly lc-empty-state,
+:where(carlos-browser-tabs-page, carlos-browser-tabs-page *) .downloads-list lc-empty-state {
+  --lc-empty-state-padding: 12px 16px;
+}
+:where(carlos-browser-downloads, carlos-browser-downloads *).fly-foot {
+  padding: 10px 16px 14px;
+  color: var(--text-secondary);
+  font: var(--font-caption);
+}
+
+/* The Browser, Compact (the Browser and Tabs boards): the page full height, the bar under it with
+   back, the address and its blocked count, the tab counter and More. Forward, reload, the zoom
+   and downloads leave the bar (More holds them). */
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .tabs-count {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar {
+  order: 3;
+  height: 56px;
+  gap: 4px;
+  padding: 0 4px;
+  /* Edge to edge: above the navigation bar, the app's ground running on under it. */
+  margin-bottom: var(--layout-navbar-clear);
+  background: var(--color-bar);
+}
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .progress {
+  order: 2;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb {
+  width: 44px;
+  height: 44px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb[aria-label="Forward"],
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb[aria-label="Reload"],
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb[aria-label="Stop"],
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar #downloads,
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .zoom-badge {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-address, carlos-browser-address *).address-field {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .tabs-count {
+  display: grid;
+  place-items: center;
+  font: var(--font-label);
+  font-weight: 600;
+  color: var(--text-color);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .tabs-count::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  box-shadow: inset 0 0 0 2px var(--text-color);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .tabs-count {
+  position: relative;
+}
+
+/* The tabs page: big lowercase pivot words, the tabs as cards in two columns, New tab at the
+   bottom. */
+:where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-page[hidden] {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app.tabs-open .views,
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app.tabs-open .progress {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-page {
+  order: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas-background);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *) lc-segmented.pivots {
+  padding: 8px var(--layout-margin) 12px;
+  --lc-segmented-option-min-height: 44px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-cards {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 220px;
+  gap: 12px;
+  padding: 0 var(--layout-margin) 12px;
+  align-content: start;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card.on {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card:active {
+  transform: scale(0.97);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-left: 10px;
+  background: var(--color-raised);
+  font: var(--font-label);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card-head .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text-secondary);
+  font-size: 18px;
+  text-align: center;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card-body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: var(--text-muted);
+  font: var(--font-caption);
+  overflow: hidden;
+  text-align: center;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-new {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin: 8px 0 16px;
+  padding: 0 24px;
+  background: var(--color-primary);
+  color: #fff;
+  font: var(--font-label);
+  font-weight: 600;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-new svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* More as a sheet, the downloads pivot, and a tab card's snapshot. The desktop's flyout and tab
+   strip are untouched. */
+:where(carlos-browser-tabs-page, carlos-browser-tabs-page *).downloads-list {
+  display: none;
+}
+:where(carlos-browser-more, carlos-browser-more *).more-sheet {
+  --carlos-sheet-gap: 0;
+  --carlos-sheet-grip-margin: 10px auto 6px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-sheet {
+  --carlos-sheet-margin-compact: 0;
+  --carlos-sheet-padding-compact: 0 0 8px;
+  --carlos-sheet-animation: carlos-sheet-in var(--motion-enter) var(--motion-ease);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *) lc-list-row.more-row {
+  --lc-list-row-gap: 14px;
+  --lc-list-row-padding: 0 var(--layout-margin);
+  --lc-list-row-label-size: 15px;
+  --lc-list-row-disabled-opacity: 0.4;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *) lc-list-row.more-row [part~=lc-list-row-row] {
+  height: 56px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--text-secondary);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-icon svg {
+  width: 20px;
+  height: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-step,
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-reset {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  background: var(--color-hover);
+  color: var(--text-color);
+  font: var(--font-body);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-step {
+  font-size: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-reset {
+  padding: 0 14px;
+  font: var(--font-label);
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-step:active,
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-reset:active {
+  transform: scale(var(--motion-press-scale));
+}
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-value {
+  min-width: 52px;
+  color: var(--text-secondary);
+  font: var(--font-label);
+  text-align: center;
+}
+
+/* While the tabs page is open the frames stay laid out behind it, for their snapshots; the page
+   covers them and the toolbar stays above. */
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app .toolbar {
+  position: relative;
+  z-index: 2;
+}
+:where(html)[data-size="compact"] :where(carlos-app-browser, carlos-app-browser *).browser-app.tabs-open .views {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-page {
+  position: relative;
+  z-index: 1;
+}
+
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-cards[hidden],
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-new[hidden],
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).downloads-list[hidden] {
+  display: none;
+}
+
+/* The downloads pivot: the flyout's rows, without its heading and footnote. */
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).downloads-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 var(--layout-margin) 12px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *) .downloads-list lc-list-row.dl {
+  --lc-list-row-padding: 10px 0;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *) .downloads-list lc-empty-state {
+  --lc-empty-state-padding: 12px 0;
+  --lc-empty-state-desc-size: 15px;
+  --lc-empty-state-desc-line-height: 1.45;
+}
+
+/* A tab card's snapshot fills the card body, taken from the frame itself. */
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tab-card-body.has-shot {
+  padding: 0;
+}
+:where(html)[data-size="compact"] .tab-card-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+:where(html)[data-size="compact"] :where(carlos-browser-address, carlos-browser-address *).address-field lc-search {
+  --lc-search-font-size: 15px;
+}
+
+:where(html)[data-size="compact"] :where(carlos-browser-more, carlos-browser-more *).more-icon lc-icon {
+  width: 20px;
+  height: 20px;
+}
+:where(html)[data-size="compact"] :where(carlos-browser-tabs-page, carlos-browser-tabs-page *).tabs-new lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .tab .fav lc-icon {
+  width: 12px;
+  height: 12px;
+}
+:where(carlos-browser-tabstrip, carlos-browser-tabstrip *).tabbar .new lc-icon {
+  width: 16px;
+  height: 16px;
+}
+:where(carlos-browser-toolbar, carlos-browser-toolbar *).toolbar .nb lc-icon {
+  width: 18px;
+  height: 18px;
+}
+:where(carlos-browser-address, carlos-browser-address *).address-field lc-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--color-success);
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-search lc-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+:where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .glyph lc-icon {
+  width: 34px;
+  height: 34px;
+}
+:where(carlos-browser-download-row, carlos-browser-download-row *).dl .k lc-icon {
+  width: 18px;
+  height: 18px;
+  color: #fff;
+}
+
+/* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
+   own error, the shell's page that opens it in a new tab. On carlOS controlled frames show every
+   site, so this is never drawn there. */
+:where(carlos-browser-outside, carlos-browser-outside *) .view.outside {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #111111;
+  color: #fff;
+  font-family: var(--font-family-base);
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-card {
+  max-width: 320px;
+  text-align: center;
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-mark {
+  display: inline-grid;
+  place-items: center;
+  --carlos-app-mark-size: 64px;
+  width: var(--carlos-app-mark-size);
+  height: var(--carlos-app-mark-size);
+  margin-bottom: 20px;
+  color: #fff;
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-mark lc-icon {
+  width: 32px;
+  height: 32px;
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-mark b {
+  font: 600 30px/1 var(--font-family-base);
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-card h2 {
+  margin: 0 0 10px;
+  font: 300 24px/1.2 var(--font-family-base);
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-card p {
+  margin: 0 0 24px;
+  font: 400 14px/1.5 var(--font-family-base);
+  color: rgba(255, 255, 255, 0.72);
+}
+:where(carlos-browser-outside, carlos-browser-outside *).outside-open {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--color-primary, #2d7dff);
+  color: var(--color-on-primary, #fff);
+  font: 600 14px/1 var(--font-family-base);
+  cursor: pointer;
+}

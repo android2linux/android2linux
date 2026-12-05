@@ -1,521 +1,119 @@
+/**
+ * @file The Browser: the parent that composes its toolbar and address field, its tabs page, the
+ * new-tab page, downloads, the more sheet and the frames, and wires each to the browser controller.
+ */
 import View from "@lightstart/light";
-import { element, html, key, nothing } from "@lightstart/light/html";
+import { html, nothing } from "@lightstart/light/html";
 import browser from "../controllers/browser.js";
 import apps from "../controllers/apps.js";
 import system from "../controllers/system.js";
-import { splitAddress } from "../lib/address.js";
-import { colourFor, downloadIcon, downloadMeta, hostForTab, hostOf, letterFor, opensInFrame, siteForHost } from "../lib/browser.js";
-import { FRAMEABLE_HOSTS } from "../lib/frameable.js";
-import { markOf } from "../lib/mark.js";
-import { FRAME_READY, fieldScripts, handlePermission, newWindowRequest } from "../lib/frame.js";
-import { hasControlledFrame, noMenuScripts } from "../attach/frame.js";
+import { handlePermission, newWindowRequest } from "../lib/frame.js";
 
-/** @import { BrowserTab } from "../controllers/browser.js" */
-/** @import { DownloadItem } from "../lib/browser.js" */
-
-/**
- * A frame element as the browser's APIs see it.
- * @typedef {Element & {
- *   setZoom?: (zoom: number) => unknown,
- *   reload?: () => void,
- *   addContentScripts?: (scripts: unknown[]) => unknown,
- *   executeScript?: (details: { code: string }) => unknown,
- *   request?: { createWebRequestInterceptor?: (options: unknown) => { addEventListener: (name: string, fn: (event: unknown) => void) => void } },
- * }} FrameElement
- */
-
-const META_CODE = `(() => {
-  const links = document.querySelectorAll('link[rel~="icon"]');
-  let icon = "";
-  for (const link of links) {
-    const href = link.getAttribute("href");
-    if (href) { icon = href; break; }
-  }
-  return { title: document.title || "", icon };
-})()`;
-
-/**
- * The frame's isolated world watches the page's keys the shell cannot see and logs them with the
- * tab's token; the shell performs the shortcut.
- * @param {string} token
- * @returns {string}
- */
-const shortcutScript = (token) => `(() => {
-  const token = ${JSON.stringify(token)};
-  const isShortcut = (event) => {
-    if (event.ctrlKey && !event.altKey && !event.metaKey) {
-      const key = event.key.toLowerCase();
-      if (key === "l" || key === "t" || key === "w" || key === "r" || key === "tab") return true;
-      if (key === "+" || key === "=" || key === "-" || key === "0") return true;
-      if (/^[1-9]$/.test(key)) return true;
-    }
-    if (event.altKey && !event.ctrlKey && !event.metaKey) {
-      if (event.key === "ArrowLeft" || event.key === "ArrowRight") return true;
-    }
-    return event.key === "F5" || event.key === "Power";
-  };
-  addEventListener("keydown", (event) => {
-    if (!isShortcut(event)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    console.log(token + JSON.stringify({ key: event.key, code: event.code, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey }));
-  }, true);
-})();`;
-
-/**
- * Where a tab's frame is: its document's address when the page may be read, else its `src`.
- * @param {EventTarget | null} target
- * @returns {string}
- */
-const hrefOf = (target) => {
-  if (!(target instanceof HTMLElement)) return "";
-  let href = "";
-  const src = Reflect.get(target, "src");
-  if (typeof src === "string") href = src;
-  try {
-    const location = target instanceof HTMLIFrameElement ? target.contentWindow?.location?.href : undefined;
-    if (typeof location === "string" && location !== "about:blank") href = location;
-  } catch {}
-  return href;
-};
+/** @import { TabstripEvent } from "./carlos-browser-tabstrip.js" */
+/** @import { ToolbarEvent } from "./carlos-browser-toolbar.js" */
+/** @import { NewTabEvent } from "./carlos-browser-newtab.js" */
+/** @import { DownloadsEvent } from "./carlos-browser-downloads.js" */
+/** @import { TabsPageEvent } from "./carlos-browser-tabs-page.js" */
+/** @import { MoreEvent } from "./carlos-browser-more.js" */
+/** @import { FramesEvent } from "./carlos-browser-frames.js" */
 
 class BrowserApp extends View {
-  _addressFocused = false;
-  _reloadTick = 0;
-  /** @type {Set<string>} */
-  _installed = new Set();
-  /** @type {Map<string, number>} */
-  _appliedZoom = new Map();
-
-  /** @param {BrowserTab} tab */
-  favicon(tab) {
-    if (tab.iconUrl.length > 0)
-      return html`<span class="fav"><img class="favimg" width="16" height="16" alt="" src=${tab.iconUrl} @error=${() => browser.iconFailed(tab.id)} /></span>`;
-    const letter = letterFor(tab.url);
-    if (letter.length === 0) return html`<span class="fav"><lc-icon name="os-globe"></lc-icon></span>`;
-    return html`<span class="fav" style=${"background:" + colourFor(tab.url) + ";color:#fff"}>${letter}</span>`;
+  connected() {
+    this.$own(browser.focusFrame.on((id) => {
+      const frames = /** @type {{ focusFrame: (id: string) => void } | null} */ (/** @type {unknown} */ (this.$("carlos-browser-frames")));
+      frames?.focusFrame(id);
+    }));
+    if (browser.tabs.value.length === 0) browser.createTab("");
+    return null;
   }
 
-  /** @param {BrowserTab} tab */
-  tabButton(tab) {
-    return html`
-      <button type="button" class=${"tab" + (tab.id === browser.activeId.value ? " on" : "")} title=${tab.url.length > 0 ? tab.url : "New tab"} @click=${() => browser.activate(tab.id)}>
-        ${this.favicon(tab)}
-        <span class="title">${tab.title.length > 0 ? tab.title : "New tab"}</span>
-        <span class="tab-close" role="button" aria-label="Close tab" title="Close tab" @click=${(/** @type {Event} */ event) => {
-          event.stopPropagation();
-          browser.closeTab(tab.id);
-        }}>×</span>
-      </button>
-    `;
+  /** @param {TabstripEvent} detail */
+  _onTabstrip(detail) {
+    const id = detail.id ?? "";
+    if (detail.type === "select") browser.activate(id);
+    else if (detail.type === "close") browser.closeTab(id);
+    else if (detail.type === "new") browser.newTab();
+    else if (detail.type === "icon-failed") browser.iconFailed(id);
   }
 
-  tabStrip() {
-    return html`
-      <div class="titlebar tabbar" style="height:var(--layout-titlebar)">
-        ${browser.tabs.value.map((tab) => key(tab.id, this.tabButton(tab)))}
-        <button type="button" class="new" style="height:100%" aria-label="New tab" title="New tab" @click=${() => browser.newTab()}><lc-icon name="os-plus"></lc-icon></button>
-      </div>
-    `;
+  /** @param {ToolbarEvent} detail */
+  _onToolbar(detail) {
+    const compact = system.size.value === "compact";
+    if (detail.type === "back") browser.goBack();
+    else if (detail.type === "forward") browser.goForward();
+    else if (detail.type === "reload") browser.reload();
+    else if (detail.type === "address-focus") browser.focusAddress();
+    else if (detail.type === "address-input") browser.addressText.value = detail.value ?? "";
+    else if (detail.type === "address-blur") browser.blurAddress();
+    else if (detail.type === "address-submit") browser.submitAddress();
+    else if (detail.type === "reset-zoom") browser.resetZoom();
+    else if (detail.type === "downloads")
+      if (compact) {
+        browser.setTabsView("downloads");
+        browser.showTabs.value = true;
+      } else browser.downloadsOpen.value = !browser.downloadsOpen.value;
+    else if (detail.type === "tabs") browser.toggleTabs();
+    else if (detail.type === "more" && system.size.value === "compact") browser.moreOpen.value = true;
   }
 
-  addressField() {
-    const tab = browser.activeTab();
-    const url = tab === null ? "" : tab.url;
-    const parts = splitAddress(url);
-    const focused = browser.addressFocused.value;
-    const insecure = parts !== null && parts.scheme === "http";
-    return html`
-      <div class="address-field" @mousedown=${(/** @type {MouseEvent} */ event) => {
-        if (/** @type {Element} */ (event.target).closest("input") !== null) return;
-        event.preventDefault();
-        browser.focusAddress();
-      }}>
-        <span class=${"addr-status" + (insecure ? " insecure" : "")} ?hidden=${url.length === 0}>
-          ${parts !== null && parts.secure
-            ? html`<lc-icon name="os-lock"></lc-icon>`
-            : insecure
-              ? "Not secure"
-              : parts !== null
-                ? parts.scheme
-                : nothing}
-        </span>
-        <div class="addr-display" ?hidden=${focused}>
-          <span class=${"addr-host" + (url.length === 0 ? " placeholder" : "")}>${url.length === 0 ? "Search or enter a URL" : parts !== null ? parts.host : url}</span>
-          <span class="addr-rest">${parts !== null ? parts.rest : ""}</span>
-        </div>
-        <lc-search class="addr-field" ?hidden=${!focused} .query=${browser.addressText.value} placeholder="Search or enter a URL"
-          aria-label="Address" spellcheck="false"
-          @search-input=${(/** @type {CustomEvent<string>} */ event) => {
-            browser.addressText.value = event.detail;
-          }}
-          @focusin=${(/** @type {FocusEvent} */ event) => {
-            if (!browser.addressFocused.value) browser.focusAddress();
-            if (event.target instanceof HTMLInputElement) event.target.select();
-          }}
-          @focusout=${() => browser.blurAddress()}
-          @keydown=${(/** @type {KeyboardEvent} */ event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              browser.blurAddress();
-              return;
-            }
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            browser.submitAddress();
-          }}></lc-search>
-      </div>
-    `;
+  /** @param {NewTabEvent} detail */
+  _onNewTab(detail) {
+    browser.openUrl(detail.value);
   }
 
-  toolbar() {
-    const tab = browser.activeTab();
-    const loading = tab !== null && tab.loading;
-    const blocked = browser.blockedCount.value;
-    const zoom = tab === null ? 1 : tab.zoom;
-    return html`
-      <div class="toolbar">
-        <button type="button" class="nb" aria-label="Back" title="Back" ?disabled=${!browser.canGoBack()} @click=${() => browser.goBack()}><lc-icon name="os-left"></lc-icon></button>
-        <button type="button" class="nb" aria-label="Forward" title="Forward" ?disabled=${!browser.canGoForward()} @click=${() => browser.goForward()}><lc-icon name="os-right"></lc-icon></button>
-        <button type="button" class="nb" aria-label=${loading ? "Stop" : "Reload"} title=${loading ? "Stop" : "Reload"} @click=${() => browser.reload()}><lc-icon name=${"os-" + (loading ? "x" : "reload")}></lc-icon></button>
-        ${this.addressField()}
-        <button type="button" class="badge zoom-badge" ?hidden=${Math.abs(zoom - 1) < 0.001} title="Reset zoom" aria-label="Reset zoom" @click=${() => browser.resetZoom()}>${String(Math.round(zoom * 100)) + "%"}</button>
-        <span id="blocked" class="badge blocked-badge" ?hidden=${blocked === 0} title="Blocked requests in this tab">${blocked > 0 ? String(blocked) + " blocked" : ""}</span>
-        <button type="button" class="nb" id="downloads" aria-label="Downloads" title="Downloads" @click=${() => {
-          if (system.size.value === "compact") {
-            browser.setTabsView("downloads");
-            browser.showTabs.value = true;
-          } else browser.downloadsOpen.value = !browser.downloadsOpen.value;
-        }}><lc-icon name="os-download"></lc-icon></button>
-        <button type="button" class="nb tabs-count" aria-label="Tabs" title="Tabs" @click=${() => browser.toggleTabs()}>${String(browser.tabs.value.length)}</button>
-        <button type="button" class="nb" aria-label="More" title="More" @click=${() => {
-          if (system.size.value === "compact") browser.moreOpen.value = true;
-        }}><lc-icon name="os-more"></lc-icon></button>
-      </div>
-    `;
+  /** @param {DownloadsEvent} detail */
+  _onDownloads(detail) {
+    if (detail.type === "open-folder") browser.openDownloadsFolder();
   }
 
-  newTabPage() {
-    const tab = browser.activeTab();
-    const empty = tab === null || tab.url.length === 0;
-    return html`
-      <div class="newtab" ?hidden=${!empty}>
-        <div class="nt-search">
-          <lc-icon name="os-search"></lc-icon>
-          <input type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter a URL" aria-label="Search or enter a URL"
-            @keydown=${(/** @type {KeyboardEvent} */ event) => {
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              const input = /** @type {HTMLInputElement} */ (event.target);
-              const value = input.value;
-              input.value = "";
-              browser.openUrl(value);
-            }} />
-        </div>
-        <div class="nt-tiles">${apps.installed.value.map((record) => this.tile(record))}</div>
-      </div>
-    `;
+  /** @param {TabsPageEvent} detail */
+  _onTabsPage(detail) {
+    const id = detail.id ?? "";
+    if (detail.type === "view") browser.setTabsView(detail.view ?? "tabs");
+    else if (detail.type === "activate") {
+      browser.activate(id);
+      browser.showTabs.value = false;
+    } else if (detail.type === "close") browser.closeTab(id);
+    else if (detail.type === "new") {
+      browser.showTabs.value = false;
+      browser.newTab();
+    } else if (detail.type === "icon-failed") browser.iconFailed(id);
   }
 
-  /** @param {import("../../../contract.ts").Installed} record */
-  tile(record) {
-    const mark = markOf(record);
-    const text = mark.image.length === 0 && mark.glyph.length === 0;
-    return html`
-      <button type="button" class="nt-tile" style=${"--carlos-tile:" + mark.color} title=${record.entry} @click=${() => browser.openUrl(record.entry)}>
-        <span class="glyph" style=${text ? "font:600 30px 'Noto Sans', sans-serif;color:" + (mark.ink ? "#15171c" : "#fff") : ""}>
-          <carlos-app-mark bare .app=${record}></carlos-app-mark>
-        </span>
-        <span class="name">${record.name}</span>
-      </button>
-    `;
+  /** @param {MoreEvent} detail */
+  _onMore(detail) {
+    if (detail.type === "close") browser.moreOpen.value = false;
+    else if (detail.type === "forward") {
+      browser.moreOpen.value = false;
+      browser.goForward();
+    } else if (detail.type === "reload") {
+      browser.moreOpen.value = false;
+      browser.reload();
+    } else if (detail.type === "new-tab") {
+      browser.moreOpen.value = false;
+      browser.newTab();
+    } else if (detail.type === "downloads") {
+      browser.moreOpen.value = false;
+      browser.setTabsView("downloads");
+      browser.showTabs.value = true;
+    } else if (detail.type === "zoom") browser.zoomBy(detail.value ?? 0);
+    else if (detail.type === "reset-zoom") browser.resetZoom();
   }
 
-  /** @param {BrowserTab} tab @returns {boolean} */
-  _outside(tab) {
-    return !hasControlledFrame() && tab.url.length > 0 && !opensInFrame(tab.url, FRAMEABLE_HOSTS);
-  }
-
-  /** @param {BrowserTab} tab @param {string} style */
-  outside(tab, style) {
-    const host = hostOf(tab.url).replace(/^www\./, "");
-    const site = siteForHost(hostOf(tab.url), apps.installed.value);
-    const entry = site === null ? null : apps.byId(site.id);
-    const name = site?.name ?? host;
-    return html`
-      <div class="view outside" data-outside=${tab.id} style=${style}>
-        <div class="outside-card">
-          ${entry === null
-            ? html`<span class="outside-mark" style=${"background:" + colourFor(tab.url) + ";color:#fff"}><b>${letterFor(tab.url)}</b></span>`
-            : html`<carlos-app-mark class="outside-mark" .app=${entry}></carlos-app-mark>`}
-          <h2>${name} opens in a new tab</h2>
-          <p>On a carlOS phone it opens right here. In a browser tab, ${host} doesn't allow being shown inside another page.</p>
-          <button type="button" class="outside-open" @click=${() => window.open(tab.url, "_blank", "noopener")}>Open ${host}</button>
-        </div>
-      </div>
-    `;
-  }
-
-  /** @param {BrowserTab} tab */
-  frame(tab) {
-    if (tab.url.length === 0 && !tab.attachable) return nothing;
-    const active = tab.id === browser.activeId.value;
-    const style = "display:" + (active ? "block" : "none") + ";";
-    if (this._outside(tab)) return this.outside(tab, style);
-    const src = !tab.attached && tab.url.length > 0 ? { src: tab.url } : {};
-    if (hasControlledFrame()) return element("controlledframe", {
-        class: "view",
-        "data-tab": tab.id,
-        partition: "persist:web",
-        style,
-        ...src,
-        "@loadstart": () => browser.started(tab.id),
-        "@loadstop": (/** @type {Event} */ event) => {
-          browser.loaded(tab.id, hrefOf(event.target));
-          this._afterLoad(tab.id);
-        },
-        "@loadabort": (/** @type {Event} */ event) => browser.failed(tab.id, event),
-        "@consolemessage": (/** @type {Event} */ event) => {
-          const ev = /** @type {{ message?: unknown, consoleMessage?: { message?: unknown } }} */ (event);
-          const message = typeof ev.message === "string" ? ev.message : ev.consoleMessage?.message;
-          if (message === FRAME_READY) {
-            browser.started(tab.id);
-            return;
-          }
-          if (typeof message === "string") browser.frameMessage(tab.id, message);
-        },
-        "@newwindow": (/** @type {Event} */ event) => void this._newWindow(event),
-        "@permissionrequest": (/** @type {Event} */ event) => this._permission(event),
-      }, nothing);
-    return element("iframe", {
-      class: "view",
-      "data-tab": tab.id,
-      style,
-      ...src,
-      "@load": (/** @type {Event} */ event) => {
-        browser.loaded(tab.id, hrefOf(event.target));
-        this._afterLoad(tab.id);
-      },
-      "@loadstart": () => browser.started(tab.id),
-      "@error": () => browser.failed(tab.id),
-    }, nothing);
-  }
-
-  /** @param {BrowserTab} tab */
-  tabCard(tab) {
-    return html`
-      <div class=${"tab-card" + (tab.id === browser.activeId.value ? " on" : "")} @click=${() => {
-        browser.activate(tab.id);
-        browser.showTabs.value = false;
-      }}>
-        <div class="tab-card-head">
-          ${this.favicon(tab)}
-          <span class="title">${tab.title.length > 0 ? tab.title : "New tab"}</span>
-          <button type="button" class="tab-card-close" aria-label="Close tab" @click=${(/** @type {Event} */ event) => {
-            event.stopPropagation();
-            browser.closeTab(tab.id);
-          }}>×</button>
-        </div>
-        <div class="tab-card-body">${tab.url.length > 0 ? hostForTab(tab.url) : "New tab"}</div>
-      </div>
-    `;
-  }
-
-  /** @param {DownloadItem} item */
-  downloadRow(item) {
-    const [glyph, colour] = downloadIcon(item.file);
-    const name = item.file.split("/").pop() ?? item.file;
-    const percent = item.total > 0 ? Math.max(0, Math.min(100, Math.round((item.received / item.total) * 100))) : 0;
-    return html`
-      <lc-list-row static class="dl">
-        <span slot="leading" class="k" style=${"background:" + colour}><lc-icon name=${"os-" + (glyph)}></lc-icon></span>
-        <div slot="label">
-          <div class="n" title=${item.state === "failed" ? item.url + " (failed)" : item.url}>${name}</div>
-          <div class="m">${downloadMeta(item)}</div>
-          ${item.state === "progress" && item.total > 0 ? html`<div class="bar"><i style=${"width:" + percent + "%"}></i></div>` : nothing}
-        </div>
-      </lc-list-row>
-    `;
-  }
-
-  downloadsFlyout() {
-    const items = browser.downloads.value;
-    return html`
-      <div class="fly" ?hidden=${!browser.downloadsOpen.value}>
-        <div class="fly-head">
-          <span>Downloads</span>
-          <span class="fly-open" role="button" @click=${() => browser.openDownloadsFolder()}>Open folder</span>
-        </div>
-        ${items.length === 0 ? html`<lc-empty-state description="No downloads yet."></lc-empty-state>` : items.map((item) => key(item.id, this.downloadRow(item)))}
-        <div class="fly-foot">Downloads land in Home › Downloads.</div>
-      </div>
-    `;
-  }
-
-  tabsPage() {
-    const view = browser.tabsView.value;
-    return html`
-      <div class="tabs-page" ?hidden=${!browser.showTabs.value}>
-        <lc-segmented class="pivots" block .options=${[{ value: "tabs", label: "tabs" }, { value: "downloads", label: "downloads" }]} value=${view}
-          @change=${(/** @type {CustomEvent<{ value: string }>} */ event) => browser.setTabsView(/** @type {"tabs" | "downloads"} */ (event.detail.value))}></lc-segmented>
-        <div class="tab-cards" ?hidden=${view !== "tabs"}>${browser.tabs.value.map((tab) => key(tab.id, this.tabCard(tab)))}</div>
-        <div class="downloads-list" ?hidden=${view !== "downloads"}>
-          ${browser.downloads.value.length === 0 ? html`<lc-empty-state description="No downloads"></lc-empty-state>` : browser.downloads.value.map((item) => key(item.id, this.downloadRow(item)))}
-        </div>
-        <button type="button" class="tabs-new" ?hidden=${view !== "tabs"} @click=${() => {
-          browser.showTabs.value = false;
-          browser.newTab();
-        }}><lc-icon name="os-plus"></lc-icon>New tab</button>
-      </div>
-    `;
-  }
-
-  moreSheet() {
-    const tab = browser.activeTab();
-    const loading = tab !== null && tab.loading;
-    const zoom = tab === null ? 1 : tab.zoom;
-    return html`
-      <carlos-sheet class="more-sheet" ?open=${browser.moreOpen.value} ?grip=${true} @close=${() => { browser.moreOpen.value = false; }}>
-        <lc-list-row class="more-row more-forward" label="Forward" ?disabled=${!browser.canGoForward()} @select=${() => {
-          browser.moreOpen.value = false;
-          browser.goForward();
-        }}><span slot="leading" class="more-icon"><lc-icon name="os-right"></lc-icon></span></lc-list-row>
-        <lc-list-row class="more-row more-reload" label=${loading ? "Stop" : "Reload"} @select=${() => {
-          browser.moreOpen.value = false;
-          browser.reload();
-        }}><span slot="leading" class="more-icon"><lc-icon name=${"os-" + (loading ? "x" : "reload")}></lc-icon></span></lc-list-row>
-        <lc-list-row class="more-row more-newtab" label="New tab" @select=${() => {
-          browser.moreOpen.value = false;
-          browser.newTab();
-        }}><span slot="leading" class="more-icon"><lc-icon name="os-plus"></lc-icon></span></lc-list-row>
-        <lc-list-row class="more-row more-downloads" label="Downloads" @select=${() => {
-          browser.moreOpen.value = false;
-          browser.setTabsView("downloads");
-          browser.showTabs.value = true;
-        }}><span slot="leading" class="more-icon"><lc-icon name="os-download"></lc-icon></span></lc-list-row>
-        <lc-list-row static class="more-row more-zoom" label="Zoom">
-          <span slot="leading" class="more-icon"><lc-icon name="os-search"></lc-icon></span>
-          <span slot="trailing" class="more-controls">
-            <button type="button" class="more-step" aria-label="Zoom out" @click=${() => browser.zoomBy(-0.1)}>−</button>
-            <span class="more-value">${String(Math.round(zoom * 100)) + "%"}</span>
-            <button type="button" class="more-step" aria-label="Zoom in" @click=${() => browser.zoomBy(0.1)}>+</button>
-            <button type="button" class="more-reset" @click=${() => browser.resetZoom()}>Reset</button>
-          </span>
-        </lc-list-row>
-      </carlos-sheet>
-    `;
-  }
-
-  /** @param {string} id @returns {FrameElement | null} */
-  _frameFor(id) {
-    const el = this.$('[data-tab="' + id + '"]');
-    if (el === null) return null;
-    return /** @type {FrameElement} */ (/** @type {unknown} */ (el));
-  }
-
-  /** @param {BrowserTab} tab @param {FrameElement} frame */
-  _installFrame(tab, frame) {
-    if (this._installed.has(tab.id)) return;
-    this._installed.add(tab.id);
-    this._intercept(tab, frame);
-    this._contentScripts(tab, frame);
-  }
-
-  /** @param {BrowserTab} tab @param {FrameElement} frame */
-  _intercept(tab, frame) {
-    const request = frame.request;
-    if (request === undefined || typeof request.createWebRequestInterceptor !== "function") return;
-    try {
-      const interceptor = request.createWebRequestInterceptor({ urlPatterns: ["http://*/*", "https://*/*"], blocking: true });
-      interceptor.addEventListener("beforerequest", (event) => {
-        const ev = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (event));
-        const value = ev.request;
-        if (typeof value !== "object" || value === null) return;
-        const request = /** @type {Record<string, unknown>} */ (value);
-        if (request.type === "main-frame") return;
-        const host = hostOf(typeof request.url === "string" ? request.url : "");
-        if (host.length === 0 || !browser.isBlocked(host)) return;
-        if (typeof ev.preventDefault === "function") /** @type {() => void} */ (ev.preventDefault)();
-        browser.blockRequest(tab.id, host);
-      });
-    } catch (error) {
-      browser.log("warn", "could not install the request interceptor: " + String(error));
-    }
-  }
-
-  /** @param {BrowserTab} tab @param {FrameElement} frame */
-  _contentScripts(tab, frame) {
-    if (typeof frame.addContentScripts !== "function") return;
-    try {
-      const added = frame.addContentScripts([{
-        name: "carlos-shortcuts",
-        js: { code: shortcutScript(tab.token) },
-        urlPatterns: ["http://*/*", "https://*/*"],
-        runAt: "document-start",
-        allFrames: true,
-        matchAboutBlank: true,
-      }, ...fieldScripts(tab.token), ...noMenuScripts()]);
-      Promise.resolve(added).catch((error) => browser.log("warn", "could not install the shortcut listener: " + String(error)));
-    } catch (error) {
-      browser.log("warn", "could not install the shortcut listener: " + String(error));
-    }
-  }
-
-  /** @param {string} id */
-  _afterLoad(id) {
-    const frame = this._frameFor(id);
-    const run = frame?.executeScript;
-    if (frame !== null && typeof run === "function") browser.reportIdentity((code) => run.call(frame, { code }));
-    this._readMeta(id);
-    this._applyZoom(id, true);
-  }
-
-  /** @param {string} id */
-  _readMeta(id) {
-    const tab = browser.get(id);
-    const frame = this._frameFor(id);
-    if (tab === null || frame === null || tab.url.length === 0) return;
-    if (typeof frame.executeScript === "function") {
-      let out;
-      try {
-        out = frame.executeScript({ code: META_CODE });
-      } catch {
-        return;
-      }
-      Promise.resolve(out).then((raw) => this._applyMeta(id, raw), () => undefined);
-      return;
-    }
-    if (frame instanceof HTMLIFrameElement)
-      try {
-        const doc = frame.contentDocument;
-        if (doc === null) return;
-        const link = doc.querySelector('link[rel~="icon"]');
-        browser.setMeta(id, doc.title, link?.getAttribute("href") ?? "");
-      } catch {}
-  }
-
-  /** @param {string} id @param {unknown} raw */
-  _applyMeta(id, raw) {
-    const first = Array.isArray(raw) ? raw[0] : raw;
-    const value = typeof first === "object" && first !== null && "result" in first ? /** @type {Record<string, unknown>} */ (first).result : first;
-    if (typeof value !== "object" || value === null) return;
-    const data = /** @type {Record<string, unknown>} */ (value);
-    browser.setMeta(id, typeof data.title === "string" ? data.title : "", typeof data.icon === "string" ? data.icon : "");
-  }
-
-  /** @param {string} id @param {boolean} [force] */
-  _applyZoom(id, force = false) {
-    const tab = browser.get(id);
-    const frame = this._frameFor(id);
-    if (tab === null || frame === null || typeof frame.setZoom !== "function") return;
-    if (!force && this._appliedZoom.get(id) === tab.zoom) return;
-    this._appliedZoom.set(id, tab.zoom);
-    try {
-      const applied = frame.setZoom(tab.zoom);
-      Promise.resolve(applied).catch(() => undefined);
-    } catch (error) {
-      browser.log("warn", "zoom failed: " + String(error));
-    }
+  /** @param {FramesEvent} detail */
+  _onFrames(detail) {
+    const id = detail.id ?? "";
+    if (detail.type === "start") browser.started(id);
+    else if (detail.type === "load") browser.loaded(id, detail.href ?? "");
+    else if (detail.type === "failed") browser.failed(id, detail.event);
+    else if (detail.type === "console") browser.frameMessage(id, detail.message ?? "");
+    else if (detail.type === "new-window") void this._newWindow(/** @type {Event} */ (detail.event));
+    else if (detail.type === "permission") handlePermission(/** @type {Event} */ (detail.event), (level, text) => browser.log(level, text));
+    else if (detail.type === "blocked") browser.blockRequest(id, detail.host ?? "");
+    else if (detail.type === "meta") browser.setMeta(id, detail.title ?? "", detail.icon ?? "");
+    else if (detail.type === "log") browser.log(detail.level ?? "warn", detail.text ?? "");
+    else if (detail.type === "outside") browser.shownOutside(id);
+    else if (detail.type === "identity") browser.reportIdentity(/** @type {(code: string) => unknown} */ (detail.run));
   }
 
   /** @param {Event} event */
@@ -524,14 +122,15 @@ class BrowserApp extends View {
     if (attach !== null) {
       const popupTab = browser.createAttachedTab();
       await this.$requestUpdate();
-      const frame = this._frameFor(popupTab.id);
+      const frames = /** @type {{ frameFor: (id: string) => Element | null } | null} */ (/** @type {unknown} */ (this.$("carlos-browser-frames")));
+      const frame = frames === null ? null : frames.frameFor(popupTab.id);
       if (frame === null) return;
       const fallback = (/** @type {string} */ why) => {
         browser.log("warn", "could not attach the new window (" + why + "); opening " + winner + " detached");
         if (winner.length > 0) browser.navigateTo(popupTab.id, winner);
       };
       try {
-        const attached = attach(/** @type {Element} */ (/** @type {unknown} */ (frame)));
+        const attached = attach(frame);
         Promise.resolve(attached).catch((error) => fallback(String(error)));
         if (winner.length > 0) browser.adoptWindow(popupTab.id, winner);
         return;
@@ -544,73 +143,43 @@ class BrowserApp extends View {
     if (winner.length > 0) browser.openTab(winner);
   }
 
-  /** @param {Event} event */
-  _permission(event) {
-    handlePermission(event, (level, text) => browser.log(level, text));
-  }
-
-  connected() {
-    this.$own(browser.focusFrame.on((id) => {
-      const frame = this.querySelector(`[data-tab="${id}"]`);
-      if (!(frame instanceof HTMLElement)) return;
-      if (document.activeElement === frame) frame.blur();
-      frame.focus();
-    }));
-    this.style.display = "flex";
-    this.style.flexDirection = "column";
-    this.style.flex = "1";
-    this.style.minHeight = "0";
-    this.style.minWidth = "0";
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "visible" || document.body.classList.contains("locked")) return;
-      const tab = browser.activeTab();
-      if (tab !== null && tab.url.length > 0) this._readMeta(tab.id);
-    }, 2000);
-    this.$own(() => clearInterval(timer));
-    if (browser.tabs.value.length === 0) browser.createTab("");
-    return null;
-  }
-
-  updated() {
-    const focused = browser.addressFocused.value;
-    const input = /** @type {HTMLInputElement | null} */ (this.$(".address-field input"));
-    if (input !== null) input.type = "text";
-    if (focused && !this._addressFocused) input?.focus();
-    this._addressFocused = focused;
-    const tick = browser.reloadTick.value;
-    if (tick !== this._reloadTick) {
-      this._reloadTick = tick;
-      const tab = browser.activeTab();
-      const frame = tab === null ? null : this._frameFor(tab.id);
-      if (tab !== null && frame !== null)
-        if (typeof frame.reload === "function") frame.reload();
-        else frame.setAttribute("src", tab.url);
-    }
-    for (const tab of browser.tabs.value) {
-      if (this._outside(tab)) browser.shownOutside(tab.id);
-      const frame = this._frameFor(tab.id);
-      if (frame === null) continue;
-      this._installFrame(tab, frame);
-      this._applyZoom(tab.id);
-    }
-  }
-
   render() {
     const tab = browser.activeTab();
     const loading = tab !== null && tab.loading;
     const compact = system.size.value === "compact";
+    const url = tab === null ? "" : tab.url;
+    const zoom = tab === null ? 1 : tab.zoom;
+    const installed = apps.installed.value;
+    const tabs = browser.tabs.value;
+    const empty = tab === null || tab.url.length === 0;
     return html`
       <div class=${"browser-app" + (browser.showTabs.value ? " tabs-open" : "")}>
-        ${compact ? nothing : this.tabStrip()}
-        ${this.toolbar()}
+        ${compact
+          ? nothing
+          : html`<carlos-browser-tabstrip .tabs=${tabs} .activeId=${browser.activeId.value} @carlos-browser-tabstrip=${(/** @type {CustomEvent<TabstripEvent>} */ event) => this._onTabstrip(event.detail)}></carlos-browser-tabstrip>`}
+        <carlos-browser-toolbar .url=${url} .focused=${browser.addressFocused.value} .text=${browser.addressText.value}
+          .loading=${loading} .canBack=${browser.canGoBack()} .canForward=${browser.canGoForward()}
+          .zoom=${zoom} .blocked=${browser.blockedCount.value} .tabCount=${tabs.length}
+          @carlos-browser-toolbar=${(/** @type {CustomEvent<ToolbarEvent>} */ event) => this._onToolbar(event.detail)}></carlos-browser-toolbar>
         <div class="progress" ?hidden=${!loading}><i></i></div>
         <div class="views">
-          ${this.newTabPage()}
-          ${browser.tabs.value.map((entry) => key(entry.id, this.frame(entry)))}
+          <carlos-browser-newtab .apps=${installed} .empty=${empty} @carlos-browser-newtab=${(/** @type {CustomEvent<NewTabEvent>} */ event) => this._onNewTab(event.detail)}></carlos-browser-newtab>
+          <carlos-browser-frames .tabs=${tabs} .activeId=${browser.activeId.value} .reloadTick=${browser.reloadTick.value}
+            .sites=${installed} .isBlocked=${(/** @type {string} */ host) => browser.isBlocked(host)}
+            @carlos-browser-frames=${(/** @type {CustomEvent<FramesEvent>} */ event) => this._onFrames(event.detail)}></carlos-browser-frames>
         </div>
-        ${compact ? nothing : this.downloadsFlyout()}
-        ${compact ? this.tabsPage() : nothing}
-        ${compact ? this.moreSheet() : nothing}
+        ${compact
+          ? nothing
+          : html`<carlos-browser-downloads .open=${browser.downloadsOpen.value} .items=${browser.downloads.value} @carlos-browser-downloads=${(/** @type {CustomEvent<DownloadsEvent>} */ event) => this._onDownloads(event.detail)}></carlos-browser-downloads>`}
+        ${compact
+          ? html`<carlos-browser-tabs-page .open=${browser.showTabs.value} .view=${browser.tabsView.value} .tabs=${tabs}
+              .activeId=${browser.activeId.value} .downloads=${browser.downloads.value}
+              @carlos-browser-tabs-page=${(/** @type {CustomEvent<TabsPageEvent>} */ event) => this._onTabsPage(event.detail)}></carlos-browser-tabs-page>`
+          : nothing}
+        ${compact
+          ? html`<carlos-browser-more .open=${browser.moreOpen.value} .loading=${loading} .canForward=${browser.canGoForward()} .zoom=${zoom}
+              @carlos-browser-more=${(/** @type {CustomEvent<MoreEvent>} */ event) => this._onMore(event.detail)}></carlos-browser-more>`
+          : nothing}
       </div>
     `;
   }

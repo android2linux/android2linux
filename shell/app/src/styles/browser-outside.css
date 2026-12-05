@@ -1,7 +1,7 @@
 /* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
    own error, the shell's page that opens it in a new tab. On carlOS controlled frames show every
    site, so this is never drawn there. */
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *).views .view.outside {
+:where(carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *).views .view.outside {
   display: grid;
   place-items: center;
   padding: 24px;
@@ -10,11 +10,11 @@
   color: #fff;
   font-family: var(--font-family-base);
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-card {
+:where(carlos-app-site, carlos-app-site *).outside-card {
   max-width: 320px;
   text-align: center;
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-mark {
+:where(carlos-app-site, carlos-app-site *).outside-mark {
   display: inline-grid;
   place-items: center;
   --carlos-app-mark-size: 64px;
@@ -23,23 +23,23 @@
   margin-bottom: 20px;
   color: #fff;
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-mark lc-icon {
+:where(carlos-app-site, carlos-app-site *).outside-mark lc-icon {
   width: 32px;
   height: 32px;
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-mark b {
+:where(carlos-app-site, carlos-app-site *).outside-mark b {
   font: 600 30px/1 var(--font-family-base);
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-card h2 {
+:where(carlos-app-site, carlos-app-site *).outside-card h2 {
   margin: 0 0 10px;
   font: 300 24px/1.2 var(--font-family-base);
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-card p {
+:where(carlos-app-site, carlos-app-site *).outside-card p {
   margin: 0 0 24px;
   font: 400 14px/1.5 var(--font-family-base);
   color: rgba(255, 255, 255, 0.72);
 }
-:where(carlos-app-browser, carlos-app-browser *, carlos-app-site, carlos-app-site *).outside-open {
+:where(carlos-app-site, carlos-app-site *).outside-open {
   min-height: 44px;
   padding: 0 20px;
   border: 0;
