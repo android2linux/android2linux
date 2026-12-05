@@ -424,7 +424,7 @@ describe("ChromiumApp", () => {
       const hooks = await waitFor(async () => (await app.evaluate("typeof window.__shell === 'object'")) === true, 20000);
       assert.equal(hooks, true, "the automation hooks are up");
       await app.evaluate("window.__shell.open('browser')");
-      const addressReady = await waitFor(async () => (await app.evaluate("document.getElementById('address') ? true : false")) === true, 10000);
+      const addressReady = await waitFor(async () => (await app.evaluate("document.querySelector('input[aria-label=\"Address\"]') ? true : false")) === true, 10000);
       assert.equal(addressReady, true, "the browser's address field is up");
       // The new page does not open a tab on about:blank on its own; prime the frame so the first
       // real navigation is the one the server sees, and wait for the backend to give it its identity.
@@ -435,10 +435,10 @@ describe("ChromiumApp", () => {
       assert.equal(await configured, true, "the backend configured the frame's identity before its first real request");
 
       const navigated = await app.evaluate(`(() => {
-        const input = document.getElementById("address");
+        const input = document.querySelector('input[aria-label="Address"]');
         input.value = ${JSON.stringify(pageUrl)};
         input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
         return true;
       })()`);
       assert.equal(navigated, true);
@@ -633,7 +633,7 @@ describe("ChromiumApp", () => {
       await app.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "w", ctrlKey: true }))`);
       await waitFor(async () => (await app.evaluate("window.__browser.count()")) === before, 10000);
       await app.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "l", ctrlKey: true }))`);
-      const focused = await waitFor(async () => (await app.evaluate("document.activeElement && document.activeElement.id")) === "address", 5000);
+      const focused = await waitFor(async () => (await app.evaluate("document.activeElement && document.activeElement.getAttribute('aria-label')")) === "Address", 5000);
       assert.equal(focused, true, "Ctrl+L focused the address field");
       t.diagnostic("the frame-to-shell path used a synthetic event because CDP key events do not cross into the guest headless");
     } finally {
