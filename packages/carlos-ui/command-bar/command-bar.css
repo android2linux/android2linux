@@ -1,11 +1,10 @@
 :where(.carlos-command-bar, carlos-command-bar) {
   --carlos-command-bar-band-scrim: rgba(0, 0, 0, 0.55);
-  --carlos-command-bar-band-ink: var(--carlos-on-media, #fff);
   display: flex;
   flex: none;
   min-height: 0;
   order: var(--carlos-command-bar-order, 0);
-  margin-bottom: var(--carlos-command-bar-margin-bottom, 0);
+  margin-bottom: 0;
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[hidden] {
@@ -15,14 +14,14 @@
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar] {
   display: flex;
   align-items: center;
-  justify-content: var(--carlos-command-bar-justify, flex-start);
+  justify-content: flex-start;
   gap: var(--carlos-command-bar-gap, 2px);
   flex: none;
   width: 100%;
   height: var(--carlos-command-bar-height, 48px);
   padding: var(--carlos-command-bar-padding, 0 8px);
   background: var(--carlos-command-bar-background, var(--color-chrome));
-  box-shadow: var(--carlos-command-bar-shadow, none);
+  box-shadow: none;
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar].with-notice {
@@ -31,10 +30,10 @@
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-notice] {
   flex-basis: 100%;
-  padding: var(--carlos-command-bar-notice-padding, 0 0 8px);
-  color: var(--carlos-command-bar-notice-color, var(--text-secondary));
-  font: var(--carlos-command-bar-notice-font, var(--font-caption));
-  text-align: var(--carlos-command-bar-notice-text-align, center);
+  padding: 0 0 8px;
+  color: var(--text-secondary);
+  font: var(--font-caption);
+  text-align: center;
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
@@ -43,29 +42,29 @@
   gap: var(--carlos-command-bar-item-gap, 8px);
   height: var(--carlos-command-bar-item-height, 34px);
   padding: var(--carlos-command-bar-item-padding, 0 12px);
-  color: var(--carlos-command-bar-color, var(--text-color));
-  background: var(--carlos-command-bar-item-background, transparent);
+  color: var(--text-color);
+  background: transparent;
   font: var(--carlos-command-bar-font, var(--font-body));
   cursor: pointer;
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:hover {
-  background: var(--carlos-command-bar-hover-background, var(--color-hover));
+  background: var(--color-hover);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary {
-  background: var(--carlos-command-bar-primary-background, var(--color-primary));
+  background: var(--color-primary);
   color: var(--carlos-command-bar-primary-color, var(--color-on-primary));
   font-weight: var(--carlos-command-bar-primary-font-weight, inherit);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary:hover {
-  background: var(--carlos-command-bar-primary-background, var(--color-primary));
+  background: var(--color-primary);
   filter: var(--carlos-command-bar-primary-hover-filter, none);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].active {
-  background: var(--carlos-command-bar-active-background, var(--color-primary-soft));
+  background: var(--color-primary-soft);
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:disabled {
@@ -81,7 +80,7 @@
   height: var(--carlos-command-bar-ring-size, auto);
   border-radius: var(--carlos-command-bar-ring-radius, 0);
   background: var(--carlos-command-bar-ring-background, transparent);
-  box-shadow: var(--carlos-command-bar-ring-shadow, none);
+  box-shadow: none;
 }
 
 :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item]:active [part~=carlos-command-bar-ring] {
@@ -110,30 +109,30 @@
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) {
-  order: var(--carlos-command-bar-order-compact, 2);
+  order: 2;
   margin-bottom: var(--carlos-command-bar-margin-bottom-compact, var(--layout-navbar-clear));
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-bar] {
-  justify-content: var(--carlos-command-bar-justify-compact, space-around);
+  justify-content: space-around;
   align-items: var(--carlos-command-bar-align-compact, flex-start);
   gap: var(--carlos-command-bar-gap-compact, var(--carlos-command-bar-gap, 2px));
   height: var(--carlos-command-bar-height-compact, auto);
   padding: var(--carlos-command-bar-padding-compact, 8px var(--layout-margin));
-  background: var(--carlos-command-bar-background-compact, var(--color-bar));
-  box-shadow: var(--carlos-command-bar-shadow-compact, var(--carlos-command-bar-shadow, none));
+  background: var(--color-bar);
+  box-shadow: var(--carlos-command-bar-shadow-compact, none);
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item] {
-  flex-direction: var(--carlos-command-bar-direction-compact, column);
+  flex-direction: column;
   gap: var(--carlos-command-bar-item-gap-compact, 6px);
   width: var(--carlos-command-bar-item-width-compact, 72px);
   min-width: var(--carlos-command-bar-item-min-width-compact, 0);
-  height: var(--carlos-command-bar-item-height-compact, auto);
-  padding: var(--carlos-command-bar-item-padding-compact, 0);
-  background: var(--carlos-command-bar-item-background-compact, none);
-  color: var(--carlos-command-bar-color-compact, var(--text-color));
-  font: var(--carlos-command-bar-font-compact, var(--font-caption));
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text-color);
+  font: var(--font-caption);
   font-size: var(--carlos-command-bar-font-size-compact, 12px);
   text-align: var(--carlos-command-bar-text-align-compact, initial);
   text-transform: var(--carlos-command-bar-text-transform-compact, lowercase);
@@ -141,15 +140,15 @@
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-item].primary {
-  background: var(--carlos-command-bar-primary-background-compact, none);
-  color: var(--carlos-command-bar-primary-color-compact, var(--text-color));
+  background: none;
+  color: var(--text-color);
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] {
   width: var(--carlos-command-bar-ring-size-compact, 44px);
   height: var(--carlos-command-bar-ring-size-compact, 44px);
-  border-radius: var(--carlos-command-bar-ring-radius-compact, 50%);
-  box-shadow: var(--carlos-command-bar-ring-shadow-compact, inset 0 0 0 2px var(--text-color));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--text-color);
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar) [part~=carlos-command-bar-ring] :is(svg, lc-icon) {
@@ -167,25 +166,25 @@
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] {
   position: absolute;
-  left: var(--carlos-command-bar-band-left, 0);
-  right: var(--carlos-command-bar-band-right, 0);
-  bottom: var(--carlos-command-bar-band-bottom, 0);
-  margin-bottom: var(--carlos-command-bar-band-margin-bottom, 0);
-  transition: opacity var(--carlos-command-bar-band-transition, 200ms var(--motion-ease));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-bottom: 0;
+  transition: opacity 200ms var(--motion-ease);
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-bar] {
   height: auto;
-  align-items: var(--carlos-command-bar-band-align, normal);
-  gap: var(--carlos-command-bar-band-gap, 0);
-  padding: var(--carlos-command-bar-band-padding, 10px 0);
-  justify-content: var(--carlos-command-bar-band-justify, space-around);
-  background: var(--carlos-command-bar-band-background, var(--carlos-command-bar-band-scrim));
+  align-items: normal;
+  gap: 0;
+  padding: 10px 0;
+  justify-content: space-around;
+  background: var(--carlos-command-bar-band-scrim);
   box-shadow: none;
 }
 
 :where(html)[data-size="compact"] :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-bar] {
-  padding: var(--carlos-command-bar-band-padding-compact, 10px 0 calc(10px + var(--layout-navbar-clear)));
+  padding: 10px 0 calc(10px + var(--layout-navbar-clear));
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-item],
@@ -194,15 +193,15 @@
   justify-items: center;
   align-items: normal;
   flex-direction: row;
-  gap: var(--carlos-command-bar-band-item-gap, 4px);
+  gap: 4px;
   width: auto;
   min-width: 0;
   height: auto;
-  padding: var(--carlos-command-bar-band-item-padding, 6px 28px);
+  padding: 6px 28px;
   border: 0;
   background: none;
-  color: var(--carlos-command-bar-band-color, var(--carlos-command-bar-band-ink));
-  font: var(--carlos-command-bar-band-font, var(--font-caption));
+  color: var(--carlos-on-media, #fff);
+  font: var(--font-caption);
   text-align: left;
   text-transform: none;
   white-space: normal;
@@ -217,10 +216,10 @@
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] :is(svg, lc-icon) {
-  width: var(--carlos-command-bar-band-icon-size, 22px);
-  height: var(--carlos-command-bar-band-icon-size, 22px);
+  width: 22px;
+  height: 22px;
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] svg {
-  color: var(--carlos-command-bar-band-color, var(--carlos-command-bar-band-ink));
+  color: var(--carlos-on-media, #fff);
 }
