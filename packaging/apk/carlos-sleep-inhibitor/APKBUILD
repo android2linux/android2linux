@@ -1,0 +1,22 @@
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
+#
+# postmarketos-base-ui depends on sleep-inhibitor, a Python daemon that holds a phone awake while
+# apk runs or someone is logged in over ssh. On carlOS the one thing that suspends by itself is its
+# session's auto-suspend (phone/session.sh), which checks the same two things, so this empty package
+# stands in for the daemon and Python leaves with it. Its version, 99, makes apk prefer it to the
+# real one; the daemon's service, which would start a program that is not there, is refused.
+pkgname=carlos-sleep-inhibitor
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="carlOS's session holds sleep during upgrades and ssh logins, in place of postmarketOS's sleep-inhibitor"
+url="https://trycarlos.dev"
+arch="noarch"
+license="MIT"
+depends="carlos !sleep-inhibitor-openrc"
+provides="sleep-inhibitor=99"
+options="!check"
+
+package() {
+	mkdir -p "$pkgdir"
+}

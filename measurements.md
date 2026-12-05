@@ -222,3 +222,25 @@ with the changes applied by hand to the running system (carlOS 0.1.9-r10), then 
 
 About 100 MiB less on disk and in every image. carlOS starts and draws as before (Chromium finds
 its English strings in chromium-lang), and `entropy_avail` reads 256 without haveged.
+
+### Python and the package cache out (2026-12-05)
+
+Python came with two postmarketOS dependencies: sleep-inhibitor, a daemon holding sleep while apk
+runs or someone is logged in over ssh, which carlOS's auto-suspend now checks itself; and
+xfsprogs-extra, which the initramfs needs for xfs_growfs alone and which needs Python for two
+scripts nothing runs. Two carlOS packages stand in for them (carlos-sleep-inhibitor, empty, and
+carlos-xfs-growfs, the one program). postmarketos-base-ui-elogind left with sleep-inhibitor, and the
+power key setting it carried is carlOS's own now (carlos's logind drop-in). And apk keeps every
+package it downloads in /var/cache/apk, where upgrades had left 505 MB (fourteen carlos builds,
+Chromium's 150 MB): carlos's commit hook removes them after each install or upgrade.
+
+| | Before | After |
+|---|---|---|
+| Packages | 596 | 582 |
+| Installed (apk) | 1488 MiB | 1447 MiB |
+| `/var/cache/apk` | 505 MB | 7 MB (the indexes) |
+
+From the review's start, 627 packages and 1580 MiB: 45 packages and 133 MiB less in every image,
+and the cache no longer grows with each upgrade. The initramfs still carries xfs_growfs, the phone
+suspends and wakes, the power key turns the screen off and on without elogind shutting it down, and
+an ssh login holds sleep as sleep-inhibitor did (for a command as well as a terminal now).

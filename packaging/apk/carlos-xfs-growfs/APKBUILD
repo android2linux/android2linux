@@ -1,0 +1,33 @@
+# Contributor: carlOS <packages@trycarlos.dev>
+# Maintainer: carlOS <packages@trycarlos.dev>
+#
+# postmarketOS's initramfs depends on xfsprogs-extra for one program, xfs_growfs (it grows an XFS
+# root to its partition on the first boot), and xfsprogs-extra depends on Python for two scripts
+# nothing there runs (xfs_scrub_all, xfs_protofile). This package stands in for it with xfs_growfs
+# alone, taken from Alpine's own xfsprogs-extra for the architecture being built (apk fetch checks
+# it against Alpine's signed index), so a carlOS phone carries no Python. Its version, 99, makes apk
+# prefer it to the real one; replaces lets an upgrade swap them.
+pkgname=carlos-xfs-growfs
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="xfs_growfs alone, in place of xfsprogs-extra and the Python it brings"
+url="https://trycarlos.dev"
+arch="aarch64 x86_64"
+license="GPL-2.0-only"
+depends="so:liburcu.so.8"
+provides="xfsprogs-extra=99"
+replaces="xfsprogs-extra"
+# A prebuilt binary of the target's architecture, which this machine may not run or strip.
+options="!check !strip !tracedeps"
+
+build() {
+	apk fetch -q --no-cache --arch "$CARCH" --keys-dir /usr/share/apk/keys/"$CARCH" \
+		--repositories-file /dev/null -X https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
+		-o "$srcdir" xfsprogs-extra
+	mkdir -p "$srcdir"/xfsprogs-extra
+	tar -xzf "$srcdir"/xfsprogs-extra-*.apk -C "$srcdir"/xfsprogs-extra usr/sbin/xfs_growfs 2>/dev/null
+}
+
+package() {
+	install -Dm755 "$srcdir"/xfsprogs-extra/usr/sbin/xfs_growfs "$pkgdir"/usr/sbin/xfs_growfs
+}

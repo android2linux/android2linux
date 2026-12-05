@@ -1,0 +1,6 @@
+#!/bin/sh
+# /etc/apk/commit_hooks.d/carlos-apk-cache: apk keeps every package it downloads in its cache
+# (/var/cache/apk), so each upgrade left its packages behind, Chromium's alone 150 MB a time; after
+# each install or upgrade the downloaded packages go, and the repositories' indexes stay.
+[ "$1" = post-commit ] || exit 0
+rm -f /var/cache/apk/*.apk

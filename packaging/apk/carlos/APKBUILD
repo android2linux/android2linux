@@ -8,7 +8,7 @@
 # under /usr/lib/carlos with the session that starts them (phone/session.sh).
 pkgname=carlos
 pkgver=0.1.9
-pkgrel=11
+pkgrel=14
 pkgdesc="carlOS, a Linux distribution for phones and PCs: live tiles, its own apps and a browser (experimental)"
 url="https://trycarlos.dev"
 arch="aarch64 x86_64"
@@ -71,6 +71,8 @@ source="carlos-$pkgver-$CARCH.tar.gz::https://github.com/trycarlos/carlos/releas
 	greeter
 	carlos-autologin.initd
 	80-carlos-feedbackd.rules
+	50-carlos-logind.conf
+	carlos-apk-cache
 	phone-screen.conf
 	"
 # Prebuilt static binaries: nothing to test, strip or trace for shared libraries.
@@ -86,6 +88,8 @@ package() {
 	install -Dm755 "$srcdir"/carlos-session "$pkgdir"/usr/bin/carlos-session
 	install -Dm644 "$srcdir"/carlos.desktop "$pkgdir"/usr/share/wayland-sessions/carlos.desktop
 	install -Dm644 "$srcdir"/80-carlos-feedbackd.rules "$pkgdir"/usr/lib/udev/rules.d/80-carlos-feedbackd.rules
+	install -Dm644 "$srcdir"/50-carlos-logind.conf "$pkgdir"/etc/elogind/logind.conf.d/50-carlos.conf
+	install -Dm755 "$srcdir"/carlos-apk-cache "$pkgdir"/etc/apk/commit_hooks.d/carlos-apk-cache
 }
 
 release() {

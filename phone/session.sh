@@ -281,7 +281,8 @@ CONF
   # Sleep: on a device with a battery (a phone, a laptop), once every screen has been off for 30 s
   # and nothing holds it awake, it suspends; a call, a text or the power key wakes it. What holds it:
   # sound playing or recording (a PipeWire stream not corked, Bluetooth's too), a call on the modem
-  # (one ringing turns the screen on; one whose screen the power key turned off still holds), and
+  # (one ringing turns the screen on; one whose screen the power key turned off still holds), an
+  # upgrade (apk), an ssh login (in place of postmarketOS's sleep-inhibitor, a Python daemon), and
   # elogind's sleep inhibitors, which loginctl itself honours. A long gap between two looks is a
   # sleep that just ended: the 30 s start again, so what woke it (a call ringing) has time to
   # turn the screen on.
@@ -304,6 +305,9 @@ while sleep 5; do
   pactl list sink-inputs 2>/dev/null | grep -q "Corked: no" && continue
   pactl list source-outputs 2>/dev/null | grep -q "Corked: no" && continue
   mmcli -m any --voice-list-calls 2>/dev/null | grep -q /Call/ && continue
+  # An upgrade under way, or someone logged in over ssh (a terminal or a command).
+  pgrep -x apk >/dev/null && continue
+  pgrep -f 'sshd[^ :]*: [^ ]+@' >/dev/null && continue
   # An attempt an inhibitor refused waits another 30 s.
   loginctl suspend >/dev/null 2>&1
   off_since=$now
