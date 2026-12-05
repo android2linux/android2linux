@@ -1,6 +1,6 @@
 /**
- * @file carlos-os/css-no-colour-literal: a colour in the shell's stylesheets or in @carlos/ui's is a
- * name, never a literal. A hex value or an `rgb()`/`rgba()`/`hsl()`/`hsla()` call is allowed only
+ * @file carlos-os/css-no-colour-literal: a colour in the shell's stylesheets, @carlos/ui's or a
+ * carlOS app's is a name, never a literal. A hex value or an `rgb()`/`rgba()`/`hsl()`/`hsla()` call is allowed only
  * as the value of a custom property declaration (`--carlos-*`, `--lc-*`, `--color-*`, …), where it
  * is declared once; a property such as `color`, `background` or `box-shadow` reads the token. In
  * `@carlos/ui` a `var(--x, #fff)` fallback is allowed too, because its tags must work outside the
@@ -11,6 +11,7 @@ import { defineRule } from "@lightstart/light/check";
 import { stripCssComments } from "@lightstart/light/check/strip-comments.js";
 
 const CARLOS_UI = "../../packages/carlos-ui";
+const APPS = ["notes", "lock-mustache", "lock-glance", "home-mustache"].map((app) => "../../apps/" + app + "/src");
 const COLOUR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-fA-F])|\b(?:rgba?|hsla?)\(/g;
 const DECLARATION = /(^|[;{])\s*(--[\w-]+|[A-Za-z-][\w-]*)\s*:\s*([^;{}]*)/g;
 
@@ -40,13 +41,13 @@ const blankVarCalls = (text) => {
 
 /**
  * The stylesheets this rule reads: the shell's own (but the generated tokens, the fonts and a
- * vendored sheet) and @carlos/ui's.
+ * vendored sheet), @carlos/ui's and the carlOS apps' own (`apps/<app>/src`).
  * @param {import("@lightstart/light/check/types.ts").ProjectContext} ctx
  * @returns {string[]}
  */
 const stylesheets = (ctx) => {
   const own = ctx.files().filter((file) => /^src\/styles\/[^/]+\.css$/.test(file) && !/(?:^|\/)(?:tokens|fonts|xterm)\.css$/.test(file));
-  const shared = ctx.assetFiles(CARLOS_UI).filter((file) => file.endsWith(".css"));
+  const shared = [CARLOS_UI, ...APPS].flatMap((dir) => ctx.assetFiles(dir)).filter((file) => file.endsWith(".css"));
   return [...new Set([...own, ...shared])];
 };
 

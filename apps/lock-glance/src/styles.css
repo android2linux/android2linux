@@ -39,8 +39,19 @@ lock-face {
   display: block;
   height: 100%;
 }
+lock-root {
+  --glance-ink: #fff;
+  --glance-ink-dim: rgba(255, 255, 255, 0.8);
+  --glance-ink-hint: rgba(255, 255, 255, 0.85);
+  --glance-track: rgba(255, 255, 255, 0.28);
+  --glance-dot-ring: rgba(255, 255, 255, 0.5);
+  --glance-glass: rgba(10, 12, 20, 0.5);
+  --glance-shade-start: rgba(0, 0, 0, 0.48);
+  --glance-shade-end: rgba(0, 0, 0, 0.8);
+  --glance-chip: rgba(0, 0, 0, 0.2);
+}
 :where(html) [hidden] {
-  display: none !important;
+  display: none !important; /* important: [hidden] must beat a component's own display */
 }
 
 :where(lock-face, lock-face *).lockscreen {
@@ -73,13 +84,13 @@ lock-face {
 :where(lock-face, lock-face *).lock-tile {
   position: relative;
   overflow: hidden;
-  color: #fff;
+  color: var(--glance-ink);
   background: var(--carlos-tile, var(--carlos-steel));
   text-align: left;
   transform-origin: left center;
 }
 :where(lock-face, lock-face *).lock-glass {
-  background: rgba(10, 12, 20, 0.5);
+  background: var(--glance-glass);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -111,7 +122,7 @@ lock-face {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+  background: linear-gradient(180deg, var(--glance-shade-start), var(--glance-shade-end));
 }
 :where(lock-face, lock-face *).lock-initial {
   position: absolute;
@@ -137,7 +148,7 @@ lock-face {
 }
 :where(lock-face, lock-face *).lock-clock-date {
   font: var(--font-caption);
-  color: #fff;
+  color: var(--glance-ink);
 }
 :where(lock-face, lock-face *).lock-clock-weather {
   display: flex;
@@ -145,7 +156,7 @@ lock-face {
   gap: 6px;
   margin-top: 2px;
   font: var(--font-caption);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--glance-ink-dim);
 }
 :where(lock-face, lock-face *).lock-weather-icon {
   display: block;
@@ -183,12 +194,12 @@ lock-face {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: #fff;
+  color: var(--glance-ink);
 }
 :where(lock-face, lock-face *).lock-today-bar {
   flex: 1;
   height: 4px;
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--glance-track);
 }
 :where(lock-face, lock-face *).lock-today-bar i {
   display: block;
@@ -223,7 +234,7 @@ lock-face {
   width: 8px;
   height: 8px;
   flex: none;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 1px var(--glance-dot-ring);
 }
 
 :where(lock-face, lock-face *).lock-hub {
@@ -241,7 +252,7 @@ lock-face {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: #fff;
+  color: var(--glance-ink);
 }
 :where(lock-face, lock-face *).lock-hub-big {
   font: 300 26px/1 var(--font-family-base);
@@ -259,7 +270,7 @@ lock-face {
   gap: 5px;
   height: 28px;
   padding-right: 7px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--glance-chip);
   font: 600 13px/1 var(--font-family-base);
 }
 :where(lock-face, lock-face *).lock-appct .sq {
@@ -323,7 +334,7 @@ lock-face {
     opacity var(--motion-enter) var(--motion-ease);
 }
 :where(lock-face, lock-face *).lock-hint-text {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--glance-ink-hint);
   opacity: 0;
   transition: opacity var(--motion-leave) var(--motion-ease);
 }
@@ -339,7 +350,7 @@ lock-face {
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--glance-ink);
   cursor: pointer;
 }
 
