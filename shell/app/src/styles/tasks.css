@@ -2,6 +2,16 @@
    pane, today's list and the projects as cards; on a phone the pivots (today, projects, duties), a
    project's own page, and sheets from the bottom for adding and planning. */
 
+:where(carlos-tasks-nav),
+:where(carlos-tasks-side),
+:where(carlos-tasks-today),
+:where(carlos-tasks-projects),
+:where(carlos-tasks-duties),
+:where(carlos-tasks-project),
+:where(carlos-tasks-sheet) {
+  display: contents;
+}
+
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-app {
   position: relative;
   display: flex;
@@ -262,7 +272,7 @@
   overflow: hidden;
   background: var(--color-surface);
 }
-:where(carlos-app-tasks, carlos-app-tasks *).tasks-side > .tasks-eyebrow {
+:where(carlos-app-tasks, carlos-app-tasks *).tasks-side .tasks-eyebrow {
   margin-bottom: 6px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-pcard {
