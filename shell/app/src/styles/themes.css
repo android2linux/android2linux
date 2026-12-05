@@ -23,11 +23,6 @@
   background: rgba(170, 230, 255, 0.13);
   color: #fff;
 }
-:root[data-size="compact"][data-tiles="glass"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .face,
-:root[data-size="compact"][data-tiles="tinted"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .face {
-  background: rgba(170, 230, 255, 0.13);
-  color: #fff;
-}
 :root[data-size="compact"][data-tiles="glass"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="tinted"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph {
@@ -39,10 +34,6 @@
 :root[data-size="compact"][data-tiles="tinted"] .menu .today-strip[data-role="live"] {
   background: color-mix(in srgb, var(--carlos-tile) 66%, transparent);
 }
-:root[data-size="compact"][data-tiles="tinted"] .menu .tile[data-role="live"] .face {
-  background: color-mix(in srgb, var(--carlos-tile) 66%, transparent);
-}
-
 /* Dark glass: a door keeps its glyph's mark colour, with its name in white like the rest. */
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] {
   color: #fff;
@@ -58,9 +49,6 @@
 }
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile):not([data-role="content"]),
 :root[data-size="compact"][data-tiles="dark"] .menu .today-strip {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
-}
-:root[data-size="compact"][data-tiles="dark"] .menu .tile:not([data-role="content"]) .face {
   background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
 }
 :root[data-size="compact"][data-tiles="dark"] .lockscreen .lock-glass {
@@ -111,7 +99,7 @@
 }
 /* The hub and Today paint their own colours (teal, crimson): Themed turns them to the ink too, and
    the small squares and bars inside them as well. */
-:root[data-size="compact"][data-tiles="themed"] .menu :is(.tile.hub, .tile.hub .face, .today-strip) {
+:root[data-size="compact"][data-tiles="themed"] .menu :is(.tile.hub, .today-strip) {
   background: color-mix(in srgb, var(--text-color) 16%, transparent) !important;
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.today-strip, .tile.hub) :is(.proj, .appct, .hub-app, .sq, .add, .bar) {

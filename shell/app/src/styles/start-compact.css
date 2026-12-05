@@ -102,33 +102,8 @@
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock .allapps-button:active {
   transform: scale(0.97);
 }
-/* Live tiles: Me, Messages and Photos turn over to their other side, one at a time. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.flip {
-  perspective: 600px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--carlos-tile);
-  backface-visibility: hidden;
-  transition: transform var(--motion-tile-turn) var(--motion-ease);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .face.back {
-  transform: rotateY(180deg);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.flipped .face.front {
-  transform: rotateY(-180deg);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.flipped .face.back {
-  transform: rotateY(0deg);
-}
-
 @media (prefers-reduced-motion: reduce) {
   :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .start-pages {
-    transition: none;
-  }
-  :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .face {
     transition: none;
   }
 }
@@ -174,17 +149,11 @@
   padding: 0;
   background: var(--color-teal);
 }
-/* The count face (the new home) has no faces to pad, so the tile holds the padding itself. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub:not(.flip) {
+/* The hub has no faces to pad, so the tile holds the padding itself. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub {
   display: flex;
   flex-direction: column;
   padding: 10px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub .face {
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-  background: var(--color-teal);
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub .hub-eyebrow {
   font: var(--font-eyebrow);

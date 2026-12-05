@@ -26,10 +26,12 @@ class RunsTile extends View.props({
     if (door) this.style.setProperty("--carlos-mark", "#ff6b81");
     else this.style.removeProperty("--carlos-mark");
     this.setAttribute("aria-label", door ? "Tasks" : "Runs");
-    if (door) return html`<span class="glyph"><lc-icon name="os-app-tasks"></lc-icon></span><span class="name">Tasks</span>`;
+    if (door) return html`<carlos-tile .role=${"door"} name="Tasks"><span slot="glyph"><lc-icon name="os-app-tasks"></lc-icon></span></carlos-tile>`;
     return html`
-      <span class="name">Runs</span>
-      <div class="live"><span class="big">${runs.distance.toFixed(1)}</span><span class="line">${(runs.unit ?? "km") + " · " + (runs.period ?? "week")}</span></div>
+      <carlos-tile .role=${"live"} name="Runs">
+        <span slot="live" class="big">${runs.distance.toFixed(1)}</span>
+        <span slot="live" class="line">${(runs.unit ?? "km") + " · " + (runs.period ?? "week")}</span>
+      </carlos-tile>
     `;
   }
 }

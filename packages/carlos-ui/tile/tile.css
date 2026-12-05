@@ -1,0 +1,103 @@
+:where(.carlos-tile, carlos-tile) {
+  position: absolute;
+  inset: var(--carlos-tile-inset, 0);
+  display: block;
+  overflow: var(--carlos-tile-overflow, hidden);
+  border-radius: var(--carlos-tile-radius, 0);
+  color: var(--carlos-tile-text-color, inherit);
+  background: var(--carlos-tile-background, var(--carlos-tile-color, inherit));
+  text-align: var(--carlos-tile-text-align, left);
+}
+
+:where(.carlos-tile, carlos-tile)[data-ink] {
+  color: var(--carlos-tile-ink, #15171c);
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-glyph] {
+  position: absolute;
+  inset: var(--carlos-tile-glyph-inset, 0 0 12px);
+  display: grid;
+  place-items: center;
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-glyph] svg,
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-glyph] lc-icon {
+  width: var(--carlos-tile-glyph-size, 34px);
+  height: var(--carlos-tile-glyph-size, 34px);
+  stroke-width: var(--carlos-tile-glyph-stroke, 1.3);
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-live] {
+  position: absolute;
+  inset: var(--carlos-tile-live-inset, 10px 10px 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: var(--carlos-tile-live-z-index, 2);
+  min-width: 0;
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-live] .big {
+  font-size: var(--carlos-tile-live-big-size, 26px);
+  font-weight: var(--carlos-tile-live-big-weight, 300);
+  line-height: var(--carlos-tile-live-big-line-height, 1.05);
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-live] .line {
+  font: var(--carlos-tile-live-line-font, var(--font-caption));
+  line-height: var(--carlos-tile-live-line-height, 1.35);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-name] {
+  position: absolute;
+  left: var(--carlos-tile-name-left, 8px);
+  right: var(--carlos-tile-name-right, auto);
+  bottom: var(--carlos-tile-name-bottom, 6px);
+  z-index: var(--carlos-tile-name-z-index, 2);
+  color: var(--carlos-tile-name-color, inherit);
+  font: var(--carlos-tile-name-font, var(--font-caption));
+  white-space: nowrap;
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-count] {
+  position: absolute;
+  right: var(--carlos-tile-count-right, 8px);
+  bottom: var(--carlos-tile-count-bottom, 3px);
+  z-index: var(--carlos-tile-count-z-index, 2);
+  color: var(--carlos-tile-count-color, inherit);
+  font-size: var(--carlos-tile-count-size, 16px);
+  font-weight: var(--carlos-tile-count-weight, 300);
+}
+
+:where(.carlos-tile, carlos-tile) [part~=carlos-tile-count]:empty {
+  display: none;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-tile, carlos-tile) [part~=carlos-tile-name] {
+  left: var(--carlos-tile-name-left-compact, 6px);
+  right: var(--carlos-tile-name-right-compact, 3px);
+  letter-spacing: var(--carlos-tile-name-tracking-compact, -0.01em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--carlos-tile-name-size-compact, 11.5px);
+}
+
+:where(html)[data-size="compact"] :where(.carlos-tile, carlos-tile) [part~=carlos-tile-live] .big {
+  font-size: var(--carlos-tile-live-big-size-compact, 24px);
+  white-space: nowrap;
+}
+
+:where(html)[data-size="compact"] :where(.carlos-tile, carlos-tile) [part~=carlos-tile-count] {
+  right: var(--carlos-tile-count-right-compact, 8px);
+  bottom: var(--carlos-tile-count-bottom-compact, 8px);
+  display: grid;
+  place-items: center;
+  min-width: var(--carlos-tile-count-min-width-compact, 24px);
+  height: var(--carlos-tile-count-height-compact, 24px);
+  padding: var(--carlos-tile-count-padding-compact, 0 4px);
+  box-shadow: inset 0 0 0 2px var(--text-color);
+  font: var(--carlos-tile-count-font-compact, 700 12px/1 var(--font-family-base));
+}
