@@ -2,7 +2,7 @@
  * @file The pieces every Settings page draws: a row (Light's lc-setting-row, its control kept
  * beside the text), a group, a value at the end, a button, a switch, a choice and the slider, the
  * components dressed by the theme (`lib/theme.js`), the rest by `styles/flat.css` and
- * `styles/settings-compact.css`.
+ * `styles/settings.css`.
  */
 import { html, nothing } from "@lightstart/light/html";
 import settings from "../controllers/settings.js";

@@ -7,10 +7,8 @@
 @import "./styles/motion.css";
 @import "./styles/switcher.css";
 @import "./styles/files.css";
-@import "./styles/settings-compact.css";
+@import "./styles/settings.css";
 @import "./styles/preview.css";
-@import "./styles/settings-security.css";
-@import "./styles/settings-lock.css";
 @import "./styles/keyboard.css";
 @import "./styles/quicksettings.css";
 @import "./styles/lock.css";
@@ -18,7 +16,7 @@
 @import "./styles/powersheet.css";
 @import "./styles/volume-hud.css";
 @import "./styles/onboarding.css";
-@import "./styles/start-compact.css";
+@import "./styles/start.css";
 @import "./styles/browser.css";
 @import "./styles/browser-outside.css";
 @import "./styles/messages.css";
