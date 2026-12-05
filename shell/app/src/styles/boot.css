@@ -2,13 +2,15 @@
    splash's cobalt until the look is known), at Plymouth's size, so the splash, this layer and a
    look that starts on the same picture follow each other without a seam. */
 :where(carlos-boot)#boot {
+  --carlos-boot-default-ground: #2457c5;
+  --carlos-boot-default-ink: #f3ead8;
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   display: grid;
   place-items: center;
-  background: var(--carlos-boot-ground, #2457c5);
-  color: var(--carlos-boot-ink, #f3ead8);
+  background: var(--carlos-boot-ground, var(--carlos-boot-default-ground));
+  color: var(--carlos-boot-ink, var(--carlos-boot-default-ink));
   opacity: 1;
   pointer-events: none;
 }

@@ -62,7 +62,7 @@
 :where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.enter {
   flex-grow: 1.5;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 :where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key svg {
   width: 20px;
@@ -73,11 +73,11 @@
 }
 :where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.shift.lock {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 :where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .key.down {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 /* The variants of a letter held down: a row above the key, on the raised surface with the level 3
    shadow, each key 40 px wide at least. */
@@ -106,7 +106,7 @@
 }
 :where(html)[data-size="compact"] :where(carlos-keyboard, carlos-keyboard *, carlos-navbar, carlos-navbar *, carlos-onboarding, carlos-onboarding *, carlos-root, carlos-root *).keyboard .variants .variant.over {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 /* The key under a finger, shown above it (the thumb hides the key itself): a tile a little wider
    than the key, in the accent, the letter large and light, with the level 3 shadow. */
@@ -117,7 +117,7 @@
   display: grid;
   place-items: center;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   font: 300 32px/1 var(--font-family-base);
   box-shadow: var(--shadow-3);
   pointer-events: none;

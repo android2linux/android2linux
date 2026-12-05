@@ -1,4 +1,12 @@
 :where(.carlos-tile, carlos-tile) {
+  --carlos-tile-ink-dark: #15171c;
+  --carlos-tile-on-colour: #fff;
+  --carlos-tile-shade: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55));
+  --carlos-tile-chip: rgba(0, 0, 0, 0.2);
+  --carlos-tile-person-shade: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+  --carlos-tile-cover-shade: rgba(0, 0, 0, 0.28);
+  --carlos-tile-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --carlos-tile-bar: rgba(255, 255, 255, 0.25);
   position: absolute;
   inset: var(--carlos-tile-inset, 0);
   display: block;
@@ -10,7 +18,7 @@
 }
 
 :where(.carlos-tile, carlos-tile)[data-ink] {
-  color: var(--carlos-tile-ink, #15171c);
+  color: var(--carlos-tile-ink, var(--carlos-tile-ink-dark));
 }
 
 :where(.carlos-tile, carlos-tile) [part~=carlos-tile-glyph] {
@@ -119,7 +127,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55));
+  background: var(--carlos-tile-shade);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.person .live {
   position: absolute;
@@ -139,7 +147,7 @@
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.hub .hub-from {
   display: flex;
@@ -201,8 +209,8 @@
   height: 28px;
   padding: 0 4px 0 0;
   border: 0;
-  background: rgba(0, 0, 0, 0.2);
-  color: #fff;
+  background: var(--carlos-tile-chip);
+  color: var(--carlos-tile-on-colour);
   font: 600 13px/1 var(--font-family-base);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.hub .appct .sq {
@@ -223,7 +231,7 @@
 }
 :where(html)[data-size="compact"] .tile carlos-tile.hub .hub-senders {
   margin: 4px 0 8px;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
   font: var(--font-caption);
 }
 
@@ -231,7 +239,7 @@
   container-type: inline-size;
 }
 :where(html)[data-size="compact"] .tile carlos-tile.person .shade {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+  background: var(--carlos-tile-person-shade);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.person .live .big {
   font-size: 26px;
@@ -272,7 +280,7 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .cover {
   position: relative;
@@ -285,13 +293,13 @@
   padding: 0;
   background-position: center;
   background-size: cover;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .cover::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--carlos-tile-cover-shade);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .cover[hidden] {
   display: none;
@@ -303,7 +311,7 @@
   height: 16px;
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .cover svg {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(var(--carlos-tile-icon-shadow));
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .ptext {
   flex: 1;
@@ -338,7 +346,7 @@
   height: 100%;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .ctl::before {
   content: "";
@@ -365,7 +373,7 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--carlos-tile-bar);
   pointer-events: none;
 }
 :where(html)[data-size="compact"] .tile carlos-tile.player .pbar[hidden] {
@@ -375,18 +383,18 @@
   display: block;
   height: 100%;
   width: 0;
-  background: #fff;
+  background: var(--carlos-tile-on-colour);
 }
 
 :where(html)[data-size="compact"] .tile carlos-tile.ai {
   display: flex;
   flex-direction: column;
   padding: 8px 10px 6px;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
 }
 :where(html)[data-size="compact"] .tile carlos-tile.ai .eyebrow {
   flex: none;
-  color: #fff;
+  color: var(--carlos-tile-on-colour);
   opacity: 0.85;
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);

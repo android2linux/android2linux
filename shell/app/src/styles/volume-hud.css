@@ -54,6 +54,7 @@ carlos-volume-hud {
 
 /* A screenshot's flash (carlos-screen-flash): the whole screen white for a blink, over everything. */
 carlos-screen-flash {
+  --carlos-hud-flash: #fff;
   position: absolute;
   inset: 0;
   z-index: 90;
@@ -62,7 +63,7 @@ carlos-screen-flash {
 :where(carlos-screen-flash, carlos-screen-flash *).screen-flash {
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--carlos-hud-flash);
   animation: screen-flash 420ms ease-out forwards;
 }
 @keyframes screen-flash {
@@ -82,6 +83,7 @@ carlos-screen-flash {
 /* The screen going off and coming back (carlos-screen-dim, controllers/power.js): black fades over
    everything in a quarter of a second before the panel turns off, and lifts quicker when it is back. */
 carlos-screen-dim {
+  --carlos-hud-dim: #000;
   position: absolute;
   inset: 0;
   z-index: 95;
@@ -90,7 +92,7 @@ carlos-screen-dim {
 :where(carlos-screen-dim, carlos-screen-dim *).screen-dim {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--carlos-hud-dim);
 }
 :where(carlos-screen-dim, carlos-screen-dim *).screen-dim.in {
   pointer-events: auto;

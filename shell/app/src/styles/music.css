@@ -9,6 +9,10 @@
   display: contents;
 }
 
+:where(carlos-app-music) {
+  --carlos-music-on-colour: #fff;
+}
+
 :where(carlos-app-music, carlos-app-music *).music-app {
   display: flex;
   flex: 1;
@@ -190,7 +194,7 @@
   height: 72px;
   border-radius: 50%;
   background: var(--color-app-music);
-  color: #fff;
+  color: var(--carlos-music-on-colour);
 }
 :where(carlos-app-music, carlos-app-music *).music-control.primary svg {
   width: 28px;

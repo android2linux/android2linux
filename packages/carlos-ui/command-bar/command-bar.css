@@ -1,4 +1,6 @@
 :where(.carlos-command-bar, carlos-command-bar) {
+  --carlos-command-bar-band-scrim: rgba(0, 0, 0, 0.55);
+  --carlos-command-bar-band-ink: #fff;
   display: flex;
   flex: none;
   min-height: 0;
@@ -178,7 +180,7 @@
   gap: var(--carlos-command-bar-band-gap, 0);
   padding: var(--carlos-command-bar-band-padding, 10px 0);
   justify-content: var(--carlos-command-bar-band-justify, space-around);
-  background: var(--carlos-command-bar-band-background, rgba(0, 0, 0, 0.55));
+  background: var(--carlos-command-bar-band-background, var(--carlos-command-bar-band-scrim));
   box-shadow: none;
 }
 
@@ -199,7 +201,7 @@
   padding: var(--carlos-command-bar-band-item-padding, 6px 28px);
   border: 0;
   background: none;
-  color: var(--carlos-command-bar-band-color, #fff);
+  color: var(--carlos-command-bar-band-color, var(--carlos-command-bar-band-ink));
   font: var(--carlos-command-bar-band-font, var(--font-caption));
   text-align: left;
   text-transform: none;
@@ -220,5 +222,5 @@
 }
 
 :where(.carlos-command-bar, carlos-command-bar)[variant="band"] [part~=carlos-command-bar-ring] svg {
-  color: var(--carlos-command-bar-band-color, #fff);
+  color: var(--carlos-command-bar-band-color, var(--carlos-command-bar-band-ink));
 }

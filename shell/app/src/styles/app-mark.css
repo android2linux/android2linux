@@ -2,16 +2,18 @@
    picture, icon or text at --carlos-app-mark-glyph-size (half the square when not given). A bare
    mark draws only that inside, on a caller that is already the app's colour. */
 carlos-app-mark {
+  --carlos-app-mark-ink: #fff;
+  --carlos-app-mark-ink-dark: #15171c;
   display: grid;
   place-items: center;
   flex: none;
   width: var(--carlos-app-mark-size, 56px);
   height: var(--carlos-app-mark-size, 56px);
   background: var(--carlos-app-mark-color);
-  color: #fff;
+  color: var(--carlos-app-mark-ink);
 }
 carlos-app-mark[data-ink] {
-  color: #15171c;
+  color: var(--carlos-app-mark-ink-dark);
 }
 carlos-app-mark[data-bare] {
   color: inherit;

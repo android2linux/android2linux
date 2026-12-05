@@ -21,7 +21,7 @@
 }
 :where(html)[data-size="compact"] body.switching .fwin.switcher-shown {
   display: grid !important;
-  visibility: visible !important;
+  visibility: visible;
   box-shadow: var(--shadow-3);
   will-change: transform;
 }

@@ -1,20 +1,39 @@
 /* The first-use steps: a full-screen layer over the lock screen, on the person's own picture under
    a dark veil. The words carry each step; controls are at least 44 px and the one primary button
    holds the foot. */
+:where(carlos-onboarding) {
+  --carlos-onboarding-ground: #0c0e15;
+  --carlos-onboarding-ink: #fff;
+  --carlos-onboarding-veil: rgba(6, 8, 14, 0.62);
+  --carlos-onboarding-dot: rgba(255, 255, 255, 0.28);
+  --carlos-onboarding-ink-soft: rgba(255, 255, 255, 0.8);
+  --carlos-onboarding-ink-quiet: rgba(255, 255, 255, 0.68);
+  --carlos-onboarding-ink-note: rgba(255, 255, 255, 0.64);
+  --carlos-onboarding-ink-eyebrow: rgba(255, 255, 255, 0.66);
+  --carlos-onboarding-field: rgba(255, 255, 255, 0.11);
+  --carlos-onboarding-placeholder: rgba(255, 255, 255, 0.5);
+  --carlos-onboarding-button: rgba(255, 255, 255, 0.1);
+  --carlos-onboarding-person: #243553;
+  --carlos-onboarding-person-shade: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+  --carlos-onboarding-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+  --carlos-onboarding-sheet-scrim: rgba(0, 0, 0, 0.5);
+  --carlos-onboarding-photo-ground: #000;
+}
+
 :where(carlos-onboarding)#onboarding {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: flex;
-  color: #fff;
-  background: #0c0e15 var(--carlos-wallpaper, none) center / cover no-repeat;
+  color: var(--carlos-onboarding-ink);
+  background: var(--carlos-onboarding-ground) var(--carlos-wallpaper, none) center / cover no-repeat;
   touch-action: none;
 }
 :where(carlos-onboarding)#onboarding::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(6, 8, 14, 0.62);
+  background: var(--carlos-onboarding-veil);
   pointer-events: none;
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-panel {
@@ -38,7 +57,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--carlos-onboarding-dot);
   transition: background var(--motion-state) var(--motion-ease);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-dot.on {
@@ -75,7 +94,7 @@
 :where(carlos-onboarding, carlos-onboarding *).onboarding-lead {
   margin: 0;
   font: 400 17px/1.45 var(--font-family-base);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--carlos-onboarding-ink-soft);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-line {
   margin-top: auto;
@@ -86,14 +105,14 @@
   padding: 0 2px;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--carlos-onboarding-ink-quiet);
   font: 400 14px/1.3 var(--font-family-base);
   text-align: left;
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-note {
   margin: 0;
   font: 400 13px/1.4 var(--font-family-base);
-  color: rgba(255, 255, 255, 0.64);
+  color: var(--carlos-onboarding-ink-note);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-foot {
   display: flex;
@@ -121,12 +140,12 @@
   --lc-input-padding-x: 14px;
   --lc-input-padding-y: 0;
   --lc-input-border-radius: 4px;
-  --lc-input-background: rgba(255, 255, 255, 0.11);
-  --lc-input-focus-background: rgba(255, 255, 255, 0.11);
-  --lc-input-color: #fff;
+  --lc-input-background: var(--carlos-onboarding-field);
+  --lc-input-focus-background: var(--carlos-onboarding-field);
+  --lc-input-color: var(--carlos-onboarding-ink);
   --lc-input-font-size: 20px;
   --lc-input-line-height: 1.2;
-  --lc-input-placeholder-color: rgba(255, 255, 255, 0.5);
+  --lc-input-placeholder-color: var(--carlos-onboarding-placeholder);
 }
 
 /* The person's face: a square of the chosen background, or the photo, with the initial over it. */
@@ -141,11 +160,11 @@
   justify-content: flex-end;
   padding: 12px;
   overflow: hidden;
-  color: #fff;
+  color: var(--carlos-onboarding-ink);
   background:
-    linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8)),
-    var(--carlos-person-picture, #243553) center / cover no-repeat;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+    var(--carlos-onboarding-person-shade),
+    var(--carlos-person-picture, var(--carlos-onboarding-person)) center / cover no-repeat;
+  text-shadow: var(--carlos-onboarding-text-shadow);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-person-greet { font: 400 14px/1.2 var(--font-family-base); opacity: 0.92; }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-person-name {
@@ -168,8 +187,8 @@
   min-height: 48px;
   padding: 0 12px;
   border: 0;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--carlos-onboarding-button);
+  color: var(--carlos-onboarding-ink);
   font: 400 15px/1.2 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-picture.on {
@@ -192,7 +211,7 @@
   font: 600 11px/1.3 var(--font-family-base);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.66);
+  color: var(--carlos-onboarding-ink-eyebrow);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-themes {
   display: grid;
@@ -204,8 +223,8 @@
   padding: 0 12px;
   border: 0;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.11);
-  color: #fff;
+  background: var(--carlos-onboarding-field);
+  color: var(--carlos-onboarding-ink);
   font: 400 14px/1 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-theme.on,
@@ -225,8 +244,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.11);
-  color: #fff;
+  background: var(--carlos-onboarding-field);
+  color: var(--carlos-onboarding-ink);
   font: 400 13px/1 var(--font-family-base);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-font-aa {
@@ -244,7 +263,7 @@
   --carlos-sheet-padding: 16px;
   --carlos-sheet-padding-compact: 16px;
   --carlos-sheet-background: var(--color-surface);
-  --carlos-sheet-scrim-background: rgba(0, 0, 0, 0.5);
+  --carlos-sheet-scrim-background: var(--carlos-onboarding-sheet-scrim);
   --carlos-sheet-shadow: none;
   --carlos-sheet-border-radius: 12px 12px 0 0;
   color: var(--text-color);
@@ -281,7 +300,7 @@
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: #000;
+  background: var(--carlos-onboarding-photo-ground);
 }
 :where(carlos-onboarding, carlos-onboarding *).onboarding-sheet-photo img {
   display: block;

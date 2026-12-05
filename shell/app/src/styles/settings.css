@@ -1,4 +1,10 @@
 /* Settings */
+:where(carlos-app-settings, carlos-settings-look) {
+  --carlos-settings-on-colour: #fff;
+  --carlos-settings-placeholder: #757575;
+  --carlos-settings-preview-tile: rgba(255, 255, 255, 0.22);
+}
+
 :where(carlos-app-settings, carlos-app-settings *).settings-app {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -294,7 +300,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  color: #fff;
+  color: var(--carlos-settings-on-colour);
 }
 :where(carlos-app-settings, carlos-app-settings *).settings-list-icon svg {
   width: 20px;
@@ -692,7 +698,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: #757575;
+  --lc-input-placeholder-color: var(--carlos-settings-placeholder);
   max-width: 320px;
 }
 :where(carlos-settings-security, carlos-settings-security *) lc-input.security-input input {
@@ -862,12 +868,12 @@
 }
 :where(carlos-settings-look, carlos-settings-look *).home-tiles-preview i {
   display: block;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--carlos-settings-preview-tile);
 }
-:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t0 { grid-column: span 2; grid-row: span 2; background: #4d5b70; }
-:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t1 { grid-column: span 2; grid-row: span 2; background: #00aba9; }
-:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t2 { grid-column: span 4; grid-row: span 2; background: #a20025; }
-:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t7 { grid-column: span 2; grid-row: span 2; background: #1ba1e2; }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t0 { grid-column: span 2; grid-row: span 2; background: var(--color-steel); }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t1 { grid-column: span 2; grid-row: span 2; background: var(--color-teal); }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t2 { grid-column: span 4; grid-row: span 2; background: var(--color-crimson); }
+:where(carlos-settings-look, carlos-settings-look *).home-tiles-preview .t7 { grid-column: span 2; grid-row: span 2; background: var(--color-cyan); }
 
 /* Settings' Look page: the layouts as the cards above (one still to come, dimmed), the themes as
    swatches of their ground and ink, the chosen one framed in the accent. */

@@ -2,6 +2,11 @@
    left and the thread on the right; on a phone one full screen at a time (the list, a thread or
    New message), with the list's commands as circles at the bottom. */
 
+:where(carlos-app-messages) {
+  --carlos-messages-on-colour: #fff;
+  --carlos-messages-placeholder: #757575;
+}
+
 :where(carlos-app-messages, carlos-app-messages *).messages-app {
   position: relative;
   display: flex;
@@ -113,7 +118,7 @@
   flex: none;
   width: 48px;
   height: 48px;
-  color: #fff;
+  color: var(--carlos-messages-on-colour);
   font: 600 20px/1 var(--font-family-base);
 }
 :where(carlos-app-messages, carlos-app-messages *).messages-thread-meta {
@@ -134,7 +139,7 @@
   height: 20px;
   padding: 0 5px;
   background: var(--color-teal);
-  color: #fff;
+  color: var(--carlos-messages-on-colour);
   font: 600 11px/1 var(--font-family-base);
 }
 :where(carlos-app-messages, carlos-app-messages *) carlos-command-bar {
@@ -213,7 +218,7 @@
 :where(carlos-app-messages, carlos-app-messages *).messages-bubble.me {
   align-self: flex-end;
   background: var(--color-teal);
-  color: #fff;
+  color: var(--carlos-messages-on-colour);
 }
 :where(carlos-app-messages, carlos-app-messages *).messages-msgtime {
   padding: 0 2px 2px;
@@ -239,7 +244,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: #757575;
+  --lc-input-placeholder-color: var(--carlos-messages-placeholder);
 }
 :where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *) lc-input.messages-input,
 :where(html)[data-size="compact"] :where(carlos-app-messages, carlos-app-messages *) lc-input.messages-to-input,
@@ -286,7 +291,7 @@
   width: 44px;
   height: 44px;
   background: var(--color-teal);
-  color: #fff;
+  color: var(--carlos-messages-on-colour);
 }
 :where(carlos-app-messages, carlos-app-messages *).messages-send svg {
   width: 20px;

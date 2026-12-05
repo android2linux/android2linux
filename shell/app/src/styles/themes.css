@@ -7,12 +7,17 @@
    puts --carlos-wallpaper on <html>. This is only the fallback for a page whose module has not run yet. */
 :root {
   --carlos-wallpaper: url("../../public/assets/wallpapers/dunes-mist.jpg");
+  --carlos-themes-on-tile: #fff;
+  --carlos-themes-dark-ground: #05070d;
+  --carlos-themes-glass: rgba(170, 230, 255, 0.13);
+  --carlos-themes-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+  --carlos-themes-dark-veil: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46));
 }
 
 /* White text on a tile or the lock screen carries a soft shadow in every theme, so it reads on a
    picture as well as on a colour. The search field is not a tile and keeps its own flat text. */
 :root[data-size="compact"] :is(.menu .tile:not(.ink), .menu .today-strip, .lockscreen .lock-tile) {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 12px rgba(0, 0, 0, 0.25);
+  text-shadow: var(--carlos-themes-text-shadow);
 }
 
 /* Glass and tinted: a door is a pane over the picture the page already shows behind Start, so it
@@ -21,18 +26,18 @@
    lock screen's tiles are the same kinds of tile under its own root. */
 :root[data-size="compact"][data-tiles="glass"] .menu .tile[data-role="door"],
 :root[data-size="compact"][data-tiles="tinted"] .menu .tile[data-role="door"] {
-  --carlos-tile-background: rgba(170, 230, 255, 0.13);
-  color: #fff;
+  --carlos-tile-background: var(--carlos-themes-glass);
+  color: var(--carlos-themes-on-tile);
 }
 :root[data-size="compact"][data-tiles="glass"] .lockscreen .lock-tile[data-role="door"],
 :root[data-size="compact"][data-tiles="tinted"] .lockscreen .lock-tile[data-role="door"] {
-  background: rgba(170, 230, 255, 0.13);
-  color: #fff;
+  background: var(--carlos-themes-glass);
+  color: var(--carlos-themes-on-tile);
 }
 :root[data-size="compact"][data-tiles="glass"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="tinted"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph,
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] .glyph {
-  color: var(--carlos-mark, #fff);
+  color: var(--carlos-mark, var(--carlos-themes-on-tile));
 }
 
 /* Tinted: the live tiles keep their colour, but at two thirds, so the picture comes through. */
@@ -45,7 +50,7 @@
 }
 /* Dark glass: a door keeps its glyph's mark colour, with its name in white like the rest. */
 :root[data-size="compact"][data-tiles="dark"] :is(.menu .tile, .lockscreen .lock-tile)[data-role="door"] {
-  color: #fff;
+  color: var(--carlos-themes-on-tile);
 }
 
 /* Dark glass: Start's ground is near black; every tile but the person's photo and an album cover
@@ -54,14 +59,14 @@
    lock screen has its own ground, so its glass tiles stop blurring and show the same picture. */
 :root[data-size="compact"][data-tiles="dark"] #wallpaper,
 :root[data-size="compact"][data-tiles="dark"] .lockscreen {
-  background: #05070d;
+  background: var(--carlos-themes-dark-ground);
 }
 :root[data-size="compact"][data-tiles="dark"] .menu .tile:not([data-role="content"]),
 :root[data-size="compact"][data-tiles="dark"] .menu .today-strip {
-  --carlos-tile-background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
+  --carlos-tile-background: var(--carlos-themes-dark-veil), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
 }
 :root[data-size="compact"][data-tiles="dark"] .lockscreen .lock-tile:not([data-role="content"]) {
-  background: linear-gradient(rgba(2, 4, 10, 0.22), rgba(2, 4, 10, 0.46)), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
+  background: var(--carlos-themes-dark-veil), var(--carlos-wallpaper) var(--carlos-wp-pos, center) / var(--carlos-wp-size, cover) no-repeat;
 }
 :root[data-size="compact"][data-tiles="dark"] .lockscreen .lock-glass {
   -webkit-backdrop-filter: none;
@@ -78,22 +83,22 @@
   color: var(--text-color);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip):not([data-role="content"]) {
-  --carlos-tile-background: color-mix(in srgb, var(--text-color) 16%, transparent) !important;
+  --carlos-tile-background: color-mix(in srgb, var(--text-color) 16%, transparent);
   --carlos-mark: var(--text-color) !important;
-  color: var(--text-color) !important;
-  text-shadow: none !important;
+  color: var(--text-color);
+  text-shadow: none;
 }
 :root[data-size="compact"][data-tiles="themed"] .menu .tile[data-role="door"],
 :root[data-size="compact"][data-tiles="themed"] .menu .dock4 .sq {
-  --carlos-tile-background: color-mix(in srgb, var(--text-color) 8%, transparent) !important;
+  --carlos-tile-background: color-mix(in srgb, var(--text-color) 8%, transparent);
   --carlos-mark: var(--text-color) !important;
   color: var(--text-color);
 }
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.tile, .today-strip, .dock4 .sq):not([data-role="content"]) :is(svg, .glyph, lc-icon) {
-  color: var(--text-color) !important;
+  color: var(--text-color);
 }
 /* The hub and Today paint their own colours (teal, crimson): Themed turns them to the ink too, and
    the small squares and bars inside them as well. */
 :root[data-size="compact"][data-tiles="themed"] .menu :is(.today-strip, .tile.hub) :is(.proj, .appct, .hub-app, .sq, .add, .bar) {
-  background: color-mix(in srgb, var(--text-color) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--text-color) 14%, transparent);
 }

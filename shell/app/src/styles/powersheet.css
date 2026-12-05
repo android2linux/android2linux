@@ -2,6 +2,10 @@
    Restart and Power off as four square tiles. Compact only; the desktop keeps its own ways to leave.
    Centred rather than at the bottom like other Compact dialogs: the person asked for one place to
    reach with the power key's hold, the same wherever the phone is. */
+:where(carlos-powersheet) {
+  --carlos-power-on-colour: #fff;
+}
+
 :where(carlos-powersheet, carlos-powersheet *).power-host[hidden] {
   display: none;
 }
@@ -56,7 +60,7 @@
   padding: 0;
   border: 0;
   background: var(--color-steel);
-  color: #fff;
+  color: var(--carlos-power-on-colour);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 100ms var(--motion-ease);

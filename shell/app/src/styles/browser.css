@@ -24,6 +24,13 @@
   display: contents;
 }
 
+:where(carlos-browser-newtab, carlos-browser-download-row, carlos-browser-outside) {
+  --carlos-browser-on-colour: #fff;
+  --carlos-browser-outside-ground: #111111;
+  --carlos-browser-outside-ink: #fff;
+  --carlos-browser-outside-ink-dim: rgba(255, 255, 255, 0.72);
+}
+
 :where(carlos-app-browser, carlos-app-browser *).browser-app {
   position: relative;
   display: flex;
@@ -274,7 +281,7 @@
   flex: none;
   padding: 0;
   background: var(--carlos-tile, var(--color-chrome));
-  color: #fff;
+  color: var(--carlos-browser-on-colour);
   text-align: left;
   overflow: hidden;
 }
@@ -292,7 +299,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  color: #fff;
+  color: var(--carlos-browser-on-colour);
 }
 :where(carlos-browser-newtab, carlos-browser-newtab *).nt-tile .glyph svg {
   width: 34px;
@@ -306,7 +313,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #fff;
+  color: var(--carlos-browser-on-colour);
   font: var(--font-label);
 }
 
@@ -349,7 +356,7 @@
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .k svg {
   width: 18px;
   height: 18px;
-  color: #fff;
+  color: var(--carlos-browser-on-colour);
 }
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .n {
   font: var(--font-label);
@@ -522,7 +529,7 @@
   margin: 8px 0 16px;
   padding: 0 24px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   font: var(--font-label);
   font-weight: 600;
 }
@@ -693,7 +700,7 @@
 :where(carlos-browser-download-row, carlos-browser-download-row *).dl .k lc-icon {
   width: 18px;
   height: 18px;
-  color: #fff;
+  color: var(--carlos-browser-on-colour);
 }
 
 /* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
@@ -704,8 +711,8 @@
   place-items: center;
   padding: 24px;
   box-sizing: border-box;
-  background: #111111;
-  color: #fff;
+  background: var(--carlos-browser-outside-ground);
+  color: var(--carlos-browser-outside-ink);
   font-family: var(--font-family-base);
 }
 :where(carlos-browser-outside, carlos-browser-outside *).outside-card {
@@ -719,7 +726,7 @@
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
   margin-bottom: 20px;
-  color: #fff;
+  color: var(--carlos-browser-outside-ink);
 }
 :where(carlos-browser-outside, carlos-browser-outside *).outside-mark lc-icon {
   width: 32px;
@@ -735,14 +742,14 @@
 :where(carlos-browser-outside, carlos-browser-outside *).outside-card p {
   margin: 0 0 24px;
   font: 400 14px/1.5 var(--font-family-base);
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--carlos-browser-outside-ink-dim);
 }
 :where(carlos-browser-outside, carlos-browser-outside *).outside-open {
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  background: var(--color-primary, #2d7dff);
-  color: var(--color-on-primary, #fff);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font: 600 14px/1 var(--font-family-base);
   cursor: pointer;
 }

@@ -12,6 +12,12 @@
   display: contents;
 }
 
+:where(carlos-app-tasks) {
+  --carlos-tasks-on-colour: #fff;
+  --carlos-tasks-on-colour-dim: rgba(255, 255, 255, 0.85);
+  --carlos-tasks-placeholder: #757575;
+}
+
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-app {
   position: relative;
   display: flex;
@@ -100,10 +106,10 @@
   flex: none;
   height: 150px;
   padding: 0 16px 14px;
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-phead-eyebrow {
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
   opacity: 0.8;
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
@@ -114,7 +120,7 @@
   letter-spacing: -0.01em;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-phead-caption {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--carlos-tasks-on-colour-dim);
   font: var(--font-caption);
 }
 
@@ -167,7 +173,7 @@
   min-height: 72px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-content lc-list-row.done .tasks-box {
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
   background: var(--color-crimson);
   box-shadow: none;
 }
@@ -241,7 +247,7 @@
   width: 52px;
   height: 52px;
   flex: none;
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
   font: 300 24px/1 var(--font-family-base);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-projlock {
@@ -281,11 +287,11 @@
   justify-content: flex-end;
   height: 120px;
   padding: 14px;
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-pcard-caption {
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--carlos-tasks-on-colour-dim);
   font: var(--font-caption);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -301,7 +307,7 @@
   --lc-input-padding-y: 0;
   --lc-input-font-size: 14px;
   --lc-input-line-height: 1.45;
-  --lc-input-placeholder-color: #757575;
+  --lc-input-placeholder-color: var(--carlos-tasks-placeholder);
 }
 :where(html)[data-size="compact"] :where(carlos-app-tasks, carlos-app-tasks *) lc-input.tasks-field {
   --lc-input-font-size: 15px;
@@ -350,7 +356,7 @@
   height: 32px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-swatch.on {
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px var(--carlos-tasks-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-actions {
   display: flex;
@@ -370,11 +376,11 @@
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-btn.primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-btn.danger {
   background: var(--color-crimson);
-  color: #fff;
+  color: var(--carlos-tasks-on-colour);
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-error {
   color: var(--color-danger);

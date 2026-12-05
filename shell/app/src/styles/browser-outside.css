@@ -1,13 +1,18 @@
 /* A site that refuses to be framed, in a plain browser tab (the web demo): instead of the browser's
    own error, the shell's page that opens it in a new tab. On carlOS controlled frames show every
    site, so this is never drawn there. */
+:where(carlos-app-photos, carlos-app-site) {
+  --carlos-browser-outside-ground: #111111;
+  --carlos-browser-outside-ink: #fff;
+  --carlos-browser-outside-ink-dim: rgba(255, 255, 255, 0.72);
+}
 :where(carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *).views .view.outside {
   display: grid;
   place-items: center;
   padding: 24px;
   box-sizing: border-box;
-  background: #111111;
-  color: #fff;
+  background: var(--carlos-browser-outside-ground);
+  color: var(--carlos-browser-outside-ink);
   font-family: var(--font-family-base);
 }
 :where(carlos-app-site, carlos-app-site *).outside-card {
@@ -21,7 +26,7 @@
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
   margin-bottom: 20px;
-  color: #fff;
+  color: var(--carlos-browser-outside-ink);
 }
 :where(carlos-app-site, carlos-app-site *).outside-mark lc-icon {
   width: 32px;
@@ -37,14 +42,14 @@
 :where(carlos-app-site, carlos-app-site *).outside-card p {
   margin: 0 0 24px;
   font: 400 14px/1.5 var(--font-family-base);
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--carlos-browser-outside-ink-dim);
 }
 :where(carlos-app-site, carlos-app-site *).outside-open {
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  background: var(--color-primary, #2d7dff);
-  color: var(--color-on-primary, #fff);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font: 600 14px/1 var(--font-family-base);
   cursor: pointer;
 }

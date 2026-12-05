@@ -1,3 +1,16 @@
+:where(carlos-root) {
+  --carlos-shell-on-tile: #fff;
+  --carlos-shell-on-wallpaper: #fff;
+  --carlos-shell-on-colour: #fff;
+  --carlos-shell-on-media: #fff;
+  --carlos-shell-terminal-ink: #6ff0b0;
+  --carlos-shell-terminal-edge: rgba(255, 255, 255, 0.16);
+  --carlos-shell-wallpaper-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  --carlos-shell-view-ground: #111111;
+  --carlos-shell-press: rgba(255, 255, 255, 0.08);
+  --carlos-shell-app-ground: #000;
+}
+
 :where(html), :where(html) * { box-sizing: BORDER-BOX; }
 
 html,
@@ -74,7 +87,7 @@ body {
   --carlos-app-mark-size: 56px;
   width: var(--carlos-app-mark-size);
   height: var(--carlos-app-mark-size);
-  color: #fff;
+  color: var(--carlos-shell-on-tile);
   flex: none;
 }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon svg {
@@ -89,17 +102,17 @@ body {
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.files { background: var(--color-app-files); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.music { background: var(--color-app-music); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.terminal {
-  background: #0b0e14;
-  color: #6ff0b0;
+  background: var(--color-app-terminal);
+  color: var(--carlos-shell-terminal-ink);
   /* A faint edge, so the near-black icon does not sink into a dark page. */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px var(--carlos-shell-terminal-edge);
 }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.settings { background: var(--color-app-settings); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.photos { background: var(--color-app-photos); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.camera { background: var(--color-app-camera); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.messages { background: var(--color-teal); }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.phone { background: var(--color-app-phone); }
-:where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.tasks { background: var(--color-crimson, #a20025); }
+:where(carlos-desktop-icons, carlos-desktop-icons *, carlos-desktop-start, carlos-desktop-start *, carlos-notification, carlos-notification *, carlos-quick, carlos-quick *, carlos-search, carlos-search *, carlos-start, carlos-start *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-taskbar, carlos-taskbar *, carlos-windows, carlos-windows *).app-icon.tasks { background: var(--color-crimson); }
 
 /* Desktop icons */
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-root, carlos-root *).desk {
@@ -116,10 +129,10 @@ body {
   align-items: center;
   gap: 6px;
   width: 86px;
-  color: #fff;
+  color: var(--carlos-shell-on-wallpaper);
   font: var(--font-caption);
   text-align: center;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  text-shadow: var(--carlos-shell-wallpaper-shadow);
 }
 :where(carlos-desktop-icons, carlos-desktop-icons *, carlos-root, carlos-root *).desk .ic .app-icon {
   --carlos-app-mark-size: 48px;
@@ -429,7 +442,7 @@ body.dragging controlledframe {
   position: relative;
   flex: 1;
   min-height: 0;
-  background: #111111;
+  background: var(--carlos-shell-view-ground);
 }
 :where(carlos-app-browser, carlos-app-browser *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *).views .view {
   all: unset;
@@ -549,7 +562,7 @@ body.dragging controlledframe {
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k svg {
   width: 15px;
   height: 15px;
-  color: #fff;
+  color: var(--carlos-shell-on-colour);
   stroke-width: 1.8;
 }
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .m {
@@ -677,7 +690,7 @@ lc-icon {
 :where(carlos-app-files, carlos-app-files *, carlos-app-phone, carlos-app-phone *, carlos-app-tasks, carlos-app-tasks *, carlos-desktop-start, carlos-desktop-start *, carlos-keyboard, carlos-keyboard *, carlos-search, carlos-search *, carlos-tile-today, carlos-tile-today *, carlos-windows, carlos-windows *).row .n .k lc-icon {
   width: 15px;
   height: 15px;
-  color: #fff;
+  color: var(--carlos-shell-on-colour);
 }
 
 /* Nothing draws a scrollbar on a phone: a list moves under the finger. Scrolling still works,
@@ -779,7 +792,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   display: block;
 }
 :where(html)[data-size="compact"]:is([data-front="site"], [data-front="clear"]) body:not(.home):not(.keyboard-open):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))) .navbar button {
-  color: #fff;
+  color: var(--carlos-shell-on-media);
 }
 :where(html)[data-size="compact"] body.home .navbar button,
 :where(html)[data-size="compact"] body.keyboard-open .navbar button,
@@ -792,7 +805,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
   height: 22px;
 }
 :where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button:active {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--carlos-shell-press);
 }
 :where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home svg,
 :where(html)[data-size="compact"] :where(carlos-root, carlos-root *).navbar button.nav-home lc-icon {
@@ -818,7 +831,7 @@ html[data-size="compact"] *::-webkit-scrollbar {
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin[data-app^="app:"] .win-content {
   padding-bottom: var(--layout-navbar-clear);
-  background: #000;
+  background: var(--carlos-shell-app-ground);
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-app-site, carlos-app-site *, carlos-switcher, carlos-switcher *, body > .switcher-hits *, carlos-windows, carlos-windows *).fwin {
   left: 0 !important;
@@ -921,5 +934,5 @@ html[data-size="compact"] *::-webkit-scrollbar {
   background: var(--color-primary);
 }
 :where(html)[data-size="compact"] :where(carlos-app-camera, carlos-app-camera *, carlos-app-photos, carlos-app-photos *, carlos-root, carlos-root *, carlos-windows, carlos-windows *).statusbar .battery.low .gauge i {
-  background: #e5484d;
+  background: var(--color-danger);
 }
