@@ -29,8 +29,8 @@ export default defineComponent({
     this.toggleAttribute("data-ink", this.ink === true);
     this.dataset.role = role;
     return html`
-      <span class="glyph" part="carlos-tile-glyph"><slot name="glyph"></slot></span>
-      <div class="live" part="carlos-tile-live"><slot name="live"></slot></div>
+      <slot name="cover" part="carlos-tile-cover"></slot>
+      ${role === "content" ? nothing : html`<span class="glyph" part="carlos-tile-glyph"><slot name="glyph"></slot></span><div class="live" part="carlos-tile-live"><slot name="live"></slot></div>`}
       <slot part="carlos-tile-body"></slot>
       ${this.name.length > 0 ? html`<span class="name" part="carlos-tile-name">${this.name}</span>` : nothing}
       ${this.count.length > 0 ? html`<span class="count" part="carlos-tile-count">${this.count}</span>` : nothing}
@@ -59,8 +59,10 @@ export default defineComponent({
  *
  * @slot glyph - The mark: a `carlos-app-mark` used bare, an `lc-icon`, an image or letters.
  * @slot live - The number or label a live tile shows.
+ * @slot cover - The photo or album art a content tile fills itself with.
  * @slot - The body of a content tile.
  *
+ * @part carlos-tile-cover - The cover slot, a transparent box so its content lays out in the tile.
  * @part carlos-tile-glyph - The mark's box.
  * @part carlos-tile-live - The live number or label.
  * @part carlos-tile-body - The default slot's container.

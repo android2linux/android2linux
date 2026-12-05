@@ -51,14 +51,16 @@ class PlayerTile extends View.props({
     this.setAttribute("aria-label", door ? "Music" : "Now playing: " + title);
     const percent = duration > 0 ? Math.max(0, Math.min(100, (position / duration) * 100)) : 0;
     return html`
-      ${door ? nothing : html`<button type="button" class="cover" aria-label=${playing ? "Pause" : "Play"} style=${cover.length > 0 ? 'background-image:url("' + cover + '")' : ""}
-        @click=${(/** @type {Event} */ e) => { e.stopPropagation(); void music.toggle(); }}><lc-icon name=${"os-" + (playing ? "pause" : "play")}></lc-icon></button>`}
-      <div class="ptext"><span class="ptitle">${title}</span>${door ? nothing : html`<span class="partist">${[artist, times].filter((part) => part.length > 0).join(" · ")}</span>`}</div>
-      ${door ? nothing : html`
-        ${control("prev", "previous", "Previous", () => music.previous())}
-        ${control("next", "next", "Next", () => music.next())}
-        ${control("shuffle", "shuffle " + (music.shuffle.value ? "on" : "off"), "Shuffle", () => music.toggleShuffle())}
-        <div class="pbar"><i style=${"width:" + percent + "%"}></i></div>`}
+      <carlos-tile class="player" .role=${"content"}>
+        ${door ? nothing : html`<button slot="cover" type="button" class="cover" aria-label=${playing ? "Pause" : "Play"} style=${cover.length > 0 ? 'background-image:url("' + cover + '")' : ""}
+          @click=${(/** @type {Event} */ e) => { e.stopPropagation(); void music.toggle(); }}><lc-icon name=${"os-" + (playing ? "pause" : "play")}></lc-icon></button>`}
+        <div class="ptext"><span class="ptitle">${title}</span>${door ? nothing : html`<span class="partist">${[artist, times].filter((part) => part.length > 0).join(" · ")}</span>`}</div>
+        ${door ? nothing : html`
+          ${control("prev", "previous", "Previous", () => music.previous())}
+          ${control("next", "next", "Next", () => music.next())}
+          ${control("shuffle", "shuffle " + (music.shuffle.value ? "on" : "off"), "Shuffle", () => music.toggleShuffle())}
+          <div class="pbar"><i style=${"width:" + percent + "%"}></i></div>`}
+      </carlos-tile>
     `;
   }
 }

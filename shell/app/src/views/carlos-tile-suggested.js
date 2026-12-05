@@ -1,5 +1,5 @@
 import View from "@lightstart/light";
-import { html, nothing } from "@lightstart/light/html";
+import { html } from "@lightstart/light/html";
 import T from "@lightstart/light/types";
 import start from "../controllers/start.js";
 
@@ -10,6 +10,8 @@ class SuggestedTile extends View.props({
 }) {
   /** @type {ResizeObserver | null} */
   _resize = null;
+  /** @type {(() => void) | null} */
+  _fit = null;
 
   connected() {
     this.classList.add("tile", "w", "suggested");
@@ -20,13 +22,19 @@ class SuggestedTile extends View.props({
     });
     const fit = () => {
       const why = /** @type {HTMLElement | null} */ (this.querySelector(".why"));
-      if (why === null) return;
+      const tile = /** @type {HTMLElement | null} */ (this.querySelector("carlos-tile"));
+      if (why === null || tile === null) return;
       why.hidden = false;
-      if (this.scrollHeight > this.clientHeight) why.hidden = true;
+      if (tile.scrollHeight > tile.clientHeight) why.hidden = true;
     };
+    this._fit = fit;
     this._resize = new ResizeObserver(() => requestAnimationFrame(fit));
     this._resize.observe(this);
-    this.$own(() => this._resize?.disconnect());
+    this.$own(() => { this._fit = null; this._resize?.disconnect(); });
+  }
+
+  updated() {
+    requestAnimationFrame(() => this._fit?.());
   }
 
   render() {
@@ -39,10 +47,11 @@ class SuggestedTile extends View.props({
       this.style.removeProperty("--carlos-mark");
       this.setAttribute("aria-label", "Suggested");
       return html`
-        <span class="eyebrow">${suggested.from !== undefined && suggested.from.length > 0 ? "From " + suggested.from : "Suggested"}</span>
-        <span class="q">${suggested.offer}</span>
-        <span class="why">${suggested.why ?? ""}</span>
-        <span class="name">Suggested</span>
+        <carlos-tile class="ai" .role=${"content"} name="Suggested">
+          <span class="eyebrow">${suggested.from !== undefined && suggested.from.length > 0 ? "From " + suggested.from : "Suggested"}</span>
+          <span class="q">${suggested.offer}</span>
+          <span class="why">${suggested.why ?? ""}</span>
+        </carlos-tile>
       `;
     }
     this.classList.remove("ai");
@@ -52,13 +61,13 @@ class SuggestedTile extends View.props({
       this.classList.remove("has-glyph");
       this.dataset.role = "content";
       this.style.removeProperty("--carlos-mark");
-      return html`<div class="photo" style=${'background-image:url("' + photo + '")'}></div><div class="shade"></div><span class="name">Photos</span>`;
+      return html`<carlos-tile .role=${"content"} name="Photos"><div slot="cover" class="photo" style=${'background-image:url("' + photo + '")'}></div><div class="shade"></div></carlos-tile>`;
     }
     this.classList.add("has-glyph");
     this.dataset.role = "door";
     this.style.setProperty("--carlos-tile", "var(--color-app-photos)");
     this.style.setProperty("--carlos-mark", "#3ccf6e");
-    return html`${nothing}<span class="glyph"><lc-icon name="os-app-photos"></lc-icon></span><span class="name">Photos</span>`;
+    return html`<carlos-tile .role=${"door"} name="Photos"><span slot="glyph"><lc-icon name="os-app-photos"></lc-icon></span></carlos-tile>`;
   }
 }
 

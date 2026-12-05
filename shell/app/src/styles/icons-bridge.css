@@ -314,14 +314,6 @@ lc-icon {
   width: 22px;
   height: 22px;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub .hub-app lc-icon {
-  width: 12px;
-  height: 12px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.hub .appct .sq lc-icon {
-  width: 16px;
-  height: 16px;
-}
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .when .wi lc-icon {
   width: 13px;
   height: 13px;
@@ -347,15 +339,6 @@ lc-icon {
   width: 28px;
   height: 28px;
   color: var(--carlos-mark, #fff);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.player .cover lc-icon {
-  position: relative;
-  width: 16px;
-  height: 16px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.player .ctl lc-icon {
-  width: 18px;
-  height: 18px;
 }
 :where(carlos-app-tasks, carlos-app-tasks *).tasks-cmd .ring lc-icon {
   width: 18px;

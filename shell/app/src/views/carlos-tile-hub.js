@@ -55,17 +55,19 @@ class HubTile extends View.props({
     const source = latest === null ? null : hubApp(latest.app, appCtl.installed.value);
     const message = counting ? "" : source === null ? "No messages" : latest?.text ?? "";
     return html`
-      <span class="hub-eyebrow">Messages</span>
-      ${counting || source === null || latest === null ? nothing : html`<div class="hub-from">${square(source, "hub-app", "600 12px 'Noto Sans', sans-serif")}<span class="hub-who">${latest.from}</span><span class="hub-ago">${ago(latest.at, clock.now.value.getTime())}</span></div>`}
-      <div class=${"hubmsg" + (!counting && source === null ? " empty" : "")}>${message}</div>
-      ${counting ? html`<div class="hub-big">${total} new</div><div class="hub-senders">${senders.slice(0, 3).join(", ")}</div>` : nothing}
-      <div class="hub-apps">${counting ? sources.map((app) => {
-        const entry = hubApp(app.id, appCtl.installed.value);
-        if (entry === null) return nothing;
-        return html`<button type="button" class="appct" aria-label=${entry.name + ", " + app.count + " new"} @click=${(/** @type {Event} */ e) => { e.stopPropagation(); openSource(app.id); }}>
-          ${square(entry, "sq", "600 16px 'Noto Sans', sans-serif")}<span class="ct">${app.count}</span>
-        </button>`;
-      }) : nothing}</div>
+      <carlos-tile class="hub" .role=${"content"}>
+        <span class="hub-eyebrow">Messages</span>
+        ${counting || source === null || latest === null ? nothing : html`<div class="hub-from">${square(source, "hub-app", "600 12px 'Noto Sans', sans-serif")}<span class="hub-who">${latest.from}</span><span class="hub-ago">${ago(latest.at, clock.now.value.getTime())}</span></div>`}
+        <div class=${"hubmsg" + (!counting && source === null ? " empty" : "")}>${message}</div>
+        ${counting ? html`<div class="hub-big">${total} new</div><div class="hub-senders">${senders.slice(0, 3).join(", ")}</div>` : nothing}
+        <div class="hub-apps">${counting ? sources.map((app) => {
+          const entry = hubApp(app.id, appCtl.installed.value);
+          if (entry === null) return nothing;
+          return html`<button type="button" class="appct" aria-label=${entry.name + ", " + app.count + " new"} @click=${(/** @type {Event} */ e) => { e.stopPropagation(); openSource(app.id); }}>
+            ${square(entry, "sq", "600 16px 'Noto Sans', sans-serif")}<span class="ct">${app.count}</span>
+          </button>`;
+        }) : nothing}</div>
+      </carlos-tile>
     `;
   }
 }
