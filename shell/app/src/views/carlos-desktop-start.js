@@ -68,26 +68,29 @@ class DesktopStartView extends View {
 
   /** @param {TileOptions} options */
   tile(options) {
-    const classes = "tile"
-      + (options.wide === true ? " w" : "")
-      + (options.tall === true ? " tall" : "")
-      + (options.ink === true ? " ink" : "")
-      + (options.glyph !== undefined || options.glyphText !== undefined || options.image !== undefined ? " has-glyph" : "");
-    const style = [options.color !== undefined ? "--carlos-tile:" + options.color : "", options.mark !== undefined ? "--carlos-mark:" + options.mark : ""].filter((part) => part.length > 0).join(";");
+    const wide = options.wide === true;
+    const style = [
+      wide ? "grid-column:span 2" : "",
+      options.tall === true ? "grid-row:span 2" : "",
+      options.color !== undefined ? "--carlos-tile:" + options.color : "",
+      options.mark !== undefined ? "--carlos-mark:" + options.mark : "",
+      options.nameColor !== undefined ? "--carlos-tile-name-color:" + options.nameColor : "",
+    ].filter((part) => part.length > 0).join(";");
     const glyphStyle = [options.glyphFont !== undefined ? "font:" + options.glyphFont : "", options.glyphColor !== undefined ? "color:" + options.glyphColor : ""].filter((part) => part.length > 0).join(";");
+    const role = options.role ?? "door";
     return html`
-      <button type="button" class=${classes} data-role=${options.role ?? nothing} style=${style} aria-label=${options.label ?? options.name ?? nothing}
+      <button type="button" class="tile" data-role=${role} style=${style} aria-label=${options.label ?? options.name ?? nothing}
         @click=${options.onClick ?? (() => undefined)}>
-        ${options.image !== undefined
-          ? html`<span class="glyph"><img src=${options.image} alt="" /></span>`
-          : options.glyphText !== undefined
-            ? html`<span class="glyph" style=${glyphStyle}>${options.glyphText}</span>`
-            : options.glyph !== undefined
-              ? html`<span class="glyph" style=${glyphStyle}><lc-icon name=${"os-" + options.glyph}></lc-icon></span>`
-              : nothing}
-        ${options.live === undefined ? nothing : html`<div class="live">${options.live.map((line) => html`<span class=${line.big === true ? "big" : "line" + (line.dim === true ? " dim" : "")} style=${[line.size !== undefined ? "font-size:" + line.size : "", line.color !== undefined ? "color:" + line.color : ""].filter((part) => part.length > 0).join(";")}>${line.text}</span>`)}</div>`}
-        ${options.name === undefined ? nothing : html`<span class="name" style=${options.nameColor !== undefined ? "color:" + options.nameColor : ""}>${options.name}</span>`}
-        ${options.count === undefined ? nothing : html`<span class="count">${options.count}</span>`}
+        <carlos-tile .role=${role} .name=${options.name ?? ""} .count=${options.count ?? ""} ?ink=${options.ink === true} ?data-wide=${wide}>
+          ${options.image !== undefined
+            ? html`<span slot="glyph" style=${glyphStyle}><img src=${options.image} alt="" /></span>`
+            : options.glyphText !== undefined
+              ? html`<span slot="glyph" style=${glyphStyle}>${options.glyphText}</span>`
+              : options.glyph !== undefined
+                ? html`<span slot="glyph" style=${glyphStyle}><lc-icon name=${"os-" + options.glyph}></lc-icon></span>`
+                : nothing}
+          ${options.live === undefined ? nothing : options.live.map((line) => html`<span slot="live" class=${line.big === true ? "big" : "line" + (line.dim === true ? " dim" : "")} style=${[line.size !== undefined ? "font-size:" + line.size : "", line.color !== undefined ? "color:" + line.color : ""].filter((part) => part.length > 0).join(";")}>${line.text}</span>`)}
+        </carlos-tile>
       </button>
     `;
   }

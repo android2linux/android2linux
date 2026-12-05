@@ -108,118 +108,84 @@
   }
 }
 
-/* A site tile turned over keeps its words clear of the icon's half, though its back has no icon. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live.right {
-  left: var(--carlos-unit);
-}
-/* A pinned site's message is one line in the half beside its icon: a little tighter and smaller
-   than the other live tiles, so "Chegou bem?" arrives whole on a phone's width. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live.site-live {
-  right: 4px;
-  bottom: 34px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live.site-live .line {
-  font-size: 11.5px;
-}
-
-/* An empty count box belongs to no tile: only a real unread number draws it. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .count:empty {
-  display: none;
-}
-
-/* The live lines and the glyph are laid out with display values of their own, so the hidden
-   attribute must be told what it means: hand-built stand-ins swap them by state. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .glyph[hidden],
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live[hidden],
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .photo[hidden],
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .shade[hidden],
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .cover[hidden] {
-  display: none;
-}
-
 /* A small tile with a count (Messages' unread): the name stops short of it. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile:has(.count:not(:empty)) .name {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu carlos-tile:has([part~=carlos-tile-count]) [part~=carlos-tile-name] {
   right: 30px;
 }
 
 /* Today: a full-width strip in Tasks' crimson, the day's progress and the next two undone things.
-   A tap on a box ticks it; a tap anywhere else opens Tasks. */
+   A tap on a box ticks it; a tap anywhere else opens Tasks. The tag paints the tile, the body
+   inside it lays out the strip. */
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip {
-  grid-column: span 4;
+  position: relative;
+  overflow: hidden;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip carlos-tile.today {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 7px 12px 5px;
-  overflow: hidden;
-  background: var(--color-crimson);
+  gap: 0;
+  padding: 10px 12px 9px;
   color: #fff;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .hd {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: none;
-  font: var(--font-caption);
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .eyebrow {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .eyebrow {
   font: var(--font-eyebrow);
   letter-spacing: var(--font-eyebrow-tracking);
   text-transform: uppercase;
   color: #fff;
 }
-/* The date and the weather on Today's first line, then the bar and the count. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .when {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .add {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px -4px auto;
+  border: 0;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .add svg {
+  width: 18px;
+  height: 18px;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .items {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  /* The lines must overflow rather than shrink, or the fit never sees that they do not fit. */
   flex: none;
-  opacity: 0.9;
-  white-space: nowrap;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .when .wx {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .when .wi {
-  display: flex;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .th .when .wi svg {
-  width: 13px;
-  height: 13px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .bar {
-  flex: 1;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.28);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .bar i {
-  display: block;
-  height: 100%;
-  background: #fff;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .it {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .it {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 22px;
+  height: 25px;
   flex: none;
-  font: 14px/1 var(--font-family-base);
+  font: 15px/1 var(--font-family-base);
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .box {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .it[hidden] {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .box {
   width: 15px;
   height: 15px;
   flex: none;
   box-shadow: inset 0 0 0 1.5px #fff;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .it .t {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .it .t {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .it .m {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .it .m {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -227,43 +193,55 @@
   font: var(--font-caption);
   opacity: 0.9;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip .pdot {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .pdot {
   width: 8px;
   height: 8px;
   flex: none;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
-
-/* The date tile's weather (start.setWeather): the icon and temperature at the top right, the
-   place at the bottom right. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .weather {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  bottom: 6px;
-  z-index: 2;
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .projs {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  text-align: right;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: auto;
+  overflow: hidden;
+  /* A chip is 24 px high or hidden whole; the row must not shrink and cut it in half. */
+  flex: none;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .weather .now {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .proj {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .weather .now svg {
-  width: 22px;
-  height: 22px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .weather .big {
-  font-size: 24px;
-  font-weight: 300;
-  line-height: 1.05;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .weather .line {
+  height: 24px;
+  padding: 0 8px;
+  flex: none;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.2);
   font: var(--font-caption);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .proj[hidden] {
+  display: none;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .proj b {
+  font-weight: 600;
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .ft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex: none;
+  font: var(--font-caption);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today .bar i {
+  display: block;
+  height: 100%;
+  background: #fff;
 }
 
 /* The search page: the field at the top, then every app four to a row, then, while typing, the
@@ -429,7 +407,7 @@
 
 /* The new home's tiles: hidden tiles leave the grid, so a home with no runs, suggestion or
    Workshop closes over the gap instead of showing an empty square. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile[hidden],
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu [data-cols][hidden],
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock[hidden],
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock4[hidden] {
   display: none !important;
@@ -437,107 +415,6 @@
 /* The grid dock belongs to Compact; on the desktop Start keeps its own dock and groups. */
 :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock4 {
   display: none;
-}
-
-/* Today, 4×2: the header's plus, three open items, the day's projects on one line of chips, then
-   the progress and its count. Classic's strip keeps its own one-row rules above. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall {
-  grid-row: span 2;
-  gap: 0;
-  padding: 10px 12px 9px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .hd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .eyebrow {
-  font: var(--font-eyebrow);
-  letter-spacing: var(--font-eyebrow-tracking);
-  text-transform: uppercase;
-  color: #fff;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .add {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: -4px -4px -4px auto;
-  border: 0;
-  background: rgba(0, 0, 0, 0.2);
-  color: #fff;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .add svg {
-  width: 18px;
-  height: 18px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 6px;
-  /* The lines must overflow rather than shrink, or the fit never sees that they do not fit. */
-  flex: none;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .it {
-  height: 25px;
-  font-size: 15px;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .it[hidden] {
-  display: none;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .projs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin-top: auto;
-  overflow: hidden;
-  /* A chip is 24 px high or hidden whole; the row must not shrink and cut it in half. */
-  flex: none;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .proj {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  flex: none;
-  white-space: nowrap;
-  background: rgba(0, 0, 0, 0.2);
-  font: var(--font-caption);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .proj[hidden] {
-  display: none;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .proj b {
-  font-weight: 600;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .today-strip.tall .ft {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  flex: none;
-  font: var(--font-caption);
-}
-
-/* Now playing, 2×1: the album's cover on the left half, its title and artist beside it. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.np .cover {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  z-index: 1;
-  background-position: center;
-  background-size: cover;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.np .live {
-  left: calc(50% + 10px) !important;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.np .name {
-  left: calc(50% + 10px);
 }
 
 /* The new home's dock on the tile grid: Phone, the field across two columns, Camera. */

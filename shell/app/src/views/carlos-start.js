@@ -80,13 +80,13 @@ class StartView extends View {
     return html`
       <div class="dock4" slot="dock">
         <button type="button" class="sq" data-role="door" style="--carlos-mark:#8fdc4a" aria-label=${missed > 0 ? "Phone, " + missed + " missed call" + (missed === 1 ? "" : "s") : "Phone"} @click=${() => start.launch("phone")}>
-          <lc-icon name="os-phone"></lc-icon>${missed > 0 ? html`<span class="n">${missed}</span>` : nothing}
+          <carlos-tile .role=${"door"} style="--carlos-tile-glyph-size:28px;--carlos-tile-glyph-inset:0"><span slot="glyph"><lc-icon name="os-phone"></lc-icon></span>${missed > 0 ? html`<span class="n">${missed}</span>` : nothing}</carlos-tile>
         </button>
-        <button type="button" class="sq" data-role="door" style="--carlos-mark:#7aa7ff" aria-label="Browser" @click=${() => start.launch("browser")}><lc-icon name="os-globe"></lc-icon></button>
+        <button type="button" class="sq" data-role="door" style="--carlos-mark:#7aa7ff" aria-label="Browser" @click=${() => start.launch("browser")}><carlos-tile .role=${"door"} style="--carlos-tile-glyph-size:28px;--carlos-tile-glyph-inset:0"><span slot="glyph"><lc-icon name="os-globe"></lc-icon></span></carlos-tile></button>
         <button type="button" class="sq" data-role="door" style="--carlos-mark:#4fd2c8" aria-label=${unread > 0 ? "Messages, " + unread + " new" : "Messages"} @click=${() => start.launch("messages")}>
-          <lc-icon name="os-message"></lc-icon>${unread > 0 ? html`<span class="n">${unread}</span>` : nothing}
+          <carlos-tile .role=${"door"} style="--carlos-tile-glyph-size:28px;--carlos-tile-glyph-inset:0"><span slot="glyph"><lc-icon name="os-message"></lc-icon></span>${unread > 0 ? html`<span class="n">${unread}</span>` : nothing}</carlos-tile>
         </button>
-        <button type="button" class="sq" data-role="door" style="--carlos-mark:#ff9a4d" aria-label="Camera" @click=${() => start.launch("camera")}><lc-icon name="os-camera"></lc-icon></button>
+        <button type="button" class="sq" data-role="door" style="--carlos-mark:#ff9a4d" aria-label="Camera" @click=${() => start.launch("camera")}><carlos-tile .role=${"door"} style="--carlos-tile-glyph-size:28px;--carlos-tile-glyph-inset:0"><span slot="glyph"><lc-icon name="os-camera"></lc-icon></span></carlos-tile></button>
       </div>
     `;
   }

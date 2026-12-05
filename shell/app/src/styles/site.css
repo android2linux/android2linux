@@ -35,7 +35,7 @@ body:not(.home):not(:has(#quicksettings.open)):not(:has(#switcher:not([hidden]))
 }
 
 /* An installed app's door on Start. */
-:where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .glyph img {
+:where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu carlos-tile [part~=carlos-tile-glyph] img {
   width: 34px;
   height: 34px;
   object-fit: contain;

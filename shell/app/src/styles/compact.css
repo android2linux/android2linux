@@ -232,42 +232,21 @@ html[data-size="compact"] *::-webkit-scrollbar {
   grid-template-columns: repeat(4, var(--carlos-unit));
   grid-auto-rows: var(--carlos-unit);
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.w .glyph {
+/* A wide door's mark sits in the half beside its words, as the tag's glyph box does on the
+   desktop; a one-column tile's name runs a little tighter to fit at 360 px. */
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="2"] carlos-tile[data-role="door"] [part~=carlos-tile-glyph] {
+  inset: 0 auto 0 0;
   width: var(--carlos-unit);
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile.has-glyph .live,
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .has-glyph .live {
-  left: var(--carlos-unit) !important;
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="2"] carlos-tile [part~=carlos-tile-name] {
+  font-size: 12px;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .live .big {
-  font-size: 24px;
-  white-space: nowrap;
-}
-/* A 1×1 tile is a quarter of 360 px on the phone: names like "Hacker News" only fit closer in. */
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .name {
-  left: 6px;
-  right: 3px;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile:not(.w) .name {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols="1"] carlos-tile [part~=carlos-tile-name] {
   letter-spacing: -0.02em;
   font-size: 11.5px;
 }
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile:active {
+:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu lc-tile-grid [data-cols]:active {
   transform: scale(0.97);
-}
-:where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .tile .count {
-  right: 8px;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  box-shadow: inset 0 0 0 2px var(--text-color);
-  font: 700 12px/1 var(--font-family-base);
 }
 :where(html)[data-size="compact"] :where(carlos-desktop-start, carlos-desktop-start *, carlos-settings-about, carlos-settings-about *, carlos-start, carlos-start *, carlos-store-installed, carlos-store-installed *, carlos-windows, carlos-windows *).menu .dock {
   display: flex;

@@ -5,7 +5,7 @@
   overflow: var(--carlos-tile-overflow, hidden);
   border-radius: var(--carlos-tile-radius, 0);
   color: var(--carlos-tile-text-color, inherit);
-  background: var(--carlos-tile-background, var(--carlos-tile-color, inherit));
+  background: var(--carlos-tile-background, var(--carlos-tile-color, var(--carlos-tile, inherit)));
   text-align: var(--carlos-tile-text-align, left);
 }
 
@@ -109,6 +109,27 @@
 
 /* Start's content tiles: their bodies fill the tag, so a photo, a message list, a player and an
    offer lay out as the home's own pieces while the tag keeps the frame. */
+:where(.carlos-tile, carlos-tile) .photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+:where(.carlos-tile, carlos-tile) .shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55));
+}
+:where(html)[data-size="compact"] .tile carlos-tile.person .live {
+  position: absolute;
+  inset: 10px 10px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 2;
+  min-width: 0;
+}
 :where(html)[data-size="compact"] .tile carlos-tile.hub {
   display: flex;
   flex-direction: column;
@@ -211,6 +232,18 @@
 }
 :where(html)[data-size="compact"] .tile carlos-tile.person .shade {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.8));
+}
+:where(html)[data-size="compact"] .tile carlos-tile.person .live .big {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.05;
+}
+:where(html)[data-size="compact"] .tile carlos-tile.person .live .line {
+  font: var(--font-caption);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 :where(html)[data-size="compact"] .tile carlos-tile.person .live .greet {
   font-size: 13px;
