@@ -1,3 +1,4 @@
+@import "../.light/components.css";
 
 html,
 body {
@@ -35,7 +36,7 @@ body {
   height: 52px;
   padding: 0 8px;
   background: var(--color-primary);
-  color: #14161c;
+  color: var(--color-on-primary);
 }
 
 :where(app-root, app-root *).topbar h1 {
@@ -61,7 +62,7 @@ body {
 }
 
 :where(app-root, app-root *).bar-button:hover {
-  background: rgba(20, 22, 28, 0.12);
+  background: color-mix(in srgb, var(--color-on-primary) 12%, transparent);
 }
 
 :where(app-root, app-root *).bar-button:active {
@@ -86,52 +87,25 @@ body {
   flex-direction: column;
 }
 
-:where(notes-list, notes-list *).note {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  box-sizing: border-box;
+:where(notes-list, notes-list *) lc-list-row [part~=lc-list-row-row] {
   padding: 14px 16px;
-  border: 0;
   border-bottom: 1px solid var(--border-color);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  border-radius: 0;
 }
 
-:where(notes-list, notes-list *).note:hover {
-  background: var(--color-surface);
-}
-
-:where(notes-list, notes-list *).note:active {
-  background: var(--color-raised);
-  transform: scale(0.99);
-}
-
-:where(notes-list, notes-list *).note-title {
-  font-size: 15px;
+:where(notes-list, notes-list *) lc-list-row [part~=lc-list-row-label] {
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-:where(notes-list, notes-list *).note-when {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-:where(notes-list, notes-list *, note-editor, note-editor *).empty {
-  padding: 32px 16px;
-  margin: 0;
-  color: var(--text-muted);
-  text-align: center;
+:where(notes-list, notes-list *) lc-empty-state {
+  --lc-empty-state-align: center;
+  --lc-empty-state-text-align: center;
+  --lc-empty-state-padding: 32px 16px;
+  --lc-empty-state-color: var(--text-muted);
 }
 
 :where(note-editor, note-editor *).editor {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -141,20 +115,35 @@ body {
   box-sizing: border-box;
 }
 
-:where(note-editor, note-editor *).note-text {
+:where(note-editor, note-editor *) lc-textarea.note-text {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   width: 100%;
   box-sizing: border-box;
+  --lc-textarea-background: transparent;
+  --lc-textarea-focus-background: transparent;
+  --lc-input-background: transparent;
+  --lc-input-border-width: 0;
+  --lc-input-shadow: none;
+  --lc-input-focus-shadow: none;
+  --lc-input-padding-x: 16px;
+  --lc-input-padding-y: 16px;
+  --lc-input-font-size: 16px;
+  --lc-textarea-min-height: 50vh;
+  --lc-textarea-resize: none;
+}
+
+:where(note-editor, note-editor *) lc-textarea.note-text textarea {
+  flex: 1;
   min-height: 50vh;
-  padding: 16px;
   border: 0;
-  resize: none;
+  outline: none;
   background: transparent;
-  color: inherit;
+  color: var(--text-color);
   font: inherit;
   font-size: 16px;
   line-height: 1.5;
-  outline: none;
 }
 
 :where(note-editor, note-editor *).editor-actions {
@@ -180,6 +169,51 @@ body {
 
 :where(note-editor, note-editor *).delete:active {
   transform: scale(0.97);
+}
+
+:where(note-editor, note-editor *) carlos-sheet [part~=carlos-sheet-title] {
+  color: var(--text-color);
+  font: 600 17px/1.3 var(--font-family-base);
+}
+
+:where(note-editor, note-editor *) carlos-sheet [part~=carlos-sheet-caption] {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+:where(note-editor, note-editor *).sheet-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+:where(note-editor, note-editor *).sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+:where(note-editor, note-editor *) .sheet-actions button {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--color-hover);
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:where(note-editor, note-editor *) .sheet-actions button:hover {
+  background: var(--color-raised);
+}
+
+:where(note-editor, note-editor *) .sheet-actions button:active {
+  transform: scale(0.97);
+}
+
+:where(note-editor, note-editor *) .sheet-actions .confirm-delete {
+  color: var(--color-danger);
 }
 
 @media (max-width: 600px) {

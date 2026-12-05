@@ -1,6 +1,5 @@
 import View from "@lightstart/light";
 import { html } from "@lightstart/light/html";
-import { navigate } from "@lightstart/app/web";
 import notes from "../controllers/notes.js";
 
 class NotesList extends View {
@@ -22,13 +21,14 @@ class NotesList extends View {
     return html`
       <div class="list">
         ${rows.length === 0
-          ? html`<p class="empty">No notes yet. Tap New to write one.</p>`
+          ? html`<lc-empty-state title="No notes yet." description="Tap New to write one."></lc-empty-state>`
           : rows.map(
               (row) => html`
-                <button class="note" @click=${() => navigate(`/note/${row.id}`)}>
-                  <span class="note-title">${notes.titleOf(row)}</span>
-                  <span class="note-when">${this.when(row.updated)}</span>
-                </button>
+                <lc-list-row
+                  href=${`/note/${row.id}`}
+                  label=${notes.titleOf(row)}
+                  hint=${this.when(row.updated)}
+                ></lc-list-row>
               `,
             )}
       </div>
