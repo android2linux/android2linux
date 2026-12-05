@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@carlos/ui": "link:../carlos-ui",
+    "@lightstart/light": "link:../../../light/packages/light",
     "@lightstart/rpc": "link:../../../light/packages/rpc"
   },
   "scripts": {

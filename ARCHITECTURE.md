@@ -285,7 +285,7 @@ version. `Installed` adds what the person chose: what it may use, a tile on Star
 - **A lock screen or home package** is built like Notes, with no router (one screen) and relative
   asset paths, so its bundle works at the root of its own origin on carlOS and under `/locks/<id>/`
   or `/homes/<id>/` in a tab; its build also copies it there into the page. It waits for `window.carlos` (a tab injects it
-  on load) and has a stand-in for working on it alone (`src/dev-carlos.js`).
+  on load) and, opened on its own, answers itself through `@carlos/host/dev`'s stand-in (its `src/app.js`).
 - **The Store** (`carlos-app-store` and its parts, the `store` controller) follows its boards:
   discover, categories, installed, an app's page, the install sheet. Search finds catalogue apps.
 

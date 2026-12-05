@@ -72,12 +72,8 @@ class Lock extends Controller {
     await carlos.ready;
     const info = /** @type {{ theme?: Theme } | null} */ (await carlos.request("lock.info").catch(() => null));
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
-    this.$own(await follow(carlos, { method: "lock.glance", event: "lock.glance", take: (value) => {
-      if (isGlance(value)) this.glance.value = value;
-    } }));
-    this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
-      if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
-    }));
+    this.$own(follow("lock.glance", this.glance, isGlance));
+    this.$own(follow("lock.theme", this.theme));
     this.$own(carlos.on("lock.wake", () => {
       this.now.value = new Date();
     }));

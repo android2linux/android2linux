@@ -6,7 +6,7 @@
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
-import { follow, isLines, isMusic, whenCarlos } from "@carlos/host";
+import { follow, isMusic, whenCarlos } from "@carlos/host";
 
 /** @import { Carlos, Line, Music } from "@carlos/host" */
 
@@ -42,6 +42,8 @@ class Home extends Controller {
   music = signal(/** @type {Music | null} */ (null));
   now = signal(new Date());
   ready = signal(false);
+  /** @type {import("@lightstart/light/signals").Signal<Info | null>} */
+  info = signal(/** @type {Info | null} */ (null));
 
   /** @type {Carlos | null} */
   _carlos = null;
@@ -57,6 +59,9 @@ class Home extends Controller {
       if (this.music.value?.playing === true || now.getMinutes() !== this.now.value.getMinutes()) this.now.value = now;
     }, 1000);
     this.$own(() => clearInterval(tick));
+    this.$own(this.info.subscribe((value) => {
+      if (value !== null) this._info(value);
+    }));
     void this._start();
     return null;
   }
@@ -77,21 +82,10 @@ class Home extends Controller {
     }
     this._carlos = carlos;
     await carlos.ready;
-    const stops = await Promise.all([
-      follow(carlos, { method: "home.info", event: "home.info", take: (value) => {
-        if (isInfo(value)) this._info(value);
-      } }),
-      follow(carlos, { method: "home.lines", event: "home.lines", take: (value) => {
-        if (isLines(value)) this.lines.value = value;
-      } }),
-      follow(carlos, { method: "home.apps", event: "home.apps", take: (value) => {
-        if (isApps(value)) this.apps.value = value;
-      } }),
-      follow(carlos, { method: "home.music", event: "home.music", take: (value) => {
-        this.music.value = isMusic(value) ? value : null;
-      } }),
-    ]);
-    for (const stop of stops) this.$own(stop);
+    this.$own(follow("home.info", this.info, isInfo));
+    this.$own(follow("home.lines", this.lines));
+    this.$own(follow("home.apps", this.apps, isApps));
+    this.$own(follow("home.music", this.music));
     this.ready.value = true;
   }
 

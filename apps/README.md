@@ -163,8 +163,9 @@ once its leaving animation is done; events `lock.pin`, `lock.wake`, `lock.theme`
   `mark` (an SVG in its bundle) and `preview` (a 195 × 422 picture for Settings).
 - One screen, no router, and relative asset paths, so the bundle works at the root of its origin
   on carlOS and under `/locks/<id>/` in the shell's page in a tab; `build.sh` also copies it there.
-- `src/dev-carlos.js` is a stand-in carlOS for working on it alone (`@carlos/host/dev`'s
-  `installDevCarlos` with the look's answers): open the built bundle from any static server.
+- `src/app.js` installs a stand-in carlOS for working on it alone (`@carlos/host/dev`'s
+  `installDevCarlos` with the look's answers), used only when no carlOS is there: open the built
+  bundle from any static server.
 - Its stylesheet reads the theme under Light's names (`--canvas-background`, `--text-color`,
   `--text-secondary`, `--color-primary`) and scopes every rule through its view's tag, as the
   shell's does (`shell/app/CONVENTIONS.md`).

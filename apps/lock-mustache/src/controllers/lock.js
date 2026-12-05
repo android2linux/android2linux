@@ -8,7 +8,7 @@
  */
 import { Controller } from "@lightstart/light/controller/class";
 import { signal } from "@lightstart/light/signals";
-import { follow, isLines, isMusic, whenCarlos } from "@carlos/host";
+import { follow, isMusic, whenCarlos } from "@carlos/host";
 
 /** @import { Carlos, Line, Music } from "@carlos/host" */
 
@@ -72,15 +72,9 @@ class Lock extends Controller {
     if (info !== null && info.theme !== undefined) this.theme.value = info.theme;
     this._carlos = carlos;
     if (this._drawn) requestAnimationFrame(() => this._tellShown(carlos));
-    this.$own(await follow(carlos, { method: "lock.lines", event: "lock.lines", take: (value) => {
-      if (isLines(value)) this.lines.value = value;
-    } }));
-    this.$own(await follow(carlos, { method: "lock.music", event: "lock.music", take: (value) => {
-      this.music.value = isMusic(value) ? value : null;
-    } }));
-    this.$own(carlos.on("lock.theme", (/** @type {unknown} */ value) => {
-      if (typeof value === "object" && value !== null) this.theme.value = /** @type {Theme} */ (value);
-    }));
+    this.$own(follow("lock.lines", this.lines));
+    this.$own(follow("lock.music", this.music));
+    this.$own(follow("lock.theme", this.theme));
     this.$own(carlos.on("lock.wake", () => {
       this.now.value = new Date();
       this.wakes.value += 1;

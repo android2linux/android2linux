@@ -1,7 +1,9 @@
 /**
- * @file The Mustache lock's pure parts: the date and the clock as the face writes them, where the
- * mustache is along the foot while it slides, and colour contrast for the presets.
+ * @file The Mustache lock's pure parts: the clock as the face writes it, where the mustache is
+ * along the foot while it slides, and colour contrast for the presets (carlOS's, shared).
  */
+
+export { contrast } from "@carlos/ui/theme/colour.js";
 
 /** The last stretch before the lock, in pixels, where the lock pulls the mustache in. */
 export const PULL = 24;
@@ -38,40 +40,6 @@ export const pulled = (dx, travel) => travel > 0 && travel - Math.min(dx, travel
  * @returns {number}
  */
 export const tiltOf = (dx) => (dx <= 0 ? 0 : -7 * Math.min(1, dx / 40));
-
-/**
- * @param {string} hex "#rrggbb"
- * @returns {[number, number, number]}
- */
-const rgbOf = (hex) => {
-  const value = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (value === null) return [0, 0, 0];
-  const n = Number.parseInt(value[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-
-/**
- * @param {string} hex
- * @returns {number}
- */
-const luminanceOf = (hex) => {
-  const [r, g, b] = rgbOf(hex).map((part) => {
-    const c = part / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-/**
- * The WCAG contrast ratio of two colours.
- * @param {string} a
- * @param {string} b
- * @returns {number}
- */
-export const contrast = (a, b) => {
-  const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
 
 /**
  * The lines the face shows beside the music block: while a song is there, its plain line and the

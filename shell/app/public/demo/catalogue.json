@@ -236,7 +236,7 @@
       "window": null,
       "adapter": null,
       "uses": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lock": null,
       "home": {
         "theme": "cobalt",
@@ -367,7 +367,7 @@
       "window": null,
       "adapter": null,
       "uses": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lock": {
         "theme": "night",
         "mark": "mark.svg",
@@ -401,7 +401,7 @@
       "window": null,
       "adapter": null,
       "uses": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lock": {
         "theme": "cobalt",
         "mark": "mark.svg",
@@ -439,7 +439,7 @@
       },
       "adapter": null,
       "uses": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lock": null,
       "home": null,
       "source": "catalogue",

@@ -1,7 +1,9 @@
 /**
- * @file The Mustache home's pure parts: the date and the greeting as the face writes them, the apps
- * cut into blocks, where a line leads, the music's position, and colour contrast for the presets.
+ * @file The Mustache home's pure parts: the greeting as the face writes it, the apps cut into
+ * blocks, where a line leads, and colour contrast for the presets (carlOS's, shared).
  */
+
+export { contrast } from "@carlos/ui/theme/colour.js";
 
 /** How many apps a block holds: two columns of five. */
 export const BLOCK = 10;
@@ -63,28 +65,3 @@ export const lineWord = (line) => ({
   caption: line.detail.length > 0 ? line.text + " · " + line.detail : line.text,
   app: lineApp(line.kind),
 });
-
-/**
- * @param {string} hex
- * @returns {number}
- */
-const luminanceOf = (hex) => {
-  const value = parseInt(hex.slice(1), 16);
-  /** @param {number} channel */
-  const linear = (channel) => {
-    const c = channel / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear((value >> 16) & 255) + 0.7152 * linear((value >> 8) & 255) + 0.0722 * linear(value & 255);
-};
-
-/**
- * WCAG's contrast ratio between two "#rrggbb" colours.
- * @param {string} a
- * @param {string} b
- * @returns {number}
- */
-export const contrast = (a, b) => {
-  const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};

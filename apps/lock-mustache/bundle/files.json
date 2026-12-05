@@ -1,13 +1,17 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": [
     {
       "path": "404.html",
-      "size": 342
+      "size": 394
     },
     {
       "path": "_headers",
-      "size": 645
+      "size": 795
+    },
+    {
+      "path": "chunk-ASRH4ISF.js",
+      "size": 4455
     },
     {
       "path": "daisy-TXHTI5SQ.js",
@@ -27,15 +31,19 @@
     },
     {
       "path": "index.html",
-      "size": 344
+      "size": 397
+    },
+    {
+      "path": "indexeddb-6FDXDM3I.js",
+      "size": 5770
     },
     {
       "path": "mark.svg",
       "size": 592
     },
     {
-      "path": "module-0-ZPG2YUPI.js",
-      "size": 152208
+      "path": "module-0-NFL552RP.js",
+      "size": 157323
     },
     {
       "path": "neobrutalist-NH7X4JL6.js",
@@ -43,7 +51,7 @@
     },
     {
       "path": "preview.png",
-      "size": 11767
+      "size": 12432
     },
     {
       "path": "robots.txt",

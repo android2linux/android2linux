@@ -7,9 +7,8 @@
  * carlOS would (`__dev.emit(name, value)` in the console does the same).
  */
 
+import { event } from "@lightstart/light/signals";
 import { client, mirror, relay, serve } from "@lightstart/rpc";
-
-/** @import { Port } from "@lightstart/rpc" */
 
 /** @typedef {{ kind: string, label: string, text: string, detail: string }} Line */
 /** @typedef {{ id: string, name: string, ground: string, ink: string, inkDim: string, accent: string, font: string, fontUrl: string }} Theme */
@@ -45,7 +44,7 @@ const METHODS = [
 const LOCK_MIRRORS = ["lock.lines", "lock.music", "lock.glance", "lock.theme"];
 const HOME_MIRRORS = ["home.info", "home.lines", "home.apps", "home.music"];
 
-/** The mirror a music or info command updates. */
+/** The mirror a music or info command updates. @type {Record<string, string>} */
 const COMMAND_MIRROR = {
   "lock.music.toggle": "lock.music",
   "lock.music.next": "lock.music",
@@ -112,27 +111,6 @@ const signalOf = (initial) => {
       subscribers.add(fn);
       fn(current);
       return () => subscribers.delete(fn);
-    },
-  };
-};
-
-/**
- * @returns {{ on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }}
- */
-const emitterOf = () => {
-  /** @type {Set<(value: unknown) => void>} */
-  const listeners = new Set();
-  return {
-    on: (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    emit: (value) => {
-      for (const fn of [...listeners]) {
-        try {
-          fn(value);
-        } catch {}
-      }
     },
   };
 };
@@ -242,12 +220,10 @@ export const installDevCarlos = ({ id, name, kind = kindOf(id), answers = {} }) 
     };
   }
 
-  /** @type {Record<string, { on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }>} */
-  const events = { "lock.pin": emitterOf(), "lock.wake": emitterOf() };
+  /** @type {Record<string, import("@lightstart/light/signals").Emitter<unknown>>} */
+  const events = { "lock.pin": event(), "lock.wake": event() };
   const channel = new MessageChannel();
-  /** @type {Port} */
   const served = channel.port1;
-  /** @type {Port} */
   const page = channel.port2;
   /** @type {Array<{ dispose: () => void }>} */
   const stops = [serve(served, handlers)];

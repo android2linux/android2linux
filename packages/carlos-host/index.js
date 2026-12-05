@@ -12,6 +12,7 @@
  * `--text-secondary`, `--color-primary`).
  */
 
+import { event } from "@lightstart/light/signals";
 import { client, mirror, relay } from "@lightstart/rpc";
 
 /**
@@ -33,33 +34,13 @@ import { client, mirror, relay } from "@lightstart/rpc";
 /** The occurrences carlOS reports to a lock screen, relayed rather than mirrored. */
 const RELAYED = ["lock.pin", "lock.wake"];
 
-/** The shape each mirrored value must have before it reaches a signal. */
+/** The shape each mirrored value must have before it reaches a signal. @type {Record<string, (value: unknown) => boolean>} */
 const CHECKS = {
   "lock.lines": (value) => isLines(value),
   "home.lines": (value) => isLines(value),
   "lock.music": (value) => value === null || isMusic(value),
   "home.music": (value) => value === null || isMusic(value),
-};
-
-/**
- * @returns {{ on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }}
- */
-const emitter = () => {
-  /** @type {Set<(value: unknown) => void>} */
-  const listeners = new Set();
-  return {
-    on: (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    emit: (value) => {
-      for (const fn of [...listeners]) {
-        try {
-          fn(value);
-        } catch {}
-      }
-    },
-  };
+  "lock.theme": (value) => typeof value === "object" && value !== null,
 };
 
 /**
@@ -104,9 +85,9 @@ export const whenCarlos = (waitMs = 3000) => new Promise((resolve) => {
         return;
       }
       const rpc = client(found.port);
-      /** @type {Record<string, { on: (fn: (value: unknown) => void) => () => void, emit: (value: unknown) => void }>} */
+      /** @type {Record<string, import("@lightstart/light/signals").Emitter<unknown>>} */
       const events = {};
-      for (const name of RELAYED) events[name] = emitter();
+      for (const name of RELAYED) events[name] = event();
       relay(found.port, events);
       /** @type {{ capabilities?: unknown } | null} */
       let info = null;
@@ -147,15 +128,16 @@ export const isMusic = (value) => typeof value === "object" && value !== null &&
 
 /**
  * Keeps `signal` on one of the values carlOS mirrors, through `mirror` with carlOS as the owner.
- * The value is checked for its shape before it reaches the signal. Call it after `whenCarlos` has
- * answered. Answers the function that stops following, for the controller's `$own`.
+ * The value is checked for its shape before it reaches the signal: the lines' and the music's by
+ * this package, any other by the app's own `check` (a home's apps, its info). Call it after
+ * `whenCarlos` has answered. Answers the function that stops following, for the controller's `$own`.
  * @param {string} name
- * @param {import("@lightstart/rpc").MirrorSignal<unknown>} signal
+ * @param {import("@lightstart/rpc").MirrorSignal<any>} signal
+ * @param {(value: unknown) => boolean} [check]
  * @returns {() => void}
  */
-export const follow = (name, signal) => {
+export const follow = (name, signal, check = CHECKS[name] ?? (() => true)) => {
   if (followed === null) throw new Error("@carlos/host: whenCarlos must answer before follow");
-  const check = CHECKS[name] ?? (() => true);
   const mirrored = mirror(followed.port, name, checked(signal, check), { owner: false });
   return () => mirrored.dispose();
 };
